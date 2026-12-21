@@ -60,7 +60,8 @@ noncomputable def annihilator : (unit R).Submodule where
       fun s ↦ by simp only [Submodule.mem_iInf, Ideal.mem_comap, Module.mem_annihilator]
     refine (mem _).mpr fun Z g m ↦ ?_
     have h := (mem _).mp hr (f ≫ g) m
-    rwa [R.map_comp, RingCat.comp_apply] at h
+    rw [R.map_comp] at h
+    exact h
 
 @[simp]
 lemma annihilator_obj (X : Cᵒᵖ) :
@@ -133,7 +134,9 @@ noncomputable def annihilator : (SheafOfModules.unit R).Submodule where
       have h := (mem_annihilator _).mp key (𝟙 (op Y)) (M.val.map f.op m)
       rwa [R.obj.map_id, RingCat.id_apply] at h
     have : M.val.map f.op (R.obj.map φ s • m) = M.val.map f.op 0 := by
-      rw [map_zero, M.val.map_smul, ← RingCat.comp_apply, ← R.obj.map_comp, h0]
+      rw [R.obj.map_comp] at h0
+      rw [map_zero, M.val.map_smul]
+      exact h0
     exact this
 
 end SheafOfModules
