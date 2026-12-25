@@ -23,7 +23,12 @@ variable {X Y Z : Scheme} (f : X ⟶ Y) (g : Y ⟶ Z)
 /-- The composition of geometrically reduced morphisms is geometrically reduced, provided the first
 one is flat and the second one is locally of finite type.
 
-TODO: get rid of the flatness and finiteness hypotheses. -/
+The flatness hypothesis on `f` cannot be dropped: for a field `k`, the closed immersion
+`Spec k[x]/(x²) ⟶ Spec k[x]` and the structure morphism `Spec k[x] ⟶ Spec k` are geometrically
+reduced (the fibres of the former are `Spec k` or empty), but their composition is not even
+reduced.
+
+TODO: remove the finiteness hypothesis on `g`. -/
 lemma GeometricallyReduced.comp [GeometricallyReduced f] [GeometricallyReduced g] [Flat f]
     [LocallyOfFiniteType g] : GeometricallyReduced (f ≫ g) := by
   refine ⟨geometrically_iff_of_isClosedUnderIsomorphisms.mpr fun K _ x ↦ ?_⟩
