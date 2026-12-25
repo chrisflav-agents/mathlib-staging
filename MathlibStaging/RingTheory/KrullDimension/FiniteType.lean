@@ -56,7 +56,8 @@ lemma trdeg_eq_of_injective_of_isIntegral [IsDomain A] {s : ℕ}
     (faithfulSMul_iff_algebraMap_injective _ _).mpr hinj
   have : IsScalarTower k (MvPolynomial (Fin s) k) A :=
     .of_algebraMap_eq fun x ↦ (g.commutes x).symm
-  rw [← trdeg_add_eq k (MvPolynomial (Fin s) k) (A := A), trdeg_eq_zero (R := MvPolynomial (Fin s) k),
+  rw [← trdeg_add_eq k (MvPolynomial (Fin s) k) (A := A),
+    trdeg_eq_zero (R := MvPolynomial (Fin s) k),
     MvPolynomial.trdeg_of_isDomain]
   simp
 

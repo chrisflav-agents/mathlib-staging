@@ -36,12 +36,12 @@ closed subsets of `X` contained in `Z`. -/
 def orderIsoIic (Z : IrreducibleCloseds X) : IrreducibleCloseds Z ≃o Set.Iic Z where
   toFun W := ⟨⟨(↑) '' (W : Set Z), W.isIrreducible.image _ continuous_subtypeVal.continuousOn,
     Z.isClosed.isClosedEmbedding_subtypeVal.isClosedMap _ W.isClosed⟩,
-    fun _ ⟨x, _, hx⟩ ↦ hx ▸ x.2⟩
-  invFun V := ⟨(↑) ⁻¹' (V.1 : Set X), V.1.isIrreducible.preimage_val V.2,
-    V.1.isClosed.preimage continuous_subtypeVal⟩
+    fun _ ⟨x, _, hx⟩ ↦ hx ▸ x.property⟩
+  invFun V := ⟨(↑) ⁻¹' (V.val : Set X), V.val.isIrreducible.preimage_val V.property,
+    V.val.isClosed.preimage continuous_subtypeVal⟩
   left_inv W := IrreducibleCloseds.ext (preimage_image_eq _ Subtype.val_injective)
   right_inv V := Subtype.ext <| IrreducibleCloseds.ext <|
-    image_preimage_eq_of_subset (by rw [Subtype.range_coe]; exact V.2)
+    image_preimage_eq_of_subset (by rw [Subtype.range_coe]; exact V.property)
   map_rel_iff' := image_subset_image_iff Subtype.val_injective
 
 /-- The Krull dimension of an irreducible closed subset `Z` of `X` is the height of `Z` in the

@@ -124,7 +124,7 @@ theorem topologicalKrullDim_eq_trdeg [LocallyOfFiniteType p] :
     · have : IsEmpty (IrreducibleCloseds U) :=
         ⟨fun Z ↦ isEmptyElim Z.isIrreducible.nonempty.some⟩
       exact (Order.krullDim_eq_bot (α := IrreducibleCloseds U)).trans_le bot_le
-    · exact (topologicalKrullDim_eq_trdeg_of_isAffineOpen p U.2).le
+    · exact (topologicalKrullDim_eq_trdeg_of_isAffineOpen p U.property).le
   · obtain ⟨x⟩ := (inferInstance : Nonempty X)
     obtain ⟨_, ⟨V, hV, rfl⟩, hxV, -⟩ :=
       X.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ x) isOpen_univ
@@ -200,7 +200,8 @@ theorem topologicalKrullDim_le_of_isDominant {Y : Scheme.{u}} [IsIntegral Y] (f 
     (map_injective_of_isIntegral X (homOfLE hUV)).comp (f.app_injective V)
   have := q.finiteType_sectionsAlgebra hV
   have := (f ≫ q).finiteType_sectionsAlgebra hU
-  rw [topologicalKrullDim_eq_of_isAffineOpen q hV, topologicalKrullDim_eq_of_isAffineOpen (f ≫ q) hU,
+  rw [topologicalKrullDim_eq_of_isAffineOpen q hV,
+    topologicalKrullDim_eq_of_isAffineOpen (f ≫ q) hU,
     hV.topologicalKrullDim_eq, hU.topologicalKrullDim_eq,
     Algebra.FiniteType.ringKrullDim_eq_trdeg k, Algebra.FiniteType.ringKrullDim_eq_trdeg k]
   exact WithBot.coe_le_coe.mpr (Cardinal.toENat.monotone' (trdeg_le_of_injective g hg))

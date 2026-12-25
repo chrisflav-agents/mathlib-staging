@@ -49,7 +49,8 @@ lemma LTSeries.exists_comap_last_eq_of_isIntegral [FaithfulSMul R S]
     have hlt : q.last < ⟨Q, hQp⟩ := by
       refine lt_of_le_of_ne hQ fun h ↦ (show p.last < x from hx).ne ?_
       rw [← hlast]
-      exact PrimeSpectrum.ext ((congrArg (fun P : PrimeSpectrum S ↦ Ideal.under R P.asIdeal) h).trans hQx)
+      exact PrimeSpectrum.ext
+        ((congrArg (fun P : PrimeSpectrum S ↦ Ideal.under R P.asIdeal) h).trans hQx)
     exact ⟨q.snoc _ hlt, by simp [hlen], by simpa using PrimeSpectrum.ext hQx⟩
 
 /-- The Krull dimension of an integral extension `R ⊆ S` equals the Krull dimension of `R`. -/
