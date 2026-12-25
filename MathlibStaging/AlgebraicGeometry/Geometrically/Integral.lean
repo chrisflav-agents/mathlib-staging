@@ -19,6 +19,12 @@ open CategoryTheory Limits
 
 namespace AlgebraicGeometry
 
+/-- The identity of a scheme is geometrically integral. -/
+instance {S : Scheme} : GeometricallyIntegral (𝟙 S) := ⟨fun K _ y Z fst snd h ↦ by
+  have : IsIso snd := h.isIso_snd_of_isIso
+  have : Nonempty Z := ⟨inv snd (Classical.arbitrary _)⟩
+  exact isIntegral_of_isOpenImmersion snd⟩
+
 variable {X Y Z : Scheme} (f : X ⟶ Y) (g : Y ⟶ Z)
 
 /-- The composition of geometrically integral morphisms is geometrically integral, provided the

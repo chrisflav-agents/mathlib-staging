@@ -92,6 +92,22 @@ lemma topologicalKrullDim_tensorObj :
 lemma topologicalKrullDim_ne_top : topologicalKrullDim A.left ≠ ⊤ :=
   AlgebraicGeometry.topologicalKrullDim_ne_top A.hom
 
+variable (A) in
+/-- The dimension of an abelian variety is a natural number. -/
+lemma exists_topologicalKrullDim_eq :
+    ∃ n : ℕ, topologicalKrullDim A.left = n := by
+  have h₁ := AlgebraicGeometry.topologicalKrullDim_ne_top A.hom
+  have h₂ : topologicalKrullDim A.left ≠ ⊥ := by
+    rw [Ne, topologicalKrullDim, Order.krullDim_eq_bot_iff, not_isEmpty_iff]
+    exact ⟨⟨⊤, IrreducibleSpace.isIrreducible_univ _, isClosed_univ⟩⟩
+  generalize topologicalKrullDim A.left = d at h₁ h₂
+  induction d using WithBot.recBotCoe with
+  | bot => exact absurd rfl h₂
+  | coe d =>
+    induction d using ENat.recTopCoe with
+    | top => exact absurd rfl h₁
+    | coe n => exact ⟨n, rfl⟩
+
 variable {A' : Over (Spec (.of K))} [GrpObj A'] [IsAbelianVariety A']
 
 /-- If the range of `φ` is contained in the range of `ψ` and the image of `ψ` has at most the

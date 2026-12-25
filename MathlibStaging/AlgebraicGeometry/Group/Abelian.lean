@@ -76,6 +76,11 @@ lemma of_iso {G' : Over (Spec (.of K))} [GrpObj G'] (e : G ≅ G') : IsAbelianVa
           geometricallyIntegral := h ▸ (MorphismProperty.cancel_left_of_respectsIso
             AlgebraicGeometry.geometricallyIntegral e.inv.left G.hom).mpr inferInstance }
 
+/-- The trivial group scheme `Spec K` is an abelian variety. -/
+instance tensorUnit : IsAbelianVariety (𝟙_ (Over (Spec (.of K)))) where
+  isProper := inferInstanceAs (IsProper (𝟙 _))
+  geometricallyIntegral := inferInstanceAs (GeometricallyIntegral (𝟙 _))
+
 variable (H : Over (Spec (.of K))) [GrpObj H] [IsAbelianVariety H]
 
 /-- The product of two abelian varieties, with the product group structure, is an abelian
@@ -110,6 +115,18 @@ noncomputable def translationIso (b : 𝟙_ (Over (Spec (.of K))) ⟶ B) : B ≅
   inv_hom_id := by
     rw [comp_mul, Category.comp_id, ← Category.assoc, toUnit_unique (_ ≫ toUnit B) (toUnit B),
       _root_.mul_assoc, ← comp_mul, _root_.inv_mul_cancel, comp_one, _root_.mul_one]
+
+/-- Homomorphisms commute with translations. -/
+lemma translationIso_hom_comp (q : A ⟶ B) [IsMonHom q] (c : 𝟙_ (Over (Spec (.of K))) ⟶ A) :
+    (translationIso c).hom ≫ q = q ≫ (translationIso (c ≫ q)).hom := by
+  rw [translationIso_hom, translationIso_hom, MonObj.mul_comp, comp_mul, Category.id_comp,
+    Category.comp_id, Category.assoc, ← Category.assoc q, toUnit_unique (q ≫ toUnit B)]
+
+/-- Translating a `K`-point `p` by `b` gives `p * b`. -/
+lemma comp_translationIso_hom (p b : 𝟙_ (Over (Spec (.of K))) ⟶ A) :
+    p ≫ (translationIso b).hom = p * b := by
+  rw [translationIso_hom, comp_mul, Category.comp_id, ← Category.assoc,
+    toUnit_unique (p ≫ toUnit A) (𝟙 _), Category.id_comp]
 
 namespace IsTranslatedHom
 

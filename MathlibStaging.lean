@@ -1,9 +1,13 @@
 import MathlibStaging.Algebra.Category.ModuleCat.Sheaf.Annihilator
 import MathlibStaging.AlgebraicGeometry.AlgClosed.AbelianVariety
+import MathlibStaging.AlgebraicGeometry.AlgClosed.Albanese
 import MathlibStaging.AlgebraicGeometry.AlgClosed.Basic
+import MathlibStaging.AlgebraicGeometry.AlgClosed.Isogeny
 import MathlibStaging.AlgebraicGeometry.AlgClosed.Rigidity
 import MathlibStaging.AlgebraicGeometry.Birational.RationalMap
+import MathlibStaging.AlgebraicGeometry.Degree
 import MathlibStaging.AlgebraicGeometry.Dimension
+import MathlibStaging.AlgebraicGeometry.FunctionField
 import MathlibStaging.AlgebraicGeometry.Geometrically.Integral
 import MathlibStaging.AlgebraicGeometry.Geometrically.Irreducible
 import MathlibStaging.AlgebraicGeometry.Geometrically.Reduced
@@ -20,6 +24,8 @@ import MathlibStaging.AlgebraicGeometry.Morphisms.QuasiCompact
 import MathlibStaging.AlgebraicGeometry.Morphisms.SchemeTheoreticallyDominant
 import MathlibStaging.AlgebraicGeometry.Properties
 import MathlibStaging.AlgebraicGeometry.PullbackCarrier
+import MathlibStaging.AlgebraicGeometry.Restrict
+import MathlibStaging.AlgebraicGeometry.SpreadingOut
 import MathlibStaging.CategoryTheory.Monoidal.Cartesian.Grp
 import MathlibStaging.CategoryTheory.Monoidal.Cartesian.Over
 import MathlibStaging.Init
