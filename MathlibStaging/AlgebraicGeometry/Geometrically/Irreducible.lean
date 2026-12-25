@@ -7,7 +7,7 @@ module
 
 public import MathlibStaging.Init
 public import Mathlib.AlgebraicGeometry.Geometrically.Irreducible
-public import MathlibStaging.AlgebraicGeometry.Geometrically.Reduced
+public import MathlibStaging.AlgebraicGeometry.Morphisms.SchemeTheoreticallyDominant
 
 /-!
 -/

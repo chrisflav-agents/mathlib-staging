@@ -8,6 +8,7 @@ module
 public import MathlibStaging.Init
 public import Mathlib.AlgebraicGeometry.Geometrically.Reduced
 public import Mathlib.AlgebraicGeometry.Noetherian
+public import MathlibStaging.AlgebraicGeometry.Morphisms.SchemeTheoreticallyDominant
 
 /-!
 -/
@@ -51,19 +52,6 @@ end comp
 section IsSchemeTheoreticallyDominant
 
 variable {S : Scheme.{u}} [Subsingleton S] [IsIntegral S]
-
-/-- Let `f : X ⟶ Y` be a quasi-compact scheme-theoretically dominant morphism, where `Y` lies over
-the spectrum `S` of a field. Then the base change of `f` along a morphism `Spec K ⟶ S` from the
-spectrum of a field is again scheme-theoretically dominant, and its source is the base change of
-`X`. -/
-lemma IsSchemeTheoreticallyDominant.pullback_snd_of_isPullback (f : X ⟶ Y) (pY : Y ⟶ S)
-    [IsSchemeTheoreticallyDominant f] [QuasiCompact f] {K : Type u} [Field K]
-    (y : Spec (.of K) ⟶ S) {Z : Scheme.{u}} {fst : Z ⟶ Y} {snd : Z ⟶ Spec (.of K)}
-    (h : IsPullback fst snd pY y) :
-    IsSchemeTheoreticallyDominant (pullback.snd f fst) ∧
-      IsPullback (pullback.fst f fst) (pullback.snd f fst ≫ snd) (f ≫ pY) y := by
-  have : Flat fst := MorphismProperty.of_isPullback h.flip (inferInstanceAs (Flat y))
-  exact ⟨inferInstance, (IsPullback.of_hasPullback f fst).paste_vert h⟩
 
 /-- Let `f : X ⟶ Y` be a quasi-compact scheme-theoretically dominant morphism over the spectrum `S`
 of a field. If `X` is geometrically reduced over `S`, then so is `Y`. -/
