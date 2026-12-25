@@ -409,7 +409,7 @@ lemma red_T (v : (G ⊗ G).hom.KaehlerStalk (z₀ G)) :
       ext l
       by_cases h : l = i
       · subst h; simp
-      · simp [Pi.single_apply, h]
+      · simp [h]
     · rw [red_T_basis₀_inr, red_basis₀_inr]
       ext l
       simp
@@ -440,6 +440,60 @@ lemma θ_ρ (ω : G.hom.KaehlerStalk (genericPoint G.left)) :
   rw [θ_apply, θ_apply, ← A, B, red_T]
 
 end translation
+
+/-- A rational function on an abelian variety over an algebraically closed field that is
+invariant under all translations is constant. -/
+lemma exists_algebraMap_eq_of_forall_τfun_eq (f : G.left.presheaf.stalk (genericPoint G.left))
+    (hf : ∀ g, τfun g f = f) :
+    ∃ c : k, @algebraMap k _ _ _ (G.hom.stalkAlgebra (genericPoint G.left)) c = f := by
+  have := LocallyOfFiniteType.jacobsonSpace G.hom
+  obtain ⟨U, hξU, s, rfl⟩ := G.left.presheaf.exists_germ_eq f
+  let V : (𝟙_ (Over (Spec (.of k))) ⟶ G) → G.left.Opens := fun g ↦ (τ g).left ⁻¹ᵁ U
+  have hξV (g) : genericPoint G.left ∈ V g := by
+    rw [Scheme.Hom.mem_preimage, τ_ξ]; exact hξU
+  have hgerm (g) : G.left.presheaf.germ (V g) _ (hξV g) ((τ g).left.app U s) =
+      G.left.presheaf.germ U _ hξU s := by
+    have e := congrArg (fun φ ↦ φ.hom s)
+      ((τ g).left.germ_stalkMapOfSpecializes (specializes_of_eq (τ_ξ g)) U hξU)
+    simp only [CommRingCat.hom_comp, RingHom.comp_apply] at e
+    exact e.symm.trans (hf g)
+  have hcover : ⊤ ≤ iSup V := by
+    by_contra hne
+    obtain ⟨x, -, hx⟩ := not_le_iff_exists_mem_notMem.mp hne
+    obtain ⟨y, hy, hyc⟩ := nonempty_inter_closedPoints (Z := ((iSup V : G.left.Opens) : Set _)ᶜ)
+      ⟨x, hx⟩ (iSup V).isOpen.isClosed_compl.isLocallyClosed
+    obtain ⟨u, hu, huc⟩ := nonempty_inter_closedPoints (Z := (U : Set G.left)) ⟨_, hξU⟩
+      U.isOpen.isLocallyClosed
+    replace hyc : IsClosed {y} := hyc
+    replace huc : IsClosed {u} := huc
+    let a : Spec (.of k) := IsLocalRing.closedPoint k
+    let Py := Over.pointOfClosedPoint y hyc
+    let Pu := Over.pointOfClosedPoint u huc
+    have e : Py ≫ τ (Py⁻¹ * Pu) = Pu := by
+      rw [τ, comp_translationIso_hom, mul_inv_cancel_left]
+    have hyu : (τ (Py⁻¹ * Pu)).left y = u := by
+      have := congrArg (fun φ ↦ φ.left a) e
+      simp only [Over.comp_left, Scheme.Hom.comp_apply, Py, Pu,
+        Over.pointOfClosedPoint_left_apply] at this
+      exact this
+    refine hy (TopologicalSpace.Opens.mem_iSup.mpr ⟨Py⁻¹ * Pu, ?_⟩)
+    rw [Scheme.Hom.mem_preimage, hyu]; exact hu
+  obtain ⟨t, ht, -⟩ := TopCat.Sheaf.existsUnique_gluing' G.left.sheaf V ⊤
+    (fun g ↦ homOfLE le_top) hcover (fun g ↦ (τ g).left.app U s) (fun g h ↦ by
+      refine germ_injective_of_isIntegral G.left (genericPoint G.left) (U := V g ⊓ V h)
+        ⟨hξV g, hξV h⟩ ?_
+      exact (TopCat.Presheaf.germ_res_apply G.left.presheaf _ _ _ _).trans ((hgerm g).trans
+        ((hgerm h).symm.trans (TopCat.Presheaf.germ_res_apply G.left.presheaf _ _ _ _).symm)))
+  have ht' : G.left.presheaf.germ ⊤ (genericPoint G.left) trivial t =
+      G.left.presheaf.germ U _ hξU s := by
+    rw [← hgerm 1, ← ht 1]
+    exact (TopCat.Presheaf.germ_res_apply _ _ _ _ _).symm
+  refine ⟨(Scheme.ΓSpecIso (.of k)).hom ((inv G.hom.appTop).hom t), ?_⟩
+  have e : inv G.hom.appTop ≫ (Scheme.ΓSpecIso (.of k)).hom ≫ (Scheme.ΓSpecIso (.of k)).inv ≫
+      G.hom.appTop ≫ G.left.presheaf.germ ⊤ (genericPoint G.left) trivial =
+      G.left.presheaf.germ ⊤ (genericPoint G.left) trivial := by
+    simp
+  exact (congrArg (fun φ ↦ φ.hom t) e).trans ht'
 
 end InvariantDifferential
 
