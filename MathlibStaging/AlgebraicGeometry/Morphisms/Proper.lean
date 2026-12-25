@@ -7,6 +7,7 @@ module
 
 public import MathlibStaging.Init
 public import Mathlib.AlgebraicGeometry.Morphisms.Proper
+public import MathlibStaging.AlgebraicGeometry.Morphisms.ClosedImmersion
 
 /-!
 -/
@@ -27,5 +28,9 @@ theorem isIntegral_ΓSpecIso_inv_comp_appTop (f : X ⟶ Spec R) [UniversallyClos
     ((Scheme.ΓSpecIso R).inv ≫ f.appTop).hom.IsIntegral := by
   apply RingHom.isIntegral_respectsIso.2 (e := (Scheme.ΓSpecIso _).symm.commRingCatIsoToRingEquiv)
   exact isIntegral_appTop_of_universallyClosed f
+
+/-- A universally closed morphism is surjective onto its scheme-theoretic image. -/
+instance {Y : Scheme.{u}} (f : X ⟶ Y) [UniversallyClosed f] : Surjective f.toImage :=
+  f.surjective_toImage f.isClosedMap.isClosed_range
 
 end AlgebraicGeometry

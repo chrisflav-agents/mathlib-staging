@@ -7,6 +7,7 @@ module
 
 public import MathlibStaging.Init
 public import Mathlib.AlgebraicGeometry.Geometrically.Integral
+public import MathlibStaging.AlgebraicGeometry.Geometrically.Irreducible
 public import MathlibStaging.AlgebraicGeometry.Geometrically.Reduced
 
 /-!
@@ -28,6 +29,15 @@ lemma GeometricallyIntegral.comp [GeometricallyIntegral f] [GeometricallyIntegra
     GeometricallyIntegral (f ≫ g) :=
   have := GeometricallyReduced.comp f g
   have := GeometricallyIrreducible.comp f g
+  .of_geometricallyReduced_of_geometricallyIrreducible _
+
+/-- Let `f : X ⟶ Y` be a quasi-compact scheme-theoretically dominant morphism over the spectrum `S`
+of a field. If `X` is geometrically integral over `S`, then so is `Y`. -/
+lemma GeometricallyIntegral.of_isSchemeTheoreticallyDominant {S : Scheme} [Subsingleton S]
+    [IsIntegral S] (f : X ⟶ Y) (pY : Y ⟶ S) [IsSchemeTheoreticallyDominant f] [QuasiCompact f]
+    [GeometricallyIntegral (f ≫ pY)] : GeometricallyIntegral pY :=
+  have := GeometricallyReduced.of_isSchemeTheoreticallyDominant f pY
+  have := GeometricallyIrreducible.of_isSchemeTheoreticallyDominant f pY
   .of_geometricallyReduced_of_geometricallyIrreducible _
 
 end AlgebraicGeometry
