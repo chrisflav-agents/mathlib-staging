@@ -40,4 +40,22 @@ lemma GeometricallyIntegral.of_isSchemeTheoreticallyDominant {S : Scheme} [Subsi
   have := GeometricallyIrreducible.of_isSchemeTheoreticallyDominant f pY
   .of_geometricallyReduced_of_geometricallyIrreducible _
 
+/-- The restriction of a geometrically integral morphism to an open subscheme is geometrically
+integral, provided it is still surjective (e.g. a nonempty open subscheme of a geometrically
+integral scheme over a field). -/
+lemma GeometricallyIntegral.comp_of_isOpenImmersion {U : Scheme} (j : U ⟶ X)
+    [IsOpenImmersion j] [GeometricallyIntegral f] [Surjective (j ≫ f)] :
+    GeometricallyIntegral (j ≫ f) := by
+  refine ⟨fun K _ y Z fst snd h ↦ ?_⟩
+  have : IsIntegral (pullback f y) := GeometricallyIntegral.geometrically_isIntegral y
+    (pullback.fst f y) (pullback.snd f y) (IsPullback.of_hasPullback f y)
+  let i : Z ⟶ pullback f y := pullback.lift (fst ≫ j) snd (by rw [Category.assoc, h.w])
+  have hι : IsPullback i fst (pullback.fst f y) j :=
+    IsPullback.of_right (by simpa [i] using h.flip) (by simp [i])
+      (IsPullback.of_hasPullback f y).flip
+  have : IsOpenImmersion i := MorphismProperty.of_isPullback (P := @IsOpenImmersion) hι.flip ‹_›
+  have : Surjective snd := MorphismProperty.of_isPullback (P := @Surjective) h ‹_›
+  have : Nonempty Z := ⟨(snd.surjective (Classical.arbitrary _)).choose⟩
+  exact isIntegral_of_isOpenImmersion i
+
 end AlgebraicGeometry
