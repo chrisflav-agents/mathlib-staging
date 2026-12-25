@@ -7,7 +7,7 @@ module
 
 public import MathlibStaging.Init
 public import Mathlib.AlgebraicGeometry.AlgClosed.Basic
-public import Mathlib.AlgebraicGeometry.Morphisms.Proper
+public import MathlibStaging.AlgebraicGeometry.Morphisms.Proper
 
 /-!
 -/
@@ -28,12 +28,9 @@ function on `X` is constant. -/
 instance isIso_appTop_of_universallyClosed (f : X ⟶ Spec (.of K)) [IsIntegral X]
     [UniversallyClosed f] : IsIso f.appTop := by
   let F := (Scheme.ΓSpecIso (.of K)).inv ≫ f.appTop
-  have hF : F.hom.IsIntegral := by
-    apply RingHom.isIntegral_respectsIso.2 (e := (Scheme.ΓSpecIso _).symm.commRingCatIsoToRingEquiv)
-    exact isIntegral_appTop_of_universallyClosed f
   have : IsIso F := by
     rw [ConcreteCategory.isIso_iff_bijective]
-    exact IsAlgClosed.ringHom_bijective_of_isIntegral F.hom hF
+    exact IsAlgClosed.ringHom_bijective_of_isIntegral F.hom (isIntegral_ΓSpecIso_inv_comp_appTop f)
   have : f.appTop = (Scheme.ΓSpecIso (.of K)).hom ≫ F := by simp [F]
   rw [this]
   infer_instance
@@ -52,8 +49,9 @@ theorem exists_eq_comp_of_universallyClosed_of_isAffine (f : X ⟶ Spec (.of K))
 /-- A variant of `exists_eq_comp_of_universallyClosed_of_isAffine` for `K`-morphisms: if `X` is an
 integral scheme that is universally closed over an algebraically closed field `K`, then every
 `K`-morphism from `X` to an affine `K`-scheme factors through a `K`-point. -/
-theorem exists_eq_comp_of_universallyClosed_of_isAffine' (f : X ⟶ Spec (.of K)) [IsIntegral X]
-    [UniversallyClosed f] (q : Y ⟶ Spec (.of K)) (g : X ⟶ Y) (hg : g ≫ q = f) [IsAffine Y] :
+theorem exists_section_eq_comp_of_universallyClosed_of_isAffine (f : X ⟶ Spec (.of K))
+    [IsIntegral X] [UniversallyClosed f] (q : Y ⟶ Spec (.of K)) (g : X ⟶ Y) (hg : g ≫ q = f)
+    [IsAffine Y] :
     ∃ s : Spec (.of K) ⟶ Y, s ≫ q = 𝟙 _ ∧ g = f ≫ s := by
   obtain ⟨s, rfl⟩ := exists_eq_comp_of_universallyClosed_of_isAffine f g
   refine ⟨s, ext_of_isAffine ?_, rfl⟩

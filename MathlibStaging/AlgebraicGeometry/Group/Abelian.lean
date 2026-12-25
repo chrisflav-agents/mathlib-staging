@@ -275,6 +275,15 @@ lemma IsAlbaneseMap.of_iso {X : Over (Spec (.of K))} {α : X.left.RationalMap A.
     rw [Iso.eq_inv_comp]
     exact hα.eq_desc (he.comp hh) (by simpa using hg)
 
+/-- A `K`-morphism `α : X ⟶ A` is an *Albanese morphism* if `A` is an abelian variety and every
+`K`-morphism `g : X ⟶ B` to an abelian variety `B` factors as `g = α ≫ h` for a unique translated
+homomorphism `h : A ⟶ B`. This is the analogue of `IsAlbaneseMap` for morphisms in place of
+rational maps; like `IsAlbaneseMap`, it is the right notion over an algebraically closed field. -/
+structure IsAlbaneseHom {X : Over (Spec (.of K))} (α : X ⟶ A) : Prop where
+  isAbelianVariety : IsAbelianVariety A
+  existsUnique (B : Over (Spec (.of K))) [GrpObj B] [IsAbelianVariety B] (g : X ⟶ B) :
+    ∃! h : A ⟶ B, IsTranslatedHom h ∧ α ≫ h = g
+
 end Albanese
 
 end AlgebraicGeometry

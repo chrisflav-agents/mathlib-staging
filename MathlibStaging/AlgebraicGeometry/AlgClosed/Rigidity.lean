@@ -39,11 +39,9 @@ namespace AlgebraicGeometry
 
 universe u
 
-variable {K : Type u} [Field K]
-
-/-- For a `K`-point `y` of `Y`, the points of `X × Y` lying over `y` are exactly those in the image
-of the section `x ↦ (x, y)`. -/
-lemma range_lift_id_toUnit_comp_left (X Y : Over (Spec (.of K))) (y : 𝟙_ _ ⟶ Y) :
+/-- For an `S`-point `y` of `Y`, the points of `X × Y` lying over `y` are exactly those in the
+image of the section `x ↦ (x, y)`. -/
+lemma range_lift_id_toUnit_comp_left_eq_preimage {S : Scheme.{u}} (X Y : Over S) (y : 𝟙_ _ ⟶ Y) :
     Set.range (lift (𝟙 X) (toUnit X ≫ y)).left = (snd X Y).left ⁻¹' Set.range y.left := by
   have : lift (𝟙 X) (toUnit X ≫ y) = (ρ_ X).inv ≫ X ◁ y := by ext <;> simp
   rw [this, Over.comp_left, Scheme.Hom.comp_base, TopCat.coe_comp, Set.range_comp,
@@ -51,7 +49,7 @@ lemma range_lift_id_toUnit_comp_left (X Y : Over (Spec (.of K))) (y : 𝟙_ _ �
     Over.whiskerLeft_left, Scheme.Pullback.range_map]
   simp
 
-variable [IsAlgClosed K]
+variable {K : Type u} [Field K] [IsAlgClosed K]
 
 /-- **Rigidity lemma.** Let `X` be a proper geometrically integral `K`-scheme, `Y` an integral
 `K`-scheme locally of finite type and `Z` a separated `K`-scheme locally of finite type, over an
@@ -76,7 +74,7 @@ theorem eq_snd_comp_of_comp_eq_toUnit_comp {X Y Z : Over (Spec (.of K))}
   have key (y : 𝟙_ _ ⟶ Y) (hy : (Set.range (j y ≫ f).left).Subsingleton) (p : (X ⊗ Y).left)
       (hp : (snd X Y).left p = y.left pt) : f.left p = g.left p := by
     obtain ⟨x, rfl⟩ : p ∈ Set.range (j y).left := by
-      rw [range_lift_id_toUnit_comp_left]
+      rw [range_lift_id_toUnit_comp_left_eq_preimage]
       exact ⟨pt, hp.symm⟩
     have : j y ≫ g = toUnit X ≫ x₀ ≫ j y ≫ f := by
       simp only [g, j, ← Category.assoc]
@@ -110,7 +108,7 @@ theorem eq_snd_comp_of_comp_eq_toUnit_comp {X Y Z : Over (Spec (.of K))}
   have hy₀ : y₀.left pt ∉ F := by
     rintro ⟨p, hp, hp'⟩
     obtain ⟨x, rfl⟩ : p ∈ Set.range (j y₀).left := by
-      rw [range_lift_id_toUnit_comp_left]
+      rw [range_lift_id_toUnit_comp_left_eq_preimage]
       exact ⟨pt, hp'.symm⟩
     refine hp ?_
     rw [← Scheme.Hom.comp_apply, ← Over.comp_left, hf, Over.comp_left,
