@@ -1,6 +1,8 @@
 import MathlibStaging.Algebra.Category.ModuleCat.Sheaf.Annihilator
 import MathlibStaging.AlgebraicGeometry.AlgClosed.AbelianVariety
+import MathlibStaging.AlgebraicGeometry.AlgClosed.Albanese
 import MathlibStaging.AlgebraicGeometry.AlgClosed.Basic
+import MathlibStaging.AlgebraicGeometry.AlgClosed.Isogeny
 import MathlibStaging.AlgebraicGeometry.AlgClosed.Rigidity
 import MathlibStaging.AlgebraicGeometry.Birational.RationalMap
 import MathlibStaging.AlgebraicGeometry.Degree
