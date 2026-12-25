@@ -495,6 +495,94 @@ lemma exists_algebraMap_eq_of_forall_τfun_eq (f : G.left.presheaf.stalk (generi
     simp
   exact (congrArg (fun φ ↦ φ.hom t) e).trans ht'
 
+lemma τfun_algebraMap (g : 𝟙_ (Over (Spec (.of k))) ⟶ G) (c : k) :
+    τfun g (@algebraMap k _ _ _ (G.hom.stalkAlgebra (genericPoint G.left)) c) =
+      @algebraMap k _ _ _ (G.hom.stalkAlgebra (genericPoint G.left)) c := by
+  letI := G.hom.stalkAlgebra (genericPoint G.left)
+  letI := (τfun g).toAlgebra
+  have := G.hom.isScalarTower_stalkMapOfSpecializes G.hom (τ g).left (Over.w _)
+    (specializes_of_eq (τ_ξ g))
+  exact (IsScalarTower.algebraMap_apply k (G.left.presheaf.stalk (genericPoint G.left))
+    (G.left.presheaf.stalk (genericPoint G.left)) c).symm
+
+/-- The translation-invariant differentials of the function field of `G`: those `ω` with
+`τ_g^* ω = ω` for all `k`-points `g`. -/
+noncomputable def invariant : Submodule k (G.hom.KaehlerStalk (genericPoint G.left)) where
+  carrier := {ω | ∀ g, ρ g ω = ω}
+  add_mem' {a b} ha hb g := by rw [map_add, ha g, hb g]
+  zero_mem' g := map_zero _
+  smul_mem' c ω hω g := by
+    rw [Scheme.Hom.kaehlerStalk_smul_def, LinearMap.map_smulₛₗ, hω g, τfun_algebraMap]
+
+/-- The `K`-linear isomorphism `θ : Ω[K⁄k] ≃ Kⁿ`. -/
+noncomputable def θEquiv : G.hom.KaehlerStalk (genericPoint G.left) ≃ₗ[G.left.presheaf.stalk
+    (genericPoint G.left)] (Fin (n G) → G.left.presheaf.stalk (genericPoint G.left)) :=
+  LinearEquiv.ofBijective (θ G) (θ_bijective G)
+
+lemma mem_invariant_iff (ω : G.hom.KaehlerStalk (genericPoint G.left)) :
+    ω ∈ invariant G ↔ ∀ l, ∃ c : k,
+      @algebraMap k _ _ _ (G.hom.stalkAlgebra (genericPoint G.left)) c = θ G ω l := by
+  refine ⟨fun hω l ↦ exists_algebraMap_eq_of_forall_τfun_eq G _ fun g ↦ ?_, fun h g ↦ ?_⟩
+  · have := congrFun (θ_ρ g ω) l
+    rw [show ρ g ω = ω from hω g] at this
+    exact this.symm
+  · refine (θ_bijective G).1 ((θ_ρ g ω).trans (funext fun l ↦ ?_))
+    obtain ⟨c, hc⟩ := h l
+    rw [← hc, τfun_algebraMap]
+
+/-- The `k`-linear map `kⁿ → Ω[K⁄k]`, `c ↦ θ⁻¹ c`. -/
+noncomputable def ofConstants : (Fin (n G) → k) →ₗ[k] G.hom.KaehlerStalk (genericPoint G.left) where
+  toFun c := (θEquiv G).symm fun l ↦ @algebraMap k _ _ _ (G.hom.stalkAlgebra (genericPoint G.left)) (c l)
+  map_add' a b := by
+    rw [← map_add]; congr 1; ext l; simp
+  map_smul' a c := by
+    rw [RingHom.id_apply, Scheme.Hom.kaehlerStalk_smul_def, ← LinearEquiv.map_smul]
+    congr 1; ext l; simp [map_mul]
+
+lemma θ_ofConstants (c : Fin (n G) → k) (l : Fin (n G)) :
+    θ G (ofConstants G c) l = @algebraMap k _ _ _ (G.hom.stalkAlgebra (genericPoint G.left)) (c l) := by
+  exact congrFun ((θEquiv G).apply_symm_apply fun l ↦
+    @algebraMap k _ _ _ (G.hom.stalkAlgebra (genericPoint G.left)) (c l)) l
+
+lemma ofConstants_injective : Function.Injective (ofConstants G) := by
+  intro a b h
+  ext l
+  have := congrFun (congrArg (θ G) h) l
+  rw [θ_ofConstants, θ_ofConstants] at this
+  exact (@algebraMap k _ _ _ (G.hom.stalkAlgebra (genericPoint G.left))).injective this
+
+lemma range_ofConstants : LinearMap.range (ofConstants G) = invariant G := by
+  ext ω
+  rw [LinearMap.mem_range, mem_invariant_iff]
+  refine ⟨?_, fun h ↦ ?_⟩
+  · rintro ⟨c, rfl⟩ l
+    exact ⟨c l, (θ_ofConstants G c l).symm⟩
+  · choose c hc using h
+    refine ⟨c, (θ_bijective G).1 (funext fun l ↦ ?_)⟩
+    rw [θ_ofConstants, hc]
+
+/-- **Invariant differentials.** The translation-invariant differentials of the function field of
+an abelian variety `G` over an algebraically closed field form a `k`-vector space of dimension
+`dim G`. -/
+theorem finrank_invariant :
+    (Module.finrank k (invariant G) : WithBot ℕ∞) = topologicalKrullDim G.left := by
+  rw [← range_ofConstants G, LinearMap.finrank_range_of_inj (ofConstants_injective G),
+    Module.finrank_fin_fun, n_eq]
+
+/-- The translation-invariant differentials contain a basis of `Ω[K⁄k]` over the function field
+`K`. -/
+theorem exists_basis_mem_invariant :
+    ∃ b : Module.Basis (Fin (n G)) (G.left.presheaf.stalk (genericPoint G.left))
+      (G.hom.KaehlerStalk (genericPoint G.left)), ∀ i, b i ∈ invariant G := by
+  refine ⟨(Pi.basisFun _ _).map (θEquiv G).symm, fun i ↦ ?_⟩
+  rw [← range_ofConstants G]
+  refine ⟨Pi.single i 1, ?_⟩
+  rw [Module.Basis.map_apply, Pi.basisFun_apply]
+  refine congrArg (θEquiv G).symm (funext fun l ↦ ?_)
+  by_cases h : l = i
+  · subst h; simp
+  · simp [h]
+
 end InvariantDifferential
 
 end AlgebraicGeometry
