@@ -21,6 +21,9 @@ lemma to `(x, y) ↦ h(x + y) - h(x) - h(y)`.
   mapping `0` to `0` is a homomorphism.
 * `AlgebraicGeometry.IsAbelianVariety.isTranslatedHom`: every morphism of abelian varieties is a
   translated homomorphism.
+* `AlgebraicGeometry.IsAbelianVariety.homMulEquiv`: the group of morphisms `A ⟶ B` is the product
+  of the commutative group `homSubgroup A B` of homomorphisms and the group of `K`-points of `B`.
+* `AlgebraicGeometry.IsAlbaneseHom.id`: the identity of an abelian variety is an Albanese morphism.
 
 ## References
 
@@ -31,9 +34,11 @@ lemma to `(x, y) ↦ h(x + y) - h(x) - h(y)`.
 
 open CategoryTheory Limits MonoidalCategory CartesianMonoidalCategory MonObj
 
-namespace AlgebraicGeometry.IsAbelianVariety
+namespace AlgebraicGeometry
 
 universe u
+
+namespace IsAbelianVariety
 
 variable {K : Type u} [Field K] {A B : Over (Spec (.of K))} [GrpObj A] [GrpObj B]
 
@@ -104,7 +109,7 @@ variable (A B) in
 noncomputable def homMulEquiv :
     (A ⟶ B) ≃* homSubgroup A B × (𝟙_ (Over (Spec (.of K))) ⟶ B) where
   toFun h := (⟨h * (toUnit A ≫ η[A] ≫ h)⁻¹, inferInstanceAs (IsMonHom _)⟩, η[A] ≫ h)
-  invFun p := p.1.1 * (toUnit A ≫ p.2)
+  invFun p := p.1.val * (toUnit A ≫ p.2)
   left_inv h := by simp
   right_inv p := by
     obtain ⟨⟨φ, hφ⟩, b⟩ := p
@@ -130,4 +135,18 @@ lemma homMulEquiv_apply_snd (h : A ⟶ B) : (homMulEquiv A B h).2 = η[A] ≫ h 
 lemma homMulEquiv_symm_apply (p : homSubgroup A B × (𝟙_ (Over (Spec (.of K))) ⟶ B)) :
     (homMulEquiv A B).symm p = p.1 * (toUnit A ≫ p.2) := rfl
 
-end AlgebraicGeometry.IsAbelianVariety
+end IsAbelianVariety
+
+variable {K : Type u} [Field K] [IsAlgClosed K] (A : Over (Spec (.of K))) [GrpObj A]
+  [IsAbelianVariety A]
+
+/-- **The Albanese variety of an abelian variety**, for morphisms: over an algebraically closed
+field, the identity of an abelian variety `A` is an Albanese morphism. Every morphism `g : A ⟶ B` to
+an abelian variety factors through `𝟙 A` as the translated homomorphism `g` itself. -/
+theorem IsAlbaneseHom.id : IsAlbaneseHom (𝟙 A) where
+  isAbelianVariety := inferInstance
+  existsUnique _ _ _ g :=
+    ⟨g, ⟨IsAbelianVariety.isTranslatedHom g, Category.id_comp g⟩,
+      fun h hh ↦ (Category.id_comp h).symm.trans hh.2⟩
+
+end AlgebraicGeometry

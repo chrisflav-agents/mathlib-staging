@@ -152,7 +152,9 @@ isomorphism; only `IsIntegral X` and `UniversallyClosed`, no finiteness, are nee
 `isIntegral_appTop_of_universallyClosed` and `IsAlgClosed.ringHom_bijective_of_isIntegral`), and
 the consequence `AlgebraicGeometry.exists_eq_comp_of_universallyClosed_of_isAffine`: a morphism
 from such `X` to an affine scheme factors through `X ⟶ Spec k`; the variant
-`exists_eq_comp_of_universallyClosed_of_isAffine'` for `k`-morphisms gives a `k`-point.
+`exists_section_eq_comp_of_universallyClosed_of_isAffine` for `k`-morphisms gives a `k`-point.
+The integrality of `k → Γ(X, ⊤)` for universally closed `X` is
+`AlgebraicGeometry.isIntegral_ΓSpecIso_inv_comp_appTop` (**staging**, over any base ring).
 Not done: the version for geometrically integral `X` over an arbitrary field. There `Γ(X, 𝒪_X)`
 is a finite field extension of `k` (mathlib), and showing that it is `k` needs, for example, flat
 base change `Γ(X_{k̄}, 𝒪) = Γ(X, 𝒪) ⊗_k k̄`, which mathlib does not seem to have. T assumes `k`
@@ -169,14 +171,19 @@ separated and locally of finite type, and the hypothesis
 `lift (𝟙 X) (toUnit X ≫ y₀) ≫ f = toUnit X ≫ z₀` for `k`-points `y₀`, `z₀`:
 `AlgebraicGeometry.eq_snd_comp_of_comp_eq_toUnit_comp` (`f(x, y) = f(x₀, y)` for any `k`-point
 `x₀` of `X`) and `AlgebraicGeometry.exists_eq_snd_comp_of_comp_eq_toUnit_comp` (`f` factors
-through `snd X Y`). Supporting lemma: `range_lift_id_toUnit_comp_left` (the fibre of `X ⊗ Y` over
-a `k`-point `y` is the image of `x ↦ (x, y)`). These are exactly the hypotheses L5 needs for
+through `snd X Y`). Supporting lemma: `range_lift_id_toUnit_comp_left_eq_preimage` (the fibre of
+`X ⊗ Y` over an `S`-point `y` is the image of `x ↦ (x, y)`, over any base scheme `S`). These are exactly the hypotheses L5 needs for
 `f : A ⊗ A ⟶ B` between abelian varieties.
 
 **L5. Morphisms of abelian varieties are translated homomorphisms.** Every `h : A ⟶ B` is
 `IsTranslatedHom h`; in particular a morphism sending `0 ↦ 0` is a homomorphism. — E10 §1
-(check); Mumford §4 Cor. 1 — L4, L1 — **missing**, ~250. Consequences: `A ⟶ B` is an abelian
-group (`CategoryTheory.Hom.group` + commutativity). The formal half does not need L5 and is
+(check); Mumford §4 Cor. 1 — L4, L1 — **staging**, over an algebraically closed field `k`:
+`AlgebraicGeometry.IsAbelianVariety.isMonHom_of_one_comp` (rigidity applied to
+`(x, y) ↦ h(x + y) − h(x) − h(y)`), `IsAbelianVariety.isMonHom_iff_one_comp`,
+`IsAbelianVariety.isTranslatedHom`. Consequences: the homomorphisms form a commutative group
+`IsAbelianVariety.homSubgroup A B` (a subgroup of the commutative group `A ⟶ B`, mathlib's
+`CategoryTheory.Hom.commGroup`), and `IsAbelianVariety.homMulEquiv` identifies `A ⟶ B` with
+`homSubgroup A B × B(k)`, `h ↦ (h − h(0), h(0))` (**staging**). The formal half does not need L5 and is
 **staging**: translated homomorphisms contain identities, homomorphisms, constant maps and the
 projections of a product, and are closed under composition and pairing
 (`IsTranslatedHom.id`, `.of_isMonHom`, `.const`, `.fst`, `.snd`, `.comp`, `.lift`).
@@ -294,7 +301,7 @@ factorisations become homomorphisms. — E10 §1 (check) — L5, L12 — **missi
 **L14. Functoriality, Albanese of an abelian variety.** `Alb(A) = A` with `α = id`;
 `X ↦ Alb(X)` is functorial for dominant rational maps. — E10 §3/§4 (check) — L5, L6, L12 —
 **missing**, ~400. The statement for *morphisms* `A ⟶ B` in place of rational maps only needs
-L5, not L6.
+L5, not L6, and is T₁ below (**staging**).
 
 **L15 (E10 §4, E11; not needed for T).** Duality `Alb(X) = Pic⁰(X̄)^∨` for normal projective
 `X̄` (E10, check), generalized Albanese for commutative algebraic groups and differentials of
@@ -324,6 +331,10 @@ mathlib; along route P considerably more. The largest missing foundations, in or
   from L8. Avoids both L6 and L8.
 - **T₁ (Albanese of an abelian variety).** `IsAlbaneseMap` for `id : A ⟶ A` restricted to
   morphisms: needs only L3–L5, L12. First real theorem about the universal property.
+  **staging**: `AlgebraicGeometry.IsAlbaneseHom` is the universal property of `IsAlbaneseMap`
+  with morphisms in place of rational maps, and `AlgebraicGeometry.IsAlbaneseHom.id` says that
+  `𝟙 A` has it, over an algebraically closed field. The rational-map version
+  `IsAlbaneseMap A A (𝟙 A.left).toRationalMap` needs Weil's extension theorem L6.
 - **T₂ (characteristic 0).** T for `char k = 0` along route D, where the separability issues of
   L8 and L10 disappear.
 
@@ -345,8 +356,10 @@ mathlib; along route P considerably more. The largest missing foundations, in or
    an algebraically closed field, morphisms from proper varieties to affine ones are constant,
    rigidity lemma. New code in the mirror file `MathlibStaging/AlgebraicGeometry/AlgClosed/Basic.lean`
    and in the new file `MathlibStaging/AlgebraicGeometry/AlgClosed/Rigidity.lean`.
-4. **Morphisms of abelian varieties (L5, T₁).** Every morphism is a translated homomorphism;
-   `Hom(A, B)` is an abelian group; the Albanese property of `id_A` for morphisms. ~400 lines.
+4. **Morphisms of abelian varieties (L5, T₁) (done).** Every morphism is a translated
+   homomorphism; `Hom(A, B)` is an abelian group; the Albanese property of `id_A` for morphisms.
+   New file `MathlibStaging/AlgebraicGeometry/AlgClosed/AbelianVariety.lean`; `IsAlbaneseHom` in
+   `MathlibStaging/AlgebraicGeometry/Group/Abelian.lean`.
 
 After that: dimension theory of varieties and abelian subvarieties (L7), then either Weil's
 extension theorem (L6) or the bounded-case theorem T₀, then the dimension bound (L8) along
