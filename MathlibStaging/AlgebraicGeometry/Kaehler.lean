@@ -261,6 +261,29 @@ lemma Scheme.Hom.stalkMapOfSpecializes_congr {f g : X ⟶ Y} (e : f = g) {x : X}
     f.stalkMapOfSpecializes h = g.stalkMapOfSpecializes (e ▸ h) := by
   subst e; rfl
 
+lemma Scheme.Hom.stalkMapOfSpecializes_refl (f : X ⟶ Y) (x : X) :
+    f.stalkMapOfSpecializes (specializes_refl (f x)) = f.stalkMap x := by
+  simp [Scheme.Hom.stalkMapOfSpecializes]
+
+lemma Scheme.Hom.stalkMapOfSpecializes_id_self {x : X} (h : (𝟙 X : X ⟶ X) x ⤳ x) :
+    (𝟙 X : X ⟶ X).stalkMapOfSpecializes h = 𝟙 _ := by
+  refine TopCat.Presheaf.stalk_hom_ext _ fun U hU ↦ ?_
+  simp [Scheme.Hom.stalkMapOfSpecializes]
+
+/-- If `φ ≫ ψ = 𝟙`, the composite of stalk maps `𝒪_{ψ (φ x)} ⟶ 𝒪_{φ x} ⟶ 𝒪_x` is the
+specialization map. -/
+lemma Scheme.Hom.stalkMap_stalkMapOfSpecializes_of_comp_eq_id (φ : X ⟶ Y) (ψ : Y ⟶ X)
+    (e : φ ≫ ψ = 𝟙 X) {x : X} (h : ψ (φ x) ⤳ x) (f : X.presheaf.stalk x) :
+    (φ.stalkMap x).hom ((ψ.stalkMapOfSpecializes h).hom f) = f := by
+  have e1 : ψ.stalkMapOfSpecializes h ≫ φ.stalkMapOfSpecializes (specializes_refl (φ x)) =
+      (φ ≫ ψ).stalkMapOfSpecializes h :=
+    (Scheme.Hom.stalkMapOfSpecializes_comp φ ψ (specializes_refl _) h h).symm
+  have e2 : (φ ≫ ψ).stalkMapOfSpecializes h = (𝟙 X : X ⟶ X).stalkMapOfSpecializes (e ▸ h) :=
+    Scheme.Hom.stalkMapOfSpecializes_congr e h
+  rw [← Scheme.Hom.stalkMapOfSpecializes_refl, ← CommRingCat.comp_apply, e1, e2,
+    Scheme.Hom.stalkMapOfSpecializes_id_self]
+  rfl
+
 lemma Scheme.Hom.germ_top_stalkMapOfSpecializes (f : X ⟶ Y) {x : X} {y : Y} (h : f x ⤳ y) :
     Y.presheaf.germ ⊤ y trivial ≫ f.stalkMapOfSpecializes h =
       f.appTop ≫ X.presheaf.germ ⊤ x trivial :=
@@ -475,10 +498,6 @@ lemma _root_.RingHom.EssGenerates.of_bijective {S₁ S₂ S₁' S₂' T T' : Typ
 
 variable {X Y Z : Scheme.{u}}
 
-lemma Scheme.Hom.stalkMapOfSpecializes_refl (f : X ⟶ Y) (x : X) :
-    f.stalkMapOfSpecializes (specializes_refl (f x)) = f.stalkMap x := by
-  simp [Scheme.Hom.stalkMapOfSpecializes]
-
 lemma Scheme.Hom.germ_top_stalkMap (f : X ⟶ Y) (x : X) :
     Y.presheaf.germ ⊤ (f x) trivial ≫ f.stalkMap x = f.appTop ≫ X.presheaf.germ ⊤ x trivial :=
   f.germ_stalkMap ⊤ x trivial
@@ -653,6 +672,11 @@ lemma Scheme.Hom.surjective_stalkMapOfSpecializes_id {x x' : X} (h : x ⤳ x') (
       refine TopCat.Presheaf.stalk_hom_ext _ fun U hU ↦ ?_
       simp [Scheme.Hom.stalkMapOfSpecializes]
     rw [this]; rfl⟩
+
+lemma Scheme.Hom.surjective_stalkMapOfSpecializes (f : X ⟶ Y) {x : X} {y : Y} (h : f x ⤳ y)
+    (h' : y ⤳ f x) [IsIso (f.stalkMap x)] :
+    Function.Surjective (f.stalkMapOfSpecializes h).hom :=
+  (ConcreteCategory.bijective_of_isIso (f.stalkMap x)).2.comp (surjective_stalkSpecializes h h')
 
 /-- Pullbacks of differentials along a morphism `a : Z ⟶ X` and a point `y` inseparable from
 `a z` span the same submodule as pullbacks along `a` at `a z`. -/
