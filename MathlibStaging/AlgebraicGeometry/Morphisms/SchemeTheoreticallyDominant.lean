@@ -47,23 +47,4 @@ lemma IsClosedImmersion.ker_le_ker_of_comp_eq (i : Z ⟶ Y) (p : W ⟶ X) (f : X
   rw [← p.ker_comp_of_isSchemeTheoreticallyDominant f, h]
   exact Scheme.Hom.le_ker_comp g i
 
-section field
-
-variable {S : Scheme.{u}} [Subsingleton S] [IsIntegral S]
-
-/-- Let `f : X ⟶ Y` be a quasi-compact scheme-theoretically dominant morphism, where `Y` lies over
-the spectrum `S` of a field. Then the base change of `f` along a morphism `Spec K ⟶ S` from the
-spectrum of a field is again scheme-theoretically dominant, and its source is the base change of
-`X`. -/
-lemma IsSchemeTheoreticallyDominant.pullback_snd_of_isPullback (f : X ⟶ Y) (pY : Y ⟶ S)
-    [IsSchemeTheoreticallyDominant f] [QuasiCompact f] {K : Type u} [Field K]
-    (y : Spec (.of K) ⟶ S) {Z : Scheme.{u}} {fst : Z ⟶ Y} {snd : Z ⟶ Spec (.of K)}
-    (h : IsPullback fst snd pY y) :
-    IsSchemeTheoreticallyDominant (pullback.snd f fst) ∧
-      IsPullback (pullback.fst f fst) (pullback.snd f fst ≫ snd) (f ≫ pY) y := by
-  have : Flat fst := MorphismProperty.of_isPullback h.flip (inferInstanceAs (Flat y))
-  exact ⟨inferInstance, (IsPullback.of_hasPullback f fst).paste_vert h⟩
-
-end field
-
 end AlgebraicGeometry

@@ -8,7 +8,9 @@ module
 public import MathlibStaging.Init
 public import MathlibStaging.AlgebraicGeometry.Group.Abelian
 public import MathlibStaging.AlgebraicGeometry.Morphisms.Proper
+public import MathlibStaging.AlgebraicGeometry.Morphisms.QuasiCompact
 public import MathlibStaging.AlgebraicGeometry.Morphisms.SchemeTheoreticallyDominant
+public import MathlibStaging.AlgebraicGeometry.PullbackCarrier
 public import MathlibStaging.CategoryTheory.Monoidal.Cartesian.Grp
 public import MathlibStaging.CategoryTheory.Monoidal.Cartesian.Over
 
@@ -107,11 +109,6 @@ the same range. -/
 instance [UniversallyClosed φ.left] : Surjective (toImage φ).left :=
   inferInstanceAs (Surjective φ.left.toImage)
 
-/-- A morphism over `S` from a proper scheme to a separated scheme is proper. -/
-instance [IsProper A.hom] [IsSeparated B.hom] : IsProper φ.left :=
-  have : IsProper (φ.left ≫ B.hom) := by rw [Over.w]; infer_instance
-  IsProper.of_comp φ.left B.hom
-
 end image
 
 section field
@@ -130,35 +127,11 @@ instance (f : T ⟶ U) [IsSchemeTheoreticallyDominant f.left] [QuasiCompact f.le
     IsSchemeTheoreticallyDominant (R ◁ f).left :=
   IsSchemeTheoreticallyDominant.of_isPullback (Over.isPullback_whiskerLeft_left f).flip
 
-instance (f : T ⟶ U) [QuasiCompact f.left] : QuasiCompact (f ▷ R).left :=
-  MorphismProperty.of_isPullback (Over.isPullback_whiskerRight_left f).flip ‹_›
-
-instance (f : T ⟶ U) [QuasiCompact f.left] : QuasiCompact (R ◁ f).left :=
-  MorphismProperty.of_isPullback (Over.isPullback_whiskerLeft_left f).flip ‹_›
-
-instance (f : T ⟶ U) [Surjective f.left] : Surjective (f ▷ R).left :=
-  MorphismProperty.of_isPullback (Over.isPullback_whiskerRight_left f).flip ‹_›
-
-instance (f : T ⟶ U) [Surjective f.left] : Surjective (R ◁ f).left :=
-  MorphismProperty.of_isPullback (Over.isPullback_whiskerLeft_left f).flip ‹_›
-
 /-- Over a field, the product of two quasi-compact scheme-theoretically dominant morphisms is
 scheme-theoretically dominant. -/
 instance (f : T ⟶ U) (g : R ⟶ V) [IsSchemeTheoreticallyDominant f.left] [QuasiCompact f.left]
     [IsSchemeTheoreticallyDominant g.left] [QuasiCompact g.left] :
     IsSchemeTheoreticallyDominant (f ⊗ₘ g).left := by
-  rw [tensorHom_def, Over.comp_left]
-  infer_instance
-
-instance (f : T ⟶ U) (g : R ⟶ V) [QuasiCompact f.left] [QuasiCompact g.left] :
-    QuasiCompact (f ⊗ₘ g).left := by
-  rw [tensorHom_def, Over.comp_left]
-  infer_instance
-
-/-- The product of two surjective morphisms is surjective, since surjectivity is stable under base
-change. -/
-instance (f : T ⟶ U) (g : R ⟶ V) [Surjective f.left] [Surjective g.left] :
-    Surjective (f ⊗ₘ g).left := by
   rw [tensorHom_def, Over.comp_left]
   infer_instance
 
