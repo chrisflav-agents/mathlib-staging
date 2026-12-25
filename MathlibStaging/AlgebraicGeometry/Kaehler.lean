@@ -99,10 +99,17 @@ section Stalk
 
 variable {X : Scheme.{u}} (p : X ⟶ Spec (.of k))
 
+set_option warn.classDefReducibility false in
 /-- The `k`-algebra structure on the stalk of a scheme `X` over `Spec k` at a point, given by the
 structure morphism `p : X ⟶ Spec k`. -/
-noncomputable abbrev Scheme.Hom.stalkAlgebra (x : X) : Algebra k (X.presheaf.stalk x) :=
+noncomputable def Scheme.Hom.stalkAlgebra (x : X) : Algebra k (X.presheaf.stalk x) :=
   ((Scheme.ΓSpecIso (.of k)).inv ≫ p.appTop ≫ X.presheaf.germ ⊤ x trivial).hom.toAlgebra
+
+lemma Scheme.Hom.stalkAlgebra_algebraMap (x : X) :
+    letI := p.stalkAlgebra x
+    algebraMap k (X.presheaf.stalk x) =
+      ((Scheme.ΓSpecIso (.of k)).inv ≫ p.appTop ≫ X.presheaf.germ ⊤ x trivial).hom :=
+  rfl
 
 lemma Scheme.Hom.isScalarTower_stalkAlgebra (U : X.Opens) (x : X) (hx : x ∈ U) :
     letI := p.stalkAlgebra x
@@ -116,7 +123,7 @@ lemma Scheme.Hom.isScalarTower_stalkAlgebra (U : X.Opens) (x : X) (hx : x ∈ U)
       X.presheaf.germ ⊤ x trivial :=
     TopCat.Presheaf.germ_res _ _ _ _
   refine .of_algebraMap_eq fun a ↦ ?_
-  simp only [RingHom.algebraMap_toAlgebra]
+  simp only [Scheme.Hom.stalkAlgebra_algebraMap, RingHom.algebraMap_toAlgebra]
   rw [← CommRingCat.comp_apply, Category.assoc, Category.assoc, this]
 
 /-- The stalks of a smooth scheme over a field `k` are formally smooth `k`-algebras. -/
@@ -169,7 +176,7 @@ lemma Scheme.Hom.isScalarTower_stalkAlgebra_functionField [IsIntegral X] (x : X)
       ((genericPoint_spec X).specializes (Set.mem_univ x)) = X.germToFunctionField ⊤ :=
     TopCat.Presheaf.germ_stalkSpecializes _ _ _
   refine .of_algebraMap_eq fun a ↦ ?_
-  simp only [RingHom.algebraMap_toAlgebra]
+  simp only [Scheme.Hom.stalkAlgebra_algebraMap, RingHom.algebraMap_toAlgebra]
   rw [← CommRingCat.comp_apply, Category.assoc, Category.assoc]
   exact congr($(this).hom _).symm
 
@@ -218,5 +225,163 @@ theorem Scheme.Hom.finrank_residueField_tensor_kaehlerDifferential_stalk [IsInte
   exact p.finrank_kaehlerDifferential_stalk x
 
 end Stalk
+
+section StalkMap
+
+variable {X Y Z : Scheme.{u}}
+
+/-- The map of stalks `𝒪_{Y,y} ⟶ 𝒪_{X,x}` induced by a morphism `f : X ⟶ Y` and a specialization
+`f x ⤳ y`. For `y = f x` this is `f.stalkMap x`; for `f = 𝟙 X` it is the specialization map. -/
+noncomputable def Scheme.Hom.stalkMapOfSpecializes (f : X ⟶ Y) {x : X} {y : Y} (h : f x ⤳ y) :
+    Y.presheaf.stalk y ⟶ X.presheaf.stalk x :=
+  Y.presheaf.stalkSpecializes h ≫ f.stalkMap x
+
+@[reassoc (attr := simp)]
+lemma Scheme.Hom.germ_stalkMapOfSpecializes (f : X ⟶ Y) {x : X} {y : Y} (h : f x ⤳ y)
+    (U : Y.Opens) (hy : y ∈ U) :
+    Y.presheaf.germ U y hy ≫ f.stalkMapOfSpecializes h =
+      f.app U ≫ X.presheaf.germ (f ⁻¹ᵁ U) x (h.mem_open U.isOpen hy) := by
+  simp [Scheme.Hom.stalkMapOfSpecializes]
+
+lemma Scheme.Hom.stalkMapOfSpecializes_comp (f : X ⟶ Y) (g : Y ⟶ Z) {x : X} {y : Y} {z : Z}
+    (h₁ : f x ⤳ y) (h₂ : g y ⤳ z) (h : (f ≫ g) x ⤳ z) :
+    (f ≫ g).stalkMapOfSpecializes h =
+      g.stalkMapOfSpecializes h₂ ≫ f.stalkMapOfSpecializes h₁ := by
+  simp only [Scheme.Hom.stalkMapOfSpecializes, Scheme.Hom.stalkMap_comp, Category.assoc]
+  rw [← Scheme.Hom.stalkSpecializes_stalkMap_assoc, TopCat.Presheaf.stalkSpecializes_comp_assoc]
+  rfl
+
+lemma Scheme.Hom.stalkMapOfSpecializes_id {x x' : X} (h : (𝟙 X : X ⟶ X) x ⤳ x') :
+    (𝟙 X : X ⟶ X).stalkMapOfSpecializes h = X.presheaf.stalkSpecializes h := by
+  refine TopCat.Presheaf.stalk_hom_ext _ fun U hU ↦ ?_
+  simp [Scheme.Hom.stalkMapOfSpecializes]
+
+lemma Scheme.Hom.stalkMapOfSpecializes_congr {f g : X ⟶ Y} (e : f = g) {x : X} {y : Y}
+    (h : f x ⤳ y) :
+    f.stalkMapOfSpecializes h = g.stalkMapOfSpecializes (e ▸ h) := by
+  subst e; rfl
+
+lemma Scheme.Hom.germ_top_stalkMapOfSpecializes (f : X ⟶ Y) {x : X} {y : Y} (h : f x ⤳ y) :
+    Y.presheaf.germ ⊤ y trivial ≫ f.stalkMapOfSpecializes h =
+      f.appTop ≫ X.presheaf.germ ⊤ x trivial :=
+  f.germ_stalkMapOfSpecializes h ⊤ trivial
+
+variable (pX : X ⟶ Spec (.of k)) (pY : Y ⟶ Spec (.of k)) (pZ : Z ⟶ Spec (.of k))
+
+/-- The maps of stalks over `k` are `k`-linear. -/
+lemma Scheme.Hom.isScalarTower_stalkMapOfSpecializes (f : X ⟶ Y) (hf : f ≫ pY = pX) {x : X}
+    {y : Y} (h : f x ⤳ y) :
+    letI := pX.stalkAlgebra x
+    letI := pY.stalkAlgebra y
+    letI := (f.stalkMapOfSpecializes h).hom.toAlgebra
+    IsScalarTower k (Y.presheaf.stalk y) (X.presheaf.stalk x) := by
+  letI := pX.stalkAlgebra x
+  letI := pY.stalkAlgebra y
+  letI := (f.stalkMapOfSpecializes h).hom.toAlgebra
+  have e : ((Scheme.ΓSpecIso (.of k)).inv ≫ pY.appTop ≫ Y.presheaf.germ ⊤ y trivial) ≫
+      f.stalkMapOfSpecializes h =
+      (Scheme.ΓSpecIso (.of k)).inv ≫ pX.appTop ≫ X.presheaf.germ ⊤ x trivial := by
+    rw [Category.assoc, Category.assoc, f.germ_top_stalkMapOfSpecializes h, ← hf,
+      Scheme.Hom.comp_appTop, Category.assoc]
+  refine .of_algebraMap_eq fun a ↦ ?_
+  simp only [Scheme.Hom.stalkAlgebra_algebraMap, RingHom.algebraMap_toAlgebra]
+  rw [← e]
+  rfl
+
+/-- The Kähler differentials `Ω[𝒪_{X,x}⁄k]` of the stalk at `x` of a scheme `X` over `k`. -/
+def Scheme.Hom.KaehlerStalk (x : X) : Type u :=
+  @KaehlerDifferential k (X.presheaf.stalk x) _ _ (pX.stalkAlgebra x)
+
+noncomputable instance (x : X) : AddCommGroup (pX.KaehlerStalk x) :=
+  inferInstanceAs (AddCommGroup (@KaehlerDifferential k (X.presheaf.stalk x) _ _
+    (pX.stalkAlgebra x)))
+
+noncomputable instance (x : X) : Module (X.presheaf.stalk x) (pX.KaehlerStalk x) :=
+  inferInstanceAs (Module (X.presheaf.stalk x) (@KaehlerDifferential k (X.presheaf.stalk x) _ _
+    (pX.stalkAlgebra x)))
+
+/-- `Scheme.Hom.KaehlerStalk` is `Ω[𝒪_{X,x}⁄k]`. -/
+noncomputable def Scheme.Hom.kaehlerStalkEquiv (x : X) :
+    letI := pX.stalkAlgebra x
+    Ω[X.presheaf.stalk x⁄k] ≃ₗ[X.presheaf.stalk x] pX.KaehlerStalk x :=
+  letI := pX.stalkAlgebra x
+  LinearEquiv.refl _ _
+
+/-- The universal derivation `𝒪_{X,x} → Ω[𝒪_{X,x}⁄k]`, as an additive map. -/
+noncomputable def Scheme.Hom.kaehlerStalkD (x : X) : X.presheaf.stalk x →+ pX.KaehlerStalk x :=
+  letI := pX.stalkAlgebra x
+  (KaehlerDifferential.D k (X.presheaf.stalk x)).toLinearMap.toAddMonoidHom
+
+lemma Scheme.Hom.kaehlerStalkD_mul (x : X) (a b : X.presheaf.stalk x) :
+    pX.kaehlerStalkD x (a * b) = a • pX.kaehlerStalkD x b + b • pX.kaehlerStalkD x a :=
+  letI := pX.stalkAlgebra x
+  (KaehlerDifferential.D k (X.presheaf.stalk x)).leibniz a b
+
+lemma Scheme.Hom.span_range_kaehlerStalkD (x : X) :
+    Submodule.span (X.presheaf.stalk x) (Set.range (pX.kaehlerStalkD x)) = ⊤ :=
+  letI := pX.stalkAlgebra x
+  KaehlerDifferential.span_range_derivation k (X.presheaf.stalk x)
+
+/-- Two semilinear maps out of the Kähler differentials of a stalk that agree on the image of
+the universal derivation agree. -/
+lemma Scheme.Hom.kaehlerStalk_ext {T M : Type*} [CommRing T] [AddCommGroup M] [Module T M]
+    (x : X) (φ : X.presheaf.stalk x →+* T) {F G : pX.KaehlerStalk x →+ M}
+    (hF : ∀ (a : X.presheaf.stalk x) ω, F (a • ω) = φ a • F ω)
+    (hG : ∀ (a : X.presheaf.stalk x) ω, G (a • ω) = φ a • G ω)
+    (h : ∀ a, F (pX.kaehlerStalkD x a) = G (pX.kaehlerStalkD x a)) : F = G := by
+  ext ω
+  have : ω ∈ Submodule.span (X.presheaf.stalk x) (Set.range (pX.kaehlerStalkD x)) := by
+    rw [Scheme.Hom.span_range_kaehlerStalkD]; trivial
+  induction this using Submodule.span_induction with
+  | mem x hx => obtain ⟨a, rfl⟩ := hx; exact h a
+  | zero => simp
+  | add x y _ _ hx hy => simp [hx, hy]
+  | smul a x _ hx => rw [hF, hG, hx]
+
+/-- The pullback `Ω[𝒪_{Y,y}⁄k] → Ω[𝒪_{X,x}⁄k]` of Kähler differentials of stalks along a
+morphism `f : X ⟶ Y` over `k` and a specialization `f x ⤳ y`. It is semilinear over the map of
+stalks `f.stalkMapOfSpecializes h`. -/
+noncomputable def Scheme.Hom.kaehlerStalkMap (f : X ⟶ Y) (hf : f ≫ pY = pX) {x : X} {y : Y}
+    (h : f x ⤳ y) :
+    pY.KaehlerStalk y →ₛₗ[(f.stalkMapOfSpecializes h).hom] pX.KaehlerStalk x :=
+  letI := pX.stalkAlgebra x
+  letI := pY.stalkAlgebra y
+  letI := (f.stalkMapOfSpecializes h).hom.toAlgebra
+  haveI := pX.isScalarTower_stalkMapOfSpecializes pY f hf h
+  { toFun := KaehlerDifferential.map k k (Y.presheaf.stalk y) (X.presheaf.stalk x)
+    map_add' := map_add _
+    map_smul' a ω :=
+      ((KaehlerDifferential.map k k (Y.presheaf.stalk y) (X.presheaf.stalk x)).map_smul a
+        ω).trans (algebraMap_smul (X.presheaf.stalk x) a _).symm }
+
+lemma Scheme.Hom.kaehlerStalkMap_D (f : X ⟶ Y) (hf : f ≫ pY = pX) {x : X} {y : Y}
+    (h : f x ⤳ y) (a : Y.presheaf.stalk y) :
+    Scheme.Hom.kaehlerStalkMap pX pY f hf h (pY.kaehlerStalkD y a) =
+      pX.kaehlerStalkD x ((f.stalkMapOfSpecializes h).hom a) := by
+  letI := pX.stalkAlgebra x
+  letI := pY.stalkAlgebra y
+  letI := (f.stalkMapOfSpecializes h).hom.toAlgebra
+  haveI := pX.isScalarTower_stalkMapOfSpecializes pY f hf h
+  exact KaehlerDifferential.map_D k k (Y.presheaf.stalk y) (X.presheaf.stalk x) a
+
+lemma Scheme.Hom.kaehlerStalkMap_comp (f : X ⟶ Y) (g : Y ⟶ Z) (hf : f ≫ pY = pX)
+    (hg : g ≫ pZ = pY) {x : X} {y : Y} {z : Z} (h₁ : f x ⤳ y) (h₂ : g y ⤳ z)
+    (h : (f ≫ g) x ⤳ z) (ω : pZ.KaehlerStalk z) :
+    Scheme.Hom.kaehlerStalkMap pX pZ (f ≫ g) (by rw [Category.assoc, hg, hf]) h ω =
+      Scheme.Hom.kaehlerStalkMap pX pY f hf h₁ (Scheme.Hom.kaehlerStalkMap pY pZ g hg h₂ ω) := by
+  have := pZ.kaehlerStalk_ext z ((f ≫ g).stalkMapOfSpecializes h).hom
+    (F := (Scheme.Hom.kaehlerStalkMap pX pZ (f ≫ g) (by rw [Category.assoc, hg, hf]) h).toAddMonoidHom)
+    (G := (Scheme.Hom.kaehlerStalkMap pX pY f hf h₁).toAddMonoidHom.comp
+      (Scheme.Hom.kaehlerStalkMap pY pZ g hg h₂).toAddMonoidHom) (fun a ω ↦ by simp only [LinearMap.toAddMonoidHom_coe, LinearMap.map_smulₛₗ])
+    (fun a ω ↦ ?_) fun a ↦ ?_
+  · exact congr($this ω)
+  · simp only [AddMonoidHom.coe_comp, Function.comp_apply, LinearMap.toAddMonoidHom_coe,
+      LinearMap.map_smulₛₗ, Scheme.Hom.stalkMapOfSpecializes_comp f g h₁ h₂ h,
+      CommRingCat.hom_comp, RingHom.comp_apply]
+  · simp only [AddMonoidHom.coe_comp, Function.comp_apply, LinearMap.toAddMonoidHom_coe,
+      Scheme.Hom.kaehlerStalkMap_D, Scheme.Hom.stalkMapOfSpecializes_comp f g h₁ h₂ h,
+      CommRingCat.hom_comp, RingHom.comp_apply]
+
+end StalkMap
 
 end AlgebraicGeometry
