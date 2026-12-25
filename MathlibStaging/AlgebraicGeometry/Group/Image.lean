@@ -104,6 +104,11 @@ lemma imageLift_imageι {W : Over S} (g : W ⟶ B) (H : φ.left.imageι.ker ≤ 
   Over.OverMorphism.ext (by
     rw [Over.comp_left, imageLift_left, imageι_left, IsClosedImmersion.lift_fac])
 
+lemma range_subset_range_imageι : Set.range φ.left ⊆ Set.range (imageι φ).left := by
+  rw [← toImage_imageι φ, Over.comp_left, Scheme.Hom.comp_base, TopCat.coe_comp,
+    toImage_imageι]
+  exact Set.range_comp_subset_range _ _
+
 /-- If `φ` is universally closed, then `toImage φ` is surjective, so that `imageι φ` and `φ` have
 the same range. -/
 instance [UniversallyClosed φ.left] : Surjective (toImage φ).left :=
