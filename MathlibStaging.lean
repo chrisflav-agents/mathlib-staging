@@ -3,6 +3,7 @@ import MathlibStaging.AlgebraicGeometry.AlgClosed.AbelianVariety
 import MathlibStaging.AlgebraicGeometry.AlgClosed.Basic
 import MathlibStaging.AlgebraicGeometry.AlgClosed.Rigidity
 import MathlibStaging.AlgebraicGeometry.Birational.RationalMap
+import MathlibStaging.AlgebraicGeometry.Dimension
 import MathlibStaging.AlgebraicGeometry.Geometrically.Integral
 import MathlibStaging.AlgebraicGeometry.Geometrically.Irreducible
 import MathlibStaging.AlgebraicGeometry.Geometrically.Reduced
