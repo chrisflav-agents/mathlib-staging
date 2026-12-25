@@ -10,7 +10,6 @@ public import MathlibStaging.Topology.Irreducible
 public import Mathlib.Topology.Sets.Closeds
 
 /-!
-# Irreducible closed subsets of an irreducible closed subset
 -/
 
 @[expose] public section

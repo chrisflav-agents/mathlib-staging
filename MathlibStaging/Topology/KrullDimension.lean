@@ -11,17 +11,6 @@ public import MathlibStaging.Topology.Sets.Closeds
 public import Mathlib.Order.OrderIsoNat
 
 /-!
-# Krull dimension of irreducible closed subsets
-
-## Main results
-
-* `TopologicalSpace.IrreducibleCloseds.topologicalKrullDim_eq_height`: the dimension of an
-  irreducible closed subset is its height among irreducible closed subsets.
-* `TopologicalSpace.IrreducibleCloseds.topologicalKrullDim_lt_of_lt`: dimension is strictly
-  monotone on irreducible closed subsets of finite dimension.
-* `TopologicalSpace.IrreducibleCloseds.wellFoundedGT_of_topologicalKrullDim_ne_top`: in a space of
-  finite dimension, ascending chains of irreducible closed subsets stabilise.
-* `topologicalKrullDim_eq_iSup_of_iSup_eq_top`: dimension is local on open covers.
 -/
 
 @[expose] public section

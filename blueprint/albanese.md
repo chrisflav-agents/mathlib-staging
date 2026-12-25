@@ -279,33 +279,46 @@ a morphism. — E10 §2 (check), citing Weil (*Variétés abéliennes et courbes
   rational map, "image" means the closure of the image of a representative on a dense open. In
   particular it is an abelian subvariety. — E10 §2 (check); Lang, *Abelian varieties*, II §1 —
   L7a, L7b, L7d, L7e — **missing**, ~1000. Plan: for a morphism `g : U ⟶ A` from a dense open,
-  let `Z_n` be the closure of the image of `Uⁿ × Uⁿ ⟶ A`. The `Z_n` are irreducible closed and
-  increasing, so they stabilise (L7d(4)); the stable value is closed under addition and negation
-  by continuity, hence (being reduced, L7b) an abelian subvariety, and it contains every
-  abelian subvariety that contains `g(U) − g(U)`. Missing pieces: images of irreducible schemes
-  under rational maps as irreducible closed subsets; closure of a subgroup-like irreducible
-  closed subset under the group law (a closed subset `Z` with `Z + Z ⊆ Z` and `−Z ⊆ Z` is the
-  range of a homomorphism, via the reduced induced closed subscheme); and the bound
-  `n ≥ dim A` from the strict increase of dimensions (L7d(3)) before stabilisation.
+  let `Z_n` be the scheme-theoretic image of the morphism `Uⁿ × Uⁿ ⟶ A`,
+  `(x_i, y_i) ↦ Σ g(x_i) − Σ g(y_i)`. Since `Uⁿ × Uⁿ` is geometrically reduced and irreducible
+  (and `Uⁿ × Uⁿ ⟶ A` extends over `Xⁿ × Xⁿ` only as a rational map, so `Z_n` is the image of a
+  dense open), `Z_n` is geometrically reduced and irreducible by the same flat-base-change
+  descent as in L7b. The underlying sets of the `Z_n` are irreducible closed and increasing, so
+  they stabilise (L7d(4)). The group law restricts to the stable `Z_n`: `Z_n × Z_n` is reduced
+  because `Z_n` is geometrically reduced, and `μ` maps it into `Z_{2n} = Z_n` by continuity, so it
+  factors through the closed immersion. Hence the stable `Z_n` is an abelian subvariety, and it
+  contains every abelian subvariety that contains `g(U) − g(U)`. Taking the reduced induced
+  closed subscheme of a closed subset `Z` with `Z + Z ⊆ Z` and `−Z ⊆ Z` instead does not work
+  over an imperfect field: if `Z_{k̄}` is an abelian subvariety defined only over a purely
+  inseparable extension, then `Z_red` is not geometrically reduced, `Z_red ×_k Z_red` is not
+  reduced, and `μ` need not factor through it. Missing pieces: images of irreducible schemes
+  under rational maps as irreducible closed subsets, and the scheme-theoretic image of a dense
+  open as above; and the bound `n ≥ dim A` from the strict increase of dimensions before
+  stabilisation (`IrreducibleCloseds.topologicalKrullDim_lt_of_lt`, L7d(3)).
 - **L7d. Dimension theory of varieties.** — **staging**, sorry-free. What mathlib has:
   `topologicalKrullDim`, `ringKrullDim`, `PrimeSpectrum.topologicalKrullDim_eq_ringKrullDim`,
   Noether normalisation (`exists_integral_inj_algHom_of_fg`),
   `MvPolynomial.ringKrullDim_of_isNoetherianRing`, transcendence degree (`Algebra.trdeg`,
   `trdeg_add_eq`, `MvPolynomial.trdeg_of_isDomain`), going up and incomparability
-  (`Ideal.exists_ideal_over_prime_of_isIntegral`, `Ideal.IsIntegral.under_lt_under`). What was
+  (`Ideal.exists_ltSeries_of_hasGoingUp`, `Ideal.IsIntegral.under_lt_under`). What was
   missing and is now in the staging library:
-  1. Integral extensions: `ringKrullDim_le_of_isIntegral`, and `ringKrullDim_eq_of_isIntegral`
-     for injective integral maps (new file `RingTheory/KrullDimension/Integral.lean`).
+  1. Integral extensions (new file `RingTheory/KrullDimension/Integral.lean`):
+     `ringKrullDim_le_of_isIntegral`; `ringKrullDim_le_of_hasGoingUp` for injective maps with
+     going up, which lifts chains of primes by mathlib's `Ideal.exists_ltSeries_of_hasGoingUp`
+     starting from a prime over a minimal prime; and so `ringKrullDim_eq_of_isIntegral` for
+     injective integral maps (`Algebra.HasGoingUp.of_isIntegral`).
   2. Finitely generated algebras over a field `k` (new file
-     `RingTheory/KrullDimension/FiniteType.lean`): `dim A = s` for a Noether normalisation
+     `RingTheory/KrullDimension/FiniteType.lean`): universe-polymorphic `dim A = s` for a Noether normalisation
      `k[X₁, …, Xₛ] → A` (`Algebra.FiniteType.ringKrullDim_eq_of_injective_of_isIntegral`), so
      `A` has finite dimension (`Algebra.FiniteType.finiteRingKrullDim`); for domains
      `dim A = trdeg_k A` (`Algebra.FiniteType.ringKrullDim_eq_trdeg`); and
      `dim (A ⊗[k] B) = dim A + dim B` (`Algebra.FiniteType.ringKrullDim_tensorProduct`, using
      `Algebra.TensorProduct.isIntegral_map` in the `IntegralClosure/Algebra/Basic` mirror).
-  3. Topology (mirror `Topology/KrullDimension.lean`): the dimension of an irreducible closed
-     subset is its height among irreducible closed subsets
-     (`IrreducibleCloseds.topologicalKrullDim_eq_height`); nested irreducible closed subsets of
+  3. Topology (mirror `Topology/KrullDimension.lean`, with helpers in the mirrors
+     `Topology/Irreducible.lean` and `Topology/Sets/Closeds.lean`): the dimension of an
+     irreducible closed subset is its height among irreducible closed subsets
+     (`IrreducibleCloseds.topologicalKrullDim_eq_height`), so it is strictly monotone in finite
+     dimension (`IrreducibleCloseds.topologicalKrullDim_lt_of_lt`); nested irreducible closed subsets of
      the same finite dimension are equal (`IrreducibleCloseds.eq_of_le_of_topologicalKrullDim_le`,
      `IsIrreducible.eq_univ_of_topologicalKrullDim_le`); ascending chains of irreducible closed
      subsets stabilise in finite dimension
@@ -314,12 +327,14 @@ a morphism. — E10 §2 (check), citing Weil (*Variétés abéliennes et courbes
   4. Schemes (new file `AlgebraicGeometry/Dimension.lean`), for `X` integral and locally of
      finite type over `k` with structure morphism `p`: an affine open has the dimension of its
      sections (`IsAffineOpen.topologicalKrullDim_eq`, any scheme); `dim X = trdeg_k k(X)`
-     (`topologicalKrullDim_eq_trdeg`), and every nonempty affine open has dimension `dim X`
-     (`topologicalKrullDim_eq_of_isAffineOpen`); `dim X` is finite (`topologicalKrullDim_ne_top`);
+     (`topologicalKrullDim_eq_trdeg`, and for nonempty affine opens
+     `IsAffineOpen.ringKrullDim_eq_trdeg`, `IsAffineOpen.topologicalKrullDim_eq_trdeg`), and
+     every nonempty affine open has dimension `dim X` (`topologicalKrullDim_eq_of_isAffineOpen`); `dim X` is finite (`topologicalKrullDim_ne_top`);
      an irreducible closed subset of dimension `dim X` is `X`
      (`eq_univ_of_topologicalKrullDim_le`); ascending chains of irreducible closed subsets
-     stabilise (`wellFoundedGT_irreducibleCloseds`); a quasi-compact dominant morphism `X ⟶ Y`
-     of such schemes over `k` has `dim Y ≤ dim X` (`topologicalKrullDim_le_of_isDominant`).
+     stabilise (`wellFoundedGT_irreducibleCloseds`); a dominant morphism `X ⟶ Y` of such
+     schemes over `k` has `dim Y ≤ dim X` (`topologicalKrullDim_le_of_isDominant`; the map
+     `Γ(Y, V) ⟶ Γ(X, U)` is injective by `Scheme.Hom.appLE_injective_of_isDominant`).
      The `k`-algebra structures on sections and on the function field are
      `Scheme.Hom.sectionsAlgebra` and `Scheme.Hom.functionFieldAlgebra`.
   Still missing: `dim (X ×_k Y) = dim X + dim Y` for schemes. Plan, ~200: cover `X ×_k Y` by
@@ -336,11 +351,14 @@ a morphism. — E10 §2 (check), citing Weil (*Variétés abéliennes et courbes
   (`IsAbelianVariety.topologicalKrullDim_image_le`); nested abelian subvarieties of the same
   dimension are equal (`IsAbelianVariety.range_eq_of_range_subset`); ascending chains stabilise
   (`IsAbelianVariety.exists_range_eq_of_monotone`). Sums: for homomorphisms `φᵢ : Aᵢ ⟶ B` to a
-  commutative `B`, `IsAbelianVariety.sumHom φ₁ φ₂ : A₁ ⊗ A₂ ⟶ B`, `(x, y) ↦ φ₁ x + φ₂ y`, is a
+  commutative `B`, `IsAbelianVariety.sumHom φ₁ φ₂ : A₁ ⊗ A₂ ⟶ B`, `(x, y) ↦ φ₁ x * φ₂ y` (that is,
+  `fst ≫ φ₁ * snd ≫ φ₂` in the monoid `A₁ ⊗ A₂ ⟶ B`, `IsAbelianVariety.sumHom_eq_mul`), is a
   homomorphism; its image is an abelian variety (L2', L7b) containing both ranges
-  (`IsAbelianVariety.range_subset_range_sumHom_left`, `_right`). Not done: that this image is
-  the *smallest* abelian subvariety containing both (needs that ranges of homomorphisms are
-  closed under the group law, as in L7c).
+  (`IsAbelianVariety.range_subset_range_sumHom_left`, `_right`), and it is the smallest such:
+  if both ranges lie in the range of a homomorphism `ψ`, so does the range of the sum
+  (`IsAbelianVariety.range_sumHom_subset`; each `φᵢ` factors through the image of `ψ` by
+  `IsClosedImmersion.ker_le_ker_of_range_subset` and `Over.imageLift`, and the group law of the
+  image is compatible with `Over.imageι ψ`).
 
 **L8. Bound on dimensions.** There is `N(X)` such that `dim A ≤ N(X)` for every abelian variety
 `A` generated by a rational map `X ⤏ A`. — E10 §3 (check). This is the heart of Serre's
@@ -506,7 +524,7 @@ mathlib; along route P considerably more. The largest missing foundations, in or
    subvarieties. New files `MathlibStaging/RingTheory/KrullDimension/{Integral,FiniteType}.lean`,
    `MathlibStaging/AlgebraicGeometry/Dimension.lean`,
    `MathlibStaging/AlgebraicGeometry/Group/AbelianSubvariety.lean`; mirror files
-   `MathlibStaging/Topology/KrullDimension.lean`,
+   `MathlibStaging/Topology/{KrullDimension,Irreducible,Sets/Closeds}.lean`,
    `MathlibStaging/RingTheory/IntegralClosure/Algebra/Basic.lean`. Supporting instances
    (quasi-compactness and surjectivity of whiskerings and tensor products in `Over S`,
    properness of morphisms from proper to separated schemes, flatness of base changes over a

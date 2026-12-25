@@ -9,7 +9,6 @@ public import MathlibStaging.Init
 public import Mathlib.Topology.Irreducible
 
 /-!
-# Irreducible sets: preimages in subspaces
 -/
 
 @[expose] public section
