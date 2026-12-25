@@ -611,7 +611,7 @@ lemma range_generatedι_partialMapHom_eq {φ ψ : X.left.PartialMap B.left} [φ.
 
 end RationalMap
 
-section point
+section factorisation
 
 variable {X A B : Over (Spec (.of K))} [GrpObj A] [GrpObj B] [IsAbelianVariety A]
   [IsAbelianVariety B] [GeometricallyIntegral X.hom] [LocallyOfFiniteType X.hom]
@@ -619,6 +619,7 @@ variable {X A B : Over (Spec (.of K))} [GrpObj A] [GrpObj B] [IsAbelianVariety A
 
 omit [IsAbelianVariety B] [GeometricallyIntegral X.hom] [LocallyOfFiniteType X.hom]
   [QuasiCompact X.hom] in
+/-- Translating `g` by a constant does not change its differences. -/
 lemma diffHom_mul_const (g : X ⟶ B) (b : 𝟙_ (Over (Spec (.of K))) ⟶ B) [IsCommMonObj B] :
     diffHom (g * (toUnit X ≫ b)) = diffHom g := by
   simp only [diffHom, comp_mul, mul_inv, ← Category.assoc, toUnit_unique
@@ -668,6 +669,7 @@ lemma isGenerating_toGenerated (g : X ⟶ B) (x₀ : 𝟙_ (Over (Spec (.of K)))
   exact ((generatedι g).left.isClosedEmbedding.injective.image_injective h).symm
 
 omit [GeometricallyIntegral X.hom] [LocallyOfFiniteType X.hom] [QuasiCompact X.hom] in
+/-- If all differences `g x - g y` are trivial, so are all their sums. -/
 lemma sumDiffHom_eq_one (g : X ⟶ B) (hg : diffHom g = 1) (n : ℕ) : sumDiffHom g n = 1 := by
   induction n with
   | zero => exact hg
@@ -709,6 +711,6 @@ lemma isGenerating_toUnit : IsGenerating (toUnit X) :=
   Set.eq_univ_of_forall fun _ ↦ ⟨Classical.arbitrary _,
     Subsingleton.elim (α := Spec (.of K)) _ _⟩
 
-end point
+end factorisation
 
 end AlgebraicGeometry.Over
