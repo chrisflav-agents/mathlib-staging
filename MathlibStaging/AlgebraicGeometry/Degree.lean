@@ -9,6 +9,7 @@ public import MathlibStaging.Init
 public import MathlibStaging.AlgebraicGeometry.Dimension
 public import MathlibStaging.AlgebraicGeometry.FunctionField
 public import Mathlib.FieldTheory.IntermediateField.Adjoin.Algebra
+public import MathlibStaging.FieldTheory.FinTrdeg
 
 /-!
 # The degree of a dominant morphism
@@ -29,6 +30,9 @@ as the degree `[k(X) : k(Y)]` of this field extension (`0` if the extension is i
   finite type over a field, whose source has at most the dimension of its target, has positive
   degree: the extension of function fields has transcendence degree `0` and is finitely
   generated, hence finite.
+* `AlgebraicGeometry.Scheme.Hom.exists_degree_le`: for a dominant morphism `f : X ⟶ Y` of integral
+  schemes over a field with `X` locally of finite type, the degrees of the dominant `h : Z ⟶ Y`
+  through which `f` factors are bounded.
 -/
 
 @[expose] public section
@@ -86,6 +90,40 @@ lemma Scheme.Hom.germToFunctionField_top_functionFieldMap (f : X ⟶ Y) [IsDomin
 
 variable {k : Type u} [Field k]
 
+/-- The function field of an integral scheme locally of finite type over a field `k` is essentially
+of finite type over `k`. -/
+lemma Scheme.Hom.essFiniteType_functionFieldAlgebra (p : X ⟶ Spec (.of k))
+    [LocallyOfFiniteType p] :
+    letI := p.functionFieldAlgebra
+    Algebra.EssFiniteType k X.functionField := by
+  let := p.functionFieldAlgebra
+  obtain ⟨x⟩ := (inferInstance : Nonempty X)
+  obtain ⟨_, ⟨U, hU, rfl⟩, hxU, -⟩ :=
+    X.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ x) isOpen_univ
+  have : Nonempty U := ⟨⟨x, hxU⟩⟩
+  let := p.sectionsAlgebra U
+  have := p.finiteType_sectionsAlgebra hU
+  have := p.isScalarTower_sectionsAlgebra U
+  have := functionField_isFractionRing_of_isAffineOpen X U hU
+  have : Algebra.EssFiniteType Γ(X, U) X.functionField :=
+    .of_isLocalization _ (nonZeroDivisors Γ(X, U))
+  exact .comp k Γ(X, U) _
+
+/-- The maps of function fields induced by a dominant morphism over `k` are `k`-linear. -/
+lemma Scheme.Hom.isScalarTower_functionFieldMapAlgebra (p : X ⟶ Spec (.of k))
+    (q : Y ⟶ Spec (.of k)) (f : X ⟶ Y) [IsDominant f] (hf : f ≫ q = p) :
+    letI := p.functionFieldAlgebra
+    letI := q.functionFieldAlgebra
+    letI := f.functionFieldMapAlgebra
+    IsScalarTower k Y.functionField X.functionField := by
+  let := p.functionFieldAlgebra
+  let := q.functionFieldAlgebra
+  let := f.functionFieldMapAlgebra
+  refine .of_algebraMap_eq fun x ↦ ?_
+  simp only [RingHom.algebraMap_toAlgebra, ← hf, Scheme.Hom.comp_appTop, Category.assoc,
+    ← f.germToFunctionField_top_functionFieldMap]
+  rfl
+
 /-- A dominant morphism `f : X ⟶ Y` of integral schemes locally of finite type over a field with
 `dim X ≤ dim Y` has positive degree: the extension of function fields is finite. -/
 theorem Scheme.Hom.degree_pos (p : X ⟶ Spec (.of k)) (q : Y ⟶ Spec (.of k)) (f : X ⟶ Y)
@@ -94,10 +132,7 @@ theorem Scheme.Hom.degree_pos (p : X ⟶ Spec (.of k)) (q : Y ⟶ Spec (.of k)) 
   let := p.functionFieldAlgebra
   let := q.functionFieldAlgebra
   let := f.functionFieldMapAlgebra
-  have : IsScalarTower k Y.functionField X.functionField := .of_algebraMap_eq fun x ↦ by
-    simp only [RingHom.algebraMap_toAlgebra, ← hf, Scheme.Hom.comp_appTop, Category.assoc,
-      ← f.germToFunctionField_top_functionFieldMap]
-    rfl
+  have := Scheme.Hom.isScalarTower_functionFieldMapAlgebra p q f hf
   have hX := topologicalKrullDim_eq_trdeg p
   have hY := topologicalKrullDim_eq_trdeg q
   have hYfin := topologicalKrullDim_ne_top q
@@ -118,20 +153,41 @@ theorem Scheme.Hom.degree_pos (p : X ⟶ Spec (.of k)) (q : Y ⟶ Spec (.of k)) 
   have : Algebra.IsAlgebraic Y.functionField X.functionField := by
     rw [← trdeg_eq_zero_iff]
     simpa using h0
-  obtain ⟨x⟩ := (inferInstance : Nonempty X)
-  obtain ⟨_, ⟨U, hU, rfl⟩, hxU, -⟩ :=
-    X.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ x) isOpen_univ
-  have : Nonempty U := ⟨⟨x, hxU⟩⟩
-  let := p.sectionsAlgebra U
-  have := p.finiteType_sectionsAlgebra hU
-  have := p.isScalarTower_sectionsAlgebra U
-  have := functionField_isFractionRing_of_isAffineOpen X U hU
-  have : Algebra.EssFiniteType Γ(X, U) X.functionField :=
-    .of_isLocalization _ (nonZeroDivisors Γ(X, U))
-  have : Algebra.EssFiniteType k X.functionField := .comp k Γ(X, U) _
+  have := p.essFiniteType_functionFieldAlgebra
   have : Algebra.EssFiniteType Y.functionField X.functionField := .of_comp k _ _
   have := Algebra.finite_of_essFiniteType_of_isAlgebraic (F := Y.functionField)
     (E := X.functionField)
   exact Module.finrank_pos
+
+/-- **Bounded degrees of intermediate factors.** Let `f : X ⟶ Y` be a dominant morphism of
+integral schemes over a field `k`, with `X` locally of finite type over `k`. Then the degrees of
+the dominant morphisms `h : Z ⟶ Y` through which `f` factors by a dominant morphism `X ⟶ Z` are
+bounded: `k(Z)` is an algebraic extension of `k(Y)` inside the finitely generated extension
+`k(X)` whenever `deg h ≠ 0`. -/
+theorem Scheme.Hom.exists_degree_le (p : X ⟶ Spec (.of k)) (q : Y ⟶ Spec (.of k)) (f : X ⟶ Y)
+    [IsDominant f] (hf : f ≫ q = p) [LocallyOfFiniteType p] :
+    ∃ d : ℕ, ∀ (Z : Scheme.{u}) [IsIntegral Z] (g : X ⟶ Z) (h : Z ⟶ Y) [IsDominant g]
+      [IsDominant h], g ≫ h = f → h.degree ≤ d := by
+  let := p.functionFieldAlgebra
+  let := q.functionFieldAlgebra
+  let := f.functionFieldMapAlgebra
+  have := Scheme.Hom.isScalarTower_functionFieldMapAlgebra p q f hf
+  have := p.essFiniteType_functionFieldAlgebra
+  have : Algebra.EssFiniteType Y.functionField X.functionField := .of_comp k _ _
+  obtain ⟨d, hd⟩ := exists_finrank_le_of_isAlgebraic.{u} (F := Y.functionField)
+    (M := X.functionField)
+  refine ⟨d, fun Z _ g h _ _ hgh ↦ ?_⟩
+  let := h.functionFieldMapAlgebra
+  let := g.functionFieldMapAlgebra
+  have : IsScalarTower Y.functionField Z.functionField X.functionField :=
+    .of_algebraMap_eq fun x ↦ by
+      simp only [RingHom.algebraMap_toAlgebra, ← hgh, Scheme.Hom.functionFieldMap_comp,
+        CommRingCat.hom_comp, RingHom.comp_apply]
+  rw [Scheme.Hom.degree]
+  by_cases hfin : Module.Finite Y.functionField Z.functionField
+  · have : Algebra.IsAlgebraic Y.functionField Z.functionField := .of_finite _ _
+    exact hd Z.functionField
+  · rw [Module.finrank_of_not_finite hfin]
+    exact Nat.zero_le _
 
 end AlgebraicGeometry
