@@ -644,6 +644,55 @@ lemma Scheme.Hom.span_kaehlerStalkMap_eq_top (a : Z ⟶ X) (b : Z ⟶ Y) (ha : a
   rw [SetLike.mem_coe, this]
   exact N.smul_mem _ h₁
 
+lemma Scheme.Hom.surjective_stalkMapOfSpecializes_id {x x' : X} (h : x ⤳ x') (h' : x' ⤳ x) :
+    Function.Surjective ((𝟙 X : X ⟶ X).stalkMapOfSpecializes (x := x) h).hom := fun c ↦
+  ⟨(X.presheaf.stalkSpecializes h').hom c, by
+    rw [← CommRingCat.comp_apply]
+    have : X.presheaf.stalkSpecializes h' ≫ (𝟙 X : X ⟶ X).stalkMapOfSpecializes (x := x) h =
+        𝟙 _ := by
+      refine TopCat.Presheaf.stalk_hom_ext _ fun U hU ↦ ?_
+      simp [Scheme.Hom.stalkMapOfSpecializes]
+    rw [this]; rfl⟩
+
+/-- Pullbacks of differentials along a morphism `a : Z ⟶ X` and a point `y` inseparable from
+`a z` span the same submodule as pullbacks along `a` at `a z`. -/
+lemma Scheme.Hom.range_kaehlerStalkMap_subset_span (a : Z ⟶ X) (ha : a ≫ pX = pZ) {z : Z}
+    {y : X} (h : a z ⤳ y) (h' : y ⤳ a z) {ι : Type*} (v : Module.Basis ι (X.presheaf.stalk y)
+      (pX.KaehlerStalk y)) :
+    Set.range (Scheme.Hom.kaehlerStalkMap pZ pX a ha (specializes_refl (a z))) ⊆
+      Submodule.span (Z.presheaf.stalk z) (Set.range (Scheme.Hom.kaehlerStalkMap pZ pX a ha h ∘ v)) := by
+  rintro _ ⟨ω, rfl⟩
+  obtain ⟨ω', hω⟩ := Scheme.Hom.kaehlerStalkMap_surjective pX pX (𝟙 X) (Category.id_comp _)
+    (x := a z) h (Scheme.Hom.surjective_stalkMapOfSpecializes_id h h') ω
+  have key := (congrArg (Scheme.Hom.kaehlerStalkMap pZ pX a ha (specializes_refl (a z)))
+    hω.symm).trans (Scheme.Hom.kaehlerStalkMap_comp_of_eq pZ pX pX a (𝟙 X) a (Category.comp_id _)
+      ha (Category.id_comp _) ha _ _ h ω').symm
+  rw [key]
+  clear key hω
+  have hm : ω' ∈ Submodule.span _ (Set.range v) := v.mem_span ω'
+  induction hm using Submodule.span_induction with
+  | mem x hx => obtain ⟨i, rfl⟩ := hx; exact Submodule.subset_span ⟨i, rfl⟩
+  | zero => rw [map_zero]; exact zero_mem _
+  | add x y _ _ hx hy => rw [map_add]; exact add_mem hx hy
+  | smul c x _ hx => rw [LinearMap.map_smulₛₗ]; exact Submodule.smul_mem _ _ hx
+
+/-- At a point `z` of a fibre product over `k`, pullbacks of bases of the differentials of the
+factors (at points inseparable from the projections of `z`) span the differentials at `z`. -/
+lemma Scheme.Hom.top_le_span_kaehlerStalkMap (a : Z ⟶ X) (b : Z ⟶ Y) (ha : a ≫ pX = pZ)
+    (hb : b ≫ pY = pZ) (z : Z) (H : (a.stalkMap z).hom.EssGenerates (b.stalkMap z).hom)
+    {y₁ : X} {y₂ : Y} (h₁ : a z ⤳ y₁) (h₁' : y₁ ⤳ a z) (h₂ : b z ⤳ y₂) (h₂' : y₂ ⤳ b z)
+    {ι₁ ι₂ : Type*} (v₁ : Module.Basis ι₁ (X.presheaf.stalk y₁) (pX.KaehlerStalk y₁))
+    (v₂ : Module.Basis ι₂ (Y.presheaf.stalk y₂) (pY.KaehlerStalk y₂)) :
+    ⊤ ≤ Submodule.span (Z.presheaf.stalk z) (Set.range (Sum.elim
+      (Scheme.Hom.kaehlerStalkMap pZ pX a ha h₁ ∘ v₁)
+      (Scheme.Hom.kaehlerStalkMap pZ pY b hb h₂ ∘ v₂))) := by
+  rw [← Scheme.Hom.span_kaehlerStalkMap_eq_top pX pY pZ a b ha hb z H, Submodule.span_le,
+    Set.Sum.elim_range, Set.union_subset_iff]
+  exact ⟨(Scheme.Hom.range_kaehlerStalkMap_subset_span pX pZ a ha h₁ h₁' v₁).trans
+      (Submodule.span_mono Set.subset_union_left),
+    (Scheme.Hom.range_kaehlerStalkMap_subset_span pY pZ b hb h₂ h₂' v₂).trans
+      (Submodule.span_mono Set.subset_union_right)⟩
+
 end Pullback
 
 end AlgebraicGeometry
