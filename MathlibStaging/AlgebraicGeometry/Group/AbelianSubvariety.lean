@@ -22,7 +22,10 @@ variety, and its underlying set is the range of `φ`.
 * `AlgebraicGeometry.IsAbelianVariety.rangeIrreducibleCloseds`: the range of a morphism of
   abelian varieties, as an irreducible closed subset of the target.
 * `AlgebraicGeometry.IsAbelianVariety.topologicalKrullDim_image_le`: the image of a homomorphism
-  has at most the dimension of the source.
+  has at most the dimension of the source; by `topologicalKrullDim_image_le_target` it has at most
+  the dimension of the target.
+* `AlgebraicGeometry.IsAbelianVariety.topologicalKrullDim_tensorObj`:
+  `dim (A₁ ⊗ A₂) = dim A₁ + dim A₂`.
 * `AlgebraicGeometry.IsAbelianVariety.range_eq_of_range_subset`: if the range of `φ` is contained
   in the range of `ψ` and the image of `φ` has at least the dimension of the image of `ψ`, then
   the ranges agree.
@@ -73,6 +76,17 @@ lemma topologicalKrullDim_image_le (φ : A ⟶ B) [IsMonHom φ] :
   have : LocallyOfFiniteType ((Over.toImage φ).left ≫ (Over.image φ).hom) := by
     rw [Over.w]; infer_instance
   exact topologicalKrullDim_le_of_isDominant (Over.toImage φ).left (Over.image φ).hom
+
+/-- The image of a morphism of abelian varieties has at most the dimension of the target. -/
+lemma topologicalKrullDim_image_le_target (φ : A ⟶ B) :
+    topologicalKrullDim (Over.image φ).left ≤ topologicalKrullDim B.left := by
+  rw [topologicalKrullDim_image_eq]
+  exact topologicalKrullDim_subspace_le _ _
+
+/-- The dimension of a product of abelian varieties is the sum of their dimensions. -/
+lemma topologicalKrullDim_tensorObj :
+    topologicalKrullDim (A ⊗ B).left = topologicalKrullDim A.left + topologicalKrullDim B.left :=
+  topologicalKrullDim_pullback A.hom B.hom
 
 /-- An abelian variety has finite dimension. -/
 lemma topologicalKrullDim_ne_top : topologicalKrullDim A.left ≠ ⊤ :=
