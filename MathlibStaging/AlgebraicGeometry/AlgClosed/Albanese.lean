@@ -19,8 +19,12 @@ that
 * for every generating `α : X ⟶ A`, the degrees of the homomorphisms `q : C ⟶ A` with `γ ≫ q = α`
   for a generating `γ : X ⟶ C` are bounded.
 
-This isolates the formal and group-theoretic part of the existence of Albanese varieties from the
-two geometric inputs: the bound on dimensions and the bound on degrees.
+The second condition follows from the first: the degrees in question are degrees of intermediate
+factors of the dominant morphism `sumDiffHom α N : (X ⊗ X)ᴺ⁺¹ ⟶ A`, and these are bounded since
+the function field of `(X ⊗ X)ᴺ⁺¹` is finitely generated. The first condition is necessary.
+So `X` has an Albanese morphism if and only if the dimensions are bounded, and this isolates the
+formal and group-theoretic part of the existence of Albanese varieties from the one geometric
+input, the bound on dimensions.
 
 The proof fixes a `K`-point `x₀` of `X` and works with morphisms sending `x₀` to `1`:
 1. choose a generating `α₀ : X ⟶ A₀` with `dim A₀` maximal;
