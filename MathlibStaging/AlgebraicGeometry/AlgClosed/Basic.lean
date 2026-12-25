@@ -69,7 +69,6 @@ noncomputable def pointOfClosedPoint (x : G.left) (hx : IsClosed {x}) :
     𝟙_ (Over (Spec (.of K))) ⟶ G :=
   Over.homMk (AlgebraicGeometry.pointOfClosedPoint G.hom x hx) (pointOfClosedPoint_comp _ _ _)
 
-@[simp]
 lemma pointOfClosedPoint_left_apply (x : G.left) (hx : IsClosed {x}) (a : Spec (.of K)) :
     (pointOfClosedPoint x hx).left a = x :=
   AlgebraicGeometry.pointOfClosedPoint_apply _ _ _ _
