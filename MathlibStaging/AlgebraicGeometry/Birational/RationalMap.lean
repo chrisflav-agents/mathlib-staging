@@ -130,9 +130,9 @@ lemma RationalMap.domain_le_domain_compHom [IsReduced X] [Y.IsSeparated] (f : X 
 
 /-- Evaluating `f ≫ g` at `x` is evaluating `f` at `x` and then applying `g`. -/
 lemma RationalMap.eval_compHom [IsReduced X] [Y.IsSeparated] [Z.IsSeparated] (f : X ⤏ Y)
-    (g : Y ⟶ Z) (x : T ⟶ X) (hx : Set.range x ⊆ f.domain)
-    (hx' : Set.range x ⊆ (f.compHom g).domain) :
-    (f.compHom g).eval x hx' = f.eval x hx ≫ g := by
+    (g : Y ⟶ Z) (x : T ⟶ X) (hx : Set.range x ⊆ f.domain) :
+    (f.compHom g).eval x (hx.trans (SetLike.coe_subset_coe.mpr (f.domain_le_domain_compHom g))) =
+      f.eval x hx ≫ g := by
   have e : (f.toPartialMap.compHom g).toRationalMap = f.compHom g := by
     rw [compHom_toRationalMap, toRationalMap_toPartialMap]
   rw [← eval_congr e x (hx.trans (SetLike.coe_subset_coe.mpr

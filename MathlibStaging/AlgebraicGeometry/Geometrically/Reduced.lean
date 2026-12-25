@@ -8,6 +8,7 @@ module
 public import MathlibStaging.Init
 public import Mathlib.AlgebraicGeometry.Geometrically.Reduced
 public import Mathlib.AlgebraicGeometry.Noetherian
+public import MathlibStaging.AlgebraicGeometry.Morphisms.SchemeTheoreticallyDominant
 
 /-!
 -/
@@ -18,7 +19,13 @@ open CategoryTheory Limits MorphismProperty
 
 namespace AlgebraicGeometry
 
-variable {X Y Z : Scheme} (f : X ⟶ Y) (g : Y ⟶ Z)
+universe u
+
+variable {X Y Z : Scheme.{u}}
+
+section comp
+
+variable (f : X ⟶ Y) (g : Y ⟶ Z)
 
 /-- The composition of geometrically reduced morphisms is geometrically reduced, provided the first
 one is flat and the second one is locally of finite type.
@@ -39,5 +46,23 @@ lemma GeometricallyReduced.comp [GeometricallyReduced f] [GeometricallyReduced g
   have : IsReduced (pullback f (pullback.fst g x)) :=
     GeometricallyReduced.isReduced_of_flat_of_isLocallyNoetherian (pullback.snd _ _)
   exact isReduced_of_isOpenImmersion (pullbackRightPullbackFstIso g x f).inv
+
+end comp
+
+section IsSchemeTheoreticallyDominant
+
+variable {S : Scheme.{u}} [Subsingleton S] [IsIntegral S]
+
+/-- Let `f : X ⟶ Y` be a quasi-compact scheme-theoretically dominant morphism over the spectrum `S`
+of a field. If `X` is geometrically reduced over `S`, then so is `Y`. -/
+lemma GeometricallyReduced.of_isSchemeTheoreticallyDominant (f : X ⟶ Y) (pY : Y ⟶ S)
+    [IsSchemeTheoreticallyDominant f] [QuasiCompact f] [GeometricallyReduced (f ≫ pY)] :
+    GeometricallyReduced pY := by
+  refine ⟨fun K _ y Z fst snd h ↦ ?_⟩
+  obtain ⟨_, h'⟩ := IsSchemeTheoreticallyDominant.pullback_snd_of_isPullback f pY y h
+  have : IsReduced (pullback f fst) := GeometricallyReduced.geometrically_isReduced _ _ _ h'
+  exact IsSchemeTheoreticallyDominant.isReduced (pullback.snd f fst)
+
+end IsSchemeTheoreticallyDominant
 
 end AlgebraicGeometry
