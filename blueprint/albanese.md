@@ -32,10 +32,7 @@ Chevalley and Rosenlicht. In scheme language (which is what mathlib has):
 
 | Serre | here |
 |---|---|
-| variety over `k` | `X : Over (Spec (.of k))` with `IsIntegral X.left`, `IsSeparated X.hom`, `LocallyOfFiniteType X.hom`; Serre's varieties are also quasi-compact, but T below leaves
-`QuasiCompact` out: a rational map only depends on its restriction to a dense (affine) open, so
-the statement for arbitrary `X` follows from the quasi-compact case. No bundled `Variety` in
-mathlib. Over an algebraically closed field "integral" and "geometrically integral" agree. |
+| variety over `k` | `X : Over (Spec (.of k))` with `IsIntegral X.left`, `IsSeparated X.hom`, `LocallyOfFiniteType X.hom` (see below for `QuasiCompact`). No bundled `Variety` in mathlib. Over an algebraically closed field "integral" and "geometrically integral" agree. |
 | point of `X` | `k`-point `Spec k ⟶ X` over `k`; equivalently a closed point: `AlgebraicGeometry.pointEquivClosedPoint` (mathlib). |
 | rational map `X → Y` | `Scheme.RationalMap X.left Y.left` (`X ⤏ Y`) with `RationalMap.IsOver X.hom Y.hom` (mathlib). |
 | domain of definition | `Scheme.RationalMap.domain` (mathlib); for reduced source and separated target a rational map is represented on it, `Scheme.RationalMap.toPartialMap` (mathlib, Stacks 0A1Y). |
@@ -45,6 +42,10 @@ mathlib. Over an algebraically closed field "integral" and "geometrically integr
 The choice `GrpObj` on `Over (Spec k)` is the one mathlib already uses for group schemes
 (`AlgebraicGeometry.isCommMonObj_of_isProper_of_geometricallyIntegral`,
 `AlgebraicGeometry.smooth_of_grpObj`, `AlgebraicGeometry.hopfSpec`), so the plan reuses it.
+
+Serre's varieties are also quasi-compact, but T below leaves `QuasiCompact` out: a rational map
+only depends on its restriction to a dense (affine) open, so the statement for arbitrary `X`
+follows from the quasi-compact case.
 
 ---
 
@@ -221,7 +222,8 @@ existence proof and the step whose proof decides the route:
   characteristic `p` an extra separability reduction is needed (e.g. Verschiebung on a
   supersingular elliptic curve is purely inseparable and kills the invariant differential),
   which Serre handles (check). The bound itself, `dim Alb(X) ≤ h⁰(Ω¹)`, holds in every
-  characteristic (Igusa), so route D is not limited to characteristic 0; only the
+  characteristic (Igusa, *A fundamental inequality in the theory of Picard varieties*,
+  Proc. Nat. Acad. Sci. USA 41 (1955), 317–320; TODO: check the precise reference), so route D is not limited to characteristic 0; only the
   separability step of the proof needs care. Needs: sheaf of Kähler differentials on schemes (**missing** in mathlib; only the
   ring-level `KaehlerDifferential` exists), invariant differentials on group schemes
   (**missing**), and for the finite-dimensionality a normal projective model of `X` (Chow's
