@@ -131,7 +131,6 @@ instance : QuasiCompact (partialMapDomain φ).hom := by
 
 end PartialMap
 
-
 variable {U B : Over (Spec (.of K))} [GrpObj B] (g : U ⟶ B)
 
 /-- The morphism `U ⊗ U ⟶ B`, `(x, y) ↦ g x - g y`, written multiplicatively. -/
@@ -164,6 +163,7 @@ section variety
 
 variable [GeometricallyIntegral U.hom] [LocallyOfFiniteType U.hom] [QuasiCompact U.hom]
 
+/-- The powers `(U ⊗ U)ⁿ⁺¹` are geometrically integral and of finite type over `K`. -/
 lemma diffSource_props (n : ℕ) :
     GeometricallyIntegral (diffSource U n).hom ∧ LocallyOfFiniteType (diffSource U n).hom ∧
       QuasiCompact (diffSource U n).hom := by
