@@ -29,4 +29,6 @@ import MathlibStaging.Meta.UpstreamedExt
 import MathlibStaging.RingTheory.IntegralClosure.Algebra.Basic
 import MathlibStaging.RingTheory.KrullDimension.FiniteType
 import MathlibStaging.RingTheory.KrullDimension.Integral
+import MathlibStaging.Topology.Irreducible
 import MathlibStaging.Topology.KrullDimension
+import MathlibStaging.Topology.Sets.Closeds

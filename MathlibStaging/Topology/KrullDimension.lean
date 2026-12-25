@@ -7,9 +7,21 @@ module
 
 public import MathlibStaging.Init
 public import Mathlib.Topology.KrullDimension
+public import MathlibStaging.Topology.Sets.Closeds
 public import Mathlib.Order.OrderIsoNat
 
 /-!
+# Krull dimension of irreducible closed subsets
+
+## Main results
+
+* `TopologicalSpace.IrreducibleCloseds.topologicalKrullDim_eq_height`: the dimension of an
+  irreducible closed subset is its height among irreducible closed subsets.
+* `TopologicalSpace.IrreducibleCloseds.topologicalKrullDim_lt_of_lt`: dimension is strictly
+  monotone on irreducible closed subsets of finite dimension.
+* `TopologicalSpace.IrreducibleCloseds.wellFoundedGT_of_topologicalKrullDim_ne_top`: in a space of
+  finite dimension, ascending chains of irreducible closed subsets stabilise.
+* `topologicalKrullDim_eq_iSup_of_iSup_eq_top`: dimension is local on open covers.
 -/
 
 @[expose] public section
@@ -18,31 +30,7 @@ open Set Order TopologicalSpace Topology
 
 variable {X : Type*} [TopologicalSpace X]
 
-/-- The preimage of an irreducible subset `V ⊆ Z` in the subspace `Z` is irreducible. -/
-lemma IsIrreducible.preimage_val {Z V : Set X} (hV : IsIrreducible V) (hVZ : V ⊆ Z) :
-    IsIrreducible ((↑) ⁻¹' V : Set Z) := by
-  refine ⟨?_, fun u v hu hv ⟨x, hxV, hxu⟩ ⟨y, hyV, hyv⟩ ↦ ?_⟩
-  · obtain ⟨x, hx⟩ := hV.nonempty
-    exact ⟨⟨x, hVZ hx⟩, hx⟩
-  obtain ⟨u', hu', rfl⟩ := isOpen_induced_iff.mp hu
-  obtain ⟨v', hv', rfl⟩ := isOpen_induced_iff.mp hv
-  obtain ⟨z, hzV, hzu, hzv⟩ := hV.isPreirreducible u' v' hu' hv' ⟨x, hxV, hxu⟩ ⟨y, hyV, hyv⟩
-  exact ⟨⟨z, hVZ hzV⟩, hzV, hzu, hzv⟩
-
 namespace TopologicalSpace.IrreducibleCloseds
-
-/-- The irreducible closed subsets of an irreducible closed subset `Z` of `X` are the irreducible
-closed subsets of `X` contained in `Z`. -/
-def orderIsoIic (Z : IrreducibleCloseds X) : IrreducibleCloseds Z ≃o Set.Iic Z where
-  toFun W := ⟨⟨(↑) '' (W : Set Z), W.isIrreducible.image _ continuous_subtypeVal.continuousOn,
-    Z.isClosed.isClosedEmbedding_subtypeVal.isClosedMap _ W.isClosed⟩,
-    fun _ ⟨x, _, hx⟩ ↦ hx ▸ x.property⟩
-  invFun V := ⟨(↑) ⁻¹' (V.val : Set X), V.val.isIrreducible.preimage_val V.property,
-    V.val.isClosed.preimage continuous_subtypeVal⟩
-  left_inv W := IrreducibleCloseds.ext (preimage_image_eq _ Subtype.val_injective)
-  right_inv V := Subtype.ext <| IrreducibleCloseds.ext <|
-    image_preimage_eq_of_subset (by rw [Subtype.range_coe]; exact V.property)
-  map_rel_iff' := image_subset_image_iff Subtype.val_injective
 
 /-- The Krull dimension of an irreducible closed subset `Z` of `X` is the height of `Z` in the
 poset of irreducible closed subsets of `X`. -/
@@ -58,6 +46,14 @@ lemma eq_of_le_of_topologicalKrullDim_le {Z Z' : IrreducibleCloseds X} (h : Z �
   simp only [topologicalKrullDim_eq_height] at hdim hfin
   rw [WithBot.coe_le_coe] at hdim
   refine h.eq_of_not_lt fun hlt ↦ (height_strictMono hlt ?_).not_ge hdim
+  exact lt_top_iff_ne_top.mpr fun h ↦ hfin (by rw [h]; rfl)
+
+/-- A strictly smaller irreducible closed subset of an irreducible closed subset `Z'` of finite
+dimension has strictly smaller dimension. -/
+lemma topologicalKrullDim_lt_of_lt {Z Z' : IrreducibleCloseds X} (h : Z < Z')
+    (hfin : topologicalKrullDim Z' ≠ ⊤) : topologicalKrullDim Z < topologicalKrullDim Z' := by
+  simp only [topologicalKrullDim_eq_height] at hfin ⊢
+  refine WithBot.coe_lt_coe.mpr (height_strictMono h ((height_mono h.le).trans_lt ?_))
   exact lt_top_iff_ne_top.mpr fun h ↦ hfin (by rw [h]; rfl)
 
 /-- If `X` has finite Krull dimension, then every ascending chain of irreducible closed subsets of

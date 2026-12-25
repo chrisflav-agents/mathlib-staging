@@ -37,9 +37,11 @@ open MvPolynomial TensorProduct
 
 namespace Algebra.FiniteType
 
-universe u
+universe u v w
 
-variable {k A : Type u} [Field k] [CommRing A] [Algebra k A]
+section
+
+variable {k : Type u} {A : Type v} [Field k] [CommRing A] [Algebra k A]
 
 /-- If `g : k[X₁, …, Xₛ] → A` is injective and integral, then `A` has Krull dimension `s`. -/
 lemma ringKrullDim_eq_of_injective_of_isIntegral {s : ℕ} (g : MvPolynomial (Fin s) k →ₐ[k] A)
@@ -51,21 +53,6 @@ lemma ringKrullDim_eq_of_injective_of_isIntegral {s : ℕ} (g : MvPolynomial (Fi
     MvPolynomial.ringKrullDim_of_isNoetherianRing_of_finite, ringKrullDim_eq_zero_of_field]
   simp
 
-/-- If `g : k[X₁, …, Xₛ] → A` is injective and integral and `A` is a domain, then `A` has
-transcendence degree `s` over `k`. -/
-lemma trdeg_eq_of_injective_of_isIntegral [IsDomain A] {s : ℕ}
-    (g : MvPolynomial (Fin s) k →ₐ[k] A) (hinj : Function.Injective g) (hint : g.IsIntegral) :
-    Algebra.trdeg k A = s := by
-  algebraize [g.toRingHom]
-  have : FaithfulSMul (MvPolynomial (Fin s) k) A :=
-    (faithfulSMul_iff_algebraMap_injective _ _).mpr hinj
-  have : IsScalarTower k (MvPolynomial (Fin s) k) A :=
-    .of_algebraMap_eq fun x ↦ (g.commutes x).symm
-  rw [← trdeg_add_eq k (MvPolynomial (Fin s) k) (A := A),
-    trdeg_eq_zero (R := MvPolynomial (Fin s) k),
-    MvPolynomial.trdeg_of_isDomain]
-  simp
-
 variable (k A) [Algebra.FiniteType k A]
 
 include k in
@@ -75,16 +62,7 @@ theorem finiteRingKrullDim [Nontrivial A] : FiniteRingKrullDim A := by
   rw [finiteRingKrullDim_iff_ne_bot_and_top, ringKrullDim_eq_of_injective_of_isIntegral g hinj hint]
   exact ⟨WithBot.coe_ne_bot, fun h ↦ ENat.natCast_ne_top s (WithBot.coe_injective h)⟩
 
-/-- The Krull dimension of a domain that is finitely generated over a field is its transcendence
-degree. -/
-theorem ringKrullDim_eq_trdeg [IsDomain A] :
-    ringKrullDim A = (Algebra.trdeg k A).toENat := by
-  obtain ⟨s, g, hinj, hint⟩ := exists_integral_inj_algHom_of_fg k A
-  rw [ringKrullDim_eq_of_injective_of_isIntegral g hinj hint,
-    trdeg_eq_of_injective_of_isIntegral g hinj hint]
-  simp
-
-variable {B : Type u} [CommRing B] [Algebra k B] [Algebra.FiniteType k B]
+variable {B : Type w} [CommRing B] [Algebra k B] [Algebra.FiniteType k B]
 
 /-- The Krull dimension of the tensor product of two nontrivial finitely generated algebras over a
 field is the sum of their Krull dimensions. -/
@@ -107,5 +85,39 @@ theorem ringKrullDim_tensorProduct [Nontrivial A] [Nontrivial B] :
     ringKrullDim_eq_of_injective_of_isIntegral g hg hg',
     ringKrullDim_eq_of_injective_of_isIntegral h hh hh']
   norm_cast
+
+end
+
+section trdeg
+
+variable {k A : Type u} [Field k] [CommRing A] [Algebra k A]
+
+/-- If `g : k[X₁, …, Xₛ] → A` is injective and integral and `A` is a domain, then `A` has
+transcendence degree `s` over `k`. -/
+lemma trdeg_eq_of_injective_of_isIntegral [IsDomain A] {s : ℕ}
+    (g : MvPolynomial (Fin s) k →ₐ[k] A) (hinj : Function.Injective g) (hint : g.IsIntegral) :
+    Algebra.trdeg k A = s := by
+  algebraize [g.toRingHom]
+  have : FaithfulSMul (MvPolynomial (Fin s) k) A :=
+    (faithfulSMul_iff_algebraMap_injective _ _).mpr hinj
+  have : IsScalarTower k (MvPolynomial (Fin s) k) A :=
+    .of_algebraMap_eq fun x ↦ (g.commutes x).symm
+  rw [← trdeg_add_eq k (MvPolynomial (Fin s) k) (A := A),
+    trdeg_eq_zero (R := MvPolynomial (Fin s) k),
+    MvPolynomial.trdeg_of_isDomain]
+  simp
+
+variable (k A) [Algebra.FiniteType k A]
+
+/-- The Krull dimension of a domain that is finitely generated over a field is its transcendence
+degree. -/
+theorem ringKrullDim_eq_trdeg [IsDomain A] :
+    ringKrullDim A = (Algebra.trdeg k A).toENat := by
+  obtain ⟨s, g, hinj, hint⟩ := exists_integral_inj_algHom_of_fg k A
+  rw [ringKrullDim_eq_of_injective_of_isIntegral g hinj hint,
+    trdeg_eq_of_injective_of_isIntegral g hinj hint]
+  simp
+
+end trdeg
 
 end Algebra.FiniteType

@@ -24,6 +24,9 @@ Let `X` be an integral scheme locally of finite type over a field `k`, with stru
   dimension of `Γ(X, U)`.
 * `AlgebraicGeometry.topologicalKrullDim_eq_trdeg`: the Krull dimension of `X` is the
   transcendence degree of the function field of `X` over `k`.
+* `AlgebraicGeometry.IsAffineOpen.ringKrullDim_eq_trdeg`,
+  `AlgebraicGeometry.IsAffineOpen.topologicalKrullDim_eq_trdeg`: the same for nonempty affine
+  opens.
 * `AlgebraicGeometry.topologicalKrullDim_eq_of_isAffineOpen`: every nonempty affine open of `X`
   has the dimension of `X`.
 * `AlgebraicGeometry.topologicalKrullDim_ne_top`: `X` has finite dimension.
@@ -31,7 +34,7 @@ Let `X` be an integral scheme locally of finite type over a field `k`, with stru
   the same dimension as `X` is everything.
 * `AlgebraicGeometry.wellFoundedGT_irreducibleCloseds`: ascending chains of irreducible closed
   subsets of `X` stabilise.
-* `AlgebraicGeometry.topologicalKrullDim_le_of_isDominant`: a quasi-compact dominant morphism
+* `AlgebraicGeometry.topologicalKrullDim_le_of_isDominant`: a dominant morphism
   `X ⟶ Y` of such schemes satisfies `dim Y ≤ dim X`.
 
 The `k`-algebra structures on sections and on the function field are given by
@@ -79,6 +82,7 @@ variable [IsIntegral X]
 noncomputable abbrev Scheme.Hom.functionFieldAlgebra : Algebra k X.functionField :=
   ((Scheme.ΓSpecIso (.of k)).inv ≫ p.appTop ≫ X.germToFunctionField ⊤).hom.toAlgebra
 
+/-- The `k`-algebra structures on `Γ(X, U)` and the function field of `X` form a scalar tower. -/
 lemma Scheme.Hom.isScalarTower_sectionsAlgebra (U : X.Opens) [Nonempty U] :
     letI := p.functionFieldAlgebra; letI := p.sectionsAlgebra U
     IsScalarTower k Γ(X, U) X.functionField := by
@@ -92,7 +96,7 @@ lemma Scheme.Hom.isScalarTower_sectionsAlgebra (U : X.Opens) [Nonempty U] :
 
 /-- The ring of sections of a nonempty affine open of an integral scheme locally of finite type
 over a field `k` has Krull dimension the transcendence degree of the function field over `k`. -/
-lemma ringKrullDim_eq_trdeg [LocallyOfFiniteType p] {U : X.Opens} (hU : IsAffineOpen U)
+lemma IsAffineOpen.ringKrullDim_eq_trdeg [LocallyOfFiniteType p] {U : X.Opens} (hU : IsAffineOpen U)
     [Nonempty U] :
     letI := p.functionFieldAlgebra
     ringKrullDim Γ(X, U) = (Algebra.trdeg k X.functionField).toENat := by
@@ -106,11 +110,13 @@ lemma ringKrullDim_eq_trdeg [LocallyOfFiniteType p] {U : X.Opens} (hU : IsAffine
   rw [Algebra.FiniteType.ringKrullDim_eq_trdeg k, ← trdeg_add_eq k Γ(X, U) (A := X.functionField),
     trdeg_eq_zero (R := Γ(X, U)), add_zero]
 
-lemma topologicalKrullDim_eq_trdeg_of_isAffineOpen [LocallyOfFiniteType p] {U : X.Opens}
+/-- A nonempty affine open of an integral scheme locally of finite type over a field `k` has Krull
+dimension the transcendence degree of the function field over `k`. -/
+lemma IsAffineOpen.topologicalKrullDim_eq_trdeg [LocallyOfFiniteType p] {U : X.Opens}
     (hU : IsAffineOpen U) [Nonempty U] :
     letI := p.functionFieldAlgebra
     topologicalKrullDim U = (Algebra.trdeg k X.functionField).toENat := by
-  rw [hU.topologicalKrullDim_eq, ringKrullDim_eq_trdeg p hU]
+  rw [hU.topologicalKrullDim_eq, hU.ringKrullDim_eq_trdeg p]
 
 /-- **Dimension of varieties.** The Krull dimension of an integral scheme locally of finite type
 over a field `k` is the transcendence degree of its function field over `k`. -/
@@ -124,19 +130,19 @@ theorem topologicalKrullDim_eq_trdeg [LocallyOfFiniteType p] :
     · have : IsEmpty (IrreducibleCloseds U) :=
         ⟨fun Z ↦ isEmptyElim Z.isIrreducible.nonempty.some⟩
       exact (Order.krullDim_eq_bot (α := IrreducibleCloseds U)).trans_le bot_le
-    · exact (topologicalKrullDim_eq_trdeg_of_isAffineOpen p U.property).le
+    · exact (U.property.topologicalKrullDim_eq_trdeg p).le
   · obtain ⟨x⟩ := (inferInstance : Nonempty X)
     obtain ⟨_, ⟨V, hV, rfl⟩, hxV, -⟩ :=
       X.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ x) isOpen_univ
     have : Nonempty V := ⟨⟨x, hxV⟩⟩
-    exact (topologicalKrullDim_eq_trdeg_of_isAffineOpen p hV).ge.trans
+    exact (hV.topologicalKrullDim_eq_trdeg p).ge.trans
       (le_iSup (fun U : X.affineOpens ↦ topologicalKrullDim U) ⟨V, hV⟩)
 
 /-- Every nonempty affine open of an integral scheme locally of finite type over a field has the
 dimension of the whole scheme. -/
 lemma topologicalKrullDim_eq_of_isAffineOpen [LocallyOfFiniteType p] {U : X.Opens}
     (hU : IsAffineOpen U) [Nonempty U] : topologicalKrullDim X = topologicalKrullDim U := by
-  rw [topologicalKrullDim_eq_trdeg p, topologicalKrullDim_eq_trdeg_of_isAffineOpen p hU]
+  rw [topologicalKrullDim_eq_trdeg p, hU.topologicalKrullDim_eq_trdeg p]
 
 /-- An integral scheme locally of finite type over a field has finite Krull dimension. -/
 lemma topologicalKrullDim_ne_top [LocallyOfFiniteType p] : topologicalKrullDim X ≠ ⊤ := by
@@ -164,6 +170,8 @@ lemma wellFoundedGT_irreducibleCloseds [LocallyOfFiniteType p] :
   IrreducibleCloseds.wellFoundedGT_of_topologicalKrullDim_ne_top (topologicalKrullDim_ne_top p)
 
 omit [IsIntegral X] in
+/-- The structure morphisms `X ⟶ Spec k` and `Y ⟶ Spec k` are compatible with `f.appLE` on the
+induced `k`-algebra structures on sections. -/
 lemma Scheme.Hom.sectionsAlgebra_comp_algebraMap {Y : Scheme.{u}} (f : X ⟶ Y)
     (q : Y ⟶ Spec (.of k)) {U : X.Opens} {V : Y.Opens} (e : U ≤ f ⁻¹ᵁ V) :
     letI := q.sectionsAlgebra V; letI := (f ≫ q).sectionsAlgebra U
@@ -176,10 +184,27 @@ lemma Scheme.Hom.sectionsAlgebra_comp_algebraMap {Y : Scheme.{u}} (f : X ⟶ Y)
   rw [Scheme.Hom.naturality_assoc, ← Functor.map_comp]
   rfl
 
+omit [IsIntegral X] in
+/-- If `f : X ⟶ Y` is dominant, `X` is irreducible and `Y` is reduced, then `f.appLE V U e` is
+injective for every nonempty `U`. -/
+lemma Scheme.Hom.appLE_injective_of_isDominant {Y : Scheme.{u}} [IrreducibleSpace X]
+    [IsReduced Y] (f : X ⟶ Y) [IsDominant f] {U : X.Opens} {V : Y.Opens} (e : U ≤ f ⁻¹ᵁ V)
+    [Nonempty U] : Function.Injective (f.appLE V U e) := by
+  refine (injective_iff_map_eq_zero (f.appLE V U e).hom).mpr fun s hs ↦ ?_
+  by_contra h
+  rw [← basicOpen_eq_bot_iff, ← ne_eq, ← SetLike.coe_ne_coe, Opens.coe_bot,
+    Set.ne_empty_iff_nonempty] at h
+  obtain ⟨x, hx⟩ := f.denseRange.exists_mem_open (Y.basicOpen s).isOpen h
+  obtain ⟨y, hyU, hy⟩ := nonempty_preirreducible_inter U.isOpen (f ⁻¹ᵁ Y.basicOpen s).isOpen
+    ⟨_, (Classical.arbitrary U).property⟩ ⟨x, hx⟩
+  have := X.basicOpen_appLE f U V e s
+  rw [hs, Scheme.basicOpen_zero] at this
+  exact (congrArg (y ∈ ·) this).mpr ⟨hyU, hy⟩
+
 /-- If `f : X ⟶ Y` is a dominant morphism of integral schemes locally of finite type over a field,
 then `dim Y ≤ dim X`. -/
 theorem topologicalKrullDim_le_of_isDominant {Y : Scheme.{u}} [IsIntegral Y] (f : X ⟶ Y)
-    (q : Y ⟶ Spec (.of k)) [IsDominant f] [QuasiCompact f] [LocallyOfFiniteType q]
+    (q : Y ⟶ Spec (.of k)) [IsDominant f] [LocallyOfFiniteType q]
     [LocallyOfFiniteType (f ≫ q)] : topologicalKrullDim Y ≤ topologicalKrullDim X := by
   obtain ⟨y⟩ := (inferInstance : Nonempty Y)
   obtain ⟨_, ⟨V, hV, rfl⟩, hyV, -⟩ :=
@@ -190,14 +215,12 @@ theorem topologicalKrullDim_le_of_isDominant {Y : Scheme.{u}} [IsIntegral Y] (f 
   have : Nonempty V := ⟨⟨y, hyV⟩⟩
   have : Nonempty U := ⟨⟨x, hxU⟩⟩
   have : Nonempty (f ⁻¹ᵁ V) := ⟨⟨x, hxV⟩⟩
-  have := IsSchemeTheoreticallyDominant.of_isDominant f
   let := q.sectionsAlgebra V
   let := (f ≫ q).sectionsAlgebra U
   let g : Γ(Y, V) →ₐ[k] Γ(X, U) :=
     { (f.appLE V U hUV).hom with
       commutes' r := congr($(f.sectionsAlgebra_comp_algebraMap q hUV) r) }
-  have hg : Function.Injective g :=
-    (map_injective_of_isIntegral X (homOfLE hUV)).comp (f.app_injective V)
+  have hg : Function.Injective g := f.appLE_injective_of_isDominant hUV
   have := q.finiteType_sectionsAlgebra hV
   have := (f ≫ q).finiteType_sectionsAlgebra hU
   rw [topologicalKrullDim_eq_of_isAffineOpen q hV,

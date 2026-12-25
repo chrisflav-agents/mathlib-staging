@@ -8,6 +8,8 @@ module
 public import MathlibStaging.Init
 public import Mathlib.RingTheory.KrullDimension.Basic
 public import Mathlib.RingTheory.Ideal.GoingUp
+public import Mathlib.RingTheory.Ideal.HasGoingUp
+public import Mathlib.RingTheory.Ideal.MinimalPrime.Localization
 public import Mathlib.RingTheory.Spectrum.Prime.RingHom
 
 /-!
@@ -17,44 +19,35 @@ public import Mathlib.RingTheory.Spectrum.Prime.RingHom
 
 * `ringKrullDim_le_of_isIntegral`: if `S` is integral over `R`, then `dim S ≤ dim R`
   (incomparability).
-* `ringKrullDim_eq_of_isIntegral`: if moreover `R → S` is injective, then `dim S = dim R`
-  (lying over and going up).
+* `ringKrullDim_le_of_hasGoingUp`: if `R → S` is injective and satisfies going up, then
+  `dim R ≤ dim S`.
+* `ringKrullDim_eq_of_isIntegral`: if `S` is integral over `R` and `R → S` is injective, then
+  `dim S = dim R`.
 -/
 
 @[expose] public section
 
-variable (R S : Type*) [CommRing R] [CommRing S] [Algebra R S] [Algebra.IsIntegral R S]
+variable (R S : Type*) [CommRing R] [CommRing S] [Algebra R S]
 
 /-- The Krull dimension of an integral extension is at most the Krull dimension of the base. -/
-theorem ringKrullDim_le_of_isIntegral : ringKrullDim S ≤ ringKrullDim R :=
+theorem ringKrullDim_le_of_isIntegral [Algebra.IsIntegral R S] : ringKrullDim S ≤ ringKrullDim R :=
   Order.krullDim_le_of_strictMono (PrimeSpectrum.comap (algebraMap R S))
     fun _ _ h ↦ Ideal.IsIntegral.under_lt_under (R := R) h
 
-/-- Every chain of primes of `R` lifts to a chain of primes of an integral extension `S` of `R`
-with the same length, if `R → S` is injective. -/
-lemma LTSeries.exists_comap_last_eq_of_isIntegral [FaithfulSMul R S]
-    (p : LTSeries (PrimeSpectrum R)) :
-    ∃ q : LTSeries (PrimeSpectrum S), q.length = p.length ∧
-      PrimeSpectrum.comap (algebraMap R S) q.last = p.last := by
-  induction p using RelSeries.inductionOn' with
-  | singleton x =>
-    obtain ⟨Q, -, hQ, hQx⟩ := Ideal.exists_ideal_over_prime_of_isIntegral x.asIdeal (⊥ : Ideal S)
-      (by simp [Ideal.under, ← RingHom.ker_eq_comap_bot,
-        (RingHom.injective_iff_ker_eq_bot _).mp (FaithfulSMul.algebraMap_injective R S)])
-    exact ⟨RelSeries.singleton _ ⟨Q, hQ⟩, rfl, PrimeSpectrum.ext hQx⟩
-  | snoc p x hx ih =>
-    obtain ⟨q, hlen, hlast⟩ := ih
-    obtain ⟨Q, hQ, hQp, hQx⟩ := Ideal.exists_ideal_over_prime_of_isIntegral x.asIdeal
-      q.last.asIdeal ((congrArg PrimeSpectrum.asIdeal hlast).trans_le (show p.last < x from hx).le)
-    have hlt : q.last < ⟨Q, hQp⟩ := by
-      refine lt_of_le_of_ne hQ fun h ↦ (show p.last < x from hx).ne ?_
-      rw [← hlast]
-      exact PrimeSpectrum.ext
-        ((congrArg (fun P : PrimeSpectrum S ↦ Ideal.under R P.asIdeal) h).trans hQx)
-    exact ⟨q.snoc _ hlt, by simp [hlen], by simpa using PrimeSpectrum.ext hQx⟩
+/-- If `R → S` is injective and satisfies going up, then `dim R ≤ dim S`. -/
+theorem ringKrullDim_le_of_hasGoingUp [Algebra.HasGoingUp R S] [FaithfulSMul R S] :
+    ringKrullDim R ≤ ringKrullDim S := by
+  refine iSup_le fun l ↦ ?_
+  obtain ⟨q, hq, hql⟩ := Ideal.exists_minimalPrimes_le (J := l.head.asIdeal) bot_le
+  obtain ⟨Q, hQ, hQq⟩ := Ideal.exists_comap_eq_of_mem_minimalPrimes_of_injective
+    (FaithfulSMul.algebraMap_injective R S) q hq
+  have : Q.LiesOver q := ⟨hQq.symm⟩
+  have := hq.1.1
+  obtain ⟨P, -, hP, hPl⟩ := Ideal.exists_ideal_ge_liesOver_of_le (R := R) Q hql
+  obtain ⟨L, hL, -⟩ := Ideal.exists_ltSeries_of_hasGoingUp l P
+  exact hL ▸ Order.LTSeries.length_le_krullDim L
 
 /-- The Krull dimension of an integral extension `R ⊆ S` equals the Krull dimension of `R`. -/
-theorem ringKrullDim_eq_of_isIntegral [FaithfulSMul R S] : ringKrullDim S = ringKrullDim R := by
-  refine le_antisymm (ringKrullDim_le_of_isIntegral R S) (iSup_le fun p ↦ ?_)
-  obtain ⟨q, hq, -⟩ := LTSeries.exists_comap_last_eq_of_isIntegral R S p
-  exact hq ▸ Order.LTSeries.length_le_krullDim q
+theorem ringKrullDim_eq_of_isIntegral [Algebra.IsIntegral R S] [FaithfulSMul R S] :
+    ringKrullDim S = ringKrullDim R :=
+  le_antisymm (ringKrullDim_le_of_isIntegral R S) (ringKrullDim_le_of_hasGoingUp R S)
