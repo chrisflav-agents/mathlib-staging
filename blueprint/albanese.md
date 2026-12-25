@@ -234,22 +234,22 @@ a morphism. — E10 §2 (check), citing Weil (*Variétés abéliennes et courbes
   `Over.toImage φ` are homomorphisms. For a homomorphism of abelian varieties,
   `Over.image.isAbelianVariety` says that the image is an abelian variety; in particular it is
   proper and integral. Ingredients:
-  1. Factoring through a closed immersion. If the range of a quasi-compact morphism from a
-     reduced scheme lies in the range of a closed immersion `i`, then `i.ker ≤ f.ker`
-     (`IsClosedImmersion.ker_le_ker_of_range_subset`, via `Scheme.Hom.ker_eq_vanishingIdeal`:
-     the kernel is the vanishing ideal of the closure of the range), so `f` factors through
-     `IsClosedImmersion.lift`. The group law uses a variant that needs no reducedness: if
-     `p ≫ f` factors through `i` for a scheme-theoretically dominant `p`, then `i.ker ≤ f.ker`
-     (`IsClosedImmersion.ker_le_ker_of_comp_eq`). `Scheme.Hom.toImage` is scheme-theoretically
-     dominant for quasi-compact morphisms (`Scheme.Hom.isSchemeTheoreticallyDominant_toImage`).
+  1. Factoring through a closed immersion. If `p ≫ f` factors through a closed immersion `i` for
+     a scheme-theoretically dominant `p`, then `i.ker ≤ f.ker`
+     (`IsClosedImmersion.ker_le_ker_of_comp_eq`), so `f` factors through `i` by
+     `IsClosedImmersion.lift`. This is the only factorisation criterion the construction uses.
+     `Scheme.Hom.toImage` is scheme-theoretically dominant for quasi-compact morphisms
+     (`Scheme.Hom.isSchemeTheoreticallyDominant_toImage`). The library also contains the
+     criterion for reduced sources (`IsClosedImmersion.ker_le_ker_of_range_subset`: if the range
+     of a quasi-compact morphism from a reduced scheme lies in the range of `i`, then
+     `i.ker ≤ f.ker`), but L7b does not use it.
   2. Reducedness of `I ⊗ I` is **not needed**. Over a field every scheme is flat, so the base
      changes `toImage φ ▷ I` and `A ◁ toImage φ` are scheme-theoretically dominant (mathlib:
      `IsSchemeTheoreticallyDominant.of_isPullback`; whiskering in `Over S` is a base change:
      `Over.isPullback_whiskerRight_left`, `Over.isPullback_whiskerLeft_left`), and so is
      `toImage φ ⊗ toImage φ`. Hence the plan's step "reduced and locally of finite type over a
-     perfect field implies geometrically reduced" is not used. It is still missing in mathlib
-     (`Scheme.Hom.dense_smoothLocus_of_perfectField` exists, but not "smooth over a field implies
-     reduced").
+     perfect field implies geometrically reduced" is not used. That statement is still missing in
+     mathlib.
   3. The group law: `(ι ⊗ ι) ≫ μ[B]` and `ι ≫ ι[B]` factor through `ι` by (1), as their
      precompositions with `toImage φ ⊗ toImage φ` and `toImage φ` equal `μ[A] ≫ φ` and
      `ι[A] ≫ φ`; the unit is `η[A] ≫ toImage φ`. The axioms hold because `ι` is a monomorphism
