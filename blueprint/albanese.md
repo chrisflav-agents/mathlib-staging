@@ -146,18 +146,32 @@ morphisms, under flatness and finite-type hypotheses that hold over a field). Be
 variety is invariant under isomorphism: `IsAbelianVariety.of_iso` (**staging**).
 
 **L3. Global functions on a proper variety are constant.** `X` proper and integral over `k`
-algebraically closed: `Γ(X, 𝒪_X) = k`. — classical — — **partly**: mathlib has
-`AlgebraicGeometry.finite_appTop_of_universallyClosed` (finite over `k`) and
-`AlgebraicGeometry.isField_of_universallyClosed`; missing: "finite field extension of an
-algebraically closed field is trivial" applied to it, plus the consequence "a morphism from a
-proper variety to an affine variety is constant". ~150.
+algebraically closed: `Γ(X, 𝒪_X) = k`. — classical — — **staging**:
+`AlgebraicGeometry.isIso_appTop_of_universallyClosed` (the structure map `k → Γ(X, ⊤)` is an
+isomorphism; only `IsIntegral X` and `UniversallyClosed`, no finiteness, are needed, via mathlib's
+`isIntegral_appTop_of_universallyClosed` and `IsAlgClosed.ringHom_bijective_of_isIntegral`), and
+the consequence `AlgebraicGeometry.exists_eq_comp_of_universallyClosed_of_isAffine`: a morphism
+from such `X` to an affine scheme factors through `X ⟶ Spec k`; the variant
+`exists_eq_comp_of_universallyClosed_of_isAffine'` for `k`-morphisms gives a `k`-point.
+Not done: the version for geometrically integral `X` over an arbitrary field. There `Γ(X, 𝒪_X)`
+is a finite field extension of `k` (mathlib), and showing that it is `k` needs, for example, flat
+base change `Γ(X_{k̄}, 𝒪) = Γ(X, 𝒪) ⊗_k k̄`, which mathlib does not seem to have. T assumes `k`
+algebraically closed, so it does not need this version.
 
 **L4. Rigidity lemma.** `X` proper variety, `Y`, `Z` varieties, `f : X × Y ⟶ Z` with
 `f(X × {y₀})` a point. Then `f` factors through the projection to `Y`. — Mumford, *Abelian
 varieties*, §4; Serre uses the corresponding statement from the theory of abelian varieties
 (Weil, Lang) (check) — L3, closedness of images of proper maps (mathlib: `IsProper`,
 `UniversallyClosed`), points/closed points (mathlib: `pointEquivClosedPoint`,
-`ext_of_apply_closedPoint_eq`) — **missing**, ~600.
+`ext_of_apply_eq`) — **staging**, in `Over (Spec k)` with `X × Y = X ⊗ Y`, `k` algebraically
+closed, `X` proper and geometrically integral, `Y` integral and locally of finite type, `Z`
+separated and locally of finite type, and the hypothesis
+`lift (𝟙 X) (toUnit X ≫ y₀) ≫ f = toUnit X ≫ z₀` for `k`-points `y₀`, `z₀`:
+`AlgebraicGeometry.eq_snd_comp_of_comp_eq_toUnit_comp` (`f(x, y) = f(x₀, y)` for any `k`-point
+`x₀` of `X`) and `AlgebraicGeometry.exists_eq_snd_comp_of_comp_eq_toUnit_comp` (`f` factors
+through `snd X Y`). Supporting lemma: `range_lift_id_toUnit_comp_left` (the fibre of `X ⊗ Y` over
+a `k`-point `y` is the image of `x ↦ (x, y)`). These are exactly the hypotheses L5 needs for
+`f : A ⊗ A ⟶ B` between abelian varieties.
 
 **L5. Morphisms of abelian varieties are translated homomorphisms.** Every `h : A ⟶ B` is
 `IsTranslatedHom h`; in particular a morphism sending `0 ↦ 0` is a homomorphism. — E10 §1
@@ -327,9 +341,10 @@ mathlib; along route P considerably more. The largest missing foundations, in or
    geometric input; new code in the mirror files above and in
    `MathlibStaging/AlgebraicGeometry/Geometrically/Reduced.lean`,
    `MathlibStaging/AlgebraicGeometry/Geometrically/Integral.lean`.
-3. **Constant functions and rigidity (L3, L4).** `Γ(X, 𝒪) = k` for proper varieties over an
-   algebraically closed field, morphisms from proper varieties to affine ones are constant,
-   rigidity lemma. ~750 lines.
+3. **Constant functions and rigidity (L3, L4) (done).** `Γ(X, 𝒪) = k` for proper varieties over
+   an algebraically closed field, morphisms from proper varieties to affine ones are constant,
+   rigidity lemma. New code in the mirror file `MathlibStaging/AlgebraicGeometry/AlgClosed/Basic.lean`
+   and in the new file `MathlibStaging/AlgebraicGeometry/AlgClosed/Rigidity.lean`.
 4. **Morphisms of abelian varieties (L5, T₁).** Every morphism is a translated homomorphism;
    `Hom(A, B)` is an abelian group; the Albanese property of `id_A` for morphisms. ~400 lines.
 
