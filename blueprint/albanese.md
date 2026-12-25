@@ -225,8 +225,23 @@ a morphism. — E10 §2 (check), citing Weil (*Variétés abéliennes et courbes
   (`Mathlib/RingTheory/Spectrum/Prime/Chevalley.lean`, scheme version in
   `Mathlib/AlgebraicGeometry/Morphisms/FinitePresentation.lean`).
 - **L7b.** The image of a homomorphism of abelian varieties is an abelian subvariety (closed,
-  since proper; reduced closed subgroup) — **missing**, ~800 (needs reduced closed subschemes as
-  group objects: scheme-theoretic image of a group homomorphism).
+  since proper; reduced closed subgroup) — **partly**, ~700 left. **Staging**, on mathlib's
+  scheme-theoretic image `Scheme.Hom.image` (with `imageι`, `toImage`): the image of a
+  quasi-compact morphism from a reduced scheme is reduced (`Scheme.Hom.isReduced_image`, via
+  `TopCat.Presheaf.isReduced_stalk`), and its underlying set is the closure of the range
+  (`Scheme.Hom.range_imageι`), so the range itself for a proper morphism
+  (`Scheme.Hom.range_imageι_of_isClosed`). Plan for the rest, for a homomorphism
+  `φ : A ⟶ B` of abelian varieties over `k` algebraically closed with image `I`:
+  1. A morphism from a reduced scheme factors through a closed immersion as soon as its range
+     does (not found in mathlib), ~100.
+  2. `I` is geometrically reduced over `k`, so `I ⊗ I` is reduced: over a perfect field, reduced
+     and locally of finite type implies geometrically reduced (missing), ~300.
+  3. The group structure on `I`: `(ι ⊗ ι) ≫ μ`, `η[B]` and `ι ≫ ι[B]` factor through `ι` by (1),
+     since `φ ⊗ φ : A ⊗ A ⟶ I ⊗ I` is surjective and `φ` is a homomorphism; the group axioms
+     hold because `ι` is a monomorphism. Then `ι` and `toImage` are homomorphisms, ~200.
+  4. `I` is an abelian variety: proper (closed immersion into a proper scheme) and geometrically
+     integral (geometrically reduced by (2) and irreducible as the image of `A`; geometric
+     irreducibility from `k` algebraically closed), ~100.
 - **L7c.** For `f : X ⤏ A`, the subvariety generated (D6) is the closure of the image of the
   rational map `X²ⁿ ⤏ A`, `(x_i, y_i) ↦ Σ f(x_i) − Σ f(y_i)` for `n ≥ dim A`; equivalently, if
   `f(x₀) = 0`, the closure of the image of `(f(X) ∪ −f(X))ⁿ` under addition. Since `f` is only a
@@ -380,9 +395,13 @@ mathlib; along route P considerably more. The largest missing foundations, in or
    `MathlibStaging/AlgebraicGeometry/Group/Abelian.lean` and
    `MathlibStaging/AlgebraicGeometry/AlgClosed/AbelianVariety.lean`.
 
-After that: dimension theory of varieties and abelian subvarieties (L7), then either Weil's
-extension theorem (L6) or the bounded-case theorem T₀, then the dimension bound (L8) along
-route D in characteristic 0 (T₂), and only then characteristic `p`.
+   First ingredients of L7b in the mirror file
+   `MathlibStaging/AlgebraicGeometry/IdealSheaf/Subscheme.lean`: reducedness and the underlying
+   set of scheme-theoretic images.
+
+After that: the rest of L7b (plan under L7b), dimension theory of varieties and abelian
+subvarieties (L7), then either Weil's extension theorem (L6) or the bounded-case theorem T₀, then
+the dimension bound (L8) along route D in characteristic 0 (T₂), and only then characteristic `p`.
 
 ## 6. Open points to settle with the original text
 
