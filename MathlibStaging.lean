@@ -26,6 +26,7 @@ import MathlibStaging.Linter.Staging
 import MathlibStaging.Meta.Overrides
 import MathlibStaging.Meta.Upstreamed
 import MathlibStaging.Meta.UpstreamedExt
+import MathlibStaging.RingTheory.IntegralClosure.Algebra.Basic
 import MathlibStaging.RingTheory.KrullDimension.FiniteType
 import MathlibStaging.RingTheory.KrullDimension.Integral
 import MathlibStaging.Topology.KrullDimension

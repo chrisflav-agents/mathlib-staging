@@ -11,6 +11,9 @@ public import Mathlib.RingTheory.KrullDimension.Field
 public import Mathlib.RingTheory.KrullDimension.Polynomial
 public import Mathlib.RingTheory.NoetherNormalization
 public import Mathlib.RingTheory.AlgebraicIndependent.TranscendenceBasis
+public import Mathlib.RingTheory.Flat.Basic
+public import Mathlib.RingTheory.TensorProduct.MvPolynomial
+public import MathlibStaging.RingTheory.IntegralClosure.Algebra.Basic
 
 /-!
 # Krull dimension of finitely generated algebras over a field
@@ -24,11 +27,13 @@ public import Mathlib.RingTheory.AlgebraicIndependent.TranscendenceBasis
   Krull dimension.
 * `Algebra.FiniteType.ringKrullDim_eq_trdeg`: the Krull dimension of a finitely generated domain
   over a field is its transcendence degree.
+* `Algebra.FiniteType.ringKrullDim_tensorProduct`: `dim (A ⊗[k] B) = dim A + dim B` for nontrivial
+  finitely generated algebras over a field.
 -/
 
 @[expose] public section
 
-open MvPolynomial
+open MvPolynomial TensorProduct
 
 namespace Algebra.FiniteType
 
@@ -78,5 +83,29 @@ theorem ringKrullDim_eq_trdeg [IsDomain A] :
   rw [ringKrullDim_eq_of_injective_of_isIntegral g hinj hint,
     trdeg_eq_of_injective_of_isIntegral g hinj hint]
   simp
+
+variable {B : Type u} [CommRing B] [Algebra k B] [Algebra.FiniteType k B]
+
+/-- The Krull dimension of the tensor product of two nontrivial finitely generated algebras over a
+field is the sum of their Krull dimensions. -/
+theorem ringKrullDim_tensorProduct [Nontrivial A] [Nontrivial B] :
+    ringKrullDim (A ⊗[k] B) = ringKrullDim A + ringKrullDim B := by
+  obtain ⟨s, g, hg, hg'⟩ := exists_integral_inj_algHom_of_fg k A
+  obtain ⟨t, h, hh, hh'⟩ := exists_integral_inj_algHom_of_fg k B
+  let e : MvPolynomial (Fin (s + t)) k ≃ₐ[k] MvPolynomial (Fin s) k ⊗[k] MvPolynomial (Fin t) k :=
+    (MvPolynomial.renameEquiv k finSumFinEquiv.symm).trans
+      (MvPolynomial.tensorEquivSum k (Fin s) (Fin t) k).symm
+  let G : MvPolynomial (Fin (s + t)) k →ₐ[k] A ⊗[k] B :=
+    (Algebra.TensorProduct.map g h).comp e.toAlgHom
+  have hG : Function.Injective G :=
+    (TensorProduct.map_injective_of_flat_flat g.toLinearMap h.toLinearMap hg hh).comp
+      e.injective
+  have hG' : (G : MvPolynomial (Fin (s + t)) k →+* A ⊗[k] B).IsIntegral :=
+    RingHom.IsIntegral.trans _ _ (RingHom.isIntegral_of_surjective _ e.surjective)
+      (Algebra.TensorProduct.isIntegral_map g h hg' hh')
+  rw [ringKrullDim_eq_of_injective_of_isIntegral G hG hG',
+    ringKrullDim_eq_of_injective_of_isIntegral g hg hg',
+    ringKrullDim_eq_of_injective_of_isIntegral h hh hh']
+  norm_cast
 
 end Algebra.FiniteType
