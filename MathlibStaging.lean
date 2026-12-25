@@ -24,6 +24,7 @@ import MathlibStaging.AlgebraicGeometry.Morphisms.QuasiCompact
 import MathlibStaging.AlgebraicGeometry.Morphisms.SchemeTheoreticallyDominant
 import MathlibStaging.AlgebraicGeometry.Properties
 import MathlibStaging.AlgebraicGeometry.PullbackCarrier
+import MathlibStaging.AlgebraicGeometry.Restrict
 import MathlibStaging.AlgebraicGeometry.SpreadingOut
 import MathlibStaging.CategoryTheory.Monoidal.Cartesian.Grp
 import MathlibStaging.CategoryTheory.Monoidal.Cartesian.Over

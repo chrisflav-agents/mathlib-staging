@@ -8,7 +8,8 @@ module
 public import MathlibStaging.AlgebraicGeometry.AlgClosed.AbelianVariety
 public import MathlibStaging.AlgebraicGeometry.Degree
 public import MathlibStaging.AlgebraicGeometry.SpreadingOut
-public import Mathlib.AlgebraicGeometry.AlgClosed.Basic
+public import MathlibStaging.AlgebraicGeometry.AlgClosed.Basic
+public import MathlibStaging.AlgebraicGeometry.Restrict
 public import Mathlib.AlgebraicGeometry.Morphisms.IsIso
 
 /-!
@@ -26,8 +27,6 @@ so they cover `A`, and being an isomorphism is local on the target.
 
 ## Main results
 
-* `AlgebraicGeometry.Over.exists_comp_eq_of_surjective`: a surjective morphism of schemes locally
-  of finite type over an algebraically closed field `K` is surjective on `K`-points.
 * `AlgebraicGeometry.IsAbelianVariety.isIso_of_degree_eq_one`: a surjective homomorphism of
   abelian varieties of degree one is an isomorphism.
 -/
@@ -42,73 +41,11 @@ universe u
 
 variable {K : Type u} [Field K] [IsAlgClosed K]
 
-namespace Over
-
-variable {G : Over (Spec (.of K))} [LocallyOfFiniteType G.hom]
-
-/-- The `K`-point of a scheme locally of finite type over an algebraically closed field `K` at a
-closed point. -/
-noncomputable def pointOfClosedPoint (x : G.left) (hx : IsClosed {x}) :
-    𝟙_ (Over (Spec (.of K))) ⟶ G :=
-  Over.homMk (AlgebraicGeometry.pointOfClosedPoint G.hom x hx) (pointOfClosedPoint_comp _ _ _)
-
-@[simp]
-lemma pointOfClosedPoint_left_apply (x : G.left) (hx : IsClosed {x}) (a : Spec (.of K)) :
-    (pointOfClosedPoint x hx).left a = x :=
-  AlgebraicGeometry.pointOfClosedPoint_apply _ _ _ _
-
-/-- The point of `G` at which a `K`-point lies is closed. -/
-lemma isClosed_singleton_left_apply (p : 𝟙_ (Over (Spec (.of K))) ⟶ G) (a : Spec (.of K)) :
-    IsClosed {p.left a} := by
-  have := ((pointEquivClosedPoint G.hom) ⟨p.left, Over.w p⟩).property
-  rwa [pointEquivClosedPoint_apply_coe, Subsingleton.elim (IsLocalRing.closedPoint K) a] at this
-
-omit [LocallyOfFiniteType G.hom] in
-/-- `K`-points are determined by the point at which they lie. -/
-lemma point_ext {G : Over (Spec (.of K))} [LocallyOfFiniteType G.hom]
-    {p p' : 𝟙_ (Over (Spec (.of K))) ⟶ G} (a : Spec (.of K)) (h : p.left a = p'.left a) :
-    p = p' :=
-  Over.OverMorphism.ext (ext_of_apply_closedPoint_eq G.hom (Over.w p) (Over.w p')
-    (by rwa [Subsingleton.elim (IsLocalRing.closedPoint K) a]))
-
-/-- A surjective morphism of schemes locally of finite type over an algebraically closed field `K`
-is surjective on `K`-points. -/
-lemma exists_comp_eq_of_surjective {C A : Over (Spec (.of K))} [LocallyOfFiniteType C.hom]
-    [LocallyOfFiniteType A.hom] (q : C ⟶ A) (hq : Function.Surjective q.left)
-    (b : 𝟙_ (Over (Spec (.of K))) ⟶ A) : ∃ c : 𝟙_ (Over (Spec (.of K))) ⟶ C, c ≫ q = b := by
-  have := LocallyOfFiniteType.jacobsonSpace C.hom
-  let a : Spec (.of K) := IsLocalRing.closedPoint K
-  obtain ⟨x, hx, hxc⟩ := nonempty_inter_closedPoints
-    (Z := q.left ⁻¹' {b.left a}) (hq.nonempty_preimage.mpr (Set.singleton_nonempty _))
-    ((isClosed_singleton_left_apply b a).preimage q.left.continuous).isLocallyClosed
-  replace hxc : IsClosed {x} := hxc
-  refine ⟨pointOfClosedPoint x hxc, point_ext a ?_⟩
-  rw [Over.comp_left, Scheme.Hom.comp_apply, pointOfClosedPoint_left_apply]
-  exact hx
-
-end Over
 
 namespace IsAbelianVariety
 
 variable {A C : Over (Spec (.of K))} [GrpObj A] [GrpObj C]
   [IsAbelianVariety A] [IsAbelianVariety C]
-
-omit [IsAlgClosed K] [IsAbelianVariety A] [IsAbelianVariety C] in
-lemma translationIso_hom_comp (q : C ⟶ A) [IsMonHom q] (c : 𝟙_ (Over (Spec (.of K))) ⟶ C) :
-    (translationIso c).hom ≫ q = q ≫ (translationIso (c ≫ q)).hom := by
-  rw [translationIso_hom, translationIso_hom, MonObj.mul_comp, comp_mul, Category.id_comp,
-    Category.comp_id, Category.assoc, ← Category.assoc q, toUnit_unique (q ≫ toUnit A)]
-
-omit [IsAlgClosed K] [IsAbelianVariety A] [IsAbelianVariety C] in
-lemma comp_translationIso_hom (p b : 𝟙_ (Over (Spec (.of K))) ⟶ A) :
-    p ≫ (translationIso b).hom = p * b := by
-  rw [translationIso_hom, comp_mul, Category.comp_id, ← Category.assoc,
-    toUnit_unique (p ≫ toUnit A) (𝟙 _), Category.id_comp]
-
-omit [IsAlgClosed K] [IsAbelianVariety A] [IsAbelianVariety C] in
-lemma _root_.AlgebraicGeometry.isIso_morphismRestrict_congr {X Y : Scheme.{u}} {f g : X ⟶ Y}
-    (e : f = g) (U : Y.Opens) : IsIso (f ∣_ U) ↔ IsIso (g ∣_ U) := by
-  subst e; rfl
 
 /-- **Homomorphisms of degree one.** Over an algebraically closed field, a surjective homomorphism
 of abelian varieties of degree one is an isomorphism. -/
