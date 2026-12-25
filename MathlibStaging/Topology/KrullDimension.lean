@@ -85,3 +85,8 @@ lemma topologicalKrullDim_eq_iSup_of_iSup_eq_top {ι : Type*} (U : ι → Opens 
       toFun j := e.symm ⟨p j, hp j⟩
       step j := e.symm.strictMono (Subtype.mk_lt_mk.mpr (p.step j)) }
   exact (LTSeries.length_le_krullDim q).trans (le_iSup (fun i ↦ topologicalKrullDim (U i)) i)
+
+/-- The empty space has Krull dimension `⊥`. -/
+lemma topologicalKrullDim_eq_bot_of_isEmpty [IsEmpty X] : topologicalKrullDim X = ⊥ :=
+  have : IsEmpty (IrreducibleCloseds X) := ⟨fun Z ↦ isEmptyElim Z.isIrreducible.nonempty.some⟩
+  Order.krullDim_eq_bot

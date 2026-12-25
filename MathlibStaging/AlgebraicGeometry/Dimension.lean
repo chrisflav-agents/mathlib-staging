@@ -10,7 +10,8 @@ public import MathlibStaging.RingTheory.KrullDimension.FiniteType
 public import MathlibStaging.Topology.KrullDimension
 public import Mathlib.AlgebraicGeometry.FunctionField
 public import Mathlib.AlgebraicGeometry.Morphisms.FiniteType
-public import Mathlib.AlgebraicGeometry.Morphisms.SchemeTheoreticallyDominant
+public import MathlibStaging.AlgebraicGeometry.Morphisms.SchemeTheoreticallyDominant
+public import Mathlib.AlgebraicGeometry.Pullbacks
 
 /-!
 # Dimension of schemes of finite type over a field
@@ -22,6 +23,8 @@ Let `X` be an integral scheme locally of finite type over a field `k`, with stru
 
 * `AlgebraicGeometry.IsAffineOpen.topologicalKrullDim_eq`: an affine open `U` has the Krull
   dimension of `Γ(X, U)`.
+* `AlgebraicGeometry.Scheme.OpenCover.topologicalKrullDim_eq_iSup`: the dimension of a scheme is
+  the supremum of the dimensions of the members of an open cover.
 * `AlgebraicGeometry.topologicalKrullDim_eq_trdeg`: the Krull dimension of `X` is the
   transcendence degree of the function field of `X` over `k`.
 * `AlgebraicGeometry.IsAffineOpen.ringKrullDim_eq_trdeg`,
@@ -36,6 +39,8 @@ Let `X` be an integral scheme locally of finite type over a field `k`, with stru
   subsets of `X` stabilise.
 * `AlgebraicGeometry.topologicalKrullDim_le_of_isDominant`: a dominant morphism
   `X ⟶ Y` of such schemes satisfies `dim Y ≤ dim X`.
+* `AlgebraicGeometry.topologicalKrullDim_pullback`: for `X` and `Y` integral and locally of
+  finite type over `k`, `dim (X ×ₖ Y) = dim X + dim Y`. The fibre product need not be integral.
 
 The `k`-algebra structures on sections and on the function field are given by
 `Scheme.Hom.sectionsAlgebra` and `Scheme.Hom.functionFieldAlgebra`. They are not instances, since
@@ -48,13 +53,21 @@ namespace AlgebraicGeometry
 
 universe u
 
-open CategoryTheory TopologicalSpace
+open CategoryTheory TopologicalSpace Limits
 
 /-- An affine open has the Krull dimension of its ring of sections. -/
 lemma IsAffineOpen.topologicalKrullDim_eq {X : Scheme.{u}} {U : X.Opens} (hU : IsAffineOpen U) :
     topologicalKrullDim U = ringKrullDim Γ(X, U) := by
   rw [← PrimeSpectrum.topologicalKrullDim_eq_ringKrullDim]
   exact (Scheme.homeoOfIso hU.isoSpec).isHomeomorph.topologicalKrullDim_eq
+
+/-- The Krull dimension of a scheme is the supremum of the Krull dimensions of the members of an
+open cover. -/
+lemma Scheme.OpenCover.topologicalKrullDim_eq_iSup {X : Scheme.{u}} (𝒰 : X.OpenCover) :
+    topologicalKrullDim X = ⨆ i, topologicalKrullDim (𝒰.X i) := by
+  rw [topologicalKrullDim_eq_iSup_of_iSup_eq_top _ 𝒰.iSup_opensRange]
+  refine iSup_congr fun i ↦ ?_
+  exact (𝒰.f i).isOpenEmbedding.isEmbedding.toHomeomorph.isHomeomorph.topologicalKrullDim_eq.symm
 
 section Field
 
@@ -75,6 +88,45 @@ lemma Scheme.Hom.finiteType_sectionsAlgebra [LocallyOfFiniteType p] {U : X.Opens
   have h' : RingHom.FiniteType (Scheme.ΓSpecIso (.of k)).inv.hom :=
     .of_surjective _ (Scheme.ΓSpecIso (.of k)).commRingCatIsoToRingEquiv.symm.surjective
   exact (CommRingCat.hom_comp _ _ ▸ h.comp h' :)
+
+/-- The fibre product of `Spec A` and `Spec B` over `Spec k`, for finitely generated `k`-algebras
+`A` and `B`, has dimension `dim A + dim B`. -/
+lemma topologicalKrullDim_pullback_Spec {A B : CommRingCat.{u}} (f : Spec A ⟶ Spec (.of k))
+    (g : Spec B ⟶ Spec (.of k)) [LocallyOfFiniteType f] [LocallyOfFiniteType g]
+    [Nonempty (Spec A)] [Nonempty (Spec B)] :
+    topologicalKrullDim (pullback f g : Scheme.{u}) =
+      topologicalKrullDim (Spec A) + topologicalKrullDim (Spec B) := by
+  obtain ⟨φ, rfl⟩ : ∃ φ, Spec.map φ = f := ⟨_, Spec.map_preimage f⟩
+  obtain ⟨ψ, rfl⟩ : ∃ ψ, Spec.map ψ = g := ⟨_, Spec.map_preimage g⟩
+  have hφ : φ.hom.FiniteType :=
+    (HasRingHomProperty.Spec_iff (P := @LocallyOfFiniteType)).mp (inferInstanceAs
+      (LocallyOfFiniteType (Spec.map φ)))
+  have hψ : ψ.hom.FiniteType :=
+    (HasRingHomProperty.Spec_iff (P := @LocallyOfFiniteType)).mp (inferInstanceAs
+      (LocallyOfFiniteType (Spec.map ψ)))
+  algebraize [φ.hom, ψ.hom]
+  have : Nontrivial A := PrimeSpectrum.nonempty_iff_nontrivial.mp ‹_›
+  have : Nontrivial B := PrimeSpectrum.nonempty_iff_nontrivial.mp ‹_›
+  refine (Scheme.homeoOfIso (pullbackSpecIso k A B)).isHomeomorph.topologicalKrullDim_eq.trans ?_
+  have (R : CommRingCat.{u}) : topologicalKrullDim (Spec R) = ringKrullDim R :=
+    PrimeSpectrum.topologicalKrullDim_eq_ringKrullDim R
+  rw [this, this, this]
+  exact Algebra.FiniteType.ringKrullDim_tensorProduct k A
+
+/-- The fibre product of two nonempty affine schemes locally of finite type over a field `k` has
+the sum of their dimensions as dimension. -/
+lemma topologicalKrullDim_pullback_of_isAffine {W V : Scheme.{u}} [IsAffine W] [IsAffine V]
+    (f : W ⟶ Spec (.of k)) (g : V ⟶ Spec (.of k)) [LocallyOfFiniteType f] [LocallyOfFiniteType g]
+    [Nonempty W] [Nonempty V] :
+    topologicalKrullDim (pullback f g : Scheme.{u}) =
+      topologicalKrullDim W + topologicalKrullDim V := by
+  have : Nonempty (Spec Γ(W, ⊤)) := ⟨W.isoSpec.hom.base (Classical.arbitrary W)⟩
+  have : Nonempty (Spec Γ(V, ⊤)) := ⟨V.isoSpec.hom.base (Classical.arbitrary V)⟩
+  let e : pullback f g ≅ pullback (W.isoSpec.inv ≫ f) (V.isoSpec.inv ≫ g) :=
+    pullback.mapIso W.isoSpec V.isoSpec (Iso.refl _) (by simp) (by simp)
+  rw [(Scheme.homeoOfIso e).isHomeomorph.topologicalKrullDim_eq, topologicalKrullDim_pullback_Spec,
+    (Scheme.homeoOfIso W.isoSpec).isHomeomorph.topologicalKrullDim_eq,
+    (Scheme.homeoOfIso V.isoSpec).isHomeomorph.topologicalKrullDim_eq]
 
 variable [IsIntegral X]
 
@@ -126,10 +178,8 @@ theorem topologicalKrullDim_eq_trdeg [LocallyOfFiniteType p] :
   let := p.functionFieldAlgebra
   rw [topologicalKrullDim_eq_iSup_of_iSup_eq_top _ (iSup_affineOpens_eq_top X)]
   refine le_antisymm (iSup_le fun U ↦ ?_) ?_
-  · cases isEmpty_or_nonempty U
-    · have : IsEmpty (IrreducibleCloseds U) :=
-        ⟨fun Z ↦ isEmptyElim Z.isIrreducible.nonempty.some⟩
-      exact (Order.krullDim_eq_bot (α := IrreducibleCloseds U)).trans_le bot_le
+  · rcases isEmpty_or_nonempty U with h | _
+    · exact (@topologicalKrullDim_eq_bot_of_isEmpty _ _ h).trans_le bot_le
     · exact (U.property.topologicalKrullDim_eq_trdeg p).le
   · obtain ⟨x⟩ := (inferInstance : Nonempty X)
     obtain ⟨_, ⟨V, hV, rfl⟩, hxV, -⟩ :=
@@ -184,23 +234,6 @@ lemma Scheme.Hom.sectionsAlgebra_comp_algebraMap {Y : Scheme.{u}} (f : X ⟶ Y)
   rw [Scheme.Hom.naturality_assoc, ← Functor.map_comp]
   rfl
 
-omit [IsIntegral X] in
-/-- If `f : X ⟶ Y` is dominant, `X` is irreducible and `Y` is reduced, then `f.appLE V U e` is
-injective for every nonempty `U`. -/
-lemma Scheme.Hom.appLE_injective_of_isDominant {Y : Scheme.{u}} [IrreducibleSpace X]
-    [IsReduced Y] (f : X ⟶ Y) [IsDominant f] {U : X.Opens} {V : Y.Opens} (e : U ≤ f ⁻¹ᵁ V)
-    [Nonempty U] : Function.Injective (f.appLE V U e) := by
-  refine (injective_iff_map_eq_zero (f.appLE V U e).hom).mpr fun s hs ↦ ?_
-  by_contra h
-  rw [← basicOpen_eq_bot_iff, ← ne_eq, ← SetLike.coe_ne_coe, Opens.coe_bot,
-    Set.ne_empty_iff_nonempty] at h
-  obtain ⟨x, hx⟩ := f.denseRange.exists_mem_open (Y.basicOpen s).isOpen h
-  obtain ⟨y, hyU, hy⟩ := nonempty_preirreducible_inter U.isOpen (f ⁻¹ᵁ Y.basicOpen s).isOpen
-    ⟨_, (Classical.arbitrary U).property⟩ ⟨x, hx⟩
-  have := X.basicOpen_appLE f U V e s
-  rw [hs, Scheme.basicOpen_zero] at this
-  exact (congrArg (y ∈ ·) this).mpr ⟨hyU, hy⟩
-
 /-- If `f : X ⟶ Y` is a dominant morphism of integral schemes locally of finite type over a field,
 then `dim Y ≤ dim X`. -/
 theorem topologicalKrullDim_le_of_isDominant {Y : Scheme.{u}} [IsIntegral Y] (f : X ⟶ Y)
@@ -228,6 +261,48 @@ theorem topologicalKrullDim_le_of_isDominant {Y : Scheme.{u}} [IsIntegral Y] (f 
     hV.topologicalKrullDim_eq, hU.topologicalKrullDim_eq,
     Algebra.FiniteType.ringKrullDim_eq_trdeg k, Algebra.FiniteType.ringKrullDim_eq_trdeg k]
   exact WithBot.coe_le_coe.mpr (Cardinal.toENat.monotone' (trdeg_le_of_injective g hg))
+
+/-- A nonempty affine scheme with an open immersion into an integral scheme locally of finite type
+over a field has the dimension of the target. -/
+lemma topologicalKrullDim_eq_of_isOpenImmersion [LocallyOfFiniteType p] {W : Scheme.{u}}
+    (f : W ⟶ X) [IsOpenImmersion f] [IsAffine W] [Nonempty W] :
+    topologicalKrullDim W = topologicalKrullDim X := by
+  have : Nonempty f.opensRange := ⟨⟨_, Classical.arbitrary W, rfl⟩⟩
+  rw [topologicalKrullDim_eq_of_isAffineOpen p (isAffineOpen_opensRange f)]
+  exact f.isOpenEmbedding.isEmbedding.toHomeomorph.isHomeomorph.topologicalKrullDim_eq
+
+/-- **Dimension of products.** For integral schemes `X` and `Y` locally of finite type over a
+field `k`, `dim (X ×ₖ Y) = dim X + dim Y`. -/
+theorem topologicalKrullDim_pullback {Y : Scheme.{u}} [IsIntegral Y] (q : Y ⟶ Spec (.of k))
+    [LocallyOfFiniteType p] [LocallyOfFiniteType q] :
+    topologicalKrullDim (pullback p q : Scheme.{u}) =
+      topologicalKrullDim X + topologicalKrullDim Y := by
+  let 𝒰 := X.affineCover
+  let 𝒱 := Y.affineCover
+  have e : topologicalKrullDim (pullback p q : Scheme.{u}) = ⨆ ij : 𝒰.I₀ × 𝒱.I₀,
+      topologicalKrullDim (pullback (𝒰.f ij.1 ≫ p) (𝒱.f ij.2 ≫ q) : Scheme.{u}) :=
+    (Scheme.Pullback.openCoverOfLeftRight 𝒰 𝒱 p q).topologicalKrullDim_eq_iSup
+  rw [e]
+  refine le_antisymm (iSup_le fun ⟨i, j⟩ ↦ ?_) ?_
+  · rcases isEmpty_or_nonempty (𝒰.X i) with _ | _
+    · have : IsEmpty (pullback (𝒰.f i ≫ p) (𝒱.f j ≫ q) : Scheme.{u}) :=
+        ⟨fun z ↦ isEmptyElim ((pullback.fst (𝒰.f i ≫ p) (𝒱.f j ≫ q)).base z :)⟩
+      exact topologicalKrullDim_eq_bot_of_isEmpty.trans_le bot_le
+    rcases isEmpty_or_nonempty (𝒱.X j) with _ | _
+    · have : IsEmpty (pullback (𝒰.f i ≫ p) (𝒱.f j ≫ q) : Scheme.{u}) :=
+        ⟨fun z ↦ isEmptyElim ((pullback.snd (𝒰.f i ≫ p) (𝒱.f j ≫ q)).base z :)⟩
+      exact topologicalKrullDim_eq_bot_of_isEmpty.trans_le bot_le
+    rw [topologicalKrullDim_pullback_of_isAffine,
+      topologicalKrullDim_eq_of_isOpenImmersion p (𝒰.f i),
+      topologicalKrullDim_eq_of_isOpenImmersion q (𝒱.f j)]
+  · obtain ⟨x⟩ := ‹IsIntegral X›.nonempty
+    obtain ⟨y⟩ := ‹IsIntegral Y›.nonempty
+    have : Nonempty (𝒰.X (𝒰.idx x)) := ⟨(𝒰.covers x).choose⟩
+    have : Nonempty (𝒱.X (𝒱.idx y)) := ⟨(𝒱.covers y).choose⟩
+    refine le_of_eq_of_le ?_ (le_iSup _ (𝒰.idx x, 𝒱.idx y))
+    rw [topologicalKrullDim_pullback_of_isAffine,
+      topologicalKrullDim_eq_of_isOpenImmersion p (𝒰.f _),
+      topologicalKrullDim_eq_of_isOpenImmersion q (𝒱.f _)]
 
 end Field
 

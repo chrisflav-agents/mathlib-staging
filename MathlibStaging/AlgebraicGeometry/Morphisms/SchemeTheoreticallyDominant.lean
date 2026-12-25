@@ -47,4 +47,20 @@ lemma IsClosedImmersion.ker_le_ker_of_comp_eq (i : Z ⟶ Y) (p : W ⟶ X) (f : X
   rw [← p.ker_comp_of_isSchemeTheoreticallyDominant f, h]
   exact Scheme.Hom.le_ker_comp g i
 
+/-- If `f : X ⟶ Y` is dominant, `X` is irreducible and `Y` is reduced, then `f.appLE V U e` is
+injective for every nonempty `U`. -/
+lemma Scheme.Hom.appLE_injective_of_isDominant [IrreducibleSpace X]
+    [IsReduced Y] (f : X ⟶ Y) [IsDominant f] {U : X.Opens} {V : Y.Opens} (e : U ≤ f ⁻¹ᵁ V)
+    [Nonempty U] : Function.Injective (f.appLE V U e) := by
+  refine (injective_iff_map_eq_zero (f.appLE V U e).hom).mpr fun s hs ↦ ?_
+  by_contra h
+  rw [← basicOpen_eq_bot_iff, ← ne_eq, ← SetLike.coe_ne_coe, Opens.coe_bot,
+    Set.ne_empty_iff_nonempty] at h
+  obtain ⟨x, hx⟩ := f.denseRange.exists_mem_open (Y.basicOpen s).isOpen h
+  obtain ⟨y, hyU, hy⟩ := nonempty_preirreducible_inter U.isOpen (f ⁻¹ᵁ Y.basicOpen s).isOpen
+    ⟨_, (Classical.arbitrary U).property⟩ ⟨x, hx⟩
+  have := X.basicOpen_appLE f U V e s
+  rw [hs, Scheme.basicOpen_zero] at this
+  exact (congrArg (y ∈ ·) this).mpr ⟨hyU, hy⟩
+
 end AlgebraicGeometry
