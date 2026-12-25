@@ -165,7 +165,7 @@ lemma nonempty_point : Nonempty (𝟙_ (Over (Spec (.of K))) ⟶ X) := by
   have : IsIntegral X.left := GeometricallyIntegral.isIntegral_of_subsingleton X.hom
   obtain ⟨x, -, hx⟩ := nonempty_inter_closedPoints (Set.univ_nonempty (α := X.left))
     isClosed_univ.isLocallyClosed
-  exact ⟨Over.homMk (pointOfClosedPoint X.hom x hx) (pointOfClosedPoint_comp X.hom x hx)⟩
+  exact ⟨pointOfClosedPoint x hx⟩
 
 /-- **Existence of Albanese morphisms, bounded case.** Let `X` be a geometrically integral scheme
 of finite type over an algebraically closed field `K`. Suppose that the abelian varieties
