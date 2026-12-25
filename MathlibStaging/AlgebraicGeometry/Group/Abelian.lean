@@ -91,8 +91,9 @@ structure IsAlbaneseMap (X A : Over (Spec (.of K))) [GrpObj A] (α : X.left.Rati
     Prop where
   isAbelianVariety : IsAbelianVariety A
   isOver : α.IsOver X.hom A.hom
-  existsUnique (B : Over (Spec (.of K))) [GrpObj B] [IsAbelianVariety B] (g : X.left.RationalMap B.left)
-    [g.IsOver X.hom B.hom] : ∃! h : A ⟶ B, IsTranslatedHom h ∧ α.compHom h.left = g
+  existsUnique (B : Over (Spec (.of K))) [GrpObj B] [IsAbelianVariety B]
+    (g : X.left.RationalMap B.left) [g.IsOver X.hom B.hom] :
+    ∃! h : A ⟶ B, IsTranslatedHom h ∧ α.compHom h.left = g
 
 end Albanese
 
