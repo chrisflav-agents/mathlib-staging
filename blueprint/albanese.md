@@ -544,7 +544,7 @@ E10 §3 (check) — L8, L9, isogenies (finite surjective homomorphisms, degree, 
 above, and it needs no separability, so it holds in every characteristic:
 - *field theory* (mirror `FieldTheory/FinTrdeg.lean`): in a finitely generated extension `M / F`,
   the algebraic subextensions `L` have `[L : F] ≤ [M : F(y)]` for a transcendence basis `y`
-  (`exists_finrank_le_of_isAlgebraic`), because `F`-linearly independent elements of `L` stay
+  (`Algebra.EssFiniteType.exists_finrank_le`), because `F`-linearly independent elements of `L` stay
   linearly independent over `F(y)` (`AlgebraicIndependent.linearIndependent_adjoin`; this is the
   linear disjointness of `L` and `F(y)`, proved by clearing denominators in `F[y]` and using
   that `y` stays algebraically independent over `L`, mathlib's
