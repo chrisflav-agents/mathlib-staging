@@ -300,6 +300,24 @@ noncomputable instance (x : X) : Module (X.presheaf.stalk x) (pX.KaehlerStalk x)
   inferInstanceAs (Module (X.presheaf.stalk x) (@KaehlerDifferential k (X.presheaf.stalk x) _ _
     (pX.stalkAlgebra x)))
 
+/-- The `k`-vector space structure on `Ω[𝒪_{X,x}⁄k]`. -/
+noncomputable instance (x : X) : Module k (pX.KaehlerStalk x) :=
+  Module.compHom _ (@algebraMap k (X.presheaf.stalk x) _ _ (pX.stalkAlgebra x))
+
+lemma Scheme.Hom.kaehlerStalk_smul_def (x : X) (c : k) (ω : pX.KaehlerStalk x) :
+    c • ω = (@algebraMap k (X.presheaf.stalk x) _ _ (pX.stalkAlgebra x) c) • ω :=
+  rfl
+
+/-- On a smooth integral scheme over a perfect field, the Kähler differentials of every stalk
+form a free module of rank `dim X`. -/
+lemma Scheme.Hom.free_finrank_kaehlerStalk [IsIntegral X] [PerfectField k] [Smooth pX]
+    (x : X) : Module.Free (X.presheaf.stalk x) (pX.KaehlerStalk x) ∧
+      Module.Finite (X.presheaf.stalk x) (pX.KaehlerStalk x) ∧
+      (Module.finrank (X.presheaf.stalk x) (pX.KaehlerStalk x) : WithBot ℕ∞) =
+        topologicalKrullDim X :=
+  ⟨(pX.free_kaehlerDifferential_stalk x).1, (pX.free_kaehlerDifferential_stalk x).2,
+    pX.finrank_kaehlerDifferential_stalk x⟩
+
 /-- `Scheme.Hom.KaehlerStalk` is `Ω[𝒪_{X,x}⁄k]`. -/
 noncomputable def Scheme.Hom.kaehlerStalkEquiv (x : X) :
     letI := pX.stalkAlgebra x
@@ -385,6 +403,39 @@ lemma Scheme.Hom.kaehlerStalkMap_comp (f : X ⟶ Y) (g : Y ⟶ Z) (hf : f ≫ pY
   · simp only [AddMonoidHom.coe_comp, Function.comp_apply, LinearMap.toAddMonoidHom_coe,
       Scheme.Hom.kaehlerStalkMap_D, Scheme.Hom.stalkMapOfSpecializes_comp f g h₁ h₂ h,
       CommRingCat.hom_comp, RingHom.comp_apply]
+
+lemma Scheme.Hom.kaehlerStalkMap_surjective (f : X ⟶ Y) (hf : f ≫ pY = pX) {x : X} {y : Y}
+    (h : f x ⤳ y) (hs : Function.Surjective (f.stalkMapOfSpecializes h).hom) :
+    Function.Surjective (Scheme.Hom.kaehlerStalkMap pX pY f hf h) := by
+  letI := pX.stalkAlgebra x
+  letI := pY.stalkAlgebra y
+  letI := (f.stalkMapOfSpecializes h).hom.toAlgebra
+  haveI := pX.isScalarTower_stalkMapOfSpecializes pY f hf h
+  exact KaehlerDifferential.map_surjective_of_surjective k k (Y.presheaf.stalk y)
+    (X.presheaf.stalk x) hs
+
+lemma Scheme.Hom.kaehlerStalkMap_id_apply {x : X} (h : (𝟙 X : X ⟶ X) x ⤳ x)
+    (ω : pX.KaehlerStalk x) : Scheme.Hom.kaehlerStalkMap pX pX (𝟙 X) (Category.id_comp _) h ω = ω := by
+  have hid0 : (𝟙 X : X ⟶ X).stalkMapOfSpecializes h = 𝟙 _ := by
+    refine TopCat.Presheaf.stalk_hom_ext _ fun U hU ↦ ?_
+    simp [Scheme.Hom.stalkMapOfSpecializes]
+  have hid : ((𝟙 X : X ⟶ X).stalkMapOfSpecializes h).hom = RingHom.id _ := by
+    rw [hid0]; rfl
+  have := pX.kaehlerStalk_ext x (RingHom.id _)
+    (F := (Scheme.Hom.kaehlerStalkMap pX pX (𝟙 X) (Category.id_comp _) h).toAddMonoidHom)
+    (G := AddMonoidHom.id _) (fun a ω ↦ ?_) (fun a ω ↦ rfl) fun a ↦ ?_
+  · exact congr($this ω)
+  · simp only [LinearMap.toAddMonoidHom_coe, LinearMap.map_smulₛₗ, hid]
+  · simp only [LinearMap.toAddMonoidHom_coe, Scheme.Hom.kaehlerStalkMap_D, hid,
+      AddMonoidHom.id_apply, RingHom.id_apply]
+
+lemma Scheme.Hom.kaehlerStalkMap_comp_of_eq (f : X ⟶ Y) (g : Y ⟶ Z) (c : X ⟶ Z)
+    (e : f ≫ g = c) (hf : f ≫ pY = pX) (hg : g ≫ pZ = pY) (hc : c ≫ pZ = pX) {x : X} {y : Y}
+    {z : Z} (h₁ : f x ⤳ y) (h₂ : g y ⤳ z) (h : c x ⤳ z) (ω : pZ.KaehlerStalk z) :
+    Scheme.Hom.kaehlerStalkMap pX pZ c hc h ω =
+      Scheme.Hom.kaehlerStalkMap pX pY f hf h₁ (Scheme.Hom.kaehlerStalkMap pY pZ g hg h₂ ω) := by
+  subst e
+  exact Scheme.Hom.kaehlerStalkMap_comp pX pY pZ f g hf hg h₁ h₂ h ω
 
 end StalkMap
 
