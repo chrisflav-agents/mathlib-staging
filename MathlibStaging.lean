@@ -1,4 +1,6 @@
 import MathlibStaging.Algebra.Category.ModuleCat.Sheaf.Annihilator
+import MathlibStaging.AlgebraicGeometry.Birational.RationalMap
+import MathlibStaging.AlgebraicGeometry.Group.Abelian
 import MathlibStaging.Init
 import MathlibStaging.Linter.Staging
 import MathlibStaging.Meta.Overrides

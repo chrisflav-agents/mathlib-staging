@@ -1,0 +1,69 @@
+/-
+Copyright (c) 2026 Christian Merten. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Christian Merten
+-/
+module
+
+public import MathlibStaging.Init
+public import Mathlib.AlgebraicGeometry.Birational.RationalMap
+
+/-!
+-/
+
+@[expose] public section
+
+universe u
+
+open CategoryTheory
+
+namespace AlgebraicGeometry.Scheme
+
+variable {X Y : Scheme.{u}}
+
+/-- A morphism, viewed as a rational map, is defined everywhere. -/
+lemma Hom.domain_toRationalMap (f : X ⟶ Y) : f.toRationalMap.domain = ⊤ :=
+  top_unique f.toPartialMap.le_domain_toRationalMap
+
+/-- Morphisms from a reduced scheme to a separated scheme are determined by the rational maps
+they induce. -/
+lemma Hom.toRationalMap_injective [IsReduced X] [Y.IsSeparated] :
+    Function.Injective (Hom.toRationalMap : (X ⟶ Y) → X.RationalMap Y) := by
+  intro f g h
+  obtain ⟨W, hW, _, _, e⟩ := PartialMap.toRationalMap_eq_iff.mp h
+  have := Opens.isDominant_ι hW
+  refine ext_of_isDominant W.ι ?_
+  simpa using e
+
+lemma Hom.toRationalMap_inj [IsReduced X] [Y.IsSeparated] {f g : X ⟶ Y} :
+    f.toRationalMap = g.toRationalMap ↔ f = g :=
+  toRationalMap_injective.eq_iff
+
+/-- A rational map from a reduced scheme to a separated scheme is induced by a morphism if and
+only if it is defined everywhere. -/
+lemma RationalMap.exists_hom_toRationalMap_eq_iff [IsReduced X] [Y.IsSeparated] (f : X ⤏ Y) :
+    (∃ g : X ⟶ Y, g.toRationalMap = f) ↔ f.domain = ⊤ := by
+  refine ⟨fun ⟨g, hg⟩ ↦ hg ▸ g.domain_toRationalMap, fun hf ↦ ?_⟩
+  have hle : (⊤ : X.Opens) ≤ f.toPartialMap.domain := hf.ge
+  refine ⟨X.topIso.inv ≫ X.homOfLE hle ≫ f.toPartialMap.hom, ?_⟩
+  conv_rhs => rw [← f.toRationalMap_toPartialMap]
+  refine PartialMap.toRationalMap_eq_iff.mpr ⟨⊤, dense_univ, le_rfl, hle, ?_⟩
+  simp [PartialMap.restrict, Hom.toPartialMap]
+
+/-- The morphism extending a rational map from a reduced scheme to a separated scheme that is
+defined everywhere. -/
+noncomputable def RationalMap.toHom [IsReduced X] [Y.IsSeparated] (f : X ⤏ Y)
+    (hf : f.domain = ⊤) : X ⟶ Y :=
+  ((f.exists_hom_toRationalMap_eq_iff).mpr hf).choose
+
+@[simp]
+lemma RationalMap.toRationalMap_toHom [IsReduced X] [Y.IsSeparated] (f : X ⤏ Y)
+    (hf : f.domain = ⊤) : (f.toHom hf).toRationalMap = f :=
+  ((f.exists_hom_toRationalMap_eq_iff).mpr hf).choose_spec
+
+@[simp]
+lemma Hom.toHom_toRationalMap [IsReduced X] [Y.IsSeparated] (f : X ⟶ Y) :
+    f.toRationalMap.toHom f.domain_toRationalMap = f :=
+  toRationalMap_injective (by simp)
+
+end AlgebraicGeometry.Scheme
