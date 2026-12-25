@@ -43,6 +43,8 @@ instance isCommMonObj : IsCommMonObj G :=
 
 /-- An abelian variety is smooth over its base field. -/
 instance smooth : Smooth G.hom :=
+  -- `smooth_of_grpObj` asks for a group structure on `Over.mk G.hom`, which is definitionally
+  -- equal to `G` (by eta for structures), so the instance on `G` can be reused as is.
   have : GrpObj (Over.mk G.hom) := ‹GrpObj G›
   smooth_of_grpObj G.hom
 
@@ -86,7 +88,12 @@ lemma IsTranslatedHom.of_isMonHom (φ : A ⟶ B) [IsMonHom φ] : IsTranslatedHom
 /-- A rational map `α : X ⤏ A` from a `K`-scheme `X` to `A` is an *Albanese map* if `A` is an
 abelian variety, `α` is a `K`-rational map, and every `K`-rational map `g : X ⤏ B` to an abelian
 variety `B` factors as `g = h ∘ α` for a unique translated homomorphism `h : A ⟶ B`
-(Serre, *Morphismes universels et variétés d'Albanese*, exposé 10, §1 and §3). -/
+(Serre, *Morphismes universels et variétés d'Albanese*, exposé 10, §1 and §3).
+
+This is the right notion only over an algebraically closed field `K`, or more generally when `X`
+has a `K`-point. Over a general field the universal object is a torsor under the Albanese variety
+(`Alb¹`): for example, a genus one curve without rational points has no Albanese map in this
+sense. The existence theorem should therefore be stated with `[IsAlgClosed K]`. -/
 structure IsAlbaneseMap (X A : Over (Spec (.of K))) [GrpObj A] (α : X.left.RationalMap A.left) :
     Prop where
   isAbelianVariety : IsAbelianVariety A
