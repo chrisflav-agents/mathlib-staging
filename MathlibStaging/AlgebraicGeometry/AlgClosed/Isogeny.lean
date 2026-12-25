@@ -48,7 +48,8 @@ variable {A C : Over (Spec (.of K))} [GrpObj A] [GrpObj C]
   [IsAbelianVariety A] [IsAbelianVariety C]
 
 /-- **Homomorphisms of degree one.** Over an algebraically closed field, a surjective homomorphism
-of abelian varieties of degree one is an isomorphism. -/
+of abelian varieties of degree one is an isomorphism. The hypothesis is that `q` is dominant, which
+is equivalent to surjectivity here: `q` is proper since `C` is, so its range is closed. -/
 theorem isIso_of_degree_eq_one (q : C ⟶ A) [IsMonHom q] [IsDominant q.left]
     (h : q.left.degree = 1) : IsIso q := by
   obtain ⟨U, hU, hiso⟩ := q.left.exists_isIso_morphismRestrict_of_bijective C.hom A.hom (Over.w q)
