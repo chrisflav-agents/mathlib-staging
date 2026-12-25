@@ -9,7 +9,8 @@ public import MathlibStaging.Init
 public import Mathlib.AlgebraicGeometry.Geometrically.Integral
 public import MathlibStaging.AlgebraicGeometry.Geometrically.Reduced
 
-/-! # Compositions of geometrically integral morphisms -/
+/-!
+-/
 
 @[expose] public section
 

@@ -8,6 +8,7 @@ module
 public import MathlibStaging.Init
 public import Mathlib.AlgebraicGeometry.Group.Abelian
 public import Mathlib.AlgebraicGeometry.Group.Smooth
+public import Mathlib.CategoryTheory.Monoidal.Cartesian.Grp
 public import MathlibStaging.AlgebraicGeometry.Birational.RationalMap
 public import MathlibStaging.AlgebraicGeometry.Geometrically.Integral
 
@@ -114,13 +115,30 @@ lemma const (b : 𝟙_ (Over (Spec (.of K))) ⟶ B) : IsTranslatedHom (toUnit A 
 variable {C : Over (Spec (.of K))} [GrpObj C]
 
 /-- Translated homomorphisms are closed under composition: if `h = φ * b` and `k = ψ * c`, then
-`h ≫ k = (φ ≫ ψ) * (b ≫ ψ) * c`. -/
+`h ≫ k = (φ ≫ ψ) * (toUnit A ≫ (b ≫ ψ * c))`. -/
 lemma comp {h : A ⟶ B} {k : B ⟶ C} (hh : IsTranslatedHom h) (hk : IsTranslatedHom k) :
     IsTranslatedHom (h ≫ k) := by
   obtain ⟨φ, _, b, rfl⟩ := hh
   obtain ⟨ψ, _, c, rfl⟩ := hk
   refine ⟨φ ≫ ψ, inferInstance, b ≫ ψ * c, ?_⟩
   simp [MonObj.comp_mul, MonObj.mul_comp, _root_.mul_assoc]
+
+/-- The inverse of an isomorphism that is a translated homomorphism is a translated homomorphism:
+if `e = φ * b`, then `φ` is an isomorphism and `e⁻¹ = φ⁻¹ * (b⁻¹ ≫ φ⁻¹)`. -/
+lemma inv (e : A ≅ B) (he : IsTranslatedHom e.hom) : IsTranslatedHom e.inv := by
+  obtain ⟨φ, _, b, hφ⟩ := he
+  have hφ' : φ = e.hom * (toUnit A ≫ b⁻¹) := by
+    rw [hφ, _root_.mul_assoc, ← comp_mul, _root_.mul_inv_cancel, comp_one, _root_.mul_one]
+  obtain ⟨f, rfl, hf⟩ : ∃ f : A ≅ B, f.hom = φ ∧ f.inv = (𝟙 B * (toUnit B ≫ b)) ≫ e.inv :=
+    ⟨{  hom := φ
+        inv := (𝟙 B * (toUnit B ≫ b)) ≫ e.inv
+        hom_inv_id := by simp [← Category.assoc, comp_mul, ← hφ]
+        inv_hom_id := by simp [hφ', comp_mul, GrpObj.comp_inv, _root_.mul_assoc] }, rfl, rfl⟩
+  refine ⟨f.inv, inferInstance, b⁻¹ ≫ f.inv, ?_⟩
+  have : f.inv * (toUnit B ≫ b⁻¹ ≫ f.inv) = (𝟙 B * (toUnit B ≫ b⁻¹)) ≫ f.inv := by
+    rw [mul_comp, Category.id_comp, Category.assoc]
+  rw [this, hf]
+  simp [← Category.assoc, comp_mul, GrpObj.comp_inv, _root_.mul_assoc]
 
 lemma fst : IsTranslatedHom (fst A B) :=
   of_isMonHom _
@@ -219,7 +237,7 @@ lemma isTranslatedHom_iso_hom : IsTranslatedHom (hα.iso hα').hom :=
   hα.isTranslatedHom_desc _ _
 
 lemma isTranslatedHom_iso_inv : IsTranslatedHom (hα.iso hα').inv :=
-  hα'.isTranslatedHom_iso_hom hα
+  (hα.isTranslatedHom_iso_hom hα').inv _
 
 @[simp]
 lemma compHom_iso_hom : α.compHom (hα.iso hα').hom.left = α' :=
@@ -244,14 +262,14 @@ lemma existsUnique_iso :
 end IsAlbaneseMap
 
 /-- An Albanese map composed with an isomorphism of group schemes that is a translated
-homomorphism in both directions is again an Albanese map. -/
+homomorphism is again an Albanese map. -/
 lemma IsAlbaneseMap.of_iso {X : Over (Spec (.of K))} {α : X.left.RationalMap A.left}
-    (hα : IsAlbaneseMap X A α) (e : A ≅ B) (he : IsTranslatedHom e.hom)
-    (he' : IsTranslatedHom e.inv) : IsAlbaneseMap X B (α.compHom e.hom.left) := by
+    (hα : IsAlbaneseMap X A α) (e : A ≅ B) (he : IsTranslatedHom e.hom) :
+    IsAlbaneseMap X B (α.compHom e.hom.left) := by
   have := hα.isAbelianVariety
   have := hα.isOver
   refine ⟨.of_iso A e, hα.isOver.compHom (Over.w e.hom), fun C _ _ g _ ↦ ?_⟩
-  refine ⟨e.inv ≫ hα.desc C g, ⟨he'.comp (hα.isTranslatedHom_desc C g), ?_⟩, ?_⟩
+  refine ⟨e.inv ≫ hα.desc C g, ⟨(he.inv e).comp (hα.isTranslatedHom_desc C g), ?_⟩, ?_⟩
   · simp [← Over.comp_left_assoc]
   · rintro h ⟨hh, hg⟩
     rw [Iso.eq_inv_comp]

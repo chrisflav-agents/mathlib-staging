@@ -62,7 +62,7 @@ lemma Hom.toRationalMap_inj [IsReduced X] [Y.IsSeparated] {f g : X ⟶ Y} :
 defined everywhere. It is the representative of `f` on its domain of definition. -/
 noncomputable def RationalMap.toHom [IsReduced X] [Y.IsSeparated] (f : X ⤏ Y)
     (hf : f.domain = ⊤) : X ⟶ Y :=
-  X.topIso.inv ≫ X.homOfLE hf.ge ≫ f.toPartialMap.hom
+  X.topIso.inv ≫ X.homOfLE (show ⊤ ≤ f.toPartialMap.domain from hf.ge) ≫ f.toPartialMap.hom
 
 @[simp]
 lemma RationalMap.toRationalMap_toHom [IsReduced X] [Y.IsSeparated] (f : X ⤏ Y)
@@ -70,7 +70,6 @@ lemma RationalMap.toRationalMap_toHom [IsReduced X] [Y.IsSeparated] (f : X ⤏ Y
   conv_rhs => rw [← f.toRationalMap_toPartialMap]
   refine PartialMap.toRationalMap_eq_iff.mpr ⟨⊤, dense_univ, le_rfl, hf.ge, ?_⟩
   simp [PartialMap.restrict, Hom.toPartialMap, RationalMap.toHom]
-  rfl
 
 /-- A rational map from a reduced scheme to a separated scheme is induced by a morphism if and
 only if it is defined everywhere. -/

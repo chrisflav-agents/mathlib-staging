@@ -9,7 +9,8 @@ public import MathlibStaging.Init
 public import Mathlib.AlgebraicGeometry.Geometrically.Reduced
 public import Mathlib.AlgebraicGeometry.Noetherian
 
-/-! # Compositions of geometrically reduced morphisms -/
+/-!
+-/
 
 @[expose] public section
 
