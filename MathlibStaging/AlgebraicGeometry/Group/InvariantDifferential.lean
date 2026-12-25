@@ -217,6 +217,9 @@ lemma red_smul (c : (G ⊗ G).left.presheaf.stalk (z₀ G)) (v) :
     red G (c • v) = ((ι₂ G).left.stalkMap (genericPoint G.left)).hom c • red G v := by
   ext l; simp [red]
 
+lemma red_zero : red G 0 = 0 := by
+  ext l; simp [red]
+
 lemma red_basis₀_inr (i : Fin (n G)) : red G (basis₀ G (Sum.inr i)) = 0 := by
   ext l; simp [red]
 
@@ -296,6 +299,147 @@ lemma θ_surjective : Function.Surjective (θ G) := by
   rintro _ ⟨l, rfl⟩
   rw [Pi.basisFun_apply, ← red_basis₀_inl]
   exact key _
+
+lemma θ_bijective : Function.Bijective (θ G) := by
+  refine ⟨?_, θ_surjective G⟩
+  have := (G.hom.free_finrank_kaehlerStalk (genericPoint G.left)).2.1
+  exact (LinearMap.injective_iff_surjective_of_finrank_eq_finrank
+    (by rw [Module.finrank_fin_fun]; rfl)).mpr
+    (θ_surjective G)
+
+section translation
+
+variable {G} (g : 𝟙_ (Over (Spec (.of k))) ⟶ G)
+
+/-- The translation `x ↦ x * g`. -/
+noncomputable abbrev τ : G ⟶ G := (translationIso g).hom
+
+/-- The morphism `(x, y) ↦ (x, y * g)`. -/
+noncomputable def T : G ⊗ G ⟶ G ⊗ G := lift (fst G G) (snd G G * (toUnit _ ≫ g))
+
+lemma T_fst : T g ≫ fst G G = fst G G := lift_fst _ _
+
+lemma T_snd : T g ≫ snd G G = snd G G ≫ τ g := by
+  rw [T, lift_snd, τ, translationIso_hom, comp_mul, Category.comp_id, ← Category.assoc,
+    toUnit_unique (snd G G ≫ toUnit G)]
+
+lemma T_mul : T g ≫ (fst G G * snd G G) = (fst G G * snd G G) ≫ τ g := by
+  rw [comp_mul, T, lift_fst, lift_snd, τ, translationIso_hom, comp_mul, Category.comp_id,
+    ← Category.assoc, toUnit_unique ((fst G G * snd G G) ≫ toUnit G), _root_.mul_assoc]
+
+lemma ι₂_T : ι₂ G ≫ T g = τ g ≫ ι₂ G := by
+  rw [T, comp_lift, ι₂_fst, comp_mul, ι₂_snd, ι₂, comp_lift, τ, translationIso_hom, comp_one,
+    Category.comp_id, ← Category.assoc, toUnit_unique (lift 1 (𝟙 G) ≫ toUnit (G ⊗ G))]
+
+lemma τ_ξ : (τ g).left (genericPoint G.left) = genericPoint G.left := by
+  have : IsIso (τ g).left := (Over.forget _).map_isIso (τ g)
+  exact (τ g).left.genericPoint_eq_of_isDominant
+
+lemma T_z₀ : (T g).left (z₀ G) = z₀ G := by
+  rw [z₀, left_apply_of_comp_eq (ι₂_T g), ← left_apply_of_comp_eq (f := τ g) (g := ι₂ G) rfl,
+    τ_ξ]
+
+/-- The action of the translation by `g` on rational functions. -/
+noncomputable abbrev τfun : G.left.presheaf.stalk (genericPoint G.left) →+*
+    G.left.presheaf.stalk (genericPoint G.left) :=
+  ((τ g).left.stalkMapOfSpecializes (specializes_of_eq (τ_ξ g))).hom
+
+/-- The pullback of differentials of the function field along the translation by `g`. -/
+noncomputable abbrev ρ : G.hom.KaehlerStalk (genericPoint G.left) →ₛₗ[τfun g]
+    G.hom.KaehlerStalk (genericPoint G.left) :=
+  Over.kaehlerStalkMap (τ g) (specializes_of_eq (τ_ξ g))
+
+lemma ι₂_stalkMap_T (c : (G ⊗ G).left.presheaf.stalk (z₀ G)) :
+    ((ι₂ G).left.stalkMap (genericPoint G.left)).hom
+      (((T g).left.stalkMapOfSpecializes (specializes_of_eq (T_z₀ g))).hom c) =
+      τfun g (((ι₂ G).left.stalkMap (genericPoint G.left)).hom c) := by
+  have e : (ι₂ G).left ≫ (T g).left = (τ g).left ≫ (ι₂ G).left := by
+    rw [← Over.comp_left, ι₂_T, Over.comp_left]
+  have h : ((ι₂ G).left ≫ (T g).left) (genericPoint G.left) ⤳ z₀ G :=
+    specializes_of_eq (T_z₀ g)
+  have e1 := Scheme.Hom.stalkMapOfSpecializes_comp (ι₂ G).left (T g).left (specializes_refl _)
+    (specializes_of_eq (T_z₀ g)) h
+  have e2 := Scheme.Hom.stalkMapOfSpecializes_comp (τ g).left (ι₂ G).left
+    (specializes_of_eq (τ_ξ g)) (specializes_refl _) (e ▸ h)
+  have e3 := Scheme.Hom.stalkMapOfSpecializes_congr e h
+  rw [Scheme.Hom.stalkMapOfSpecializes_refl] at e1 e2
+  rw [← CommRingCat.comp_apply, ← e1, e3, e2, CommRingCat.comp_apply]
+
+lemma T_basis₀_inl (l : Fin (n G)) :
+    Over.kaehlerStalkMap (T g) (specializes_of_eq (T_z₀ g)) (basis₀ G (Sum.inl l)) =
+      basis₀ G (Sum.inl l) := by
+  rw [basis₀_apply]
+  exact (Over.kaehlerStalkMap_comp_of_eq (T g) (fst G G) (fst G G) (T_fst g) _ _ _ _).symm
+
+lemma red_snd (w : G.hom.KaehlerStalk (genericPoint G.left)) :
+    red G (Over.kaehlerStalkMap (snd G G) (specializes_of_eq (snd_z₀ G)) w) = 0 := by
+  have hw : w ∈ Submodule.span _ _ := (basisAt G (genericPoint G.left)).mem_span w
+  induction hw using Submodule.span_induction with
+  | mem x hx =>
+    obtain ⟨i, rfl⟩ := hx
+    have := basis₀_apply G (Sum.inr i)
+    simp only [family₀, Sum.elim_inr, Function.comp_apply] at this
+    rw [← this, red_basis₀_inr]
+  | zero => rw [map_zero, red_zero]
+  | add x y _ _ hx hy => rw [map_add, red_add, hx, hy, add_zero]
+  | smul c x _ hx => rw [LinearMap.map_smulₛₗ, red_smul, hx, smul_zero]
+
+lemma red_T_basis₀_inr (i : Fin (n G)) :
+    red G (Over.kaehlerStalkMap (T g) (specializes_of_eq (T_z₀ g)) (basis₀ G (Sum.inr i))) = 0 := by
+  have hc : (T g ≫ snd G G).left (z₀ G) = genericPoint G.left := by
+    rw [Over.comp_left, Scheme.Hom.comp_apply, T_z₀, snd_z₀]
+  rw [basis₀_apply]
+  have A := Over.kaehlerStalkMap_comp_of_eq (T g) (snd G G) (T g ≫ snd G G) rfl
+    (specializes_of_eq (T_z₀ g)) (specializes_of_eq (snd_z₀ G)) (specializes_of_eq hc)
+    (basisAt G (genericPoint G.left) i)
+  have B := Over.kaehlerStalkMap_comp_of_eq (snd G G) (τ g) (T g ≫ snd G G) (T_snd g).symm
+    (specializes_of_eq (snd_z₀ G)) (specializes_of_eq (τ_ξ g)) (specializes_of_eq hc)
+    (basisAt G (genericPoint G.left) i)
+  simp only [family₀, Sum.elim_inr, Function.comp_apply]
+  rw [← A, B, red_snd]
+
+lemma red_T (v : (G ⊗ G).hom.KaehlerStalk (z₀ G)) :
+    red G (Over.kaehlerStalkMap (T g) (specializes_of_eq (T_z₀ g)) v) =
+      fun l ↦ τfun g (red G v l) := by
+  have hv : v ∈ Submodule.span _ _ := (basis₀ G).mem_span v
+  induction hv using Submodule.span_induction with
+  | mem x hx =>
+    obtain ⟨i | i, rfl⟩ := hx
+    · rw [T_basis₀_inl, red_basis₀_inl]
+      ext l
+      by_cases h : l = i
+      · subst h; simp
+      · simp [Pi.single_apply, h]
+    · rw [red_T_basis₀_inr, red_basis₀_inr]
+      ext l
+      simp
+  | zero =>
+    rw [map_zero, red_zero]
+    ext l
+    simp
+  | add x y _ _ hx hy =>
+    rw [map_add, red_add, hx, hy, red_add]
+    ext l
+    simp
+  | smul c x _ hx =>
+    rw [LinearMap.map_smulₛₗ, red_smul, hx, red_smul, ι₂_stalkMap_T]
+    ext l
+    simp
+
+/-- `θ` intertwines the pullback along a translation with its action on coordinates. -/
+lemma θ_ρ (ω : G.hom.KaehlerStalk (genericPoint G.left)) :
+    θ G (ρ g ω) = fun l ↦ τfun g (θ G ω l) := by
+  have hc : (T g ≫ (fst G G * snd G G)).left (z₀ G) = genericPoint G.left := by
+    rw [Over.comp_left, Scheme.Hom.comp_apply, T_z₀, mul_z₀]
+  have A := Over.kaehlerStalkMap_comp_of_eq (fst G G * snd G G) (τ g)
+    (T g ≫ (fst G G * snd G G)) (T_mul g).symm (specializes_of_eq (mul_z₀ G))
+    (specializes_of_eq (τ_ξ g)) (specializes_of_eq hc) ω
+  have B := Over.kaehlerStalkMap_comp_of_eq (T g) (fst G G * snd G G)
+    (T g ≫ (fst G G * snd G G)) rfl (specializes_of_eq (T_z₀ g)) (specializes_of_eq (mul_z₀ G))
+    (specializes_of_eq hc) ω
+  rw [θ_apply, θ_apply, ← A, B, red_T]
+
+end translation
 
 end InvariantDifferential
 
