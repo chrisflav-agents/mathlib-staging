@@ -39,6 +39,7 @@ import MathlibStaging.RingTheory.IntegralClosure.Algebra.Basic
 import MathlibStaging.RingTheory.Kaehler.JacobiZariski
 import MathlibStaging.RingTheory.KrullDimension.FiniteType
 import MathlibStaging.RingTheory.KrullDimension.Integral
+import MathlibStaging.RingTheory.Smooth.Field
 import MathlibStaging.Topology.Irreducible
 import MathlibStaging.Topology.KrullDimension
 import MathlibStaging.Topology.Sets.Closeds
