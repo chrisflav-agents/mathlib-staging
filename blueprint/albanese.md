@@ -172,21 +172,25 @@ separated and locally of finite type, and the hypothesis
 `AlgebraicGeometry.eq_snd_comp_of_comp_eq_toUnit_comp` (`f(x, y) = f(x₀, y)` for any `k`-point
 `x₀` of `X`) and `AlgebraicGeometry.exists_eq_snd_comp_of_comp_eq_toUnit_comp` (`f` factors
 through `snd X Y`). Supporting lemma: `range_lift_id_toUnit_comp_left_eq_preimage` (the fibre of
-`X ⊗ Y` over an `S`-point `y` is the image of `x ↦ (x, y)`, over any base scheme `S`). These are exactly the hypotheses L5 needs for
-`f : A ⊗ A ⟶ B` between abelian varieties.
+`X ⊗ Y` over an `S`-point `y` is the image of `x ↦ (x, y)`, over any base scheme `S`). These are
+exactly the hypotheses L5 needs for `f : A ⊗ A ⟶ B` with `A` an abelian variety and `B` a
+separated group scheme locally of finite type.
 
 **L5. Morphisms of abelian varieties are translated homomorphisms.** Every `h : A ⟶ B` is
 `IsTranslatedHom h`; in particular a morphism sending `0 ↦ 0` is a homomorphism. — E10 §1
-(check); Mumford §4 Cor. 1 — L4, L1 — **staging**, over an algebraically closed field `k`:
-`AlgebraicGeometry.IsAbelianVariety.isMonHom_of_one_comp` (rigidity applied to
-`(x, y) ↦ h(x + y) − h(x) − h(y)`), `IsAbelianVariety.isMonHom_iff_one_comp`,
-`IsAbelianVariety.isTranslatedHom`. Consequences: the homomorphisms form a commutative group
-`IsAbelianVariety.homSubgroup A B` (a subgroup of the commutative group `A ⟶ B`, mathlib's
-`CategoryTheory.Hom.commGroup`), and `IsAbelianVariety.homMulEquiv` identifies `A ⟶ B` with
-`homSubgroup A B × B(k)`, `h ↦ (h − h(0), h(0))` (**staging**). The formal half does not need L5 and is
-**staging**: translated homomorphisms contain identities, homomorphisms, constant maps and the
-projections of a product, and are closed under composition and pairing
-(`IsTranslatedHom.id`, `.of_isMonHom`, `.const`, `.fst`, `.snd`, `.comp`, `.lift`).
+(check); Mumford §4 Cor. 1 — L4 (L1 for `homMulEquiv`) — **staging**, over an algebraically
+closed field `k`, for `A` an abelian variety and `B` any separated group scheme locally of finite
+type (not necessarily commutative): `AlgebraicGeometry.IsAbelianVariety.isMonHom_of_one_comp`
+(rigidity applied to `(x, y) ↦ h(x + y) · h(y)⁻¹ · h(x)⁻¹`, as in Mumford),
+`IsAbelianVariety.isMonHom_iff_one_comp`, `IsAbelianVariety.isTranslatedHom`. Consequences: for
+commutative `B` the homomorphisms form a commutative group `IsAbelianVariety.homSubgroup A B`
+(a subgroup of the commutative group `A ⟶ B`, mathlib's `CategoryTheory.Hom.commGroup`), and for
+abelian varieties `A`, `B`, `IsAbelianVariety.homMulEquiv` identifies `A ⟶ B` with
+`homSubgroup A B × B(k)`, `h ↦ (h − h(0), h(0))` (**staging**). The formal half does not need L5
+and is **staging**: translated homomorphisms contain identities, homomorphisms, constant maps,
+the projections of a product and the translations `AlgebraicGeometry.translationIso b`, and are
+closed under composition and pairing (`IsTranslatedHom.id`, `.of_isMonHom`, `.const`, `.fst`,
+`.snd`, `.translationIso_hom`, `.comp`, `.lift`).
 
 **L6. Weil's extension theorem.** A rational map from a smooth variety to an abelian variety is
 a morphism. — E10 §2 (check), citing Weil (*Variétés abéliennes et courbes algébriques*,
@@ -221,8 +225,23 @@ a morphism. — E10 §2 (check), citing Weil (*Variétés abéliennes et courbes
   (`Mathlib/RingTheory/Spectrum/Prime/Chevalley.lean`, scheme version in
   `Mathlib/AlgebraicGeometry/Morphisms/FinitePresentation.lean`).
 - **L7b.** The image of a homomorphism of abelian varieties is an abelian subvariety (closed,
-  since proper; reduced closed subgroup) — **missing**, ~800 (needs reduced closed subschemes as
-  group objects: scheme-theoretic image of a group homomorphism).
+  since proper; reduced closed subgroup) — **partly**, ~700 left. **Staging**, on mathlib's
+  scheme-theoretic image `Scheme.Hom.image` (with `imageι`, `toImage`): the image of a
+  quasi-compact morphism from a reduced scheme is reduced (`Scheme.Hom.isReduced_image`, via
+  `TopCat.Presheaf.isReduced_stalk`), and its underlying set is the closure of the range
+  (`Scheme.Hom.range_imageι`), so the range itself for a proper morphism
+  (`Scheme.Hom.range_imageι_of_isClosed`). Plan for the rest, for a homomorphism
+  `φ : A ⟶ B` of abelian varieties over `k` algebraically closed with image `I`:
+  1. A morphism from a reduced scheme factors through a closed immersion as soon as its range
+     does (not found in mathlib), ~100.
+  2. `I` is geometrically reduced over `k`, so `I ⊗ I` is reduced: over a perfect field, reduced
+     and locally of finite type implies geometrically reduced (missing), ~300.
+  3. The group structure on `I`: `(ι ⊗ ι) ≫ μ`, `η[B]` and `ι ≫ ι[B]` factor through `ι` by (1),
+     since `φ ⊗ φ : A ⊗ A ⟶ I ⊗ I` is surjective and `φ` is a homomorphism; the group axioms
+     hold because `ι` is a monomorphism. Then `ι` and `toImage` are homomorphisms, ~200.
+  4. `I` is an abelian variety: proper (closed immersion into a proper scheme) and geometrically
+     integral (geometrically reduced by (2) and irreducible as the image of `A`; geometric
+     irreducibility from `k` algebraically closed), ~100.
 - **L7c.** For `f : X ⤏ A`, the subvariety generated (D6) is the closure of the image of the
   rational map `X²ⁿ ⤏ A`, `(x_i, y_i) ↦ Σ f(x_i) − Σ f(y_i)` for `n ≥ dim A`; equivalently, if
   `f(x₀) = 0`, the closure of the image of `(f(X) ∪ −f(X))ⁿ` under addition. Since `f` is only a
@@ -296,7 +315,16 @@ homomorphism in both directions gives an Albanese map). Supporting API: `IsAlban
 formal: **no geometric input**.
 
 **L13. Pointed version.** With a base point `x₀ ∈ dom α`, normalising `α(x₀) = 0`, the
-factorisations become homomorphisms. — E10 §1 (check) — L5, L12 — **missing**, ~200.
+factorisations become homomorphisms. — E10 §1 (check) — L5, L12 — **staging**:
+`AlgebraicGeometry.IsAlbaneseMap.isMonHom_desc` and `IsAlbaneseMap.existsUnique_isMonHom` (if
+`α(x₀) = 0` then every `g : X ⤏ B` with `x₀ ∈ dom g` and `g(x₀) = 0` is `h ∘ α` for a unique
+homomorphism `h`), and `IsAlbaneseMap.translate` (composing `α` with the translation by
+`α(x₀)⁻¹` gives an Albanese map with `α(x₀) = 0`). Values of rational maps at points of the
+domain: `Scheme.RationalMap.eval` with `Scheme.RationalMap.eval_compHom`,
+`Scheme.PartialMap.eval_toRationalMap`, `Scheme.Hom.eval_toRationalMap` (**staging**; `X`
+reduced and `Y` separated). Not done: the converse, that `α(x₀) = 0` together with the pointed
+property makes `α` an Albanese map. It needs `x₀ ∈ dom g` for every `g : X ⤏ B`, which holds
+when `X` is smooth by Weil's extension theorem (L6) but not in general.
 
 **L14. Functoriality, Albanese of an abelian variety.** `Alb(A) = A` with `α = id`;
 `X ↦ Alb(X)` is functorial for dominant rational maps. — E10 §3/§4 (check) — L5, L6, L12 —
@@ -360,10 +388,20 @@ mathlib; along route P considerably more. The largest missing foundations, in or
    homomorphism; `Hom(A, B)` is an abelian group; the Albanese property of `id_A` for morphisms.
    New file `MathlibStaging/AlgebraicGeometry/AlgClosed/AbelianVariety.lean`; `IsAlbaneseHom` in
    `MathlibStaging/AlgebraicGeometry/Group/Abelian.lean`.
+5. **Pointed universal property (L13) (done).** Evaluation of rational maps at points of their
+   domain, translations of group schemes, and the pointed Albanese property; L5 for targets that
+   are separated group schemes locally of finite type. Code in the mirror file
+   `MathlibStaging/AlgebraicGeometry/Birational/RationalMap.lean`,
+   `MathlibStaging/AlgebraicGeometry/Group/Abelian.lean` and
+   `MathlibStaging/AlgebraicGeometry/AlgClosed/AbelianVariety.lean`.
 
-After that: dimension theory of varieties and abelian subvarieties (L7), then either Weil's
-extension theorem (L6) or the bounded-case theorem T₀, then the dimension bound (L8) along
-route D in characteristic 0 (T₂), and only then characteristic `p`.
+   First ingredients of L7b in the mirror file
+   `MathlibStaging/AlgebraicGeometry/IdealSheaf/Subscheme.lean`: reducedness and the underlying
+   set of scheme-theoretic images.
+
+After that: the rest of L7b (plan under L7b), dimension theory of varieties and abelian
+subvarieties (L7), then either Weil's extension theorem (L6) or the bounded-case theorem T₀, then
+the dimension bound (L8) along route D in characteristic 0 (T₂), and only then characteristic `p`.
 
 ## 6. Open points to settle with the original text
 

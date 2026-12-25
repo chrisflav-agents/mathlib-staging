@@ -82,4 +82,64 @@ lemma Hom.toHom_toRationalMap [IsReduced X] [Y.IsSeparated] (f : X ⟶ Y) :
     f.toRationalMap.toHom f.domain_toRationalMap = f :=
   toRationalMap_injective (by simp)
 
+section eval
+
+variable {T : Scheme.{u}}
+
+/-- The value of a rational map `f : X ⤏ Y` from a reduced scheme to a separated scheme at a
+morphism `x : T ⟶ X` whose image lies in the domain of definition of `f`: the factorisation of
+`x` through `f.domain`, followed by the representative of `f` on its domain. -/
+noncomputable def RationalMap.eval [IsReduced X] [Y.IsSeparated] (f : X ⤏ Y) (x : T ⟶ X)
+    (hx : Set.range x ⊆ f.domain) : T ⟶ Y :=
+  IsOpenImmersion.lift f.toPartialMap.domain.ι x (by rwa [Opens.range_ι]) ≫ f.toPartialMap.hom
+
+lemma RationalMap.eval_congr [IsReduced X] [Y.IsSeparated] {f f' : X ⤏ Y} (e : f = f')
+    (x : T ⟶ X) (hx : Set.range x ⊆ f.domain) (hx' : Set.range x ⊆ f'.domain) :
+    f.eval x hx = f'.eval x hx' := by
+  subst e; rfl
+
+/-- A rational map can be evaluated using any of its representatives. -/
+lemma PartialMap.eval_toRationalMap [IsReduced X] [Y.IsSeparated] (f : X.PartialMap Y)
+    (x : T ⟶ X) (hx : Set.range x ⊆ f.domain)
+    (hx' : Set.range x ⊆ f.toRationalMap.domain) :
+    f.toRationalMap.eval x hx' =
+      IsOpenImmersion.lift f.domain.ι x (by rwa [Opens.range_ι]) ≫ f.hom := by
+  have h : X.homOfLE (V := f.toRationalMap.toPartialMap.domain) f.le_domain_toRationalMap ≫
+      f.toRationalMap.toPartialMap.hom = f.hom :=
+    f.toPartialMap_toRationalMap_restrict
+  rw [← h, RationalMap.eval, ← Category.assoc]
+  congr 1
+  refine (IsOpenImmersion.lift_uniq _ _ _ _ ?_).symm
+  exact (Category.assoc _ _ _).trans
+    ((congrArg _ (X.homOfLE_ι _)).trans (IsOpenImmersion.lift_fac _ _ _))
+
+/-- Evaluation of a morphism, viewed as a rational map, is composition. -/
+@[simp]
+lemma Hom.eval_toRationalMap [IsReduced X] [Y.IsSeparated] (f : X ⟶ Y) (x : T ⟶ X)
+    (hx : Set.range x ⊆ f.toRationalMap.domain) :
+    f.toRationalMap.eval x hx = x ≫ f := by
+  rw [f.toPartialMap.eval_toRationalMap x (by simp) hx, Hom.toPartialMap_hom, ← Category.assoc]
+  congr 1
+  exact IsOpenImmersion.lift_fac _ _ _
+
+/-- The domain of definition of a rational map grows under composition with a morphism. -/
+lemma RationalMap.domain_le_domain_compHom [IsReduced X] [Y.IsSeparated] (f : X ⤏ Y)
+    (g : Y ⟶ Z) : f.domain ≤ (f.compHom g).domain := by
+  conv_rhs => rw [← f.toRationalMap_toPartialMap, ← compHom_toRationalMap]
+  exact (f.toPartialMap.compHom g).le_domain_toRationalMap
+
+/-- Evaluating `f ≫ g` at `x` is evaluating `f` at `x` and then applying `g`. -/
+lemma RationalMap.eval_compHom [IsReduced X] [Y.IsSeparated] [Z.IsSeparated] (f : X ⤏ Y)
+    (g : Y ⟶ Z) (x : T ⟶ X) (hx : Set.range x ⊆ f.domain)
+    (hx' : Set.range x ⊆ (f.compHom g).domain) :
+    (f.compHom g).eval x hx' = f.eval x hx ≫ g := by
+  have e : (f.toPartialMap.compHom g).toRationalMap = f.compHom g := by
+    rw [compHom_toRationalMap, toRationalMap_toPartialMap]
+  rw [← eval_congr e x (hx.trans (SetLike.coe_subset_coe.mpr
+      (f.toPartialMap.compHom g).le_domain_toRationalMap)),
+    PartialMap.eval_toRationalMap _ x (by exact hx), PartialMap.compHom_hom, eval]
+  exact (Category.assoc _ _ _).symm
+
+end eval
+
 end AlgebraicGeometry.Scheme

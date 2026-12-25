@@ -99,6 +99,18 @@ These are the morphisms with respect to which the Albanese map is universal. -/
 def IsTranslatedHom (h : A ⟶ B) : Prop :=
   ∃ (φ : A ⟶ B) (_ : IsMonHom φ) (b : 𝟙_ (Over (Spec (.of K))) ⟶ B), h = φ * (toUnit A ≫ b)
 
+/-- Translation `x ↦ x * b` by a `K`-point `b` of a group scheme `B`, as an isomorphism. -/
+@[simps]
+noncomputable def translationIso (b : 𝟙_ (Over (Spec (.of K))) ⟶ B) : B ≅ B where
+  hom := 𝟙 B * (toUnit B ≫ b)
+  inv := 𝟙 B * (toUnit B ≫ b⁻¹)
+  hom_inv_id := by
+    rw [comp_mul, Category.comp_id, ← Category.assoc, toUnit_unique (_ ≫ toUnit B) (toUnit B),
+      _root_.mul_assoc, ← comp_mul, _root_.mul_inv_cancel, comp_one, _root_.mul_one]
+  inv_hom_id := by
+    rw [comp_mul, Category.comp_id, ← Category.assoc, toUnit_unique (_ ≫ toUnit B) (toUnit B),
+      _root_.mul_assoc, ← comp_mul, _root_.inv_mul_cancel, comp_one, _root_.mul_one]
+
 namespace IsTranslatedHom
 
 lemma of_isMonHom (φ : A ⟶ B) [IsMonHom φ] : IsTranslatedHom φ :=
@@ -139,6 +151,11 @@ lemma inv (e : A ≅ B) (he : IsTranslatedHom e.hom) : IsTranslatedHom e.inv := 
     rw [mul_comp, Category.id_comp, Category.assoc]
   rw [this, hf]
   simp [← Category.assoc, comp_mul, GrpObj.comp_inv, _root_.mul_assoc]
+
+/-- Translations are translated homomorphisms. -/
+lemma translationIso_hom (b : 𝟙_ (Over (Spec (.of K))) ⟶ B) :
+    IsTranslatedHom (translationIso b).hom :=
+  ⟨𝟙 B, inferInstance, b, rfl⟩
 
 lemma fst : IsTranslatedHom (fst A B) :=
   of_isMonHom _
