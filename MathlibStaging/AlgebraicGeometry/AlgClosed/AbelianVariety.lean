@@ -179,8 +179,7 @@ theorem isMonHom_desc (hα₀ : α.eval x₀.left hx₀ = η[A].left)
     (hg₀ : g.eval x₀.left hg = η[B].left) : IsMonHom (hα.desc B g) := by
   rw [IsAbelianVariety.isMonHom_iff_one_comp]
   refine Over.OverMorphism.ext ?_
-  rw [Over.comp_left, ← hα₀, ← α.eval_compHom _ _ _
-    (hx₀.trans (SetLike.coe_subset_coe.mpr (α.domain_le_domain_compHom _))), ← hg₀]
+  rw [Over.comp_left, ← hα₀, ← α.eval_compHom, ← hg₀]
   exact Scheme.RationalMap.eval_congr (hα.compHom_desc B g) _ _ _
 
 /-- **The pointed Albanese property.** Let `α` be an Albanese map that sends a `K`-point `x₀` of

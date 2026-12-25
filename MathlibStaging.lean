@@ -8,6 +8,7 @@ import MathlibStaging.AlgebraicGeometry.Geometrically.Reduced
 import MathlibStaging.AlgebraicGeometry.Group.Abelian
 import MathlibStaging.AlgebraicGeometry.IdealSheaf.Subscheme
 import MathlibStaging.AlgebraicGeometry.Morphisms.Proper
+import MathlibStaging.AlgebraicGeometry.Properties
 import MathlibStaging.Init
 import MathlibStaging.Linter.Staging
 import MathlibStaging.Meta.Overrides

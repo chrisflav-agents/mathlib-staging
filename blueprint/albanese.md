@@ -228,7 +228,7 @@ a morphism. — E10 §2 (check), citing Weil (*Variétés abéliennes et courbes
   since proper; reduced closed subgroup) — **partly**, ~700 left. **Staging**, on mathlib's
   scheme-theoretic image `Scheme.Hom.image` (with `imageι`, `toImage`): the image of a
   quasi-compact morphism from a reduced scheme is reduced (`Scheme.Hom.isReduced_image`, via
-  `TopCat.Presheaf.isReduced_stalk`), and its underlying set is the closure of the range
+  `TopCat.Presheaf.isReduced_stalk` in the mirror of `AlgebraicGeometry/Properties.lean`), and its underlying set is the closure of the range
   (`Scheme.Hom.range_imageι`), so the range itself for a proper morphism
   (`Scheme.Hom.range_imageι_of_isClosed`). Plan for the rest, for a homomorphism
   `φ : A ⟶ B` of abelian varieties over `k` algebraically closed with image `I`:
