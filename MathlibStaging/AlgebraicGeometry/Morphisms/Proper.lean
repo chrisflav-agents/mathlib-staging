@@ -33,4 +33,10 @@ theorem isIntegral_ΓSpecIso_inv_comp_appTop (f : X ⟶ Spec R) [UniversallyClos
 instance {Y : Scheme.{u}} (f : X ⟶ Y) [UniversallyClosed f] : Surjective f.toImage :=
   f.surjective_toImage f.isClosedMap.isClosed_range
 
+/-- A morphism over `S` from a proper scheme to a separated scheme is proper. -/
+instance {S : Scheme.{u}} {A B : Over S} (φ : A ⟶ B) [IsProper A.hom] [IsSeparated B.hom] :
+    IsProper φ.left :=
+  have : IsProper (φ.left ≫ B.hom) := by rw [Over.w]; infer_instance
+  IsProper.of_comp φ.left B.hom
+
 end AlgebraicGeometry

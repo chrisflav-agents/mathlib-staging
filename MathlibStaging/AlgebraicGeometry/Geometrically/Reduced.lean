@@ -8,6 +8,7 @@ module
 public import MathlibStaging.Init
 public import Mathlib.AlgebraicGeometry.Geometrically.Reduced
 public import Mathlib.AlgebraicGeometry.Noetherian
+public import MathlibStaging.AlgebraicGeometry.Morphisms.Flat
 public import MathlibStaging.AlgebraicGeometry.Morphisms.SchemeTheoreticallyDominant
 
 /-!
@@ -59,7 +60,8 @@ lemma GeometricallyReduced.of_isSchemeTheoreticallyDominant (f : X ⟶ Y) (pY : 
     [IsSchemeTheoreticallyDominant f] [QuasiCompact f] [GeometricallyReduced (f ≫ pY)] :
     GeometricallyReduced pY := by
   refine ⟨fun K _ y Z fst snd h ↦ ?_⟩
-  obtain ⟨_, h'⟩ := IsSchemeTheoreticallyDominant.pullback_snd_of_isPullback f pY y h
+  have := flat_fst_of_isPullback h
+  have h' := (IsPullback.of_hasPullback f fst).paste_vert h
   have : IsReduced (pullback f fst) := GeometricallyReduced.geometrically_isReduced _ _ _ h'
   exact IsSchemeTheoreticallyDominant.isReduced (pullback.snd f fst)
 

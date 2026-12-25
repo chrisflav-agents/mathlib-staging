@@ -7,6 +7,7 @@ module
 
 public import MathlibStaging.Init
 public import Mathlib.AlgebraicGeometry.Geometrically.Irreducible
+public import MathlibStaging.AlgebraicGeometry.Morphisms.Flat
 public import MathlibStaging.AlgebraicGeometry.Morphisms.SchemeTheoreticallyDominant
 
 /-!
@@ -28,12 +29,14 @@ lemma GeometricallyIrreducible.of_isSchemeTheoreticallyDominant (f : X ⟶ Y) (p
     [IsSchemeTheoreticallyDominant f] [QuasiCompact f] [GeometricallyIrreducible (f ≫ pY)] :
     GeometricallyIrreducible pY := by
   refine ⟨fun K _ y Z fst snd h ↦ ?_⟩
-  obtain ⟨_, h'⟩ := IsSchemeTheoreticallyDominant.pullback_snd_of_isPullback f pY y h
+  have := flat_fst_of_isPullback h
+  have h' := (IsPullback.of_hasPullback f fst).paste_vert h
   have : IrreducibleSpace (pullback f fst : Scheme) :=
     GeometricallyIrreducible.geometrically_irreducibleSpace _ _ _ h'
   have := ((irreducibleSpace_def _).mp this).image (pullback.snd f fst)
     (pullback.snd f fst).continuous.continuousOn
   rw [Set.top_eq_univ, Set.image_univ] at this
+  beta_reduce
   rw [irreducibleSpace_def, Set.top_eq_univ, ← (pullback.snd f fst).denseRange.closure_eq]
   exact this.closure
 
