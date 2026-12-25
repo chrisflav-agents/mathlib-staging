@@ -298,9 +298,9 @@ lemma Scheme.Hom.isScalarTower_stalkMapOfSpecializes (f : X ⟶ Y) (hf : f ≫ p
     letI := pY.stalkAlgebra y
     letI := (f.stalkMapOfSpecializes h).hom.toAlgebra
     IsScalarTower k (Y.presheaf.stalk y) (X.presheaf.stalk x) := by
-  letI := pX.stalkAlgebra x
-  letI := pY.stalkAlgebra y
-  letI := (f.stalkMapOfSpecializes h).hom.toAlgebra
+  let := pX.stalkAlgebra x
+  let := pY.stalkAlgebra y
+  let := (f.stalkMapOfSpecializes h).hom.toAlgebra
   have e : ((Scheme.ΓSpecIso (.of k)).inv ≫ pY.appTop ≫ Y.presheaf.germ ⊤ y trivial) ≫
       f.stalkMapOfSpecializes h =
       (Scheme.ΓSpecIso (.of k)).inv ≫ pX.appTop ≫ X.presheaf.germ ⊤ x trivial := by
@@ -403,10 +403,10 @@ lemma Scheme.Hom.kaehlerStalkMap_D (f : X ⟶ Y) (hf : f ≫ pY = pX) {x : X} {y
     (h : f x ⤳ y) (a : Y.presheaf.stalk y) :
     Scheme.Hom.kaehlerStalkMap pX pY f hf h (pY.kaehlerStalkD y a) =
       pX.kaehlerStalkD x ((f.stalkMapOfSpecializes h).hom a) := by
-  letI := pX.stalkAlgebra x
-  letI := pY.stalkAlgebra y
-  letI := (f.stalkMapOfSpecializes h).hom.toAlgebra
-  haveI := pX.isScalarTower_stalkMapOfSpecializes pY f hf h
+  let := pX.stalkAlgebra x
+  let := pY.stalkAlgebra y
+  let := (f.stalkMapOfSpecializes h).hom.toAlgebra
+  have := pX.isScalarTower_stalkMapOfSpecializes pY f hf h
   exact KaehlerDifferential.map_D k k (Y.presheaf.stalk y) (X.presheaf.stalk x) a
 
 lemma Scheme.Hom.kaehlerStalkMap_comp (f : X ⟶ Y) (g : Y ⟶ Z) (hf : f ≫ pY = pX)
@@ -415,9 +415,11 @@ lemma Scheme.Hom.kaehlerStalkMap_comp (f : X ⟶ Y) (g : Y ⟶ Z) (hf : f ≫ pY
     Scheme.Hom.kaehlerStalkMap pX pZ (f ≫ g) (by rw [Category.assoc, hg, hf]) h ω =
       Scheme.Hom.kaehlerStalkMap pX pY f hf h₁ (Scheme.Hom.kaehlerStalkMap pY pZ g hg h₂ ω) := by
   have := pZ.kaehlerStalk_ext z ((f ≫ g).stalkMapOfSpecializes h).hom
-    (F := (Scheme.Hom.kaehlerStalkMap pX pZ (f ≫ g) (by rw [Category.assoc, hg, hf]) h).toAddMonoidHom)
+    (F := (Scheme.Hom.kaehlerStalkMap pX pZ (f ≫ g) (by rw [Category.assoc, hg, hf])
+      h).toAddMonoidHom)
     (G := (Scheme.Hom.kaehlerStalkMap pX pY f hf h₁).toAddMonoidHom.comp
-      (Scheme.Hom.kaehlerStalkMap pY pZ g hg h₂).toAddMonoidHom) (fun a ω ↦ by simp only [LinearMap.toAddMonoidHom_coe, LinearMap.map_smulₛₗ])
+      (Scheme.Hom.kaehlerStalkMap pY pZ g hg h₂).toAddMonoidHom)
+    (fun a ω ↦ by simp only [LinearMap.toAddMonoidHom_coe, LinearMap.map_smulₛₗ])
     (fun a ω ↦ ?_) fun a ↦ ?_
   · exact congr($this ω)
   · simp only [AddMonoidHom.coe_comp, Function.comp_apply, LinearMap.toAddMonoidHom_coe,
@@ -430,15 +432,16 @@ lemma Scheme.Hom.kaehlerStalkMap_comp (f : X ⟶ Y) (g : Y ⟶ Z) (hf : f ≫ pY
 lemma Scheme.Hom.kaehlerStalkMap_surjective (f : X ⟶ Y) (hf : f ≫ pY = pX) {x : X} {y : Y}
     (h : f x ⤳ y) (hs : Function.Surjective (f.stalkMapOfSpecializes h).hom) :
     Function.Surjective (Scheme.Hom.kaehlerStalkMap pX pY f hf h) := by
-  letI := pX.stalkAlgebra x
-  letI := pY.stalkAlgebra y
-  letI := (f.stalkMapOfSpecializes h).hom.toAlgebra
-  haveI := pX.isScalarTower_stalkMapOfSpecializes pY f hf h
+  let := pX.stalkAlgebra x
+  let := pY.stalkAlgebra y
+  let := (f.stalkMapOfSpecializes h).hom.toAlgebra
+  have := pX.isScalarTower_stalkMapOfSpecializes pY f hf h
   exact KaehlerDifferential.map_surjective_of_surjective k k (Y.presheaf.stalk y)
     (X.presheaf.stalk x) hs
 
 lemma Scheme.Hom.kaehlerStalkMap_id_apply {x : X} (h : (𝟙 X : X ⟶ X) x ⤳ x)
-    (ω : pX.KaehlerStalk x) : Scheme.Hom.kaehlerStalkMap pX pX (𝟙 X) (Category.id_comp _) h ω = ω := by
+    (ω : pX.KaehlerStalk x) :
+    Scheme.Hom.kaehlerStalkMap pX pX (𝟙 X) (Category.id_comp _) h ω = ω := by
   have hid0 : (𝟙 X : X ⟶ X).stalkMapOfSpecializes h = 𝟙 _ := by
     refine TopCat.Presheaf.stalk_hom_ext _ fun U hU ↦ ?_
     simp [Scheme.Hom.stalkMapOfSpecializes]
@@ -472,8 +475,9 @@ def _root_.RingHom.EssGenerates {S₁ S₂ T : Type*} [CommRing S₁] [CommRing 
   ∀ t : T, ∃ s ∈ Subring.closure (Set.range φ₁ ∪ Set.range φ₂), IsUnit s ∧
     t * s ∈ Subring.closure (Set.range φ₁ ∪ Set.range φ₂)
 
-lemma _root_.RingHom.EssGenerates.of_bijective {S₁ S₂ S₁' S₂' T T' : Type*} [CommRing S₁] [CommRing S₂]
-    [CommRing S₁'] [CommRing S₂'] [CommRing T] [CommRing T'] {ψ₁ : S₁ →+* T} {ψ₂ : S₂ →+* T}
+lemma _root_.RingHom.EssGenerates.of_bijective {S₁ S₂ S₁' S₂' T T' : Type*} [CommRing S₁]
+    [CommRing S₂] [CommRing S₁'] [CommRing S₂'] [CommRing T] [CommRing T'] {ψ₁ : S₁ →+* T}
+    {ψ₂ : S₂ →+* T}
     (H : ψ₁.EssGenerates ψ₂) (φ₁ : S₁' →+* T') (φ₂ : S₂' →+* T') (m : T' →+* T)
     (hm : Function.Bijective m) (h₁ : Set.range ψ₁ ⊆ Set.range (m.comp φ₁))
     (h₂ : Set.range ψ₂ ⊆ Set.range (m.comp φ₂)) : φ₁.EssGenerates φ₂ := by
@@ -532,7 +536,8 @@ open TensorProduct in
 and `Spec B`. -/
 lemma essGenerates_stalkMap_Spec_tensor (R A B : Type u) [CommRing R] [CommRing A] [CommRing B]
     [Algebra R A] [Algebra R B] (w : Spec (.of (A ⊗[R] B))) :
-    ((Spec.map (CommRingCat.ofHom Algebra.TensorProduct.includeLeftRingHom)).stalkMap w).hom.EssGenerates
+    RingHom.EssGenerates
+      ((Spec.map (CommRingCat.ofHom Algebra.TensorProduct.includeLeftRingHom)).stalkMap w).hom
       ((Spec.map (CommRingCat.ofHom
         (Algebra.TensorProduct.includeRight (R := R) (A := A) (B := B)).toRingHom)).stalkMap
           w).hom := by
@@ -570,14 +575,15 @@ lemma essGenerates_stalkMap_Spec_tensor (R A B : Type u) [CommRing R] [CommRing 
           Category.assoc, ← Scheme.ΓSpecIso_inv_naturality]
         rfl
     exact hle ⟨r, hr, rfl⟩
-  letI := TopCat.Presheaf.algebra_section_stalk (Spec (.of (A ⊗[R] B))).presheaf
+  let := TopCat.Presheaf.algebra_section_stalk (Spec (.of (A ⊗[R] B))).presheaf
     (U := ⊤) ⟨w, trivial⟩
   have hloc := (isAffineOpen_top (Spec (.of (A ⊗[R] B)))).isLocalization_stalk ⟨w, trivial⟩
   intro t
   obtain ⟨⟨a, s⟩, e⟩ := IsLocalization.surj
     ((isAffineOpen_top (Spec (.of (A ⊗[R] B)))).primeIdealOf ⟨w, trivial⟩).asIdeal.primeCompl t
   have hs := IsLocalization.map_units ((Spec (.of (A ⊗[R] B))).presheaf.stalk w) s
-  have hU (c : Γ(Spec (.of (A ⊗[R] B)), ⊤)) : algebraMap Γ(Spec (.of (A ⊗[R] B)), ⊤) ((Spec (.of (A ⊗[R] B))).presheaf.stalk w) c =
+  have hU (c : Γ(Spec (.of (A ⊗[R] B)), ⊤)) :
+      algebraMap Γ(Spec (.of (A ⊗[R] B)), ⊤) ((Spec (.of (A ⊗[R] B))).presheaf.stalk w) c =
       γ ((Scheme.ΓSpecIso (.of (A ⊗[R] B))).hom c) := by
     have : (Scheme.ΓSpecIso (.of (A ⊗[R] B))).hom ≫ (Scheme.ΓSpecIso (.of (A ⊗[R] B))).inv ≫
         (Spec (.of (A ⊗[R] B))).presheaf.germ ⊤ w trivial =
@@ -657,8 +663,8 @@ lemma Scheme.Hom.span_kaehlerStalkMap_eq_top (a : Z ⟶ X) (b : Z ⟶ Y) (ha : a
     rw [Scheme.Hom.kaehlerStalkD_mul] at this
     simpa using N.sub_mem this (N.smul_mem t (hD s hs))
   obtain ⟨u, rfl⟩ := hsu
-  have : pZ.kaehlerStalkD z t = (u⁻¹ : (Z.presheaf.stalk z)ˣ).1 • ((u : Z.presheaf.stalk z) •
-      pZ.kaehlerStalkD z t) := by
+  have : pZ.kaehlerStalkD z t = ((u⁻¹ : (Z.presheaf.stalk z)ˣ) : Z.presheaf.stalk z) •
+      ((u : Z.presheaf.stalk z) • pZ.kaehlerStalkD z t) := by
     rw [smul_smul, Units.inv_mul, one_smul]
   rw [SetLike.mem_coe, this]
   exact N.smul_mem _ h₁
@@ -684,7 +690,8 @@ lemma Scheme.Hom.range_kaehlerStalkMap_subset_span (a : Z ⟶ X) (ha : a ≫ pX 
     {y : X} (h : a z ⤳ y) (h' : y ⤳ a z) {ι : Type*} (v : Module.Basis ι (X.presheaf.stalk y)
       (pX.KaehlerStalk y)) :
     Set.range (Scheme.Hom.kaehlerStalkMap pZ pX a ha (specializes_refl (a z))) ⊆
-      Submodule.span (Z.presheaf.stalk z) (Set.range (Scheme.Hom.kaehlerStalkMap pZ pX a ha h ∘ v)) := by
+      Submodule.span (Z.presheaf.stalk z)
+        (Set.range (Scheme.Hom.kaehlerStalkMap pZ pX a ha h ∘ v)) := by
   rintro _ ⟨ω, rfl⟩
   obtain ⟨ω', hω⟩ := Scheme.Hom.kaehlerStalkMap_surjective pX pX (𝟙 X) (Category.id_comp _)
     (x := a z) h (Scheme.Hom.surjective_stalkMapOfSpecializes_id h h') ω

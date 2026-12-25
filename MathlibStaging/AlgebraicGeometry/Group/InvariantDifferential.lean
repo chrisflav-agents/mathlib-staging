@@ -107,6 +107,10 @@ instance : IsIso (shear G) :=
         _root_.inv_mul_cancel, _root_.mul_one, Category.id_comp]
     · rw [Category.assoc, shear_snd, lift_snd, Category.id_comp]⟩
 
+lemma left_comp_eq_id {X Y : Over (Spec (.of k))} {f : X ⟶ Y} {g : Y ⟶ X} (e : f ≫ g = 𝟙 X) :
+    f.left ≫ g.left = 𝟙 X.left := by
+  rw [← Over.comp_left, e]; rfl
+
 variable [IsAbelianVariety G]
 
 /-- The generic point `(1, ξ)` of `{1} × G`. -/
@@ -177,10 +181,7 @@ noncomputable def basis₀ :
 lemma basis₀_apply (i : Fin (n G) ⊕ Fin (n G)) : basis₀ G i = family₀ G i :=
   congrFun (coe_basisOfTopLeSpanOfCardEqFinrank (family₀ G) _ _) i
 
-lemma left_comp_eq_id {X Y : Over (Spec (.of k))} {f : X ⟶ Y} {g : Y ⟶ X} (e : f ≫ g = 𝟙 X) :
-    f.left ≫ g.left = 𝟙 X.left := by
-  rw [← Over.comp_left, e]; rfl
-
+omit [IsAlgClosed k] in
 lemma ι₂_stalkMap_mul (f : G.left.presheaf.stalk (genericPoint G.left)) :
     ((ι₂ G).left.stalkMap (genericPoint G.left)).hom
       (((fst G G * snd G G).left.stalkMapOfSpecializes (specializes_of_eq (mul_z₀ G))).hom f) =
@@ -229,18 +230,23 @@ lemma red_basis₀_inl (i : Fin (n G)) : red G (basis₀ G (Sum.inl i)) = Pi.sin
 /-- The diagonal point `(ξ, ξ)`. -/
 noncomputable abbrev zΔ : (G ⊗ G).left := (lift (𝟙 G) (𝟙 G)).left (genericPoint G.left)
 
+omit [IsAlgClosed k] in
 lemma fst_zΔ : (fst G G).left (zΔ G) = genericPoint G.left := left_apply_of_comp_eq (lift_fst _ _) _
 
+omit [IsAlgClosed k] in
 lemma snd_zΔ : (snd G G).left (zΔ G) = genericPoint G.left := left_apply_of_comp_eq (lift_snd _ _) _
 
+omit [IsAlgClosed k] in
 lemma shear_z₀ : (shear G).left (z₀ G) = zΔ G := left_apply_of_comp_eq (ι₂_shear G) _
 
+omit [IsAlgClosed k] in
 lemma shear_pull_fst (ω : G.hom.KaehlerStalk (genericPoint G.left)) :
     Over.kaehlerStalkMap (shear G) (specializes_of_eq (shear_z₀ G))
       (Over.kaehlerStalkMap (fst G G) (specializes_of_eq (fst_zΔ G)) ω) =
       Over.kaehlerStalkMap (fst G G * snd G G) (specializes_of_eq (mul_z₀ G)) ω :=
   (Over.kaehlerStalkMap_comp_of_eq (shear G) (fst G G) _ (shear_fst G) _ _ _ ω).symm
 
+omit [IsAlgClosed k] in
 lemma shear_pull_snd (ω : G.hom.KaehlerStalk (genericPoint G.left)) :
     Over.kaehlerStalkMap (shear G) (specializes_of_eq (shear_z₀ G))
       (Over.kaehlerStalkMap (snd G G) (specializes_of_eq (snd_zΔ G)) ω) =
@@ -317,24 +323,30 @@ noncomputable abbrev τ : G ⟶ G := (translationIso g).hom
 /-- The morphism `(x, y) ↦ (x, y * g)`. -/
 noncomputable def T : G ⊗ G ⟶ G ⊗ G := lift (fst G G) (snd G G * (toUnit _ ≫ g))
 
+omit [IsAlgClosed k] [IsAbelianVariety G] in
 lemma T_fst : T g ≫ fst G G = fst G G := lift_fst _ _
 
+omit [IsAlgClosed k] [IsAbelianVariety G] in
 lemma T_snd : T g ≫ snd G G = snd G G ≫ τ g := by
   rw [T, lift_snd, τ, translationIso_hom, comp_mul, Category.comp_id, ← Category.assoc,
     toUnit_unique (snd G G ≫ toUnit G)]
 
+omit [IsAlgClosed k] [IsAbelianVariety G] in
 lemma T_mul : T g ≫ (fst G G * snd G G) = (fst G G * snd G G) ≫ τ g := by
   rw [comp_mul, T, lift_fst, lift_snd, τ, translationIso_hom, comp_mul, Category.comp_id,
     ← Category.assoc, toUnit_unique ((fst G G * snd G G) ≫ toUnit G), _root_.mul_assoc]
 
+omit [IsAlgClosed k] in
 lemma ι₂_T : ι₂ G ≫ T g = τ g ≫ ι₂ G := by
   rw [T, comp_lift, ι₂_fst, comp_mul, ι₂_snd, ι₂, comp_lift, τ, translationIso_hom, comp_one,
     Category.comp_id, ← Category.assoc, toUnit_unique (lift 1 (𝟙 G) ≫ toUnit (G ⊗ G))]
 
+omit [IsAlgClosed k] in
 lemma τ_ξ : (τ g).left (genericPoint G.left) = genericPoint G.left := by
   have : IsIso (τ g).left := (Over.forget _).map_isIso (τ g)
   exact (τ g).left.genericPoint_eq_of_isDominant
 
+omit [IsAlgClosed k] in
 lemma T_z₀ : (T g).left (z₀ G) = z₀ G := by
   rw [z₀, left_apply_of_comp_eq (ι₂_T g), ← left_apply_of_comp_eq (f := τ g) (g := ι₂ G) rfl,
     τ_ξ]
@@ -349,6 +361,7 @@ noncomputable abbrev ρ : G.hom.KaehlerStalk (genericPoint G.left) →ₛₗ[τf
     G.hom.KaehlerStalk (genericPoint G.left) :=
   Over.kaehlerStalkMap (τ g) (specializes_of_eq (τ_ξ g))
 
+omit [IsAlgClosed k] in
 lemma ι₂_stalkMap_T (c : (G ⊗ G).left.presheaf.stalk (z₀ G)) :
     ((ι₂ G).left.stalkMap (genericPoint G.left)).hom
       (((T g).left.stalkMapOfSpecializes (specializes_of_eq (T_z₀ g))).hom c) =
@@ -495,11 +508,12 @@ lemma exists_algebraMap_eq_of_forall_τfun_eq (f : G.left.presheaf.stalk (generi
     simp
   exact (congrArg (fun φ ↦ φ.hom t) e).trans ht'
 
+omit [IsAlgClosed k] in
 lemma τfun_algebraMap (g : 𝟙_ (Over (Spec (.of k))) ⟶ G) (c : k) :
     τfun g (@algebraMap k _ _ _ (G.hom.stalkAlgebra (genericPoint G.left)) c) =
       @algebraMap k _ _ _ (G.hom.stalkAlgebra (genericPoint G.left)) c := by
-  letI := G.hom.stalkAlgebra (genericPoint G.left)
-  letI := (τfun g).toAlgebra
+  let := G.hom.stalkAlgebra (genericPoint G.left)
+  let := (τfun g).toAlgebra
   have := G.hom.isScalarTower_stalkMapOfSpecializes G.hom (τ g).left (Over.w _)
     (specializes_of_eq (τ_ξ g))
   exact (IsScalarTower.algebraMap_apply k (G.left.presheaf.stalk (genericPoint G.left))
@@ -531,8 +545,10 @@ lemma mem_invariant_iff (ω : G.hom.KaehlerStalk (genericPoint G.left)) :
     rw [← hc, τfun_algebraMap]
 
 /-- The `k`-linear map `kⁿ → Ω[K⁄k]`, `c ↦ θ⁻¹ c`. -/
-noncomputable def ofConstants : (Fin (n G) → k) →ₗ[k] G.hom.KaehlerStalk (genericPoint G.left) where
-  toFun c := (θEquiv G).symm fun l ↦ @algebraMap k _ _ _ (G.hom.stalkAlgebra (genericPoint G.left)) (c l)
+noncomputable def ofConstants :
+    (Fin (n G) → k) →ₗ[k] G.hom.KaehlerStalk (genericPoint G.left) where
+  toFun c := (θEquiv G).symm fun l ↦
+    @algebraMap k _ _ _ (G.hom.stalkAlgebra (genericPoint G.left)) (c l)
   map_add' a b := by
     rw [← map_add]; congr 1; ext l; simp
   map_smul' a c := by
@@ -540,7 +556,8 @@ noncomputable def ofConstants : (Fin (n G) → k) →ₗ[k] G.hom.KaehlerStalk (
     congr 1; ext l; simp [map_mul]
 
 lemma θ_ofConstants (c : Fin (n G) → k) (l : Fin (n G)) :
-    θ G (ofConstants G c) l = @algebraMap k _ _ _ (G.hom.stalkAlgebra (genericPoint G.left)) (c l) := by
+    θ G (ofConstants G c) l =
+      @algebraMap k _ _ _ (G.hom.stalkAlgebra (genericPoint G.left)) (c l) := by
   exact congrFun ((θEquiv G).apply_symm_apply fun l ↦
     @algebraMap k _ _ _ (G.hom.stalkAlgebra (genericPoint G.left)) (c l)) l
 
