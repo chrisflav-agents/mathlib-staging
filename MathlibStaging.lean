@@ -1,5 +1,7 @@
 import MathlibStaging.Algebra.Category.ModuleCat.Sheaf.Annihilator
 import MathlibStaging.AlgebraicGeometry.Birational.RationalMap
+import MathlibStaging.AlgebraicGeometry.Geometrically.Integral
+import MathlibStaging.AlgebraicGeometry.Geometrically.Reduced
 import MathlibStaging.AlgebraicGeometry.Group.Abelian
 import MathlibStaging.Init
 import MathlibStaging.Linter.Staging

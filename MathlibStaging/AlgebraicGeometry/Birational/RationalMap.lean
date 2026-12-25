@@ -19,7 +19,23 @@ open CategoryTheory
 
 namespace AlgebraicGeometry.Scheme
 
-variable {X Y : Scheme.{u}}
+variable {X Y Z W : Scheme.{u}}
+
+@[simp]
+lemma PartialMap.compHom_compHom (f : X.PartialMap Y) (g : Y ⟶ Z) (h : Z ⟶ W) :
+    (f.compHom g).compHom h = f.compHom (g ≫ h) := by
+  ext <;> simp
+
+@[simp]
+lemma RationalMap.compHom_id (f : X ⤏ Y) : f.compHom (𝟙 Y) = f := by
+  obtain ⟨f, rfl⟩ : ∃ f' : X.PartialMap Y, f'.toRationalMap = f := Quotient.exists_rep f
+  rw [← RationalMap.compHom_toRationalMap, PartialMap.compHom_id]
+
+@[simp]
+lemma RationalMap.compHom_compHom (f : X ⤏ Y) (g : Y ⟶ Z) (h : Z ⟶ W) :
+    (f.compHom g).compHom h = f.compHom (g ≫ h) := by
+  obtain ⟨f, rfl⟩ : ∃ f' : X.PartialMap Y, f'.toRationalMap = f := Quotient.exists_rep f
+  simp only [← RationalMap.compHom_toRationalMap, PartialMap.compHom_compHom]
 
 /-- A morphism, viewed as a rational map, is defined everywhere. -/
 @[simp]
