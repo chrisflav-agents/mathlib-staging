@@ -632,9 +632,9 @@ together with L6a (step 4).
   of `X`; `Ω¹_reg(X)` embeds into `∏ Ω[Aᵢ⁄k]` (forms regular on `Uᵢ` come from `Ω[Aᵢ⁄k]` for
   smooth `Aᵢ`, the stalk-to-ring step of D1(b)), and one still needs that the compatible
   families form a finite-dimensional space, which is the actual content of D4 (it fails for
-  affine `X`). The staged statement does not assume `X` smooth; for singular proper `X` the
-  space `Ω¹_reg(X)` is still contained in the forms regular on the smooth locus that extend
-  over the normalization, and its finiteness again comes from D4.
+  affine `X`). The staged statement does not assume `X` smooth: for any integral `X`,
+  `Ω¹_reg(X) = Γ(X, F)` for the coherent sheaf `F`, the image of `Ω¹_{X/k}` in the constant sheaf
+  `Ω[k(X)⁄k]`, so for proper `X` its finiteness is again D4.
 - *Non-proper `X`.* `Ω¹_reg(X)` is infinite-dimensional in general (`Ω¹(𝔸¹) = k[x] dx`), so one
   needs a smaller `g`-independent space containing all `V(g)`: Serre's differentials of the first
   kind (regular at every divisorial valuation of `k(X)/k`). That `g^*ω` is of the first kind
