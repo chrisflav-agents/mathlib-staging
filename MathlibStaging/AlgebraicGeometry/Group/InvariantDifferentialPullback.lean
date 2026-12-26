@@ -100,7 +100,7 @@ lemma toGenericKaehler_genericPoint (ω : A.hom.KaehlerStalk (genericPoint A.lef
     toGenericKaehler A (genericPoint A.left) ω = ω :=
   Scheme.Hom.kaehlerStalkMap_id_apply _ _ ω
 
-lemma toGenericKaehler_injective [PerfectField k] [Smooth A.hom] (x : A.left) :
+lemma toGenericKaehler_injective [Smooth A.hom] (x : A.left) :
     Function.Injective (toGenericKaehler A x) :=
   Scheme.Hom.kaehlerStalkMap_id_injective A.hom _
 
@@ -347,8 +347,8 @@ noncomputable def basisProd :
   basisOfTopLeSpanOfCardEqFinrank (familyProd G)
     (Scheme.Hom.top_le_span_kaehlerStalkMap G.hom G.hom (G ⊗ G).hom (fst G G).left
       (snd G G).left (Over.w _) (Over.w _) _ (essGenerates_stalkMap_pullback G.hom G.hom _)
-      (specializes_of_eq (fst_genericPoint G)) (specializes_of_eq (fst_genericPoint G).symm)
-      (specializes_of_eq (snd_genericPoint G)) (specializes_of_eq (snd_genericPoint G).symm)
+      (specializes_of_eq (fst_genericPoint G)) (fst_genericPoint G)
+      (specializes_of_eq (snd_genericPoint G)) (snd_genericPoint G)
       (invariantBasis G) (invariantBasis G))
     (by rw [finrank_eq₂, Fintype.card_sum, Fintype.card_fin])
 

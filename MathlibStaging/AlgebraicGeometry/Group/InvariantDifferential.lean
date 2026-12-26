@@ -169,8 +169,8 @@ lemma top_le_span_family₀ :
     ⊤ ≤ Submodule.span ((G ⊗ G).left.presheaf.stalk (z₀ G)) (Set.range (family₀ G)) :=
   Scheme.Hom.top_le_span_kaehlerStalkMap G.hom G.hom (G ⊗ G).hom (fst G G).left (snd G G).left
     (Over.w _) (Over.w _) (z₀ G) (essGenerates_stalkMap_pullback G.hom G.hom (z₀ G))
-    (specializes_refl _) (specializes_refl _) (specializes_of_eq (snd_z₀ G))
-    (specializes_of_eq (snd_z₀ G).symm) _ _
+    (specializes_refl _) rfl (specializes_of_eq (snd_z₀ G))
+    (snd_z₀ G) _ _
 
 /-- The basis of the differentials at `z₀` given by pullbacks along the two projections. -/
 noncomputable def basis₀ :
@@ -268,13 +268,13 @@ lemma top_le_span_shear :
   have hΔ := Scheme.Hom.top_le_span_kaehlerStalkMap G.hom G.hom (G ⊗ G).hom (fst G G).left
     (snd G G).left (Over.w _) (Over.w _) (zΔ G)
     (essGenerates_stalkMap_pullback G.hom G.hom (zΔ G))
-    (specializes_of_eq (fst_zΔ G)) (specializes_of_eq (fst_zΔ G).symm)
-    (specializes_of_eq (snd_zΔ G)) (specializes_of_eq (snd_zΔ G).symm)
+    (specializes_of_eq (fst_zΔ G)) (fst_zΔ G)
+    (specializes_of_eq (snd_zΔ G)) (snd_zΔ G)
     (basisAt G (genericPoint G.left)) (basisAt G (genericPoint G.left))
   have : IsIso (shear G).left := (Over.forget _).map_isIso (shear G)
   have hs := Scheme.Hom.kaehlerStalkMap_surjective _ _ (shear G).left (Over.w _)
     (specializes_of_eq (shear_z₀ G))
-    (Scheme.Hom.surjective_stalkMapOfSpecializes _ _ (specializes_of_eq (shear_z₀ G).symm))
+    (Scheme.Hom.surjective_stalkMapOfSpecializes _ _ (shear_z₀ G))
   rintro v -
   obtain ⟨w, rfl⟩ := hs v
   have hw : w ∈ Submodule.span _ _ := hΔ trivial
