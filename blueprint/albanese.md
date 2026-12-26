@@ -408,6 +408,13 @@ a morphism. — E10 §2 (check), citing Weil (*Variétés abéliennes et courbes
 existence proof and the step whose proof decides the route. Since stage 10 it is the **only**
 geometric input still missing for morphisms: `Over.exists_isAlbaneseHom_iff` (**staging**) says
 that `X` has an Albanese morphism exactly when this bound holds for morphisms `X ⟶ A`.
+*Status after stage 12:* in characteristic 0 the bound is **staging** for every `X` whose
+differentials regular at every point form a finite-dimensional space
+(`Over.exists_isAlbaneseHom_of_finiteDimensional_regularForms`, file
+`AlgebraicGeometry/Group/GeneratedDifferential.lean`): for generating `g : X ⟶ B`,
+`dim B = dim_k V(g)` (sub-target (ii) below) and `V(g) ⊆ Ω¹_reg(X)`. What remains for L8 is
+exactly the finiteness `dim_k Ω¹_reg(X) < ∞`, i.e. a bound on `V(g)` independent of `g`; see
+"What remains for L8" after sub-target (iii).
 - **Route D (differentials).** Pull back invariant 1-forms: if `f` generates `A` and is
   separable, `f^* : H⁰(A, Ω¹) → Ω¹_{k(X)/k}` is injective. The image consists of
   differentials of the first kind (regular at every divisorial valuation of `k(X)/k`, because
@@ -471,7 +478,14 @@ the missing part:
   (`Scheme.Hom.formallySmooth_stalkAlgebra`, `Scheme.Hom.essFiniteType_stalkAlgebra`), all in
   `AlgebraicGeometry/Kaehler.lean`. The global forms themselves (D1(b)) are still **missing**; the
   natural light definition is the `k`-subspace of `Ω[k(X)⁄k]` of forms lying in the image of
-  `Ω[𝒪_{X,x}⁄k]` for every `x`, which for smooth `X` is `Γ(X, Ω¹_{X/k})`.
+  `Ω[𝒪_{X,x}⁄k]` for every `x`, which for smooth `X` is `Γ(X, Ω¹_{X/k})`. *Staging (stage 12):*
+  exactly this definition, `Over.regularForms X` (written `Ω¹_reg(X)` below), in
+  `AlgebraicGeometry/Group/InvariantDifferentialPullback.lean`; the restriction
+  `Over.toGenericKaehler X x : Ω[𝒪_{X,x}⁄k] → Ω[k(X)⁄k]` is injective for `X` integral and smooth
+  (`Scheme.Hom.kaehlerStalkMap_id_injective`: `Ω[𝒪_{X,x}⁄k]` is free, hence torsion-free, and
+  `Ω[k(X)⁄k]` is its localization, `KaehlerDifferential.map_injective_of_isFractionRing`), and
+  the forms regular at a point are regular on a neighbourhood
+  (`Over.exists_mem_range_toGenericKaehler`).
 - **D2. Pullback.** `g^* : Ω¹(Y) → Ω¹(X)` for `g` over `k`, functorial, and the map to the generic
   point `Ω¹(X) → Ω[k(X)⁄k]` through `Ω[𝒪_{X,x}⁄k]`, compatible with
   `Scheme.Hom.functionFieldMap` for dominant `g`. *mathlib:* only the ring-level maps.
@@ -533,11 +547,25 @@ the missing part:
   coordinates, because `μ ∘ (1 × τ_g) = τ_g ∘ μ`. Rational functions invariant under all
   translations are constant: they are regular on a translation-stable open, which contains every
   closed point, hence is everything, and `Γ(G, 𝒪) = k`. So the invariant differentials are
-  `θ⁻¹(kⁿ)`. **Missing for L8:** (a) invariant differentials are regular at every point. They
-  are regular on a dense open, and translation-stable, so this follows from the stalk API
-  (~150). (b) The additive form `μ^*ω = pr₁^*ω + pr₂^*ω` at the generic point of `G × G`. It
-  follows from (a) by restricting `μ^*ω − pr₁^*ω − pr₂^*ω` to the slices `{g} × G` and
-  `G × {g}` and using D3 at the generic point (~250).
+  `θ⁻¹(kⁿ)`. *Staging (stage 12),* in `AlgebraicGeometry/Group/InvariantDifferentialPullback.lean`:
+  (a) invariant differentials are regular at every point
+  (`InvariantDifferential.regularLocus_eq_univ`): the regular locus is open, contains the generic
+  point and is translation-stable, and translations act transitively on closed points
+  (`InvariantDifferential.exists_translation_apply_eq`). By injectivity of
+  `Ω[𝒪_{G,x}⁄k] → Ω[k(G)⁄k]` the value `InvariantDifferential.regular x ω ∈ Ω[𝒪_{G,x}⁄k]` is
+  unique, so `ω` pulls back along any `φ : A ⟶ G` at any point `a` of `A`
+  (`InvariantDifferential.pullbackAt φ a ω`, the pullback of `regular (φ a) ω`; functorial, and
+  compatible with specializations and with restriction to the generic point). (b) Additivity at
+  every point: `(φ * ψ)^*ω = φ^*ω + ψ^*ω` and `(φ⁻¹)^*ω = −φ^*ω` for all `φ ψ : A ⟶ G`
+  (`InvariantDifferential.pullbackAt_mul`, `pullbackAt_inv`). The proof avoids "a basis at every
+  point": `η = μ^*ω − pr₁^*ω − pr₂^*ω` is an invariant differential of the abelian variety `G × G`,
+  so its coordinates in the basis `pr₁^*bᵢ, pr₂^*bᵢ` of `Ω[k(G × G)⁄k]` (`bᵢ` an invariant basis)
+  are translation-invariant, hence constants `aᵢ, cᵢ ∈ k`
+  (`InvariantDifferential.exists_algebraMap_eq_of_forall_translationFun_eq` for `G × G`). So
+  `η = pr₁^*ω₁ + pr₂^*ω₂` with `ω₁, ω₂` invariant, at the generic point and then, by injectivity,
+  at every point of `G × G`. Pulling back along `lift 1 (𝟙 G)` and `lift (𝟙 G) 1` (where `μ`
+  becomes the identity and the pullback along the constant projection is zero, since
+  `Ω[k⁄k] = 0`) gives `ω₂ = 0` and `ω₁ = 0`.
 - **D7. Pullback along dominant morphisms in characteristic 0.** For a dominant `f : X ⟶ Y` of
   integral schemes locally of finite type over `k`, `Ω[k(Y)⁄k] → Ω[k(X)⁄k]` is injective. —
   **staging** (stage 10): `Scheme.Hom.functionField_kaehlerMap_injective` (new file
@@ -552,7 +580,12 @@ the missing part:
   `RingTheory/Smooth/Field.lean`). In characteristic `p` this is where separability enters.
 - **D8. Assembly.** Steps 1–4 above: `dim B ≤ dim_k V_X`, and for `X` proper
   `dim B ≤ dim_k Ω¹(X)`; then `Over.exists_isAlbaneseHom_of_forall_topologicalKrullDim_le`.
-  **Missing**, ~300 on top of D6 (a), (b).
+  *Staging (stage 12)* up to the finiteness of `Ω¹_reg(X)`, in
+  `AlgebraicGeometry/Group/GeneratedDifferential.lean`: steps 1–3 for morphisms
+  (`InvariantDifferential.injective_pullbackAt_of_isGenerating`,
+  `InvariantDifferential.finrank_pullbackSpan_of_isGenerating`), the inclusion
+  `V(g) ⊆ Ω¹_reg(X)` (`InvariantDifferential.pullbackSpan_le_regularForms`), and
+  `Over.exists_isAlbaneseHom_of_finiteDimensional_regularForms`.
 
 *Smallest meaningful sub-targets.* (i) D5 + D6 alone: "the invariant 1-forms of a smooth
 commutative group scheme over `k` form a space of dimension `dim G`", a classical theorem in its
@@ -572,14 +605,41 @@ and with `V_X` the sum of the `V(g)` over all `g`, `dim B ≤ dim_k V_X` for all
 Proof: steps 1–3 above, with step 1 from D6 (`exists_basis_mem_invariant` and (b)), step 3
 from D7 (`Scheme.Hom.functionField_kaehlerMap_injective`) along the dominant
 `sumDiffHom g N` (`Over.IsGenerating.isDominant_sumDiffHom`). No finiteness of `Ω¹(X)` is
-used, so D4 is not needed. **Missing**: D6 (a), (b), the definition of `g^*` on invariant
-forms, and D8 (~700 in total). (iii) *(ii) plus D4 gives L8 for proper `X`.* For `X` proper,
+used, so D4 is not needed. **Staging (stage 12)**, for `X` geometrically integral of finite
+type over `k` (algebraically closed of characteristic 0), with
+`V(g) = InvariantDifferential.pullbackSpan g`: `g^*` is injective on invariant differentials
+(`InvariantDifferential.injective_pullbackAt_of_isGenerating`), so
+`dim_k V(g) = dim B` (`InvariantDifferential.finrank_pullbackSpan_of_isGenerating`,
+`InvariantDifferential.topologicalKrullDim_le_finrank_pullbackSpan`). The vanishing of
+`s^*ω` for `s = sumDiffHom g n` uses additivity (D6 (b)) at the generic point of
+`(X × X)ⁿ⁺¹` and that projections of products with a `k`-point map generic points to generic
+points (`Over.fst_genericPoint`, `Over.snd_genericPoint`); no smoothness of `X` is needed. (iii) *(ii) plus D4 gives L8 for proper `X`.* For `X` proper,
 each `g^*ω` is the generic value of the global form `g^*ω ∈ Ω¹(X)`, so `V_X` lies in the image
 of `Ω¹(X) → Ω[k(X)⁄k]`, which is finite-dimensional by D4. Hence `dim B ≤ dim_k Ω¹(X)` for every
 generating `g`, which is L8 for morphisms. `Over.exists_isAlbaneseHom_iff` (**staging**) then
 gives T for morphisms out of proper varieties in characteristic 0. For non-proper `X`, one needs
 the finiteness of `V_X` itself, via differentials of the first kind on a normal compactification
 together with L6a (step 4).
+
+*What remains for L8 (after stage 12).* Since `V(g) ⊆ Ω¹_reg(X)` for every `g` and
+`Over.exists_isAlbaneseHom_of_finiteDimensional_regularForms` is staging, L8 for morphisms out of
+`X` (characteristic 0) reduces to the single statement
+
+> `FiniteDimensional k (Over.regularForms X)`.
+
+- *Proper `X`.* For `X` smooth and proper, `Ω¹_reg(X) = Γ(X, Ω¹_{X/k})`; its finiteness is D4 for
+  `F = Ω¹_{X/k}`. A direct route avoiding the sheaf: choose a finite affine cover `Uᵢ = Spec Aᵢ`
+  of `X`; `Ω¹_reg(X)` embeds into `∏ Ω[Aᵢ⁄k]` (forms regular on `Uᵢ` come from `Ω[Aᵢ⁄k]` for
+  smooth `Aᵢ`, the stalk-to-ring step of D1(b)), and one still needs that the compatible
+  families form a finite-dimensional space, which is the actual content of D4 (it fails for
+  affine `X`). The staged statement does not assume `X` smooth; for singular proper `X` the
+  space `Ω¹_reg(X)` is still contained in the forms regular on the smooth locus that extend
+  over the normalization, and its finiteness again comes from D4.
+- *Non-proper `X`.* `Ω¹_reg(X)` is infinite-dimensional in general (`Ω¹(𝔸¹) = k[x] dx`), so one
+  needs a smaller `g`-independent space containing all `V(g)`: Serre's differentials of the first
+  kind (regular at every divisorial valuation of `k(X)/k`). That `g^*ω` is of the first kind
+  needs that `g` extends to codimension-one points of a normal compactification (L6a), and their
+  finiteness is again D4 on that compactification.
 
 **L9. Products of universal candidates.** Given generating `fᵢ : X ⤏ Aᵢ` (`i = 1, 2`), the map
 `(f₁, f₂) : X ⤏ A₁ × A₂` generates an abelian subvariety `B` projecting onto both. —
@@ -867,9 +927,23 @@ mathlib; along route P considerably more. The largest missing foundations, in or
     `AlgebraicGeometry/Kaehler.lean` and the mirror `FieldTheory/FinTrdeg.lean` (linear
     disjointness form, degree bound without algebraicity), `Group/Generated.lean`.
 
-Next: sub-target (ii) in characteristic 0 as stated under L8: D6 (a) regularity and (b) the
-additive form of invariance, the pullback `g^*` of invariant forms, and D8; D4 (finiteness of `H⁰` of coherent sheaves on proper schemes) can be done in
-parallel. Weil's extension theorem (L6) is only needed for rational maps and non-proper `X`.
+12. **The dimension bound `dim B = dim_k V(g)` (sub-target (ii), D6 (a), (b), D8 up to D4)
+    (done).** Injectivity of the restriction of differentials at a point to the generic point of
+    an integral smooth scheme; invariant differentials of an abelian variety are regular at every
+    point and additive, so they pull back along arbitrary morphisms; for a generating
+    `g : X ⟶ B` in characteristic 0 the pullback of invariant differentials is injective, so
+    `dim_k V(g) = dim B`; Albanese morphisms exist when the differentials regular at every point
+    of `X` form a finite-dimensional space. New files
+    `MathlibStaging/AlgebraicGeometry/Group/{InvariantDifferentialPullback,GeneratedDifferential}.lean`;
+    additions to `AlgebraicGeometry/Kaehler.lean` (stalk lemmas derived from mathlib's
+    `smoothLocus` and `LocallyOfFiniteType.stalkMap`, equations instead of inseparability
+    hypotheses) and `Group/InvariantDifferential.lean` (descriptive names, transitivity of
+    translations on closed points, finite-dimensionality of the invariant differentials).
+
+Next: the finiteness `FiniteDimensional k (Over.regularForms X)` for smooth proper `X` (D4 for
+`Ω¹`, see "What remains for L8" under L8), which completes T for morphisms out of smooth proper
+varieties in characteristic 0. Weil's extension theorem (L6) is only needed for rational maps
+and non-proper `X`.
 
 ## 6. Open points to settle with the original text
 
