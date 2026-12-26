@@ -599,6 +599,9 @@ lemma range_ofConstants : LinearMap.range (ofConstants G) = invariant G := by
     refine ⟨c, (θ_bijective G).1 (funext fun l ↦ ?_)⟩
     rw [θ_ofConstants, hc]
 
+instance : FiniteDimensional k (invariant G) :=
+  range_ofConstants G ▸ LinearMap.finiteDimensional_range _
+
 /-- **Invariant differentials.** The translation-invariant differentials of the function field of
 an abelian variety `G` over an algebraically closed field form a `k`-vector space of dimension
 `dim G`. -/
