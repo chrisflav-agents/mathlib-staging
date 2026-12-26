@@ -463,6 +463,34 @@ lemma Scheme.Hom.kaehlerStalkMap_comp_of_eq (f : X ⟶ Y) (g : Y ⟶ Z) (c : X �
   subst e
   exact Scheme.Hom.kaehlerStalkMap_comp pX pY pZ f g hf hg h₁ h₂ h ω
 
+/-- The maps of stalks over `k` are compatible with the `k`-algebra structures. -/
+lemma Scheme.Hom.stalkMapOfSpecializes_algebraMap (f : X ⟶ Y) (hf : f ≫ pY = pX) {x : X}
+    {y : Y} (h : f x ⤳ y) (c : k) :
+    (f.stalkMapOfSpecializes h).hom (@algebraMap k _ _ _ (pY.stalkAlgebra y) c) =
+      @algebraMap k _ _ _ (pX.stalkAlgebra x) c := by
+  let := pX.stalkAlgebra x
+  let := pY.stalkAlgebra y
+  let := (f.stalkMapOfSpecializes h).hom.toAlgebra
+  have := pX.isScalarTower_stalkMapOfSpecializes pY f hf h
+  exact (IsScalarTower.algebraMap_apply k (Y.presheaf.stalk y) (X.presheaf.stalk x) c).symm
+
+/-- The pullback of differentials of stalks is `k`-linear. -/
+lemma Scheme.Hom.kaehlerStalkMap_smul (f : X ⟶ Y) (hf : f ≫ pY = pX) {x : X} {y : Y}
+    (h : f x ⤳ y) (c : k) (ω : pY.KaehlerStalk y) :
+    Scheme.Hom.kaehlerStalkMap pX pY f hf h (c • ω) =
+      c • Scheme.Hom.kaehlerStalkMap pX pY f hf h ω := by
+  rw [Scheme.Hom.kaehlerStalk_smul_def, Scheme.Hom.kaehlerStalk_smul_def, LinearMap.map_smulₛₗ,
+    Scheme.Hom.stalkMapOfSpecializes_algebraMap pX pY f hf h]
+
+/-- The specialization map of stalks sends the germ of a section to its germ. The morphism is
+an arbitrary `f` equal to `𝟙 X` so that the lemma applies to `(𝟙 A).left` for `A : Over S`. -/
+lemma Scheme.Hom.stalkMapOfSpecializes_germ_of_eq_id (f : X ⟶ X) (e : f = 𝟙 X) {x y : X}
+    (h : f x ⤳ y) (U : X.Opens) (hy : y ∈ U) (hx : x ∈ U) (s : Γ(X, U)) :
+    (f.stalkMapOfSpecializes h).hom (X.presheaf.germ U y hy s) = X.presheaf.germ U x hx s := by
+  subst e
+  rw [Scheme.Hom.stalkMapOfSpecializes_id]
+  exact TopCat.Presheaf.germ_stalkSpecializes_apply _ _ _ _
+
 /-- If `K` is the fraction field of a domain `A` over `R` and `Ω[A⁄R]` is torsion-free, the map
 `Ω[A⁄R] → Ω[K⁄R]` is injective. -/
 lemma _root_.KaehlerDifferential.map_injective_of_isFractionRing (R A K : Type*) [CommRing R]

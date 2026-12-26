@@ -1,0 +1,451 @@
+/-
+Copyright (c) 2026 Christian Merten. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Christian Merten
+-/
+module
+
+public import MathlibStaging.AlgebraicGeometry.Group.InvariantDifferential
+
+/-!
+# Regularity and additivity of invariant differentials
+
+Let `G` be an abelian variety over an algebraically closed field `k`, with generic point `ξ`. An
+invariant differential `ω ∈ Ω[k(G)⁄k]` (`AlgebraicGeometry.InvariantDifferential.invariant`) is a
+rational differential, invariant under translations by `k`-points. We show:
+
+* `ω` is regular at every point: it comes from a (unique) differential
+  `regular x ω ∈ Ω[𝒪_{G,x}⁄k]` for every point `x`. The set of points where `ω` is regular is open
+  and nonempty, and it is translation-stable, so it contains every closed point, hence every point.
+  Uniqueness holds because `Ω[𝒪_{G,x}⁄k]` is free, hence injects into `Ω[k(G)⁄k]`.
+* Hence `ω` can be pulled back along any morphism `φ : A ⟶ G` over `k`, dominant or not, at every
+  point `a` of `A`: `pullbackAt φ a ω` is the pullback of `regular (φ a) ω`.
+* `ω` is additive: `(φ * ψ)^* ω = φ^* ω + ψ^* ω` for `φ ψ : A ⟶ G`, i.e.
+  `μ^* ω = pr₁^* ω + pr₂^* ω` on `G × G`. The difference `μ^* ω - pr₁^* ω - pr₂^* ω` is an invariant
+  differential of the abelian variety `G × G`, so its coefficients in the basis of pullbacks of an
+  invariant basis along the two projections are translation-invariant rational functions, hence
+  constants. Restricting to the slices `{1} × G` and `G × {1}`, where `μ` becomes the identity and
+  one projection becomes constant, shows that these constants vanish.
+
+## Main results
+
+* `AlgebraicGeometry.InvariantDifferential.regularLocus_eq_univ`: invariant differentials are
+  regular everywhere.
+* `AlgebraicGeometry.InvariantDifferential.pullbackAt_mul`: invariant differentials are additive.
+* `AlgebraicGeometry.InvariantDifferential.pullbackAt_inv`: `(φ⁻¹)^* ω = -φ^* ω`.
+-/
+
+@[expose] public section
+
+open CategoryTheory Limits MonoidalCategory CartesianMonoidalCategory MonObj GrpObj
+
+/-- A semilinear self-map fixing a basis and a vector fixes the coordinates of the vector. -/
+lemma Module.Basis.map_repr_eq_of_semilinear {R M I : Type*} [CommRing R] [AddCommGroup M]
+    [Module R M] [Finite I] (e : Module.Basis I R M) {σ : R →+* R} (T : M →ₛₗ[σ] M)
+    (he : ∀ i, T (e i) = e i) {v : M} (hv : T v = v) (i : I) : σ (e.repr v i) = e.repr v i := by
+  have := Fintype.ofFinite I
+  have h : T v = ∑ j, σ (e.repr v j) • e j := by
+    conv_lhs => rw [← e.sum_repr v]
+    simp only [map_sum, LinearMap.map_smulₛₗ, he]
+  have := congrArg (fun w ↦ e.repr w i) (h.symm.trans hv)
+  simpa only [e.repr_sum_self] using this
+
+namespace AlgebraicGeometry
+
+universe u
+
+variable {k : Type u} [Field k]
+
+namespace Over
+
+variable {A B C : Over (Spec (.of k))}
+
+/-- The pullback of differentials of stalks along a morphism over `k`, as a `k`-linear map. -/
+noncomputable def kaehlerStalkLinearMap (φ : A ⟶ B) {x : A.left} {y : B.left}
+    (h : φ.left x ⤳ y) : B.hom.KaehlerStalk y →ₗ[k] A.hom.KaehlerStalk x where
+  toFun := Over.kaehlerStalkMap φ h
+  map_add' := map_add _
+  map_smul' := Scheme.Hom.kaehlerStalkMap_smul _ _ _ _ h
+
+@[simp]
+lemma kaehlerStalkLinearMap_apply (φ : A ⟶ B) {x : A.left} {y : B.left} (h : φ.left x ⤳ y)
+    (ω : B.hom.KaehlerStalk y) : kaehlerStalkLinearMap φ h ω = Over.kaehlerStalkMap φ h ω :=
+  rfl
+
+/-- A morphism with a section maps the generic point to the generic point. -/
+lemma left_genericPoint_of_comp_eq_id [IsIntegral A.left] [IsIntegral B.left] (f : A ⟶ B)
+    {s : B ⟶ A} (e : s ≫ f = 𝟙 B) :
+    f.left (genericPoint A.left) = genericPoint B.left := by
+  have hs : Function.Surjective f.left := fun x ↦ ⟨s.left x, Over.left_apply_of_comp_eq e x⟩
+  have : IsDominant f.left := ⟨hs.denseRange⟩
+  exact f.left.genericPoint_eq_of_isDominant
+
+variable (A) [IsIntegral A.left]
+
+lemma genericPoint_specializes_id_left (x : A.left) :
+    (𝟙 A : A ⟶ A).left (genericPoint A.left) ⤳ x :=
+  genericPoint_specializes x
+
+/-- The restriction `Ω[𝒪_{A,x}⁄k] → Ω[k(A)⁄k]` of differentials at a point to the generic
+point. -/
+noncomputable def toGenericKaehler (x : A.left) :
+    A.hom.KaehlerStalk x →ₗ[k] A.hom.KaehlerStalk (genericPoint A.left) :=
+  kaehlerStalkLinearMap (𝟙 A) (genericPoint_specializes_id_left A x)
+
+lemma toGenericKaehler_apply (x : A.left) (ω : A.hom.KaehlerStalk x) :
+    toGenericKaehler A x ω = Over.kaehlerStalkMap (𝟙 A) (genericPoint_specializes_id_left A x) ω :=
+  rfl
+
+lemma toGenericKaehler_genericPoint (ω : A.hom.KaehlerStalk (genericPoint A.left)) :
+    toGenericKaehler A (genericPoint A.left) ω = ω :=
+  Scheme.Hom.kaehlerStalkMap_id_apply _ _ ω
+
+lemma toGenericKaehler_injective [PerfectField k] [Smooth A.hom] (x : A.left) :
+    Function.Injective (toGenericKaehler A x) :=
+  Scheme.Hom.kaehlerStalkMap_id_injective A.hom _
+
+/-- Pulling back along a specialization and then to the generic point is the restriction to the
+generic point. -/
+lemma toGenericKaehler_kaehlerStalkMap_id {x y : A.left} (h : (𝟙 A : A ⟶ A).left x ⤳ y)
+    (ω : A.hom.KaehlerStalk y) :
+    toGenericKaehler A x (Over.kaehlerStalkMap (𝟙 A) h ω) = toGenericKaehler A y ω :=
+  (Over.kaehlerStalkMap_comp_of_eq (𝟙 A) (𝟙 A) (𝟙 A) (Category.id_comp _) _ h _ ω).symm
+
+/-- A differential at a point is regular on a neighbourhood: its restriction to the generic point
+comes from the differentials at every point of an open neighbourhood. -/
+lemma exists_mem_range_toGenericKaehler (x : A.left) (ω : A.hom.KaehlerStalk x) :
+    ∃ U : A.left.Opens, x ∈ U ∧
+      ∀ y ∈ U, toGenericKaehler A x ω ∈ LinearMap.range (toGenericKaehler A y) := by
+  have hω : ω ∈ Submodule.span (A.left.presheaf.stalk x) (Set.range (A.hom.kaehlerStalkD x)) := by
+    rw [Scheme.Hom.span_range_kaehlerStalkD]; trivial
+  induction hω using Submodule.span_induction with
+  | mem ω hω =>
+    obtain ⟨a, rfl⟩ := hω
+    obtain ⟨U, hxU, s, rfl⟩ := A.left.presheaf.exists_germ_eq a
+    have hξU := (genericPoint_specializes x).mem_open U.isOpen hxU
+    refine ⟨U, hxU, fun y hy ↦ ⟨A.hom.kaehlerStalkD y (A.left.presheaf.germ U y hy s), ?_⟩⟩
+    simp only [toGenericKaehler_apply, Over.kaehlerStalkMap]
+    rw [Scheme.Hom.kaehlerStalkMap_D, Scheme.Hom.kaehlerStalkMap_D,
+      Scheme.Hom.stalkMapOfSpecializes_germ_of_eq_id (𝟙 A : A ⟶ A).left rfl _ _ _ hξU,
+      Scheme.Hom.stalkMapOfSpecializes_germ_of_eq_id (𝟙 A : A ⟶ A).left rfl _ _ _ hξU]
+  | zero => exact ⟨⊤, trivial, fun y _ ↦ by rw [map_zero]; exact zero_mem _⟩
+  | add ω ω' _ _ hω hω' =>
+    obtain ⟨U, hxU, hU⟩ := hω
+    obtain ⟨V, hxV, hV⟩ := hω'
+    exact ⟨U ⊓ V, ⟨hxU, hxV⟩, fun y hy ↦ by rw [map_add]; exact add_mem (hU y hy.1) (hV y hy.2)⟩
+  | smul a ω _ hω =>
+    obtain ⟨V, hxV, hV⟩ := hω
+    obtain ⟨U, hxU, s, rfl⟩ := A.left.presheaf.exists_germ_eq a
+    have hξU := (genericPoint_specializes x).mem_open U.isOpen hxU
+    refine ⟨U ⊓ V, ⟨hxU, hxV⟩, fun y hy ↦ ?_⟩
+    obtain ⟨ω', hω'⟩ := hV y hy.2
+    refine ⟨A.left.presheaf.germ U y hy.1 s • ω', ?_⟩
+    simp only [toGenericKaehler_apply, Over.kaehlerStalkMap] at hω' ⊢
+    rw [LinearMap.map_smulₛₗ, LinearMap.map_smulₛₗ, hω',
+      Scheme.Hom.stalkMapOfSpecializes_germ_of_eq_id (𝟙 A : A ⟶ A).left rfl _ _ _ hξU,
+      Scheme.Hom.stalkMapOfSpecializes_germ_of_eq_id (𝟙 A : A ⟶ A).left rfl _ _ _ hξU]
+
+end Over
+
+namespace InvariantDifferential
+
+variable {G : Over (Spec (.of k))} [GrpObj G] [IsAbelianVariety G]
+
+/-- The set of points at which a differential `ω` of the function field of `G` is regular, i.e.
+comes from a differential of the stalk. -/
+def regularLocus (ω : G.hom.KaehlerStalk (genericPoint G.left)) : Set G.left :=
+  {x | ω ∈ LinearMap.range (Over.toGenericKaehler G x)}
+
+lemma isOpen_regularLocus (ω : G.hom.KaehlerStalk (genericPoint G.left)) :
+    IsOpen (regularLocus ω) := by
+  refine isOpen_iff_forall_mem_open.mpr fun x ⟨ω', hω'⟩ ↦ ?_
+  obtain ⟨U, hxU, hU⟩ := Over.exists_mem_range_toGenericKaehler G x ω'
+  exact ⟨U, fun y hy ↦ hω' ▸ hU y hy, U.isOpen, hxU⟩
+
+lemma genericPoint_mem_regularLocus (ω : G.hom.KaehlerStalk (genericPoint G.left)) :
+    genericPoint G.left ∈ regularLocus ω :=
+  ⟨ω, Over.toGenericKaehler_genericPoint G ω⟩
+
+/-- A differential that is invariant under the translation by `g` is regular at `y` if it is
+regular at `y * g`. -/
+lemma mem_regularLocus_of_translation (g : 𝟙_ (Over (Spec (.of k))) ⟶ G)
+    {ω : G.hom.KaehlerStalk (genericPoint G.left)} (hω : translationPullback g ω = ω)
+    {y : G.left} (hy : (translation g).left y ∈ regularLocus ω) : y ∈ regularLocus ω := by
+  obtain ⟨ω', hω'⟩ := hy
+  refine ⟨Over.kaehlerStalkMap (translation g) (specializes_refl _) ω', ?_⟩
+  have h : (translation g).left (genericPoint G.left) ⤳ (translation g).left y :=
+    (genericPoint_specializes y).map (translation g).left.continuous
+  rw [← hω, ← hω', Over.toGenericKaehler_apply, Over.toGenericKaehler_apply,
+    ← Over.kaehlerStalkMap_comp_of_eq (𝟙 G) (translation g) (translation g) (Category.id_comp _)
+      _ _ h, ← Over.kaehlerStalkMap_comp_of_eq (translation g) (𝟙 G) (translation g)
+      (Category.comp_id _) _ _ h]
+
+variable [IsAlgClosed k]
+
+/-- **Invariant differentials are regular everywhere.** -/
+lemma regularLocus_eq_univ {ω : G.hom.KaehlerStalk (genericPoint G.left)}
+    (hω : ω ∈ invariant G) : regularLocus ω = Set.univ := by
+  have := LocallyOfFiniteType.jacobsonSpace G.hom
+  by_contra hne
+  obtain ⟨y, hy, hyc⟩ := nonempty_inter_closedPoints (Z := (regularLocus ω)ᶜ)
+    (Set.nonempty_compl.mpr hne) (isOpen_regularLocus ω).isClosed_compl.isLocallyClosed
+  obtain ⟨u, hu, huc⟩ := nonempty_inter_closedPoints ⟨_, genericPoint_mem_regularLocus ω⟩
+    (isOpen_regularLocus ω).isLocallyClosed
+  obtain ⟨g, hg⟩ := exists_translation_apply_eq G hyc huc
+  exact hy (mem_regularLocus_of_translation g (hω g) (hg ▸ hu))
+
+/-- The value at a point `x` of an invariant differential: the unique differential of the stalk
+at `x` restricting to it at the generic point. -/
+noncomputable def regular (x : G.left) : invariant G →ₗ[k] G.hom.KaehlerStalk x :=
+  (LinearEquiv.ofInjective _ (Over.toGenericKaehler_injective G x)).symm.toLinearMap.comp
+    (Submodule.inclusion fun ω hω ↦ show x ∈ regularLocus ω by
+      rw [regularLocus_eq_univ hω]; trivial)
+
+@[simp]
+lemma toGenericKaehler_regular (x : G.left) (ω : invariant G) :
+    Over.toGenericKaehler G x (regular x ω) = ω :=
+  congrArg Subtype.val
+    ((LinearEquiv.ofInjective _ (Over.toGenericKaehler_injective G x)).apply_symm_apply _)
+
+lemma regular_genericPoint (ω : invariant G) : regular (genericPoint G.left) ω = ω :=
+  (Over.toGenericKaehler_genericPoint G _).symm.trans (toGenericKaehler_regular _ ω)
+
+lemma regular_specializes {x y : G.left} (h : (𝟙 G : G ⟶ G).left x ⤳ y) (ω : invariant G) :
+    Over.kaehlerStalkMap (𝟙 G) h (regular y ω) = regular x ω :=
+  Over.toGenericKaehler_injective G x (by
+    rw [Over.toGenericKaehler_kaehlerStalkMap_id, toGenericKaehler_regular,
+      toGenericKaehler_regular])
+
+section pullback
+
+variable {A A' : Over (Spec (.of k))}
+
+/-- The pullback `φ^* ω` of an invariant differential `ω` along a morphism `φ : A ⟶ G` over `k`,
+as a differential of the stalk of `A` at a point `a`. It is the pullback of the value of `ω` at
+`φ a`, so `φ` need not be dominant. -/
+noncomputable def pullbackAt (φ : A ⟶ G) (a : A.left) : invariant G →ₗ[k] A.hom.KaehlerStalk a :=
+  (Over.kaehlerStalkLinearMap φ (specializes_refl _)).comp (regular (φ.left a))
+
+lemma pullbackAt_apply (φ : A ⟶ G) (a : A.left) (ω : invariant G) :
+    pullbackAt φ a ω = Over.kaehlerStalkMap φ (specializes_refl _) (regular (φ.left a) ω) :=
+  rfl
+
+/-- The pullback of the value of an invariant differential at any specialization of `φ a` is
+`φ^* ω`. -/
+lemma kaehlerStalkMap_regular (φ : A ⟶ G) {a : A.left} {y : G.left} (h : φ.left a ⤳ y)
+    (ω : invariant G) : Over.kaehlerStalkMap φ h (regular y ω) = pullbackAt φ a ω := by
+  rw [pullbackAt_apply, ← regular_specializes (x := φ.left a) h]
+  exact Over.kaehlerStalkMap_comp_of_eq φ (𝟙 G) φ (Category.comp_id _) _ h h _
+
+lemma kaehlerStalkMap_pullbackAt (f : A' ⟶ A) (φ : A ⟶ G) {a' : A'.left} {a : A.left}
+    (h : f.left a' ⤳ a) (ω : invariant G) :
+    Over.kaehlerStalkMap f h (pullbackAt φ a ω) = pullbackAt (f ≫ φ) a' ω := by
+  have h' : (f ≫ φ).left a' ⤳ φ.left a := h.map φ.left.continuous
+  rw [← kaehlerStalkMap_regular (f ≫ φ) h', pullbackAt_apply,
+    Over.kaehlerStalkMap_comp_of_eq f φ (f ≫ φ) rfl h (specializes_refl _) h']
+
+lemma pullbackAt_comp (f : A' ⟶ A) (φ : A ⟶ G) (a' : A'.left) (ω : invariant G) :
+    pullbackAt (f ≫ φ) a' ω =
+      Over.kaehlerStalkMap f (specializes_refl _) (pullbackAt φ (f.left a') ω) :=
+  (kaehlerStalkMap_pullbackAt f φ _ ω).symm
+
+lemma pullbackAt_id (x : G.left) (ω : invariant G) : pullbackAt (𝟙 G) x ω = regular x ω :=
+  regular_specializes _ ω
+
+lemma toGenericKaehler_pullbackAt [IsIntegral A.left] (φ : A ⟶ G) (a : A.left)
+    (ω : invariant G) :
+    Over.toGenericKaehler A a (pullbackAt φ a ω) = pullbackAt φ (genericPoint A.left) ω := by
+  rw [Over.toGenericKaehler_apply, kaehlerStalkMap_pullbackAt, Category.id_comp]
+
+/-- At a point that `φ` maps to the generic point, `φ^* ω` is the pullback of `ω` itself. -/
+lemma pullbackAt_of_eq_genericPoint (φ : A ⟶ G) {a : A.left}
+    (ha : φ.left a = genericPoint G.left) (ω : invariant G) :
+    pullbackAt φ a ω = Over.kaehlerStalkMap φ (specializes_of_eq ha) ω := by
+  rw [← kaehlerStalkMap_regular φ (specializes_of_eq ha), regular_genericPoint]
+
+lemma pullbackAt_translation (g : 𝟙_ (Over (Spec (.of k))) ⟶ G) (x : G.left)
+    (ω : invariant G) : pullbackAt (translation g) x ω = regular x ω :=
+  Over.toGenericKaehler_injective G x (by
+    rw [toGenericKaehler_pullbackAt, toGenericKaehler_regular,
+      pullbackAt_of_eq_genericPoint _ (translation_genericPoint g)]
+    exact ω.property g)
+
+lemma pullbackAt_comp_translation (φ : A ⟶ G) (g : 𝟙_ (Over (Spec (.of k))) ⟶ G) (a : A.left)
+    (ω : invariant G) : pullbackAt (φ ≫ translation g) a ω = pullbackAt φ a ω := by
+  rw [pullbackAt_comp, pullbackAt_translation]
+  rfl
+
+instance (s : (𝟙_ (Over (Spec (.of k)))).left) :
+    Subsingleton ((𝟙_ (Over (Spec (.of k)))).hom.KaehlerStalk s) := by
+  let := (𝟙_ (Over (Spec (.of k)))).hom.stalkAlgebra s
+  have : Subsingleton (𝟙_ (Over (Spec (.of k)))).left :=
+    inferInstanceAs (Subsingleton (Spec (.of k)))
+  refine KaehlerDifferential.subsingleton_of_surjective k _ fun t ↦ ?_
+  obtain ⟨U, hsU, t, rfl⟩ := (Spec (.of k)).presheaf.exists_germ_eq t
+  obtain rfl : U = ⊤ := eq_top_iff.mpr fun y _ ↦ Subsingleton.elim s y ▸ hsU
+  refine ⟨(Scheme.ΓSpecIso (.of k)).hom t, ?_⟩
+  simp [Scheme.Hom.stalkAlgebra_algebraMap]
+
+lemma pullbackAt_one (a : A.left) (ω : invariant G) : pullbackAt (1 : A ⟶ G) a ω = 0 := by
+  rw [Hom.one_def, pullbackAt_comp, Subsingleton.elim (pullbackAt η[G] _ ω) 0, map_zero]
+
+end pullback
+
+section additive
+
+variable (G)
+
+omit [IsAlgClosed k] in
+lemma fst_genericPoint : (fst G G).left (genericPoint (G ⊗ G).left) = genericPoint G.left :=
+  Over.left_genericPoint_of_comp_eq_id _ (lift_fst (𝟙 G) 1)
+
+omit [IsAlgClosed k] in
+lemma snd_genericPoint : (snd G G).left (genericPoint (G ⊗ G).left) = genericPoint G.left :=
+  Over.left_genericPoint_of_comp_eq_id _ (lift_snd 1 (𝟙 G))
+
+omit [IsAlgClosed k] in
+lemma mul_genericPoint : μ[G].left (genericPoint (G ⊗ G).left) = genericPoint G.left :=
+  Over.left_genericPoint_of_comp_eq_id _ (s := ι₂ G) (by rw [MonObj.mul_eq_mul, ι₂_mul])
+
+/-- A basis of `Ω[K⁄k]` consisting of invariant differentials. -/
+noncomputable def invariantBasis :
+    Module.Basis (Fin (dim G)) (G.left.presheaf.stalk (genericPoint G.left))
+      (G.hom.KaehlerStalk (genericPoint G.left)) :=
+  (exists_basis_mem_invariant G).choose
+
+lemma invariantBasis_mem (i : Fin (dim G)) : invariantBasis G i ∈ invariant G :=
+  (exists_basis_mem_invariant G).choose_spec i
+
+/-- The elements of `invariantBasis G`, as invariant differentials. -/
+noncomputable def invariantBasisElem (i : Fin (dim G)) : invariant G :=
+  ⟨invariantBasis G i, invariantBasis_mem G i⟩
+
+/-- The pullbacks of `invariantBasis G` along the two projections, at the generic point of
+`G ⊗ G`. -/
+noncomputable def familyProd :
+    Fin (dim G) ⊕ Fin (dim G) → (G ⊗ G).hom.KaehlerStalk (genericPoint (G ⊗ G).left) :=
+  Sum.elim
+    (Over.kaehlerStalkMap (fst G G) (specializes_of_eq (fst_genericPoint G)) ∘ invariantBasis G)
+    (Over.kaehlerStalkMap (snd G G) (specializes_of_eq (snd_genericPoint G)) ∘ invariantBasis G)
+
+lemma familyProd_inl (i : Fin (dim G)) :
+    familyProd G (Sum.inl i) =
+      pullbackAt (fst G G) (genericPoint (G ⊗ G).left) (invariantBasisElem G i) :=
+  by rw [pullbackAt_of_eq_genericPoint _ (fst_genericPoint G)]; rfl
+
+lemma familyProd_inr (i : Fin (dim G)) :
+    familyProd G (Sum.inr i) =
+      pullbackAt (snd G G) (genericPoint (G ⊗ G).left) (invariantBasisElem G i) :=
+  by rw [pullbackAt_of_eq_genericPoint _ (snd_genericPoint G)]; rfl
+
+/-- The basis of `Ω[k(G × G)⁄k]` given by the pullbacks of `invariantBasis G` along the two
+projections. -/
+noncomputable def basisProd :
+    Module.Basis (Fin (dim G) ⊕ Fin (dim G))
+      ((G ⊗ G).left.presheaf.stalk (genericPoint (G ⊗ G).left))
+      ((G ⊗ G).hom.KaehlerStalk (genericPoint (G ⊗ G).left)) :=
+  basisOfTopLeSpanOfCardEqFinrank (familyProd G)
+    (Scheme.Hom.top_le_span_kaehlerStalkMap G.hom G.hom (G ⊗ G).hom (fst G G).left
+      (snd G G).left (Over.w _) (Over.w _) _ (essGenerates_stalkMap_pullback G.hom G.hom _)
+      (specializes_of_eq (fst_genericPoint G)) (specializes_of_eq (fst_genericPoint G).symm)
+      (specializes_of_eq (snd_genericPoint G)) (specializes_of_eq (snd_genericPoint G).symm)
+      (invariantBasis G) (invariantBasis G))
+    (by rw [finrank_eq₂, Fintype.card_sum, Fintype.card_fin])
+
+lemma basisProd_apply (i : Fin (dim G) ⊕ Fin (dim G)) : basisProd G i = familyProd G i :=
+  congrFun (coe_basisOfTopLeSpanOfCardEqFinrank (familyProd G) _ _) i
+
+variable {G}
+
+/-- Pullbacks of invariant differentials along morphisms commuting with translations are
+invariant. -/
+lemma translationPullback_pullbackAt (P : 𝟙_ (Over (Spec (.of k))) ⟶ G ⊗ G) (φ : G ⊗ G ⟶ G)
+    (Q : 𝟙_ (Over (Spec (.of k))) ⟶ G) (e : translation P ≫ φ = φ ≫ translation Q)
+    (ω : invariant G) :
+    translationPullback P (pullbackAt φ (genericPoint (G ⊗ G).left) ω) =
+      pullbackAt φ (genericPoint (G ⊗ G).left) ω :=
+  (kaehlerStalkMap_pullbackAt _ φ _ ω).trans (by rw [e, pullbackAt_comp_translation])
+
+lemma translationPullback_basisProd (P : 𝟙_ (Over (Spec (.of k))) ⟶ G ⊗ G)
+    (i : Fin (dim G) ⊕ Fin (dim G)) : translationPullback P (basisProd G i) = basisProd G i := by
+  rcases i with i | i
+  · rw [basisProd_apply, familyProd_inl]
+    exact translationPullback_pullbackAt P _ _ (translationIso_hom_comp (fst G G) P) _
+  · rw [basisProd_apply, familyProd_inr]
+    exact translationPullback_pullbackAt P _ _ (translationIso_hom_comp (snd G G) P) _
+
+/-- At the generic point of `G × G`, `μ^* ω` differs from `pr₁^* ω + pr₂^* ω` by pullbacks of
+invariant differentials along the projections. -/
+lemma exists_pullbackAt_mul_genericPoint (ω : invariant G) : ∃ ω₁ ω₂ : invariant G,
+    pullbackAt μ[G] (genericPoint (G ⊗ G).left) ω =
+      pullbackAt (fst G G) (genericPoint (G ⊗ G).left) (ω + ω₁) +
+        pullbackAt (snd G G) (genericPoint (G ⊗ G).left) (ω + ω₂) := by
+  set d := pullbackAt μ[G] (genericPoint (G ⊗ G).left) ω -
+    pullbackAt (fst G G) (genericPoint (G ⊗ G).left) ω -
+      pullbackAt (snd G G) (genericPoint (G ⊗ G).left) ω with hd_def
+  have hd (P : 𝟙_ (Over (Spec (.of k))) ⟶ G ⊗ G) : translationPullback P d = d := by
+    simp only [d, map_sub, translationPullback_pullbackAt P _ _ (translationIso_hom_comp μ[G] P),
+      translationPullback_pullbackAt P _ _ (translationIso_hom_comp (fst G G) P),
+      translationPullback_pullbackAt P _ _ (translationIso_hom_comp (snd G G) P)]
+  have hc (j) : ∃ c : k,
+      @algebraMap k _ _ _ ((G ⊗ G).hom.stalkAlgebra (genericPoint (G ⊗ G).left)) c =
+        (basisProd G).repr d j :=
+    exists_algebraMap_eq_of_forall_translationFun_eq (G ⊗ G) _ fun P ↦
+      (basisProd G).map_repr_eq_of_semilinear (translationPullback P)
+        (translationPullback_basisProd P) (hd P) j
+  choose c hc using hc
+  refine ⟨∑ i, c (Sum.inl i) • invariantBasisElem G i, ∑ i, c (Sum.inr i) • invariantBasisElem G i,
+    ?_⟩
+  have h : d = ∑ j, c j • basisProd G j := by
+    conv_lhs => rw [← (basisProd G).sum_repr d]
+    simp only [← hc, Scheme.Hom.kaehlerStalk_smul_def]
+  rw [map_add, map_add, add_add_add_comm, ← sub_eq_iff_eq_add', ← sub_sub]
+  rw [← hd_def]
+  rw [h, Fintype.sum_sum_type]
+  simp only [map_sum, map_smul, basisProd_apply, familyProd_inl, familyProd_inr]
+
+/-- At every point of `G × G`, `μ^* ω` differs from `pr₁^* ω + pr₂^* ω` by pullbacks of
+invariant differentials along the projections; hence the same holds after pulling back along
+any `lift φ ψ`. -/
+lemma exists_pullbackAt_mul (ω : invariant G) : ∃ ω₁ ω₂ : invariant G,
+    ∀ {A : Over (Spec (.of k))} (φ ψ : A ⟶ G) (a : A.left),
+      pullbackAt (φ * ψ) a ω = pullbackAt φ a (ω + ω₁) + pullbackAt ψ a (ω + ω₂) := by
+  obtain ⟨ω₁, ω₂, h⟩ := exists_pullbackAt_mul_genericPoint ω
+  have hz (z : (G ⊗ G).left) : pullbackAt μ[G] z ω =
+      pullbackAt (fst G G) z (ω + ω₁) + pullbackAt (snd G G) z (ω + ω₂) :=
+    Over.toGenericKaehler_injective (G ⊗ G) z (by
+      rw [map_add, toGenericKaehler_pullbackAt, toGenericKaehler_pullbackAt,
+        toGenericKaehler_pullbackAt, h])
+  refine ⟨ω₁, ω₂, fun φ ψ a ↦ ?_⟩
+  rw [Hom.mul_def, pullbackAt_comp, hz, map_add, kaehlerStalkMap_pullbackAt,
+    kaehlerStalkMap_pullbackAt, lift_fst, lift_snd]
+
+/-- **Invariant differentials are additive**: `(φ * ψ)^* ω = φ^* ω + ψ^* ω` at every point, for
+morphisms `φ ψ : A ⟶ G` over `k`. This is the identity `μ^* ω = pr₁^* ω + pr₂^* ω` pulled back
+along `lift φ ψ`. -/
+theorem pullbackAt_mul {A : Over (Spec (.of k))} (φ ψ : A ⟶ G) (a : A.left) (ω : invariant G) :
+    pullbackAt (φ * ψ) a ω = pullbackAt φ a ω + pullbackAt ψ a ω := by
+  obtain ⟨ω₁, ω₂, h⟩ := exists_pullbackAt_mul ω
+  have h₁ : ω₁ = 0 := by
+    have := h (𝟙 G) 1 (genericPoint G.left)
+    rw [_root_.mul_one, pullbackAt_one, add_zero, pullbackAt_id, pullbackAt_id,
+      regular_genericPoint, regular_genericPoint] at this
+    exact add_eq_left.mp (Subtype.ext this.symm)
+  have h₂ : ω₂ = 0 := by
+    have := h 1 (𝟙 G) (genericPoint G.left)
+    rw [_root_.one_mul, pullbackAt_one, zero_add, pullbackAt_id, pullbackAt_id,
+      regular_genericPoint, regular_genericPoint] at this
+    exact add_eq_left.mp (Subtype.ext this.symm)
+  simpa [h₁, h₂] using h φ ψ a
+
+theorem pullbackAt_inv {A : Over (Spec (.of k))} (φ : A ⟶ G) (a : A.left) (ω : invariant G) :
+    pullbackAt φ⁻¹ a ω = -pullbackAt φ a ω := by
+  have := pullbackAt_mul φ φ⁻¹ a ω
+  rw [_root_.mul_inv_cancel, pullbackAt_one] at this
+  exact (neg_eq_of_add_eq_zero_right this.symm).symm
+
+end additive
+
+end InvariantDifferential
+
+end AlgebraicGeometry
