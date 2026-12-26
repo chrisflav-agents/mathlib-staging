@@ -111,6 +111,12 @@ lemma toGenericKaehler_kaehlerStalkMap_id {x y : A.left} (h : (𝟙 A : A ⟶ A)
     toGenericKaehler A x (Over.kaehlerStalkMap (𝟙 A) h ω) = toGenericKaehler A y ω :=
   (Over.kaehlerStalkMap_comp_of_eq (𝟙 A) (𝟙 A) (𝟙 A) (Category.id_comp _) _ h _ ω).symm
 
+/-- The rational differentials `ω ∈ Ω[k(A)⁄k]` that are regular at every point of `A`, i.e. lie in
+the image of `Ω[𝒪_{A,x}⁄k]` for every `x`. For `A` smooth over `k` these are the global
+differentials `Γ(A, Ω¹_{A/k})`. -/
+noncomputable def regularForms : Submodule k (A.hom.KaehlerStalk (genericPoint A.left)) :=
+  ⨅ x, LinearMap.range (toGenericKaehler A x)
+
 /-- A differential at a point is regular on a neighbourhood: its restriction to the generic point
 comes from the differentials at every point of an open neighbourhood. -/
 lemma exists_mem_range_toGenericKaehler (x : A.left) (ω : A.hom.KaehlerStalk x) :

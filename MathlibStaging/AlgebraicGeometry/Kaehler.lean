@@ -347,6 +347,14 @@ noncomputable def Scheme.Hom.kaehlerStalkEquiv (x : X) :
   letI := pX.stalkAlgebra x
   LinearEquiv.refl _ _
 
+/-- `Scheme.Hom.kaehlerStalkEquiv` is `k`-linear: the `k`-module structure on
+`Scheme.Hom.KaehlerStalk` agrees with the one of `Ω[𝒪_{X,x}⁄k]`. -/
+lemma Scheme.Hom.kaehlerStalkEquiv_smul (x : X) (c : k) :
+    letI := pX.stalkAlgebra x
+    ∀ ω : Ω[X.presheaf.stalk x⁄k], pX.kaehlerStalkEquiv x (c • ω) = c • pX.kaehlerStalkEquiv x ω :=
+  letI := pX.stalkAlgebra x
+  fun ω ↦ (algebraMap_smul (X.presheaf.stalk x) c ω).symm
+
 /-- The universal derivation `𝒪_{X,x} → Ω[𝒪_{X,x}⁄k]`, as an additive map. -/
 noncomputable def Scheme.Hom.kaehlerStalkD (x : X) : X.presheaf.stalk x →+ pX.KaehlerStalk x :=
   letI := pX.stalkAlgebra x
