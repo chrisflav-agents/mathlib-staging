@@ -463,6 +463,36 @@ lemma Scheme.Hom.kaehlerStalkMap_comp_of_eq (f : X ⟶ Y) (g : Y ⟶ Z) (c : X �
   subst e
   exact Scheme.Hom.kaehlerStalkMap_comp pX pY pZ f g hf hg h₁ h₂ h ω
 
+/-- If `K` is the fraction field of a domain `A` over `R` and `Ω[A⁄R]` is torsion-free, the map
+`Ω[A⁄R] → Ω[K⁄R]` is injective. -/
+lemma _root_.KaehlerDifferential.map_injective_of_isFractionRing (R A K : Type*) [CommRing R]
+    [CommRing A] [IsDomain A] [CommRing K] [Algebra R A] [Algebra R K] [Algebra A K]
+    [IsScalarTower R A K] [IsFractionRing A K] [Module.IsTorsionFree A Ω[A⁄R]] :
+    Function.Injective (KaehlerDifferential.map R R A K) := by
+  refine (IsLocalizedModule.injective_iff_isRegular (nonZeroDivisors A) _).mpr fun c ↦ ?_
+  exact Module.IsTorsionFree.isSMulRegular
+    (isRegular_iff_ne_zero.mpr (nonZeroDivisors.ne_zero c.property))
+
+/-- **Differentials at a point inject into differentials of the function field.** On an integral
+scheme smooth over `k`, the differentials `Ω[𝒪_{X,x}⁄k]` form a free module, so the pullback along
+the specialization of the generic point to `x` is injective. -/
+lemma Scheme.Hom.kaehlerStalkMap_id_injective [IsIntegral X] [Smooth pX] {x : X}
+    (h : (𝟙 X : X ⟶ X) (genericPoint X) ⤳ x) :
+    Function.Injective (Scheme.Hom.kaehlerStalkMap pX pX (𝟙 X) (Category.id_comp _) h) := by
+  have hfr : IsFractionRing (X.presheaf.stalk x) X.functionField := inferInstance
+  let := pX.stalkAlgebra x
+  let := pX.stalkAlgebra (genericPoint X)
+  let := ((𝟙 X : X ⟶ X).stalkMapOfSpecializes h).hom.toAlgebra
+  have := pX.isScalarTower_stalkMapOfSpecializes pX (𝟙 X) (Category.id_comp _) h
+  have : IsFractionRing (X.presheaf.stalk x) (X.presheaf.stalk (genericPoint X)) := by
+    convert hfr using 1
+    refine Algebra.algebra_ext _ _ fun a ↦ ?_
+    rw [RingHom.algebraMap_toAlgebra, Scheme.Hom.stalkMapOfSpecializes_id]
+    rfl
+  have := (pX.free_kaehlerDifferential_stalk x).1
+  exact KaehlerDifferential.map_injective_of_isFractionRing (R := k) (A := X.presheaf.stalk x)
+    (K := X.presheaf.stalk (genericPoint X))
+
 end StalkMap
 
 section Pullback
