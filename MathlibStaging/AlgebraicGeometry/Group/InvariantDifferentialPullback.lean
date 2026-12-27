@@ -29,12 +29,21 @@ rational differential, invariant under translations by `k`-points. We show:
   constants. Restricting to the slices `{1} × G` and `G × {1}`, where `μ` becomes the identity and
   one projection becomes constant, shows that these constants vanish.
 
+Along the way, for any integral `A` over `k`: the differentials regular at every point of `A`
+(`AlgebraicGeometry.Over.regularForms`) are those coming from `Ω[Γ(A, U)⁄k]` for every nonempty
+affine open `U`, and they form a finite-dimensional space as soon as two affine opens are integral
+over two standard charts of projective space.
+
 ## Main results
 
 * `AlgebraicGeometry.InvariantDifferential.regularLocus_eq_univ`: invariant differentials are
   regular everywhere.
 * `AlgebraicGeometry.InvariantDifferential.pullbackAt_mul`: invariant differentials are additive.
 * `AlgebraicGeometry.InvariantDifferential.pullbackAt_inv`: `(φ⁻¹)^* ω = -φ^* ω`.
+* `AlgebraicGeometry.Over.mem_regularForms_iff`: regular differentials are those coming from the
+  sections over every nonempty affine open.
+* `AlgebraicGeometry.Over.finiteDimensional_regularForms_of_charts`: finiteness of regular
+  differentials from two charts integral over charts of projective space.
 -/
 
 @[expose] public section
