@@ -242,6 +242,22 @@ lemma algebraicIndependent_functionFieldMap_pullbackFst (hU : IsAffineOpen U) {�
 
 end BaseChange
 
+/-- Over a field of characteristic zero, an integral scheme whose function field is finite over
+`k` has no nonzero rational differentials, so its regular differentials form a
+finite-dimensional space. -/
+theorem Over.finiteDimensional_regularForms_of_finiteDimensional [CharZero k]
+    (A : Over (Spec (.of k))) [IsIntegral A.left] :
+    letI := A.hom.stalkAlgebra (genericPoint A.left)
+    FiniteDimensional k A.left.functionField → FiniteDimensional k (Over.regularForms A) := by
+  let := A.hom.stalkAlgebra (genericPoint A.left)
+  intro _
+  have : Algebra.IsSeparable k A.left.functionField := Algebra.IsSeparable.of_integral _ _
+  have : Algebra.FormallyUnramified k A.left.functionField :=
+    Algebra.FormallyUnramified.of_isSeparable k _
+  have : Subsingleton Ω[A.left.functionField⁄k] := inferInstance
+  have : Subsingleton (A.hom.KaehlerStalk (genericPoint A.left)) := this
+  infer_instance
+
 instance {X : Scheme.{u}} (p : X ⟶ Spec (.of k)) [GeometricallyIntegral p]
     (f : Spec (.of L) ⟶ Spec (.of k)) : IsIntegral ((Over.pullback f).obj (Over.mk p)).left :=
   inferInstanceAs (IsIntegral (pullback p f))
@@ -302,5 +318,33 @@ theorem Over.finiteDimensional_regularForms_pullback_of_charts [CharZero k]
   exact Over.finiteDimensional_regularForms_of_charts ((Over.pullback (Spec.map φ)).obj (Over.mk p))
     u' i₀ (hU₀.preimage _) (hU₁.preimage _) (hξ U₀) (hξ U₁) hu' hfin
     hsep h₀' h₁'
+
+/-- **Finiteness of regular differentials after base change, in dimension zero.** Let `X` be
+geometrically integral and locally of finite type over a field `k` of characteristic zero, with a
+nonempty affine open whose sections are integral over `k`. Then the differentials of `X_L`
+regular at every point form a finite-dimensional `L`-vector space (in fact they vanish). -/
+theorem Over.finiteDimensional_regularForms_pullback_of_isEmpty [CharZero k]
+    (f : Spec (.of L) ⟶ Spec (.of k)) {X : Scheme.{u}} (p : X ⟶ Spec (.of k)) [IsIntegral X]
+    [GeometricallyIntegral p] [LocallyOfFiniteType p] {σ : Type*} [IsEmpty σ]
+    {U₀ : X.Opens} (hU₀ : IsAffineOpen U₀) [Nonempty U₀] (w : σ → X.functionField) :
+    letI := p.functionFieldAlgebra
+    (∀ s, _root_.IsIntegral (Algebra.adjoin k (Set.range w)) (X.germToFunctionField U₀ s)) →
+    FiniteDimensional L (Over.regularForms ((Over.pullback f).obj (Over.mk p))) := by
+  obtain ⟨φ, rfl⟩ : ∃ φ, Spec.map φ = f := ⟨_, Spec.map_preimage f⟩
+  let := p.functionFieldAlgebra
+  intro h₀
+  have : CharZero L := charZero_of_injective_ringHom φ.hom.injective
+  have : IsAffineHom (pullback.fst p (Spec.map φ)) := isAffineHom.pullback_fst _ _ inferInstance
+  have : Nonempty (pullback.fst p (Spec.map φ) ⁻¹ᵁ U₀) := by
+    obtain ⟨⟨x, hx⟩⟩ := ‹Nonempty U₀›
+    obtain ⟨y, rfl⟩ := (pullback.fst p (Spec.map φ)).surjective x
+    exact ⟨⟨y, hx⟩⟩
+  let := (pullback.snd p (Spec.map φ)).functionFieldAlgebra
+  have hfin := (pullback.snd p (Spec.map φ)).finiteDimensional_functionField_of_isIntegral
+    (hU₀.preimage _) _ (isIntegral_germToFunctionField_pullbackFst φ hU₀ w h₀)
+  rw [Set.range_eq_empty, IntermediateField.adjoin_empty] at hfin
+  have : FiniteDimensional L (pullback p (Spec.map φ)).functionField :=
+    Module.Finite.trans (⊥ : IntermediateField L (pullback p (Spec.map φ)).functionField) _
+  exact Over.finiteDimensional_regularForms_of_finiteDimensional _ this
 
 end AlgebraicGeometry
