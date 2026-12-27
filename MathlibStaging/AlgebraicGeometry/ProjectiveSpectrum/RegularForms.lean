@@ -6,6 +6,7 @@ Authors: Christian Merten
 module
 
 public import MathlibStaging.AlgebraicGeometry.ProjectiveSpectrum.Basic
+public import MathlibStaging.AlgebraicGeometry.ChartBaseChange
 public import MathlibStaging.AlgebraicGeometry.Group.GeneratedDifferential
 public import MathlibStaging.RingTheory.GradedAlgebra.HomogeneousLocalization
 public import MathlibStaging.RingTheory.IntegralClosure.Algebra.Basic
@@ -35,10 +36,18 @@ integral over `k[y]`. The two charts are `D₊(y₀)` and `D₊(y₁)`. Their ri
   `S_(y₁)` is integral over `k[chartCoord u 0]`.
 If `d = 0`, then `K` is finite over `k`, and `Ω[K⁄k] = 0` in characteristic zero.
 
+The base change `(Proj S)_L` to a field extension `L` of `k` has as charts the preimages of
+`D₊(y₀)` and `D₊(y₁)`, with rings of sections `L ⊗[k] S_(yᵢ)`
+(`AlgebraicGeometry.Over.finiteDimensional_regularForms_pullback_of_charts`), so the same chart
+data works over `L` without a base change of `Proj` or of homogeneous localizations.
+
 ## Main results
 
+* `AlgebraicGeometry.Proj.exists_chartData`: the chart data of `Proj S`.
 * `AlgebraicGeometry.Proj.finiteDimensional_regularForms`: the regular differentials of `Proj S`
   form a finite-dimensional `k`-vector space, in characteristic zero.
+* `AlgebraicGeometry.Proj.finiteDimensional_regularForms_pullback`: the same for the base change
+  of `Proj S` to a field extension of `k`.
 * `AlgebraicGeometry.Over.exists_isAlbaneseHom_of_iso_proj`: a geometrically integral scheme of
   finite type over an algebraically closed field of characteristic zero, isomorphic to such a
   `Proj S`, has an Albanese morphism.
@@ -46,6 +55,9 @@ If `d = 0`, then `K` is finite over `k`, and `Ω[K⁄k] = 0` in characteristic z
   characteristic zero, a geometrically integral scheme of finite type with a rational point `x₀`
   whose base change to an algebraically closed extension is such a `Proj S` has an Albanese
   morphism with `x₀ ↦ 0`.
+* `AlgebraicGeometry.Over.exists_isAlbaneseHom_of_point_of_iso_proj`: over any field of
+  characteristic zero, a geometrically integral scheme of finite type with a rational point `x₀`
+  that is isomorphic to such a `Proj S` has an Albanese morphism with `x₀ ↦ 0`.
 -/
 
 @[expose] public section
@@ -240,14 +252,29 @@ lemma awayToFunctionField_mk_mul_mk {f g a : S} (hf : f ∈ 𝒜 1) (hg : g ∈ 
   rw [Localization.mk_eq_mk_iff, Localization.r_iff_exists]
   exact ⟨1, by simp only [Submonoid.coe_mul, pow_one, OneMemClass.coe_one, one_mul]; ring⟩
 
-/-- **Finiteness of regular differentials of projective varieties.** Let `S` be a graded domain
-of finite type over a field `k` of characteristic zero, generated in degree `1`, with `Proj S`
-integral. Then the differentials of `Proj S` regular at every point form a finite-dimensional
-`k`-vector space. The two charts are `D₊(y₀)` and `D₊(y₁)` for a graded Noether normalization
-`k[y₀, …, y_d] ⊆ S`. -/
-theorem finiteDimensional_regularForms [CharZero k] [IsDomain S] [Algebra.FiniteType k S]
+/-- **Chart data of projective varieties.** Let `S` be a graded domain of finite type over `k`,
+generated in degree `1`, with `Proj S` integral. A graded Noether normalization
+`k[y₀, …, y_d] ⊆ S` gives the chart `U₀ = D₊(y₀)` with sections `vᵢ = y_{i+1} / y₀`, such that, for
+`uᵢ` the image of `vᵢ` in the function field `K`,
+* the `uᵢ` are algebraically independent over `k`, and `K` is finite over `k(u)`;
+* the sections over `U₀` are integral over `k[u]`;
+* for every `i₀`, the sections over the chart `U₁ = D₊(y_{i₀+1})` are integral over
+  `k[chartCoord u i₀]`. -/
+lemma exists_chartData [Infinite k] [IsDomain S] [Algebra.FiniteType k S]
     (h𝒜 : Algebra.adjoin k (𝒜 1 : Set S) = ⊤) :
-    FiniteDimensional k (Over.regularForms (Proj.over 𝒜)) := by
+    letI := (Proj.toSpec 𝒜).functionFieldAlgebra
+    ∃ (d : ℕ) (U₀ : (Proj 𝒜).Opens) (_ : IsAffineOpen U₀) (_ : Nonempty U₀)
+      (v : Fin d → Γ(Proj 𝒜, U₀)),
+      AlgebraicIndependent k (fun i ↦ (Proj 𝒜).germToFunctionField U₀ (v i)) ∧
+      FiniteDimensional (IntermediateField.adjoin k
+        (Set.range fun i ↦ (Proj 𝒜).germToFunctionField U₀ (v i))) (Proj 𝒜).functionField ∧
+      (∀ s, _root_.IsIntegral (Algebra.adjoin k
+        (Set.range fun i ↦ (Proj 𝒜).germToFunctionField U₀ (v i)))
+        ((Proj 𝒜).germToFunctionField U₀ s)) ∧
+      ∀ i₀, ∃ (U₁ : (Proj 𝒜).Opens) (_ : IsAffineOpen U₁) (_ : Nonempty U₁),
+        ∀ s, _root_.IsIntegral (Algebra.adjoin k (Set.range
+          (chartCoord (fun i ↦ (Proj 𝒜).germToFunctionField U₀ (v i)) i₀)))
+          ((Proj 𝒜).germToFunctionField U₁ s) := by
   classical
   obtain ⟨n, x, hx, hxtop⟩ := GradedAlgebra.exists_fin_adjoin_eq_top 𝒜 h𝒜
   obtain ⟨m, y, hy, hind, hint⟩ := GradedAlgebra.exists_algebraicIndependent_isIntegral 𝒜 h𝒜
@@ -273,44 +300,24 @@ theorem finiteDimensional_regularForms [CharZero k] [IsDomain S] [Algebra.Finite
     refine Fin.cases ?_ (fun i ↦ ?_) j
     · exact hv₀0 ▸ one_mem _
     · exact Algebra.subset_adjoin ⟨i, rfl⟩
-  have hξ₀ : genericPoint (Proj 𝒜) ∈ basicOpen 𝒜 (y 0) :=
-    ((genericPoint_spec (Proj 𝒜)).mem_open_set_iff (basicOpen 𝒜 (y 0)).isOpen).mpr
-      (by simpa using ‹Nonempty (basicOpen 𝒜 (y 0))›)
-  have h₀ (s : Γ(Proj 𝒜, basicOpen 𝒜 (y 0))) : _root_.IsIntegral (Algebra.adjoin k (Set.range u))
-      ((Proj 𝒜).presheaf.germ (basicOpen 𝒜 (y 0)) _ hξ₀ s) := by
-    obtain ⟨z, hz⟩ := exists_awayToFunctionField_eq (hy 0) one_pos s
+  refine ⟨d, basicOpen 𝒜 (y 0), isAffineOpen_basicOpen 𝒜 _ (hy 0) one_pos, inferInstance,
+    fun i ↦ awayToSection 𝒜 (y 0) (v₀ i.succ), hu,
+    finiteDimensional_of_isIntegral (hy 0) hx hxtop u hint₀, fun s ↦ ?_, fun i₀ ↦ ?_⟩
+  · obtain ⟨z, hz⟩ := exists_awayToFunctionField_eq (hy 0) one_pos s
     exact hz ▸ hint₀ z
-  -- `K` is finite over `k(u)`: it is generated by the integral elements `xⱼ / y₀`
-  set F := IntermediateField.adjoin k (Set.range u)
-  have hfin : FiniteDimensional F K :=
-    finiteDimensional_of_isIntegral (hy 0) hx hxtop u hint₀
-  have hsep : Algebra.IsSeparable F K := Algebra.IsSeparable.of_integral _ _
-  rcases d with _ | d
-  · -- a point: `K` is finite separable over `k`, so `Ω[K⁄k] = 0`
-    have hF : F = ⊥ := by
-      simp only [F, Set.range_eq_empty, IntermediateField.adjoin_empty]
-    have : FiniteDimensional k K := by
-      have : FiniteDimensional (⊥ : IntermediateField k K) K := hF ▸ hfin
-      exact Module.Finite.trans (⊥ : IntermediateField k K) K
-    have : Algebra.IsSeparable k K := Algebra.IsSeparable.of_integral _ _
-    have : Algebra.FormallyUnramified k K := Algebra.FormallyUnramified.of_isSeparable k K
-    have : Subsingleton Ω[K⁄k] := inferInstance
-    have : Subsingleton ((Proj.over 𝒜).hom.KaehlerStalk (genericPoint (Proj.over 𝒜).left)) := this
-    infer_instance
-  -- the second chart `D₊(y₁)`, with coordinates `chartCoord u i₀`
-  set i₀ : Fin (d + 1) := 0
+  -- the second chart `D₊(y_{i₀+1})`, with coordinates `chartCoord u i₀`
   have := nonempty_basicOpen (hy i₀.succ) one_pos (hind.ne_zero _)
   have := nonempty_basicOpen (SetLike.mul_mem_graded (hy 0) (hy i₀.succ)) (by norm_num)
     (mul_ne_zero (hind.ne_zero 0) (hind.ne_zero i₀.succ))
   let ψ₁ : Away 𝒜 (y i₀.succ) →ₐ[k] K :=
     { awayToFunctionField (y i₀.succ) with
       commutes' := awayToFunctionField_algebraMap (hy i₀.succ) one_pos }
-  let w (j : Fin (d + 2)) : Away 𝒜 (y i₀.succ) :=
+  let w (j : Fin (d + 1)) : Away 𝒜 (y i₀.succ) :=
     Away.mk 𝒜 (hy i₀.succ) 1 (y j) (Away.mk_mem_one_smul 𝒜 (hy j))
-  have hψ₁ (j : Fin (d + 2)) : ψ₁ (w j) * u i₀ = ψ₀ (v₀ j) := by
+  have hψ₁ (j : Fin (d + 1)) : ψ₁ (w j) * u i₀ = ψ₀ (v₀ j) := by
     exact awayToFunctionField_mk_mul_mk (hy 0) (hy i₀.succ) (hy j)
   have hu0 : u i₀ ≠ 0 := hu.ne_zero i₀
-  have hw (j : Fin (d + 2)) : ψ₁ (w j) ∈ Algebra.adjoin k (Set.range (chartCoord u i₀)) := by
+  have hw (j : Fin (d + 1)) : ψ₁ (w j) ∈ Algebra.adjoin k (Set.range (chartCoord u i₀)) := by
     have : ψ₁ (w j) = ψ₀ (v₀ j) * (u i₀)⁻¹ := by rw [← hψ₁ j, mul_inv_cancel_right₀ hu0]
     rw [this]
     refine Fin.cases ?_ (fun i ↦ ?_) j
@@ -322,17 +329,59 @@ theorem finiteDimensional_regularForms [CharZero k] [IsDomain S] [Algebra.Finite
     refine IsIntegral.map_adjoin ψ₁ ?_ (Away.isIntegral_of_isIntegral 𝒜 (hy i₀.succ) hy hint z)
     rintro _ ⟨j, rfl⟩
     exact hw j
-  have hξ₁ : genericPoint (Proj 𝒜) ∈ basicOpen 𝒜 (y i₀.succ) :=
-    ((genericPoint_spec (Proj 𝒜)).mem_open_set_iff (basicOpen 𝒜 (y i₀.succ)).isOpen).mpr
-      (by simpa using ‹Nonempty (basicOpen 𝒜 (y i₀.succ))›)
-  have h₁ (s : Γ(Proj 𝒜, basicOpen 𝒜 (y i₀.succ))) :
-      _root_.IsIntegral (Algebra.adjoin k (Set.range (chartCoord u i₀)))
-        ((Proj 𝒜).presheaf.germ (basicOpen 𝒜 (y i₀.succ)) _ hξ₁ s) := by
-    obtain ⟨z, hz⟩ := exists_awayToFunctionField_eq (hy i₀.succ) one_pos s
-    exact hz ▸ hint₁ z
-  exact Over.finiteDimensional_regularForms_of_charts (Proj.over 𝒜) u i₀
-    (isAffineOpen_basicOpen 𝒜 _ (hy 0) one_pos) (isAffineOpen_basicOpen 𝒜 _ (hy i₀.succ) one_pos)
-    hξ₀ hξ₁ hu hfin hsep h₀ h₁
+  refine ⟨basicOpen 𝒜 (y i₀.succ), isAffineOpen_basicOpen 𝒜 _ (hy i₀.succ) one_pos, inferInstance,
+    fun s ↦ ?_⟩
+  obtain ⟨z, hz⟩ := exists_awayToFunctionField_eq (hy i₀.succ) one_pos s
+  exact hz ▸ hint₁ z
+
+/-- **Finiteness of regular differentials of projective varieties.** Let `S` be a graded domain
+of finite type over a field `k` of characteristic zero, generated in degree `1`, with `Proj S`
+integral. Then the differentials of `Proj S` regular at every point form a finite-dimensional
+`k`-vector space. The two charts are `D₊(y₀)` and `D₊(y₁)` for a graded Noether normalization
+`k[y₀, …, y_d] ⊆ S`. -/
+theorem finiteDimensional_regularForms [CharZero k] [IsDomain S] [Algebra.FiniteType k S]
+    (h𝒜 : Algebra.adjoin k (𝒜 1 : Set S) = ⊤) :
+    FiniteDimensional k (Over.regularForms (Proj.over 𝒜)) := by
+  classical
+  let := (Proj.toSpec 𝒜).functionFieldAlgebra
+  obtain ⟨d, U₀, hU₀, _, v, hu, hfin, h₀, h₁⟩ := exists_chartData h𝒜
+  have hξ (U : (Proj 𝒜).Opens) [Nonempty U] : genericPoint (Proj 𝒜) ∈ U :=
+    ((genericPoint_spec (Proj 𝒜)).mem_open_set_iff U.isOpen).mpr (by simpa using ‹Nonempty U›)
+  rcases d with _ | d
+  · -- a point: `K` is finite over `k`
+    rw [Set.range_eq_empty, IntermediateField.adjoin_empty] at hfin
+    have : FiniteDimensional k (Proj 𝒜).functionField :=
+      Module.Finite.trans (⊥ : IntermediateField k (Proj 𝒜).functionField) _
+    exact Over.finiteDimensional_regularForms_of_finiteDimensional (Proj.over 𝒜) this
+  obtain ⟨U₁, hU₁, _, h₁⟩ := h₁ 0
+  have hsep : Algebra.IsSeparable (IntermediateField.adjoin k
+      (Set.range fun i ↦ (Proj 𝒜).germToFunctionField U₀ (v i))) (Proj 𝒜).functionField :=
+    .of_integral _ _
+  exact Over.finiteDimensional_regularForms_of_charts (Proj.over 𝒜) _ 0 hU₀ hU₁ (hξ U₀) (hξ U₁) hu
+    hfin hsep h₀ h₁
+
+instance [GeometricallyIntegral (Proj.toSpec 𝒜)] {L : Type u} [Field L]
+    (f : Spec (.of L) ⟶ Spec (.of k)) : IsIntegral ((Over.pullback f).obj (Proj.over 𝒜)).left :=
+  inferInstanceAs (IsIntegral (Limits.pullback (Proj.toSpec 𝒜) f))
+
+/-- **Finiteness of regular differentials of projective varieties after base change.** Let `S`
+be a graded domain of finite type over a field `k` of characteristic zero, generated in degree `1`,
+with `Proj S` geometrically integral and locally of finite type over `k`, and let `L` be a field
+extension of `k`. Then the differentials of `(Proj S)_L` regular at every point form a
+finite-dimensional `L`-vector space. The charts are the preimages of the charts of `Proj S`, so no
+base change of homogeneous localizations is needed. -/
+theorem finiteDimensional_regularForms_pullback [CharZero k] [IsDomain S] [Algebra.FiniteType k S]
+    [GeometricallyIntegral (Proj.toSpec 𝒜)] [LocallyOfFiniteType (Proj.toSpec 𝒜)] {L : Type u}
+    [Field L] (h𝒜 : Algebra.adjoin k (𝒜 1 : Set S) = ⊤) (f : Spec (.of L) ⟶ Spec (.of k)) :
+    FiniteDimensional L (Over.regularForms ((Over.pullback f).obj (Proj.over 𝒜))) := by
+  classical
+  let := (Proj.toSpec 𝒜).functionFieldAlgebra
+  obtain ⟨d, U₀, hU₀, _, v, hu, -, h₀, h₁⟩ := exists_chartData h𝒜
+  rcases d with _ | d
+  · exact Over.finiteDimensional_regularForms_pullback_of_isEmpty f (Proj.toSpec 𝒜) hU₀ _ h₀
+  obtain ⟨U₁, hU₁, _, h₁⟩ := h₁ 0
+  exact Over.finiteDimensional_regularForms_pullback_of_charts f (Proj.toSpec 𝒜) 0 hU₀ hU₁ v hu h₀
+    h₁
 
 end Proj
 
@@ -374,5 +423,38 @@ theorem Over.exists_isAlbaneseHom_of_pullback_iso_proj {K : Type u} [Field K] [C
   have : CharZero k :=
     charZero_of_injective_ringHom (Spec.preimage f).hom.injective
   exact exists_isAlbaneseHom_of_pullback f X x₀ (exists_isAlbaneseHom_of_iso_proj 𝒜 _ h𝒜 e)
+
+open MonoidalCategory MonObj in
+/-- **Albanese morphisms of projective varieties over fields of characteristic zero.** Let `k` be
+a field of characteristic zero and `X` a geometrically integral scheme of finite type over `k`
+with a `k`-point `x₀`, isomorphic over `k` to `Proj S` for a graded domain `S` of finite type over
+`k` generated in degree `1`. Then `X` has an Albanese morphism `α` with `α(x₀) = 0`.
+
+The regular differentials of `X_{k̄}` are finite-dimensional by the two-chart criterion applied to
+the preimages in `X_{k̄}` of two charts of `Proj S`
+(`AlgebraicGeometry.Proj.finiteDimensional_regularForms_pullback`). This bounds the dimensions of
+the abelian varieties generated by morphisms from `X_{k̄}`, hence from `X`, and the Albanese
+morphism is constructed over `k` (`AlgebraicGeometry.Over.exists_isAlbaneseHom_of_pullback`). -/
+theorem Over.exists_isAlbaneseHom_of_point_of_iso_proj [CharZero k] (X : Over (Spec (.of k)))
+    [GeometricallyIntegral X.hom] [LocallyOfFiniteType X.hom] [QuasiCompact X.hom]
+    (x₀ : 𝟙_ (Over (Spec (.of k))) ⟶ X) [IsDomain S] [Algebra.FiniteType k S]
+    (h𝒜 : Algebra.adjoin k (𝒜 1 : Set S) = ⊤) (e : X ≅ Proj.over 𝒜) :
+    ∃ (A : Over (Spec (.of k))) (_ : GrpObj A) (α : X ⟶ A), IsAlbaneseHom α ∧ x₀ ≫ α = η[A] := by
+  let eL : Proj 𝒜 ≅ X.left := ⟨e.inv.left, e.hom.left, Over.left_comp_eq_id e.inv_hom_id,
+    Over.left_comp_eq_id e.hom_inv_id⟩
+  have hp : eL.hom ≫ X.hom = Proj.toSpec 𝒜 := Over.w e.inv
+  have : IsIso eL.hom := eL.isIso_hom
+  have : GeometricallyIntegral (Proj.toSpec 𝒜) :=
+    hp ▸ (MorphismProperty.cancel_left_of_respectsIso geometricallyIntegral _ _).mpr ‹_›
+  have : LocallyOfFiniteType (Proj.toSpec 𝒜) := by
+    rw [← hp]
+    infer_instance
+  have : IsIntegral (Proj 𝒜) := GeometricallyIntegral.isIntegral_of_subsingleton (Proj.toSpec 𝒜)
+  let f := Spec.map (CommRingCat.ofHom (algebraMap k (AlgebraicClosure k)))
+  have := Proj.finiteDimensional_regularForms_pullback h𝒜 f
+  have : FiniteDimensional (AlgebraicClosure k) (Over.regularForms ((Over.pullback f).obj X)) :=
+    Over.finiteDimensional_regularForms_of_iso _ ((Over.pullback f).mapIso e)
+  exact exists_isAlbaneseHom_of_pullback f X x₀
+    (exists_isAlbaneseHom_of_finiteDimensional_regularForms _)
 
 end AlgebraicGeometry

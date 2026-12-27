@@ -1088,13 +1088,27 @@ mathlib; along route P considerably more. The largest missing foundations, in or
     `AlgebraicGeometry/Dimension.lean`, `AlgClosed/Isogeny.lean`, `AlgClosed/Albanese.lean` and
     `ProjectiveSpectrum/RegularForms.lean`.
 
+17. **TB1 for projective varieties over any field of characteristic 0 (§7B, B5c) (done).** For an
+    affine open `U` of `X` over `k` and a field extension `L`, the sections of `X_L` over the
+    preimage of `U` are `L ⊗_k Γ(X, U)`; integrality over `k[u]` and algebraic independence of `u`
+    carry over to `X_L`; hence the two-chart criterion of stage 13 applies to `X_L` with the
+    preimages of two charts of `X`. Applied to the charts `D₊(y₀)`, `D₊(y_{i₀+1})` of `Proj S`
+    from stage 14, this gives finiteness of the regular differentials of `(Proj S)_{k̄}` and an
+    Albanese morphism with `x₀ ↦ 0` for `X ≅ Proj S` over `k`, `k` of characteristic 0, not
+    necessarily algebraically closed: `Over.exists_isAlbaneseHom_of_point_of_iso_proj`. No base
+    change of `Proj` or of homogeneous localizations is needed. New file
+    `MathlibStaging/AlgebraicGeometry/ChartBaseChange.lean`; the chart data of `Proj S` is now the
+    separate lemma `Proj.exists_chartData`; `Over.exists_isAlbaneseHom_of_pullback` no longer
+    assumes the extension algebraically closed (`IsAlbaneseHom.exists_forall_topologicalKrullDim_le`
+    holds over any field).
+
 Next: T for morphisms out of projective varieties in characteristic 0 is now proved. Remaining
 for T: rational maps and non-projective `X` (Weil's extension theorem L6, Chow's lemma or
 differentials of the first kind on a normal compactification), positive characteristic (§7A:
 Serre's Th. 3, A4, and a separable Noether normalization, A5; the isogeny bound L10 is
-characteristic-free), and general base fields (§7B: TB1 is proved for `X` whose base change to
-`k̄` is projective; what is missing for projective `X` over `k` is B5b, `Proj` commutes with base
-change of the graded ring, and TB2 needs torsors).
+characteristic-free), and general base fields (§7B: TB1 in characteristic 0 is proved for
+projective `X` over `k` and for `X` whose base change to `k̄` is projective; TB2 needs
+torsors).
 
 ## 6. Open points to settle with the original text
 
@@ -1145,7 +1159,8 @@ The dimension bound of L8 *itself* is not where characteristic `p` fails: the bo
 `IsAbelianVariety.isIso_of_degree_eq_one` (degrees count inseparable degree too) do not use the
 characteristic. Graded Noether normalization needs `Infinite k` only
 (`GradedAlgebra.exists_algebraicIndependent_isIntegral` has no `IsAlgClosed`); in
-`Proj.finiteDimensional_regularForms` this `Infinite k` is currently supplied by `CharZero k`
+`Proj.exists_chartData` takes `Infinite k`, which `Proj.finiteDimensional_regularForms` currently
+supplies by `CharZero k`
 (the file imports `Algebra.CharZero.Infinite`), which matters for (B) and for A5.
 
 *Algebraic closedness* (`IsAlgClosed k`) is used for the items below. Since stage 16, L5, I4 and
@@ -1409,27 +1424,41 @@ Total for (A): ~7000–12000 lines, dominated by A4c; the low end is unlikely.
       still a domain of finite type generated in degree `1`. For the domain property: `S` embeds
       into `S_{y₀} ≅ S_(y₀)[t, t⁻¹]` for `y₀ ∈ S₁` nonzero, so `S ⊗_k k̄` embeds into
       `(S_(y₀) ⊗_k k̄)[t, t⁻¹]`, and `S_(y₀) ⊗_k k̄` is a ring of sections of the integral scheme
-      `X_{k̄}`. — **missing**, ~400–800.
+      `X_{k̄}`. — **not needed** for TB1 (B5c avoids it); still a natural statement to upstream
+      next to `GradedAlgebra.baseChange`, ~400–800.
+    - **B5c (projective `X`, by base change of the charts).** Instead of base-changing `Proj`,
+      base-change the chart data of stage 14. The preimage in `X_{k̄}` of an affine open `U` of
+      `X` is affine with sections `k̄ ⊗_k Γ(X, U)` (mathlib's `isIso_pushoutSection_of_isAffineOpen`;
+      `exists_algEquiv_tensorProduct_appLE_pullback_fst`). Integrality of `Γ(U)` over `k[u]` gives
+      integrality of `k̄ ⊗ Γ(U)` over `k̄[u]` (`isIntegral_germToFunctionField_pullbackFst`);
+      algebraic independence of `u` survives by flatness (`AlgebraicIndependent.one_tmul`,
+      `algebraicIndependent_functionFieldMap_pullbackFst`); `k̄(X_{k̄})` is finite over `k̄(u)`
+      because `X_{k̄}` is integral and of finite type
+      (`Scheme.Hom.finiteDimensional_functionField_of_isIntegral`); separability is automatic in
+      characteristic 0. Then the two-chart criterion applies to `X_{k̄}`
+      (`Over.finiteDimensional_regularForms_pullback_of_charts`, and
+      `Over.finiteDimensional_regularForms_pullback_of_isEmpty` in dimension 0). — **staging**
+      (stage 17): `Proj.finiteDimensional_regularForms_pullback`, ~450 lines.
   - **B6. T₀ and T over `k`.** `Over.exists_isAlbaneseHom` with `x₀ : X(k)` an explicit
     hypothesis instead of the Nullstellensatz; the rest of the proof is the argument above, formal
     given B2, B3, B5 and the generated abelian subvarieties of stages 6–8, which are already
     constructed over any field. — **staging** (stage 16): `Over.exists_isAlbaneseHom_of_point`
     (both boundedness hypotheses), `Over.exists_isAlbaneseHom_of_point_of_forall_topologicalKrullDim_le`
     (dimension bound only), and `Over.exists_isAlbaneseHom_of_pullback` (`X` has an Albanese
-    morphism with `x₀ ↦ 0` if `X_L` has one for some algebraically closed `L ⊇ k`). The
+    morphism with `x₀ ↦ 0` if `X_L` has one for some field `L ⊇ k`). The
     algebraically closed `Over.exists_isAlbaneseHom` is now a corollary.
-  - **TB1 in characteristic 0.** — **staging** (stage 16) for `X` whose base change to an
-    algebraically closed extension is projective:
-    `Over.exists_isAlbaneseHom_of_pullback_iso_proj`. For `X ≅ Proj S` over `k` itself, only
-    B5b is missing.
+  - **TB1 in characteristic 0.** — **staging** for projective `X`: for `X ≅ Proj S` over `k`
+    (stage 17, by B5c): `Over.exists_isAlbaneseHom_of_point_of_iso_proj`; for `X` whose base
+    change to an algebraically closed extension is projective (stage 16):
+    `Over.exists_isAlbaneseHom_of_pullback_iso_proj`.
 
-  Total for TB1 in characteristic 0 (and for perfect `k` once (A) is done): stage 16 took ~650
-  lines; B5b remains, ~400–800.
+  Total for TB1 in characteristic 0 for projective `X` (and for perfect `k` once (A) is done):
+  stage 16 took ~650 lines, stage 17 ~500.
 - *(TB2) Torsors.* With TB1 over `kˢ` (which has rational points on smooth `X`) and Galois descent
   of the torsor. This needs torsors and effective descent. ~5000+, after TB1.
 
 **Recommendation.**
-1. TB1 for characteristic 0 by B-direct (B1–B6; done except B5b, `Proj` and base change). `α` is
+1. TB1 for characteristic 0 by B-direct (B1–B6, with B5c for projective `X`; done). `α` is
    constructed over `k` by the T₀ argument; base change to `k̄` only checks equalities of
    morphisms, `IsIso` and the dimension bound. It reuses the stage 9–14 machinery and mathlib's fpqc descent of equalities of
    morphisms and of isomorphisms, and needs no effective descent.
