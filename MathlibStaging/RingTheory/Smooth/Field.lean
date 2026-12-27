@@ -21,12 +21,12 @@ open KaehlerDifferential IntermediateField
 variable {k L : Type*} [Field k] [Field L] [Algebra k L]
 
 /-- Let `y` be algebraically independent over `k` in `L`, with `L` separable algebraic over
-`k(y)`. Then `Ω[L⁄k]` has a basis indexed by `y`: it is the base change of `Ω[k(y)⁄k]` since
-`L / k(y)` is formally étale, and `Ω[k(y)⁄k]` is the localization of the free module
-`Ω[k[y]⁄k]`. -/
-theorem AlgebraicIndependent.nonempty_basis_kaehlerDifferential {ι : Type*} {y : ι → L}
+`k(y)`. Then the differentials `d yᵢ` form a basis of `Ω[L⁄k]`: it is the base change of
+`Ω[k(y)⁄k]` since `L / k(y)` is formally étale, and `Ω[k(y)⁄k]` is the localization of the free
+module `Ω[k[y]⁄k]`. -/
+theorem AlgebraicIndependent.exists_basis_kaehlerDifferential {ι : Type*} {y : ι → L}
     (hy : AlgebraicIndependent k y) [Algebra.IsSeparable (adjoin k (Set.range y)) L] :
-    Nonempty (Module.Basis ι L Ω[L⁄k]) := by
+    ∃ b : Module.Basis ι L Ω[L⁄k], ∀ i, b i = D k L (y i) := by
   let E := adjoin k (Set.range y)
   let φ : MvPolynomial ι k →ₐ[k] E :=
     MvPolynomial.aeval fun i ↦ (⟨y i, subset_adjoin _ _ ⟨i, rfl⟩⟩ : E)
@@ -52,9 +52,20 @@ theorem AlgebraicIndependent.nonempty_basis_kaehlerDifferential {ι : Type*} {y 
   have : Algebra.FormallyEtale (MvPolynomial ι k) E :=
     .of_isLocalization (nonZeroDivisors (MvPolynomial ι k))
   have : Algebra.FormallyEtale E L := .of_isSeparable E L
-  exact ⟨((((mvPolynomialBasis k ι).baseChange E).map
+  refine ⟨((((mvPolynomialBasis k ι).baseChange E).map
     (tensorKaehlerEquivOfFormallyEtale k _ E)).baseChange L).map
-      (tensorKaehlerEquivOfFormallyEtale k E L)⟩
+      (tensorKaehlerEquivOfFormallyEtale k E L), fun i ↦ ?_⟩
+  simp only [Module.Basis.map_apply, Module.Basis.baseChange_apply, mvPolynomialBasis_apply,
+    tensorKaehlerEquivOfFormallyEtale_apply, mapBaseChange_tmul, one_smul, map_D]
+  congr 1
+  exact (hφ (MvPolynomial.X i)).trans (MvPolynomial.aeval_X y i)
+
+/-- Let `y` be algebraically independent over `k` in `L`, with `L` separable algebraic over
+`k(y)`. Then `Ω[L⁄k]` has a basis indexed by `y`. -/
+theorem AlgebraicIndependent.nonempty_basis_kaehlerDifferential {ι : Type*} {y : ι → L}
+    (hy : AlgebraicIndependent k y) [Algebra.IsSeparable (adjoin k (Set.range y)) L] :
+    Nonempty (Module.Basis ι L Ω[L⁄k]) :=
+  ⟨hy.exists_basis_kaehlerDifferential.choose⟩
 
 /-- For a finitely generated extension `L` of a perfect field `k` (e.g. of characteristic zero),
 `Ω[L⁄k]` has dimension the transcendence degree of `L / k`. -/
