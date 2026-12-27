@@ -39,6 +39,8 @@ Let `X` be an integral scheme locally of finite type over a field `k`, with stru
   subsets of `X` stabilise.
 * `AlgebraicGeometry.topologicalKrullDim_le_of_isDominant`: a dominant morphism
   `X ⟶ Y` of such schemes satisfies `dim Y ≤ dim X`.
+* `AlgebraicGeometry.topologicalKrullDim_pullback_field`: the dimension of `X` is invariant under
+  base change to a field extension of `k`.
 * `AlgebraicGeometry.topologicalKrullDim_pullback`: for `X` and `Y` integral and locally of
   finite type over `k`, `dim (X ×ₖ Y) = dim X + dim Y`. The fibre product need not be integral.
 
@@ -127,6 +129,47 @@ lemma topologicalKrullDim_pullback_of_isAffine {W V : Scheme.{u}} [IsAffine W] [
   rw [(Scheme.homeoOfIso e).isHomeomorph.topologicalKrullDim_eq, topologicalKrullDim_pullback_Spec,
     (Scheme.homeoOfIso W.isoSpec).isHomeomorph.topologicalKrullDim_eq,
     (Scheme.homeoOfIso V.isoSpec).isHomeomorph.topologicalKrullDim_eq]
+
+/-- The base change of the spectrum of a finitely generated `k`-algebra `A` to a field extension
+`K` of `k` has the dimension of `Spec A`. -/
+lemma topologicalKrullDim_pullback_Spec_field {A : CommRingCat.{u}} {K : Type u} [Field K]
+    (f : Spec A ⟶ Spec (.of k)) (q : Spec (.of K) ⟶ Spec (.of k)) [LocallyOfFiniteType f] :
+    topologicalKrullDim (pullback f q : Scheme.{u}) = topologicalKrullDim (Spec A) := by
+  obtain ⟨φ, rfl⟩ : ∃ φ, Spec.map φ = f := ⟨_, Spec.map_preimage f⟩
+  obtain ⟨ψ, rfl⟩ : ∃ ψ, Spec.map ψ = q := ⟨_, Spec.map_preimage q⟩
+  have hφ : φ.hom.FiniteType :=
+    (HasRingHomProperty.Spec_iff (P := @LocallyOfFiniteType)).mp (inferInstanceAs
+      (LocallyOfFiniteType (Spec.map φ)))
+  algebraize [φ.hom, ψ.hom]
+  refine (Scheme.homeoOfIso (pullbackSpecIso k A K)).isHomeomorph.topologicalKrullDim_eq.trans ?_
+  have (R : CommRingCat.{u}) : topologicalKrullDim (Spec R) = ringKrullDim R :=
+    PrimeSpectrum.topologicalKrullDim_eq_ringKrullDim R
+  rw [this, this]
+  exact Algebra.FiniteType.ringKrullDim_tensorProduct_field' k A K
+
+/-- The base change of an affine scheme `W` locally of finite type over a field `k` to a field
+extension of `k` has the dimension of `W`. -/
+lemma topologicalKrullDim_pullback_field_of_isAffine {W : Scheme.{u}} [IsAffine W] {K : Type u}
+    [Field K] (f : W ⟶ Spec (.of k)) (q : Spec (.of K) ⟶ Spec (.of k)) [LocallyOfFiniteType f] :
+    topologicalKrullDim (pullback f q : Scheme.{u}) = topologicalKrullDim W := by
+  let e : pullback f q ≅ pullback (W.isoSpec.inv ≫ f) q :=
+    pullback.mapIso W.isoSpec (Iso.refl _) (Iso.refl _) (by simp) (by simp)
+  rw [(Scheme.homeoOfIso e).isHomeomorph.topologicalKrullDim_eq,
+    topologicalKrullDim_pullback_Spec_field,
+    (Scheme.homeoOfIso W.isoSpec).isHomeomorph.topologicalKrullDim_eq]
+
+/-- **Dimension is invariant under base change of the field.** For a scheme `X` locally of finite
+type over a field `k` and a field extension `K` of `k`, the base change `X ×ₖ K` has the
+dimension of `X`. -/
+theorem topologicalKrullDim_pullback_field {K : Type u} [Field K]
+    (q : Spec (.of K) ⟶ Spec (.of k)) [LocallyOfFiniteType p] :
+    topologicalKrullDim (pullback p q : Scheme.{u}) = topologicalKrullDim X := by
+  let 𝒰 := X.affineCover
+  rw [(Scheme.Pullback.openCoverOfLeft 𝒰 p q).topologicalKrullDim_eq_iSup,
+    𝒰.topologicalKrullDim_eq_iSup]
+  refine iSup_congr fun (i : 𝒰.I₀) ↦ ?_
+  have : IsAffine (𝒰.X i) := inferInstanceAs (IsAffine (Spec _))
+  exact topologicalKrullDim_pullback_field_of_isAffine (𝒰.f i ≫ p) q
 
 variable [IsIntegral X]
 

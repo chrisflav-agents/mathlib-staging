@@ -29,6 +29,8 @@ public import MathlibStaging.RingTheory.IntegralClosure.Algebra.Basic
   over a field is its transcendence degree.
 * `Algebra.FiniteType.ringKrullDim_tensorProduct`: `dim (A ⊗[k] B) = dim A + dim B` for nontrivial
   finitely generated algebras over a field.
+* `Algebra.FiniteType.ringKrullDim_tensorProduct_field`: `dim (K ⊗[k] A) = dim A` for a finitely
+  generated `k`-algebra `A` and a field extension `K` of `k`.
 -/
 
 @[expose] public section
@@ -87,6 +89,40 @@ theorem ringKrullDim_tensorProduct [Nontrivial A] [Nontrivial B] :
   norm_cast
 
 end
+
+section field
+
+variable (k : Type u) (A : Type v) [Field k] [CommRing A] [Algebra k A] [Algebra.FiniteType k A]
+
+/-- **Dimension is invariant under field extensions.** For a finitely generated algebra `A` over
+a field `k` and a field extension `K` of `k`, the Krull dimension of `K ⊗[k] A` is that
+of `A`. -/
+theorem ringKrullDim_tensorProduct_field (K : Type w) [Field K] [Algebra k K] :
+    ringKrullDim (K ⊗[k] A) = ringKrullDim A := by
+  cases subsingleton_or_nontrivial A
+  · rw [ringKrullDim_eq_bot_of_subsingleton, ringKrullDim_eq_bot_of_subsingleton]
+  obtain ⟨s, g, hg, hg'⟩ := exists_integral_inj_algHom_of_fg k A
+  let G : MvPolynomial (Fin s) K →ₐ[K] K ⊗[k] A :=
+    (Algebra.TensorProduct.map (AlgHom.id K K) g).comp
+      (MvPolynomial.algebraTensorAlgEquiv k K).symm.toAlgHom
+  have hG : Function.Injective G :=
+    (TensorProduct.map_injective_of_flat_flat (AlgHom.id k K).toLinearMap g.toLinearMap
+      (fun _ _ h ↦ h) hg).comp (MvPolynomial.algebraTensorAlgEquiv k K).symm.injective
+  have hG' : (G : MvPolynomial (Fin s) K →+* K ⊗[k] A).IsIntegral :=
+    RingHom.IsIntegral.trans _ _
+      (RingHom.isIntegral_of_surjective _ (MvPolynomial.algebraTensorAlgEquiv k K).symm.surjective)
+      (Algebra.TensorProduct.isIntegral_map (AlgHom.id k K) g
+        (RingHom.isIntegral_of_surjective _ Function.surjective_id) hg')
+  rw [ringKrullDim_eq_of_injective_of_isIntegral G hG hG',
+    ringKrullDim_eq_of_injective_of_isIntegral g hg hg']
+
+/-- The Krull dimension of `A ⊗[k] K` for a field extension `K` of `k` is that of `A`. -/
+theorem ringKrullDim_tensorProduct_field' (K : Type w) [Field K] [Algebra k K] :
+    ringKrullDim (A ⊗[k] K) = ringKrullDim A :=
+  (ringKrullDim_eq_of_ringEquiv (Algebra.TensorProduct.comm k A K).toRingEquiv).trans
+    (ringKrullDim_tensorProduct_field k A K)
+
+end field
 
 section trdeg
 

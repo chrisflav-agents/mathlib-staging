@@ -1,6 +1,7 @@
 import MathlibStaging.Algebra.Category.ModuleCat.Sheaf.Annihilator
 import MathlibStaging.AlgebraicGeometry.AlgClosed.AbelianVariety
 import MathlibStaging.AlgebraicGeometry.AlgClosed.Albanese
+import MathlibStaging.AlgebraicGeometry.AlgClosed.BaseChange
 import MathlibStaging.AlgebraicGeometry.AlgClosed.Basic
 import MathlibStaging.AlgebraicGeometry.AlgClosed.Isogeny
 import MathlibStaging.AlgebraicGeometry.AlgClosed.MaximalIsogeny
@@ -14,6 +15,7 @@ import MathlibStaging.AlgebraicGeometry.Geometrically.Irreducible
 import MathlibStaging.AlgebraicGeometry.Geometrically.Reduced
 import MathlibStaging.AlgebraicGeometry.Group.Abelian
 import MathlibStaging.AlgebraicGeometry.Group.AbelianSubvariety
+import MathlibStaging.AlgebraicGeometry.Group.BaseChange
 import MathlibStaging.AlgebraicGeometry.Group.Generated
 import MathlibStaging.AlgebraicGeometry.Group.GeneratedDifferential
 import MathlibStaging.AlgebraicGeometry.Group.Image

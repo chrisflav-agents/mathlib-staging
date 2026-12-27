@@ -27,6 +27,9 @@ so they cover `A`, and being an isomorphism is local on the target.
 
 ## Main results
 
+* `AlgebraicGeometry.IsAbelianVariety.isIso_of_isIso_morphismRestrict`: a surjective homomorphism
+  of abelian varieties that is an isomorphism over a nonempty open of the target is an
+  isomorphism.
 * `AlgebraicGeometry.IsAbelianVariety.isIso_of_degree_eq_one`: a surjective homomorphism of
   abelian varieties of degree one is an isomorphism.
 -/
@@ -47,13 +50,13 @@ namespace IsAbelianVariety
 variable {A C : Over (Spec (.of K))} [GrpObj A] [GrpObj C]
   [IsAbelianVariety A] [IsAbelianVariety C]
 
-/-- **Homomorphisms of degree one.** Over an algebraically closed field, a surjective homomorphism
-of abelian varieties of degree one is an isomorphism. The hypothesis is that `q` is dominant, which
-is equivalent to surjectivity here: `q` is proper since `C` is, so its range is closed. -/
-theorem isIso_of_degree_eq_one (q : C ⟶ A) [IsMonHom q] [IsDominant q.left]
-    (h : q.left.degree = 1) : IsIso q := by
-  obtain ⟨U, hU, hiso⟩ := q.left.exists_isIso_morphismRestrict_of_bijective C.hom A.hom (Over.w q)
-    ((Scheme.Hom.degree_eq_one_iff _).mp h)
+/-- Over an algebraically closed field, a surjective homomorphism `q` of abelian varieties that
+restricts to an isomorphism over a nonempty open `U` of the target is an isomorphism. The
+hypothesis is that `q` is dominant, which is equivalent to surjectivity here: `q` is proper since
+`C` is, so its range is closed. -/
+theorem isIso_of_isIso_morphismRestrict (q : C ⟶ A) [IsMonHom q] [IsDominant q.left]
+    (U : A.left.Opens) (hU : (U : Set A.left).Nonempty) (hiso : IsIso (q.left ∣_ U)) :
+    IsIso q := by
   have := LocallyOfFiniteType.jacobsonSpace A.hom
   have hsurj : Function.Surjective q.left :=
     (surjective_of_isDominant_of_isClosed_range q.left
@@ -77,7 +80,7 @@ theorem isIso_of_degree_eq_one (q : C ⟶ A) [IsMonHom q] [IsDominant q.left]
   have hcover : ⨆ c, τ (c ≫ q) ⁻¹ᵁ U = ⊤ := by
     let a : Spec (.of K) := IsLocalRing.closedPoint K
     have hclosed (x : A.left) (hx : IsClosed {x}) : x ∈ ⨆ c, τ (c ≫ q) ⁻¹ᵁ U := by
-      obtain ⟨u, huU, hu⟩ := nonempty_inter_closedPoints ⟨_, hU⟩ U.isOpen.isLocallyClosed
+      obtain ⟨u, huU, hu⟩ := nonempty_inter_closedPoints hU U.isOpen.isLocallyClosed
       replace hu : IsClosed {u} := hu
       obtain ⟨c, hc⟩ := Over.exists_comp_eq_of_surjective q hsurj
         ((Over.pointOfClosedPoint x hx)⁻¹ * Over.pointOfClosedPoint u hu)
@@ -96,6 +99,15 @@ theorem isIso_of_degree_eq_one (q : C ⟶ A) [IsMonHom q] [IsDominant q.left]
     IsZariskiLocalAtTarget.of_iSup_eq_top (P := MorphismProperty.isomorphisms Scheme) _ hcover key
   have : IsIso ((Over.forget _).map q) := this
   exact isIso_of_reflects_iso q (Over.forget _)
+
+/-- **Homomorphisms of degree one.** Over an algebraically closed field, a surjective homomorphism
+of abelian varieties of degree one is an isomorphism. The hypothesis is that `q` is dominant, which
+is equivalent to surjectivity here: `q` is proper since `C` is, so its range is closed. -/
+theorem isIso_of_degree_eq_one (q : C ⟶ A) [IsMonHom q] [IsDominant q.left]
+    (h : q.left.degree = 1) : IsIso q := by
+  obtain ⟨U, hU, hiso⟩ := q.left.exists_isIso_morphismRestrict_of_bijective C.hom A.hom (Over.w q)
+    ((Scheme.Hom.degree_eq_one_iff _).mp h)
+  exact isIso_of_isIso_morphismRestrict q U ⟨_, hU⟩ hiso
 
 end IsAbelianVariety
 
