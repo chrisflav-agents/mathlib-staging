@@ -1102,6 +1102,9 @@ mathlib; along route P considerably more. The largest missing foundations, in or
     assumes the extension algebraically closed (`IsAlbaneseHom.exists_forall_topologicalKrullDim_le`
     holds over any field).
 
+18. **The Albanese variety without a rational point (§7B, TB2) (in progress).** Universal
+    difference morphisms `δ : X ⊗ X ⟶ A` (cocycles) over any field, without a rational point.
+
 Next: T for morphisms out of projective varieties in characteristic 0 is now proved. Remaining
 for T: rational maps and non-projective `X` (Weil's extension theorem L6, Chow's lemma or
 differentials of the first kind on a normal compactification), positive characteristic (§7A:
