@@ -9,13 +9,19 @@ open Verso.Genre
 open Verso.Genre.Manual
 open Informal
 
--- The `{blueprint_graph}` block elaborates the whole dependency graph in one go,
--- so the recursion depth needed grows with the number of declarations.
--- This must be a file-level `set_option`, not `set_option … in #doc`: Verso's
--- `#doc` command only covers the header line; each block after it is elaborated
--- as a separate top-level command, and the document (including the graph) is
--- assembled in the last one, outside the scope of an `in`.
-set_option maxRecDepth 20000
+-- `{blueprint_graph}` quotes the whole dependency graph into a single term, and
+-- the document is one `def` containing it. Elaborating and, above all, compiling
+-- that `def` needs recursion depth and heartbeats roughly linear in the number of
+-- declarations. With 607 nodes the code generator needs `maxRecDepth` ≈ 17000;
+-- with 1214 it needs ≈ 34000 and ≈ 400000 heartbeats. The values below were
+-- checked to work with 2428 nodes (4× the current count).
+--
+-- These must be file-level options, not `set_option … in #doc`. Verso's `#doc`
+-- command covers only the header line. Every block after it is elaborated as a
+-- separate top-level command, and the document `def` is built and compiled in
+-- the last one, outside the scope of an `in`.
+set_option maxRecDepth 100000
+set_option maxHeartbeats 1000000
 
 #doc (Manual) "MathlibStaging upstreaming dashboard" =>
 
