@@ -43,24 +43,6 @@ universe u
 
 variable {k : Type u} [Field k]
 
-namespace Over
-
-/-- The first projection `X ⊗ Y ⟶ X` maps the generic point to the generic point if `Y` has a
-`k`-point. -/
-lemma fst_genericPoint {X Y : Over (Spec (.of k))} [IsIntegral X.left] [IsIntegral (X ⊗ Y).left]
-    (y : 𝟙_ (Over (Spec (.of k))) ⟶ Y) :
-    (fst X Y).left (genericPoint (X ⊗ Y).left) = genericPoint X.left :=
-  left_genericPoint_of_comp_eq_id _ (lift_fst (𝟙 X) (toUnit X ≫ y))
-
-/-- The second projection `X ⊗ Y ⟶ Y` maps the generic point to the generic point if `X` has a
-`k`-point. -/
-lemma snd_genericPoint {X Y : Over (Spec (.of k))} [IsIntegral Y.left] [IsIntegral (X ⊗ Y).left]
-    (x : 𝟙_ (Over (Spec (.of k))) ⟶ X) :
-    (snd X Y).left (genericPoint (X ⊗ Y).left) = genericPoint Y.left :=
-  left_genericPoint_of_comp_eq_id _ (lift_snd (toUnit Y ≫ x) (𝟙 Y))
-
-end Over
-
 namespace InvariantDifferential
 
 variable {U B : Over (Spec (.of k))} [GrpObj B] [IsAbelianVariety B] [IsAlgClosed k]
