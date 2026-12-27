@@ -10,7 +10,47 @@ public import Mathlib.RingTheory.Flat.Equalizer
 public import Mathlib.RingTheory.Flat.FaithfullyFlat.Basic
 
 /-!
-# Test
+# Effective descent of modules and algebras along flat ring maps
+
+Let `S` be an `R`-algebra. A *descent datum* on an `S`-module `M` relative to `R → S` is an
+`S`-linear coaction `c : M →ₗ[S] S ⊗[R] M` (with `S` acting on the left factor) that is counital,
+`s ⊗ m ↦ s • m` sends `c m` back to `m`, and coassociative, the two maps
+`S ⊗[R] M → S ⊗[R] S ⊗[R] M` given by `s ⊗ m ↦ s ⊗ c m` and `s ⊗ m ↦ s ⊗ 1 ⊗ m` agree on `c m`.
+These are the coalgebras for the comonad `S ⊗[R] -` on `S`-modules of the adjunction between
+extension and restriction of scalars (see `ModuleCat.comonadicExtendScalars`). Classically they
+correspond to descent data in the sense of an isomorphism `φ : M ⊗[R] S ≅ S ⊗[R] M` of
+`S ⊗[R] S`-modules satisfying the cocycle condition (Stacks, Tag 023F), via `c m = φ (m ⊗ 1)`,
+and, for a finite Galois extension of fields `R → S` with group `G`, to semilinear actions of `G`
+on `M`. Neither comparison is formalised here.
+
+The *descended module* `D.descent` is the `R`-submodule of `M` of the `m` with `c m = 1 ⊗ m`.
+
+## Main results
+
+* `Module.DescentDatum.isBaseChange`: if `S` is flat over `R`, every descent datum is effective:
+  `M` is the base change of `D.descent`, i.e. `S ⊗[R] D.descent ≃ₗ[S] M`
+  (`Module.DescentDatum.descentEquiv`).
+* `Module.DescentDatum.isHomEquiv`: if `S` is flat over `R`, the `S`-linear maps compatible with
+  descent data are the base changes of the `R`-linear maps between the descended modules.
+* `Module.DescentDatum.bijective_toDescentBaseChange`: if `S` is faithfully flat over `R`, an
+  `R`-module `N` is the descended module of the canonical descent datum on `S ⊗[R] N`
+  (exactness of the Amitsur complex `N → S ⊗[R] N ⇉ S ⊗[R] S ⊗[R] N`).
+* `Module.DescentDatum.isHomBaseChangeEquiv`: if `S` is faithfully flat over `R`, the
+  `S`-linear maps `S ⊗[R] N → S ⊗[R] N'` compatible with the canonical descent data are the base
+  changes of `R`-linear maps `N → N'`.
+* `Algebra.DescentDatum.descentEquiv`, `Algebra.DescentDatum.isPushout`: the same for algebras,
+  where the coaction is multiplicative; the descended module is then an `R`-subalgebra.
+* `Algebra.DescentDatum.descentBaseChangeEquiv`: faithfully flat descent of algebras.
+
+Together, for `S` faithfully flat over `R`, `N ↦ (S ⊗[R] N, s ⊗ n ↦ s ⊗ 1 ⊗ n)` is an equivalence
+between `R`-modules and `S`-modules with descent data (Stacks, Tag 023N), and similarly for
+algebras. Effectiveness only needs flatness: the coaction identifies `M` with the equalizer of
+`S ⊗[R] M ⇉ S ⊗[R] S ⊗[R] M`, a split equalizer, and base change along `R → S` preserves the
+equalizer defining `D.descent`. Faithful flatness is needed for the comparison with `R`-modules.
+
+## References
+
+* [Stacks: Descent for modules](https://stacks.math.columbia.edu/tag/023F)
 -/
 
 @[expose] public section
@@ -30,11 +70,14 @@ noncomputable def DescentDatum.smulMap : S ⊗[R] M →ₗ[S] M :=
 lemma DescentDatum.smulMap_tmul (s : S) (m : M) : DescentDatum.smulMap R S M (s ⊗ₜ m) = s • m :=
   rfl
 
-/-- A descent datum. -/
+/-- A descent datum on an `S`-module `M` relative to `R → S`, in comodule form: an `S`-linear
+coaction `M →ₗ[S] S ⊗[R] M` that is counital and coassociative. -/
 structure DescentDatum where
-  /-- The coaction. -/
+  /-- The coaction `M →ₗ[S] S ⊗[R] M`. -/
   coaction : M →ₗ[S] S ⊗[R] M
+  /-- The coaction is counital: `s ⊗ m ↦ s • m` is a retraction. -/
   counit (m : M) : DescentDatum.smulMap R S M (coaction m) = m
+  /-- The coaction is coassociative. -/
   coassoc (m : M) : (coaction.restrictScalars R).lTensor S (coaction m) =
     (TensorProduct.mk R S M 1).lTensor S (coaction m)
 
@@ -42,12 +85,12 @@ namespace DescentDatum
 
 variable {R S M} (D : DescentDatum R S M)
 
-/-- The descended module. -/
+/-- The descended module of a descent datum: the `R`-submodule of `m : M` with coaction
+`1 ⊗ m`. -/
 def descent : Submodule R M :=
   LinearMap.eqLocus (D.coaction.restrictScalars R) (TensorProduct.mk R S M 1)
 
 lemma mem_descent {m : M} : m ∈ D.descent ↔ D.coaction m = 1 ⊗ₜ m := Iff.rfl
-
 
 lemma coaction_injective : Function.Injective D.coaction :=
   Function.LeftInverse.injective (g := smulMap R S M) D.counit
@@ -293,7 +336,9 @@ variable (T : Type*) [Ring T] [Algebra S T] [Algebra R T] [IsScalarTower R S T]
 /-- A descent datum on an `S`-algebra `T` relative to `R → S`: a descent datum on the
 `S`-module `T` whose coaction `T → S ⊗[R] T` is multiplicative and unital. -/
 structure DescentDatum extends Module.DescentDatum R S T where
+  /-- The coaction is unital. -/
   coaction_one : coaction 1 = 1
+  /-- The coaction is multiplicative. -/
   coaction_mul (x y : T) : coaction (x * y) = coaction x * coaction y
 
 namespace DescentDatum
