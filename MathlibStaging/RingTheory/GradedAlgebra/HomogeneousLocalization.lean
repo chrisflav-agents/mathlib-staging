@@ -29,8 +29,11 @@ lemma val_fromZeroRingHom (a : 𝒜 0) :
   rfl
 
 /-- For a graded `R`-algebra, the homogeneous localization is an `R`-algebra, through the
-`R`-algebra `𝒜 0`. -/
-instance algebraOfGradeZero : Algebra R (HomogeneousLocalization 𝒜 x) where
+`R`-algebra `𝒜 0`.
+
+Scoped: for `R = ℤ` it is not defeq to `Ring.toIntAlgebra`, so a global instance would create a
+diamond. -/
+scoped instance algebraOfGradeZero : Algebra R (HomogeneousLocalization 𝒜 x) where
   algebraMap := (fromZeroRingHom 𝒜 x).comp (algebraMap R (𝒜 0))
   commutes' _ _ := mul_comm _ _
   smul_def' c z := by
