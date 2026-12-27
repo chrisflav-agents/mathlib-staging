@@ -557,7 +557,9 @@ the missing part:
     `U₀`, `U₁` and algebraically independent `u ∈ k(X)` with `k(X) / k(u)` finite separable,
     `Γ(U₀)` integral over `k[u]` and `Γ(U₁)` integral over `k[chartCoord u i₀]`, then
     `Ω¹_reg(X)` is finite-dimensional (D4a + D4e). — **staging**:
-    `Over.finiteDimensional_regularForms_of_charts`.
+    `Over.finiteDimensional_regularForms_of_charts`; with stage 12, such `X` (geometrically
+    integral of finite type, `k` algebraically closed of characteristic 0) has an Albanese
+    morphism: `Over.exists_isAlbaneseHom_of_charts`.
   - **D4g. Projective space and projective schemes.** `ℙⁿ_k` (e.g. as `Proj k[x₀, …, xₙ]`),
     closed subschemes, or directly `X ≅ Proj S` for a graded domain `S` finitely generated in
     degree 1 over `k`; the charts `D₊(f) = Spec S_(f)` (mathlib: `Proj.awayι`,
