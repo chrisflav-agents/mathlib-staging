@@ -1503,7 +1503,7 @@ possibly without a `k`-point.
 
   Total for TB1 in characteristic 0 for projective `X` (and for perfect `k` once (A) is done):
   stage 16 took ~650 lines, stage 17 ~500.
-- *(TB2) Torsors.* Formulated so that no scheme is descended until C3. Nodes (statement —
+- *(TB2) Torsors.* Formulated so that no scheme is descended before C4. Nodes (statement —
   dependencies — status — size of the missing part):
   - **C1. Cocycles and torsors.** Cocycles `X ⊗ X ⟶ B`, stable under homomorphisms, products and
     base change; with a rational point, every cocycle is `diffHom (ε(-, x₀))`. A torsor under
