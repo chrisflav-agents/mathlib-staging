@@ -148,8 +148,9 @@ end InvariantDifferential
 /-- **Albanese morphisms from finite-dimensional regular differentials.** Over an algebraically
 closed field of characteristic zero, a geometrically integral scheme `X` of finite type whose
 differentials regular at every point form a finite-dimensional space has an Albanese morphism.
-For `X` smooth and proper, these differentials are `Γ(X, Ω¹_{X/k})`, which is finite-dimensional
-by the finiteness of cohomology of coherent sheaves. -/
+For `X` smooth and proper, these differentials are `Γ(X, Ω¹_{X/k})` (not formalized: mathlib has no
+sheaf `Ω¹_{X/k}`), which is finite-dimensional by the finiteness of cohomology of coherent
+sheaves. -/
 theorem Over.exists_isAlbaneseHom_of_finiteDimensional_regularForms (X : Over (Spec (.of k)))
     [GeometricallyIntegral X.hom] [LocallyOfFiniteType X.hom] [QuasiCompact X.hom]
     [IsAlgClosed k] [CharZero k] [FiniteDimensional k (Over.regularForms X)] :

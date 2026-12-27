@@ -113,7 +113,7 @@ lemma toGenericKaehler_kaehlerStalkMap_id {x y : A.left} (h : (𝟙 A : A ⟶ A)
 
 /-- The rational differentials `ω ∈ Ω[k(A)⁄k]` that are regular at every point of `A`, i.e. lie in
 the image of `Ω[𝒪_{A,x}⁄k]` for every `x`. For `A` smooth over `k` these are the global
-differentials `Γ(A, Ω¹_{A/k})`. -/
+differentials `Γ(A, Ω¹_{A/k})` (not formalized: mathlib has no sheaf `Ω¹_{A/k}`). -/
 noncomputable def regularForms : Submodule k (A.hom.KaehlerStalk (genericPoint A.left)) :=
   ⨅ x, LinearMap.range (toGenericKaehler A x)
 
