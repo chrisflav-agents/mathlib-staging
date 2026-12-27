@@ -26,6 +26,8 @@ import MathlibStaging.AlgebraicGeometry.Morphisms.Flat
 import MathlibStaging.AlgebraicGeometry.Morphisms.Proper
 import MathlibStaging.AlgebraicGeometry.Morphisms.QuasiCompact
 import MathlibStaging.AlgebraicGeometry.Morphisms.SchemeTheoreticallyDominant
+import MathlibStaging.AlgebraicGeometry.ProjectiveSpectrum.Basic
+import MathlibStaging.AlgebraicGeometry.ProjectiveSpectrum.RegularForms
 import MathlibStaging.AlgebraicGeometry.Properties
 import MathlibStaging.AlgebraicGeometry.PullbackCarrier
 import MathlibStaging.AlgebraicGeometry.Restrict
@@ -39,6 +41,9 @@ import MathlibStaging.Linter.Staging
 import MathlibStaging.Meta.Overrides
 import MathlibStaging.Meta.Upstreamed
 import MathlibStaging.Meta.UpstreamedExt
+import MathlibStaging.RingTheory.Adjoin.FG
+import MathlibStaging.RingTheory.GradedAlgebra.HomogeneousLocalization
+import MathlibStaging.RingTheory.GradedAlgebra.NoetherNormalization
 import MathlibStaging.RingTheory.IntegralClosure.Algebra.Basic
 import MathlibStaging.RingTheory.Kaehler.JacobiZariski
 import MathlibStaging.RingTheory.Kaehler.ProjectiveCharts
