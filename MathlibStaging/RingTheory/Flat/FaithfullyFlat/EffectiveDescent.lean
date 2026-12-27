@@ -133,6 +133,15 @@ def IsHom (f : M →ₗ[S] M') : Prop :=
 
 variable {D D'}
 
+lemma IsHom.id : D.IsHom D LinearMap.id := fun m ↦ by simp
+
+lemma IsHom.comp {M'' : Type*} [AddCommGroup M''] [Module R M''] [Module S M'']
+    [IsScalarTower R S M''] {D'' : DescentDatum R S M''} {f : M →ₗ[S] M'} {g : M' →ₗ[S] M''}
+    (hf : D.IsHom D' f) (hg : D'.IsHom D'' g) : D.IsHom D'' (g ∘ₗ f) := fun m ↦ by
+  simp only [LinearMap.coe_comp, Function.comp_apply, hg (f m), hf m]
+  rw [← LinearMap.comp_apply, ← LinearMap.lTensor_comp]
+  rfl
+
 lemma IsHom.map_mem_descent {f : M →ₗ[S] M'} (hf : D.IsHom D' f) {m : M}
     (hm : m ∈ D.descent) : f m ∈ D'.descent := by
   rw [mem_descent] at hm ⊢
@@ -236,11 +245,39 @@ theorem bijective_toDescentBaseChange [Module.FaithfullyFlat R S] :
     ← LinearEquiv.coe_toLinearMap, ← LinearMap.coe_comp, this]
   exact Function.bijective_id
 
+lemma isHom_baseChange {N' : Type*} [AddCommGroup N'] [Module R N'] (g : N →ₗ[R] N') :
+    (baseChange R S N).IsHom (baseChange R S N') (g.baseChange S) := by
+  intro x
+  induction x with
+  | tmul s n => simp
+  | add x y hx hy => simp only [map_add, hx, hy]
+
 /-- If `S` is faithfully flat over `R`, an `R`-module is linearly equivalent to the descended
 module of the canonical descent datum on `S ⊗[R] N`. -/
 noncomputable def descentBaseChangeEquiv [Module.FaithfullyFlat R S] :
     N ≃ₗ[R] (baseChange R S N).descent :=
   LinearEquiv.ofBijective _ (bijective_toDescentBaseChange R S N)
+
+/-- **Faithfully flat descent of morphisms of modules.** If `S` is faithfully flat over `R`, the
+`S`-linear maps `S ⊗[R] N →ₗ[S] S ⊗[R] N'` compatible with the canonical descent data are exactly
+the base changes of `R`-linear maps `N →ₗ[R] N'`. -/
+noncomputable def isHomBaseChangeEquiv [Module.FaithfullyFlat R S] (N' : Type*) [AddCommGroup N']
+    [Module R N'] :
+    {f : S ⊗[R] N →ₗ[S] S ⊗[R] N' // (baseChange R S N).IsHom (baseChange R S N') f} ≃
+      (N →ₗ[R] N') :=
+  ((baseChange R S N).isHomEquiv (baseChange R S N')).trans
+    ((descentBaseChangeEquiv R S N).arrowCongr (descentBaseChangeEquiv R S N')).symm.toEquiv
+
+@[simp]
+lemma isHomBaseChangeEquiv_symm_apply [Module.FaithfullyFlat R S] (N' : Type*)
+    [AddCommGroup N'] [Module R N'] (g : N →ₗ[R] N') :
+    ((isHomBaseChangeEquiv R S N N').symm g : S ⊗[R] N →ₗ[S] S ⊗[R] N') = g.baseChange S := by
+  have : isHomBaseChangeEquiv R S N N' ⟨g.baseChange S, isHom_baseChange R S N g⟩ = g := by
+    ext n
+    apply (descentBaseChangeEquiv R S N').injective
+    ext1
+    simp [isHomBaseChangeEquiv, descentBaseChangeEquiv]
+  conv_lhs => rw [← this, Equiv.symm_apply_apply]
 
 end baseChange
 
