@@ -6,6 +6,7 @@ Authors: Christian Merten
 module
 
 public import MathlibStaging.AlgebraicGeometry.Group.InvariantDifferential
+public import MathlibStaging.RingTheory.Kaehler.ProjectiveCharts
 
 /-!
 # Regularity and additivity of invariant differentials
@@ -198,6 +199,85 @@ theorem mem_regularForms_iff (ω : A.hom.KaehlerStalk (genericPoint A.left)) :
     A.left.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ x) isOpen_univ
   have hξ := (genericPoint_specializes x).mem_open U.isOpen hxU
   exact (mem_range_sectionsToGenericKaehler_iff A hU hξ ω).mp (h ⟨U, hU⟩ hξ) x hxU
+
+/-- **Finiteness of regular differentials from two charts.** Let `A` be integral over `k` with
+function field `K`, and let `u` be algebraically independent in `K` with `K` finite separable over
+`k(u)`. If `A` has two nonempty affine opens whose rings of sections are integral over `k[u]` and
+over `k[chartCoord u i₀]` respectively (e.g. the preimages of two standard charts under a finite
+linear projection of a projective variety), then the differentials regular at every point of `A`
+form a finite-dimensional `k`-vector space. -/
+theorem finiteDimensional_regularForms_of_charts {σ : Type*} [Finite σ] [DecidableEq σ]
+    (u : σ → A.left.functionField) (i₀ : σ) {U₀ U₁ : A.left.Opens} (hU₀ : IsAffineOpen U₀)
+    (hU₁ : IsAffineOpen U₁) (hξ₀ : genericPoint A.left ∈ U₀) (hξ₁ : genericPoint A.left ∈ U₁) :
+    letI := A.hom.stalkAlgebra (genericPoint A.left)
+    AlgebraicIndependent k u →
+    FiniteDimensional (IntermediateField.adjoin k (Set.range u)) A.left.functionField →
+    Algebra.IsSeparable (IntermediateField.adjoin k (Set.range u)) A.left.functionField →
+    (∀ s, _root_.IsIntegral (Algebra.adjoin k (Set.range u)) (A.left.presheaf.germ U₀ _ hξ₀ s)) →
+    (∀ s, _root_.IsIntegral (Algebra.adjoin k (Set.range (chartCoord u i₀)))
+      (A.left.presheaf.germ U₁ _ hξ₁ s)) →
+    FiniteDimensional k (regularForms A) := by
+  let := A.hom.stalkAlgebra (genericPoint A.left)
+  intro hu _ _ h₀ h₁
+  -- the images of the rings of sections in the function field
+  have key (U : A.left.Opens) (hξ : genericPoint A.left ∈ U) :
+      letI := A.hom.sectionsAlgebra U
+      letI := TopCat.Presheaf.algebra_section_stalk A.left.presheaf ⟨_, hξ⟩
+      haveI := A.hom.isScalarTower_stalkAlgebra U _ hξ
+      ∀ ν : Ω[Γ(A.left, U)⁄k], A.hom.sectionsKaehlerMap U hξ ν ∈ LinearMap.range
+        ((KaehlerDifferential.map k k (IsScalarTower.toAlgHom k Γ(A.left, U)
+          A.left.functionField).range A.left.functionField).restrictScalars k) := by
+    let := A.hom.sectionsAlgebra U
+    let := TopCat.Presheaf.algebra_section_stalk A.left.presheaf ⟨_, hξ⟩
+    have := A.hom.isScalarTower_stalkAlgebra U _ hξ
+    intro ν
+    have hν : ν ∈ Submodule.span Γ(A.left, U)
+        (Set.range (KaehlerDifferential.D k Γ(A.left, U))) := by
+      rw [KaehlerDifferential.span_range_derivation]; trivial
+    induction hν using Submodule.span_induction with
+    | mem ν hν =>
+      obtain ⟨s, rfl⟩ := hν
+      refine ⟨KaehlerDifferential.D k _ ⟨_, s, rfl⟩, ?_⟩
+      rw [LinearMap.restrictScalars_apply, KaehlerDifferential.map_D,
+        Scheme.Hom.sectionsKaehlerMap_D]
+      rfl
+    | zero => rw [map_zero]; exact zero_mem _
+    | add ν ν' _ _ hν hν' => rw [map_add]; exact add_mem hν hν'
+    | smul a ν _ hν =>
+      rw [LinearMap.map_smulₛₗ]
+      obtain ⟨ν', hν'⟩ := hν
+      refine ⟨(⟨_, AlgHom.mem_range_self _ a⟩ : (IsScalarTower.toAlgHom k Γ(A.left, U)
+        A.left.functionField).range) • ν', ?_⟩
+      rw [LinearMap.restrictScalars_apply, (KaehlerDifferential.map k k _ _).map_smul,
+        ← LinearMap.restrictScalars_apply k, hν']
+      rfl
+  let := A.hom.sectionsAlgebra U₀
+  let := TopCat.Presheaf.algebra_section_stalk A.left.presheaf ⟨_, hξ₀⟩
+  have := A.hom.isScalarTower_stalkAlgebra U₀ _ hξ₀
+  let := A.hom.sectionsAlgebra U₁
+  let := TopCat.Presheaf.algebra_section_stalk A.left.presheaf ⟨_, hξ₁⟩
+  have := A.hom.isScalarTower_stalkAlgebra U₁ _ hξ₁
+  have hV := finiteDimensional_range_map_inf_range_map hu i₀
+    (IsScalarTower.toAlgHom k Γ(A.left, U₀) A.left.functionField).range
+    (IsScalarTower.toAlgHom k Γ(A.left, U₁) A.left.functionField).range
+    (by rintro _ ⟨s, rfl⟩; exact h₀ s) (by rintro _ ⟨s, rfl⟩; exact h₁ s)
+  let e : Ω[A.left.functionField⁄k] →ₗ[k] A.hom.KaehlerStalk (genericPoint A.left) :=
+    { toFun := A.hom.kaehlerStalkEquiv _
+      map_add' := map_add _
+      map_smul' := A.hom.kaehlerStalkEquiv_smul _ }
+  refine Submodule.finiteDimensional_of_le (S₂ := Submodule.map e
+    (LinearMap.range ((KaehlerDifferential.map k k
+      (IsScalarTower.toAlgHom k Γ(A.left, U₀) A.left.functionField).range
+        A.left.functionField).restrictScalars k) ⊓
+    LinearMap.range ((KaehlerDifferential.map k k
+      (IsScalarTower.toAlgHom k Γ(A.left, U₁) A.left.functionField).range
+        A.left.functionField).restrictScalars k))) fun ω hω ↦ ?_
+  obtain ⟨ν₀, hν₀⟩ := (mem_regularForms_iff A ω).mp hω ⟨U₀, hU₀⟩ hξ₀
+  obtain ⟨ν₁, hν₁⟩ := (mem_regularForms_iff A ω).mp hω ⟨U₁, hU₁⟩ hξ₁
+  refine ⟨(A.hom.kaehlerStalkEquiv _).symm ω, ⟨?_, ?_⟩,
+    (A.hom.kaehlerStalkEquiv _).apply_symm_apply ω⟩
+  · rw [← hν₀]; exact key U₀ hξ₀ ν₀
+  · rw [← hν₁]; exact key U₁ hξ₁ ν₁
 
 end Over
 
