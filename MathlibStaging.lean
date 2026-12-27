@@ -41,6 +41,7 @@ import MathlibStaging.Linter.Staging
 import MathlibStaging.Meta.Overrides
 import MathlibStaging.Meta.Upstreamed
 import MathlibStaging.Meta.UpstreamedExt
+import MathlibStaging.RingTheory.Adjoin.FG
 import MathlibStaging.RingTheory.GradedAlgebra.HomogeneousLocalization
 import MathlibStaging.RingTheory.GradedAlgebra.NoetherNormalization
 import MathlibStaging.RingTheory.IntegralClosure.Algebra.Basic

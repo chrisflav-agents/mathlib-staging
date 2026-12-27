@@ -39,3 +39,12 @@ lemma Algebra.TensorProduct.isIntegral_map (g : P →ₐ[k] R) (h : Q →ₐ[k] 
       rw [this]; exact (hl r).mul (hr s)
     | add x y hx hy => exact hx.add hy
   exact this
+
+/-- Integrality is preserved by `k`-algebra maps `A → B` sending a set `s` into a subalgebra `t`. -/
+lemma IsIntegral.map_adjoin {A B : Type*} [CommRing A] [CommRing B] [Algebra k A] [Algebra k B]
+    (φ : A →ₐ[k] B) {s : Set A} {t : Subalgebra k B} (hst : ∀ a ∈ s, φ a ∈ t) {x : A}
+    (hx : IsIntegral (Algebra.adjoin k s) x) : IsIntegral t (φ x) := by
+  have hle : Algebra.adjoin k s ≤ t.comap φ := Algebra.adjoin_le fun a ha ↦ hst a ha
+  let g : Algebra.adjoin k s →+* t :=
+    ((φ.comp (Algebra.adjoin k s).val).codRestrict t fun a ↦ hle a.property).toRingHom
+  exact IsIntegral.map_of_comp_eq g φ.toRingHom (by ext; rfl) hx
