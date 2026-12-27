@@ -1592,3 +1592,7 @@ possibly without a `k`-point.
    with descent of morphisms only. Both remaining pieces, the torsor itself (C4) and the base-change comparison (C6), need
    effective descent of objects, which mathlib lacks entirely; they should be planned together,
    with C4 first since C6 can reuse its machinery. Imperfect `k` comes last.
+
+## 8. Effective descent of schemes
+
+(In progress: plan for effective descent of objects, needed by C4 and C6.)
