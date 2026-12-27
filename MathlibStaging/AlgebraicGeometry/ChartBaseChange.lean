@@ -14,6 +14,31 @@ public import Mathlib.RingTheory.TensorProduct.MvPolynomial
 
 /-!
 # Base change of chart data
+
+Let `X` be a scheme over a field `k` and `L` a field extension of `k`, given by
+`φ : k ⟶ L` or by `Spec.map φ : Spec L ⟶ Spec k`, with base change `X_L = X ×ₖ Spec L`. The
+preimage in `X_L` of an affine open `U` of `X` is affine, with ring of sections `L ⊗[k] Γ(X, U)`. Hence the chart data of the two-chart
+criterion `AlgebraicGeometry.Over.finiteDimensional_regularForms_of_charts` carries over from `X`
+to `X_L`, with the preimages of the charts as charts:
+* if `Γ(X, U)` is integral over `k[w]` in the function field `K` of `X`, then `Γ(X_L, U_L)` is
+  integral over `L[w]` in the function field `K_L` of `X_L`;
+* algebraically independent elements of `K` coming from `Γ(X, U)` stay algebraically independent
+  in `K_L`, by flatness of `L` over `k`;
+* `K_L` is finite over `L(u)` as soon as `Γ(X_L, U_L)` is integral over `L[u]`, since `X_L` is
+  integral and locally of finite type.
+
+No base change of `K` itself is needed: `K ⊗[k] L` need not be a field.
+
+## Main results
+
+* `AlgebraicGeometry.exists_algEquiv_tensorProduct_appLE_pullback_fst`: the sections of `X_L`
+  over the preimage of an affine open `U` are `L ⊗[k] Γ(X, U)`.
+* `AlgebraicGeometry.Over.finiteDimensional_regularForms_pullback_of_charts`: if `X` is
+  geometrically integral and locally of finite type over `k` of characteristic zero, with two
+  charts as in the two-chart criterion, then the regular differentials of `X_L` form a
+  finite-dimensional `L`-vector space.
+* `AlgebraicGeometry.Over.finiteDimensional_regularForms_pullback_of_isEmpty`: the same in
+  dimension zero, where there is no second chart.
 -/
 
 @[expose] public section
@@ -161,6 +186,8 @@ lemma functionFieldMap_pullbackFst_algebraMap (c : k) :
 
 variable {p} {U : X.Opens} [Nonempty U] [Nonempty (pullback.fst p (Spec.map φ) ⁻¹ᵁ U)]
 
+/-- The germs of sections of `X` and of their pullbacks to `X_L` are related by the map of function
+fields. -/
 lemma germToFunctionField_appLE_pullbackFst (s : Γ(X, U)) :
     (pullback p (Spec.map φ)).germToFunctionField (pullback.fst p (Spec.map φ) ⁻¹ᵁ U)
       ((pullback.fst p (Spec.map φ)).appLE U _ le_rfl s) =

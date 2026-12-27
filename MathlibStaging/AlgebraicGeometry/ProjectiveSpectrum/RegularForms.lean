@@ -36,10 +36,18 @@ integral over `k[y]`. The two charts are `D₊(y₀)` and `D₊(y₁)`. Their ri
   `S_(y₁)` is integral over `k[chartCoord u 0]`.
 If `d = 0`, then `K` is finite over `k`, and `Ω[K⁄k] = 0` in characteristic zero.
 
+The base change `(Proj S)_L` to a field extension `L` of `k` has as charts the preimages of
+`D₊(y₀)` and `D₊(y₁)`, with rings of sections `L ⊗[k] S_(yᵢ)`
+(`AlgebraicGeometry.Over.finiteDimensional_regularForms_pullback_of_charts`), so the same chart
+data works over `L` without a base change of `Proj` or of homogeneous localizations.
+
 ## Main results
 
+* `AlgebraicGeometry.Proj.exists_chartData`: the chart data of `Proj S`.
 * `AlgebraicGeometry.Proj.finiteDimensional_regularForms`: the regular differentials of `Proj S`
   form a finite-dimensional `k`-vector space, in characteristic zero.
+* `AlgebraicGeometry.Proj.finiteDimensional_regularForms_pullback`: the same for the base change
+  of `Proj S` to a field extension of `k`.
 * `AlgebraicGeometry.Over.exists_isAlbaneseHom_of_iso_proj`: a geometrically integral scheme of
   finite type over an algebraically closed field of characteristic zero, isomorphic to such a
   `Proj S`, has an Albanese morphism.
@@ -47,6 +55,9 @@ If `d = 0`, then `K` is finite over `k`, and `Ω[K⁄k] = 0` in characteristic z
   characteristic zero, a geometrically integral scheme of finite type with a rational point `x₀`
   whose base change to an algebraically closed extension is such a `Proj S` has an Albanese
   morphism with `x₀ ↦ 0`.
+* `AlgebraicGeometry.Over.exists_isAlbaneseHom_of_point_of_iso_proj`: over any field of
+  characteristic zero, a geometrically integral scheme of finite type with a rational point `x₀`
+  that is isomorphic to such a `Proj S` has an Albanese morphism with `x₀ ↦ 0`.
 -/
 
 @[expose] public section
