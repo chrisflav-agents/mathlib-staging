@@ -121,7 +121,7 @@ lemma exists_algEquiv_tensorProduct_appLE_pullback_fst (φ : CommRingCat.of k �
 /-- Let `X` be integral and locally of finite type over `k`, with function field `K`. If the
 sections over a nonempty affine open are integral over `k[u]` for elements `u` of `K`, then `K` is
 finite over `k(u)`. -/
-lemma Scheme.Hom.finiteDimensional_functionField_of_isIntegral {X : Scheme.{u}} [IsIntegral X]
+lemma Scheme.Hom.finiteDimensional_functionField_of_isIntegral_germ {X : Scheme.{u}} [IsIntegral X]
     (p : X ⟶ Spec (.of k)) [LocallyOfFiniteType p] {U : X.Opens} (hU : IsAffineOpen U)
     [Nonempty U] {σ : Type*} (u : σ → X.functionField) :
     letI := p.functionFieldAlgebra
@@ -342,7 +342,7 @@ theorem Over.finiteDimensional_regularForms_pullback_of_charts [CharZero k]
     simp only [chartCoord, map_mul, map_inv₀, u']
     rw [Function.apply_update (fun _ ↦ (pullback.fst p (Spec.map φ)).functionFieldMap), map_one]
   rw [hc] at h₁'
-  have hfin := (pullback.snd p (Spec.map φ)).finiteDimensional_functionField_of_isIntegral
+  have hfin := (pullback.snd p (Spec.map φ)).finiteDimensional_functionField_of_isIntegral_germ
     (hU₀.preimage _) u' h₀'
   have hsep : Algebra.IsSeparable (IntermediateField.adjoin L (Set.range u'))
       (pullback p (Spec.map φ)).functionField := Algebra.IsSeparable.of_integral _ _
@@ -371,7 +371,7 @@ theorem Over.finiteDimensional_regularForms_pullback_of_isEmpty [CharZero k]
     obtain ⟨y, rfl⟩ := (pullback.fst p (Spec.map φ)).surjective x
     exact ⟨⟨y, hx⟩⟩
   let := (pullback.snd p (Spec.map φ)).functionFieldAlgebra
-  have hfin := (pullback.snd p (Spec.map φ)).finiteDimensional_functionField_of_isIntegral
+  have hfin := (pullback.snd p (Spec.map φ)).finiteDimensional_functionField_of_isIntegral_germ
     (hU₀.preimage _) _ (isIntegral_germToFunctionField_pullbackFst φ hU₀ w h₀)
   rw [Set.range_eq_empty, IntermediateField.adjoin_empty] at hfin
   have : FiniteDimensional L (pullback p (Spec.map φ)).functionField :=

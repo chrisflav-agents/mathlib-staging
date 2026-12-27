@@ -157,7 +157,7 @@ instance epi_fst_left : Epi (fst P X).left :=
   inferInstanceAs (Epi (Limits.pullback.fst P.hom X.hom))
 
 instance epi_fst : Epi (fst P X) :=
-  ⟨fun _ _ e ↦ Over.OverMorphism.ext ((cancel_epi (fst P X).left).mp (congrArg (·.left) e))⟩
+  Over.epi_of_epi_left _
 
 /-- **Descent of morphisms along `P ⊗ X ⟶ P`.** A morphism `u : P ⊗ X ⟶ T` that does not depend on
 the second factor, on all points, factors through the projection to `P`. The projection is the
@@ -185,11 +185,15 @@ end descent
 
 section regular
 
+/-- A monoid object over a field has a point, namely its unit. -/
+instance (A : Over (Spec (.of K))) [MonObj A] : Nonempty A.left :=
+  ⟨(η[A]).left (Classical.arbitrary _)⟩
+
 attribute [local instance] ModObj.regular
 
 variable (A) in
 /-- A group scheme with a point is a torsor under itself. -/
-lemma IsTorsor.regular [Nonempty A.left] : IsTorsor A A where
+lemma IsTorsor.regular : IsTorsor A A where
   isIso_leftSMul := by
     rw [ModObj.isIso_leftSMul_iff]
     intro Z x y
@@ -197,10 +201,10 @@ lemma IsTorsor.regular [Nonempty A.left] : IsTorsor A A where
     · simp only [Hom.smul_def, ModObj.smul_eq_mul, ← Hom.mul_def, inv_mul_cancel_right]
     · simp only [Hom.smul_def, ModObj.smul_eq_mul, ← Hom.mul_def] at hm
       rw [← hm, mul_inv_cancel_right]
-  nonempty := ‹_›
+  nonempty := inferInstance
 
 /-- For the action of `A` on itself, the difference of two points is `p q⁻¹`. -/
-lemma torsorDiv_regular [Nonempty A.left] (p q : T ⟶ A) :
+lemma torsorDiv_regular (p q : T ⟶ A) :
     haveI := IsTorsor.regular A
     torsorDiv (A := A) p q = p * q⁻¹ := by
   have := IsTorsor.regular A
@@ -208,7 +212,7 @@ lemma torsorDiv_regular [Nonempty A.left] (p q : T ⟶ A) :
   rw [Hom.smul_def, ModObj.smul_eq_mul, ← Hom.mul_def, inv_mul_cancel_right]
 
 /-- For the action of `A` on itself, the differences of a morphism are `diffHom`. -/
-lemma torsorDiffHom_regular [Nonempty A.left] (g : X ⟶ A) :
+lemma torsorDiffHom_regular (g : X ⟶ A) :
     haveI := IsTorsor.regular A
     torsorDiffHom A g = diffHom g := by
   have := IsTorsor.regular A
