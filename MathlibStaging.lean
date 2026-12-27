@@ -11,6 +11,7 @@ import MathlibStaging.AlgebraicGeometry.Birational.RationalMap
 import MathlibStaging.AlgebraicGeometry.ChartBaseChange
 import MathlibStaging.AlgebraicGeometry.Degree
 import MathlibStaging.AlgebraicGeometry.Dimension
+import MathlibStaging.AlgebraicGeometry.EffectiveDescent.Affine
 import MathlibStaging.AlgebraicGeometry.FunctionField
 import MathlibStaging.AlgebraicGeometry.Geometrically.Integral
 import MathlibStaging.AlgebraicGeometry.Geometrically.Irreducible
@@ -49,6 +50,8 @@ import MathlibStaging.Meta.Overrides
 import MathlibStaging.Meta.Upstreamed
 import MathlibStaging.Meta.UpstreamedExt
 import MathlibStaging.RingTheory.Adjoin.FG
+import MathlibStaging.RingTheory.Flat.FaithfullyFlat.EffectiveDescent
+import MathlibStaging.RingTheory.Flat.FaithfullyFlat.EffectiveDescentExamples
 import MathlibStaging.RingTheory.GradedAlgebra.HomogeneousLocalization
 import MathlibStaging.RingTheory.GradedAlgebra.NoetherNormalization
 import MathlibStaging.RingTheory.IntegralClosure.Algebra.Basic
