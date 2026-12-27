@@ -8,6 +8,7 @@ module
 public import MathlibStaging.Init
 public import Mathlib.RingTheory.Flat.Equalizer
 public import Mathlib.RingTheory.Flat.FaithfullyFlat.Basic
+public import Mathlib.RingTheory.TensorProduct.IncludeLeftSubRight
 
 /-!
 # Effective descent of modules and algebras along flat ring maps
@@ -41,12 +42,20 @@ The *descended module* `D.descent` is the `R`-submodule of `M` of the `m` with `
 * `Algebra.DescentDatum.descentEquiv`, `Algebra.DescentDatum.isPushout`: the same for algebras,
   where the coaction is multiplicative; the descended module is then an `R`-subalgebra.
 * `Algebra.DescentDatum.descentBaseChangeEquiv`: faithfully flat descent of algebras.
+* `Module.DescentDatum.isHom_descentEquiv`, `Algebra.DescentDatum.isHom_descentEquiv`: the
+  isomorphisms `S ⊗[R] D.descent ≅ M` are compatible with the descent data, so they are
+  isomorphisms of descent data.
 
 Together, for `S` faithfully flat over `R`, `N ↦ (S ⊗[R] N, s ⊗ n ↦ s ⊗ 1 ⊗ n)` is an equivalence
 between `R`-modules and `S`-modules with descent data (Stacks, Tag 023N), and similarly for
 algebras. Effectiveness only needs flatness: the coaction identifies `M` with the equalizer of
 `S ⊗[R] M ⇉ S ⊗[R] S ⊗[R] M`, a split equalizer, and base change along `R → S` preserves the
 equalizer defining `D.descent`. Faithful flatness is needed for the comparison with `R`-modules.
+
+The case `N = R` of `Module.DescentDatum.bijective_toDescentBaseChange` is the exactness of
+`R → S ⇉ S ⊗[R] S`, which mathlib already has as `Algebra.IsEffective.of_faithfullyFlat` and
+`Algebra.codRestrictEqLocusPushoutCocone.bijective_of_faithfullyFlat`; see
+`Module.DescentDatum.isEffective`, which rederives it from the results here.
 
 ## References
 
@@ -62,7 +71,7 @@ namespace Module
 variable (R S : Type*) [CommRing R] [CommRing S] [Algebra R S]
 variable (M : Type*) [AddCommGroup M] [Module R M] [Module S M] [IsScalarTower R S M]
 
-/-- The action map `S ⊗[R] M →ₗ[S] M`, `s ⊗ m ↦ s • m`. -/
+/-- The action map `S ⊗[R] M →ₗ[S] M`, `s ⊗ m ↦ s • m`, i.e. `LinearMap.liftBaseChange S id`. -/
 noncomputable def DescentDatum.smulMap : S ⊗[R] M →ₗ[S] M :=
   ((LinearMap.id : M →ₗ[S] M).restrictScalars R).liftBaseChange S
 
@@ -295,6 +304,17 @@ lemma isHom_baseChange {N' : Type*} [AddCommGroup N'] [Module R N'] (g : N →�
   | tmul s n => simp
   | add x y hx hy => simp only [map_add, hx, hy]
 
+/-- **Effective descent of modules, as descent data.** The isomorphism
+`S ⊗[R] D.descent ≃ₗ[S] M` is compatible with the canonical descent datum on the source and `D`
+on the target. -/
+lemma isHom_descentEquiv {M : Type*} [AddCommGroup M] [Module R M] [Module S M]
+    [IsScalarTower R S M] (D : DescentDatum R S M) [Module.Flat R S] :
+    (baseChange R S D.descent).IsHom D D.descentEquiv.toLinearMap := by
+  intro x
+  induction x with
+  | tmul s m => simp [(mem_descent _).mp m.property, smul_tmul']
+  | add x y hx hy => simp only [map_add, hx, hy]
+
 /-- If `S` is faithfully flat over `R`, an `R`-module is linearly equivalent to the descended
 module of the canonical descent datum on `S ⊗[R] N`. -/
 noncomputable def descentBaseChangeEquiv [Module.FaithfullyFlat R S] :
@@ -321,6 +341,24 @@ lemma isHomBaseChangeEquiv_symm_apply [Module.FaithfullyFlat R S] (N' : Type*)
     ext1
     simp [isHomBaseChangeEquiv, descentBaseChangeEquiv]
   conv_lhs => rw [← this, Equiv.symm_apply_apply]
+
+/-- The case `N = R` of `bijective_toDescentBaseChange`: if `S` is faithfully flat over `R`,
+then `R → S ⇉ S ⊗[R] S` is exact. This is `Algebra.IsEffective.of_faithfullyFlat`. -/
+theorem isEffective (S : Type*) [CommRing S] [Algebra R S] [Module.FaithfullyFlat R S] :
+    Algebra.IsEffective R S := by
+  rw [Algebra.IsEffective, LinearMap.exact_iff]
+  refine le_antisymm (fun s hs ↦ ?_) ?_
+  · rw [LinearMap.mem_ker, Algebra.TensorProduct.includeLeftSubRight_apply, sub_eq_zero] at hs
+    have hmem : s ⊗ₜ[R] (1 : R) ∈ (baseChange R S R).descent := by
+      rw [mem_descent, baseChange_coaction_tmul]
+      have := congrArg ((TensorProduct.rid R S).symm.toLinearMap.lTensor S) hs
+      simpa using this
+    obtain ⟨r, hr⟩ := (bijective_toDescentBaseChange R S R).surjective ⟨_, hmem⟩
+    have := congrArg (TensorProduct.rid R S) (congrArg Subtype.val hr)
+    simp only [coe_toDescentBaseChange, TensorProduct.rid_tmul, one_smul] at this
+    exact ⟨r, by simpa [Algebra.smul_def] using this⟩
+  · rintro _ ⟨r, rfl⟩
+    exact Algebra.TensorProduct.includeLeftSubRight_algebraMap_zero r
 
 end baseChange
 
@@ -422,6 +460,19 @@ noncomputable def descentBaseChangeEquiv [Module.FaithfullyFlat R S] :
     ((Algebra.TensorProduct.includeRight (R := R) (A := S) (B := A)).codRestrict _
       fun a ↦ Module.DescentDatum.one_tmul_mem_descent_baseChange R S A a)
     (Module.DescentDatum.bijective_toDescentBaseChange R S A)
+
+/-- **Effective descent of algebras, as descent data.** The isomorphism
+`S ⊗[R] D.descent ≃ₐ[S] T` is compatible with the canonical descent datum on the source and `D`
+on the target. -/
+lemma isHom_descentEquiv {T : Type*} [Ring T] [Algebra S T] [Algebra R T] [IsScalarTower R S T]
+    (D : DescentDatum R S T) [Module.Flat R S] :
+    (baseChange R S D.descent).IsHom D.toDescentDatum
+      D.descentEquiv.toLinearEquiv.toLinearMap := by
+  intro x
+  induction x with
+  | tmul s m =>
+    simp [(mem_descent _).mp m.property, smul_tmul']
+  | add x y hx hy => simp only [map_add, hx, hy]
 
 @[simp]
 lemma coe_descentBaseChangeEquiv_apply [Module.FaithfullyFlat R S] (a : A) :
