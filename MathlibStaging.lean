@@ -1,6 +1,7 @@
 import MathlibStaging.Algebra.Category.ModuleCat.Sheaf.Annihilator
 import MathlibStaging.AlgebraicGeometry.AlgClosed.AbelianVariety
 import MathlibStaging.AlgebraicGeometry.AlgClosed.Albanese
+import MathlibStaging.AlgebraicGeometry.AlgClosed.AlbaneseTorsor
 import MathlibStaging.AlgebraicGeometry.AlgClosed.BaseChange
 import MathlibStaging.AlgebraicGeometry.AlgClosed.Basic
 import MathlibStaging.AlgebraicGeometry.AlgClosed.Isogeny
@@ -17,11 +18,13 @@ import MathlibStaging.AlgebraicGeometry.Geometrically.Reduced
 import MathlibStaging.AlgebraicGeometry.Group.Abelian
 import MathlibStaging.AlgebraicGeometry.Group.AbelianSubvariety
 import MathlibStaging.AlgebraicGeometry.Group.BaseChange
+import MathlibStaging.AlgebraicGeometry.Group.Cocycle
 import MathlibStaging.AlgebraicGeometry.Group.Generated
 import MathlibStaging.AlgebraicGeometry.Group.GeneratedDifferential
 import MathlibStaging.AlgebraicGeometry.Group.Image
 import MathlibStaging.AlgebraicGeometry.Group.InvariantDifferential
 import MathlibStaging.AlgebraicGeometry.Group.InvariantDifferentialPullback
+import MathlibStaging.AlgebraicGeometry.Group.Torsor
 import MathlibStaging.AlgebraicGeometry.IdealSheaf.Basic
 import MathlibStaging.AlgebraicGeometry.IdealSheaf.Subscheme
 import MathlibStaging.AlgebraicGeometry.Kaehler
