@@ -121,6 +121,70 @@ lemma descentEquiv_tmul [Module.Flat R S] (s : S) (m : D.descent) :
     D.descentEquiv (s ⊗ₜ m) = s • (m : M) :=
   rfl
 
+section Hom
+
+variable {M' : Type*} [AddCommGroup M'] [Module R M'] [Module S M'] [IsScalarTower R S M']
+  (D' : DescentDatum R S M')
+
+/-- An `S`-linear map `f : M →ₗ[S] M'` is compatible with descent data `D` on `M` and `D'` on
+`M'` if it commutes with the coactions. -/
+def IsHom (f : M →ₗ[S] M') : Prop :=
+  ∀ m, D'.coaction (f m) = (f.restrictScalars R).lTensor S (D.coaction m)
+
+variable {D D'}
+
+lemma IsHom.map_mem_descent {f : M →ₗ[S] M'} (hf : D.IsHom D' f) {m : M}
+    (hm : m ∈ D.descent) : f m ∈ D'.descent := by
+  rw [mem_descent] at hm ⊢
+  simp [hf m, hm]
+
+/-- The `R`-linear map between descended modules induced by a map compatible with descent data. -/
+def IsHom.descentMap {f : M →ₗ[S] M'} (hf : D.IsHom D' f) : D.descent →ₗ[R] D'.descent :=
+  ((f.restrictScalars R).domRestrict D.descent).codRestrict D'.descent
+    fun m ↦ hf.map_mem_descent m.2
+
+@[simp]
+lemma IsHom.coe_descentMap_apply {f : M →ₗ[S] M'} (hf : D.IsHom D' f) (m : D.descent) :
+    (hf.descentMap m : M') = f m :=
+  rfl
+
+variable (D D')
+
+/-- The `S`-linear map `M →ₗ[S] M'` obtained by base change from an `R`-linear map between the
+descended modules. -/
+noncomputable def liftDescent [Module.Flat R S] (g : D.descent →ₗ[R] D'.descent) : M →ₗ[S] M' :=
+  D.isBaseChange.lift (D'.descent.subtype ∘ₗ g)
+
+@[simp]
+lemma liftDescent_apply [Module.Flat R S] (g : D.descent →ₗ[R] D'.descent) (m : D.descent) :
+    D.liftDescent D' g m = g m :=
+  D.isBaseChange.lift_eq _ m
+
+lemma isHom_liftDescent [Module.Flat R S] (g : D.descent →ₗ[R] D'.descent) :
+    D.IsHom D' (D.liftDescent D' g) := by
+  intro m
+  have := D.isBaseChange.algHom_ext
+    (D'.coaction ∘ₗ D.liftDescent D' g)
+    (AlgebraTensorModule.lTensor S S ((D.liftDescent D' g).restrictScalars R) ∘ₗ D.coaction)
+    fun x ↦ by simp [(mem_descent _).mp x.2, (mem_descent _).mp (g x).2]
+  exact LinearMap.congr_fun this m
+
+/-- **Descent of morphisms.** If `S` is flat over `R`, the `S`-linear maps compatible with
+descent data are in bijection with the `R`-linear maps between the descended modules. -/
+@[simps]
+noncomputable def isHomEquiv [Module.Flat R S] :
+    {f : M →ₗ[S] M' // D.IsHom D' f} ≃ (D.descent →ₗ[R] D'.descent) where
+  toFun f := f.2.descentMap
+  invFun g := ⟨D.liftDescent D' g, D.isHom_liftDescent D' g⟩
+  left_inv f := by
+    ext1
+    exact D.isBaseChange.algHom_ext _ _ fun x ↦ by simp
+  right_inv g := by
+    ext x
+    simp
+
+end Hom
+
 section baseChange
 
 variable (R S) (N : Type*) [AddCommGroup N] [Module R N]
@@ -183,3 +247,99 @@ end baseChange
 end DescentDatum
 
 end Module
+
+namespace Algebra
+
+variable (R S : Type*) [CommRing R] [CommRing S] [Algebra R S]
+variable (T : Type*) [Ring T] [Algebra S T] [Algebra R T] [IsScalarTower R S T]
+
+/-- A descent datum on an `S`-algebra `T` relative to `R → S`: a descent datum on the
+`S`-module `T` whose coaction `T → S ⊗[R] T` is multiplicative and unital. -/
+structure DescentDatum extends Module.DescentDatum R S T where
+  coaction_one : coaction 1 = 1
+  coaction_mul (x y : T) : coaction (x * y) = coaction x * coaction y
+
+namespace DescentDatum
+
+variable {R S T} (D : DescentDatum R S T)
+
+/-- The coaction of an algebra descent datum, as an `S`-algebra homomorphism. -/
+def coactionAlgHom : T →ₐ[S] S ⊗[R] T :=
+  AlgHom.ofLinearMap D.coaction D.coaction_one D.coaction_mul
+
+@[simp]
+lemma coactionAlgHom_apply (x : T) : D.coactionAlgHom x = D.coaction x :=
+  rfl
+
+/-- The descended algebra: the `R`-subalgebra of `T` on which the coaction is `x ↦ 1 ⊗ x`. -/
+def descent : Subalgebra R T :=
+  D.toDescentDatum.descent.toSubalgebra (by simp [Module.DescentDatum.mem_descent, D.coaction_one, Algebra.TensorProduct.one_def])
+    fun {x y} hx hy ↦ by
+      rw [Module.DescentDatum.mem_descent] at hx hy ⊢
+      simp [D.coaction_mul, hx, hy]
+
+lemma mem_descent {x : T} : x ∈ D.descent ↔ D.coaction x = 1 ⊗ₜ x := Iff.rfl
+
+@[simp]
+lemma toSubmodule_descent : Subalgebra.toSubmodule D.descent = D.toDescentDatum.descent :=
+  rfl
+
+/-- **Effective descent of algebras along flat maps.** If `S` is flat over `R`, an `S`-algebra
+with a descent datum is the base change of its descended algebra. -/
+noncomputable def descentEquiv [Module.Flat R S] : S ⊗[R] D.descent ≃ₐ[S] T :=
+  let e : S ⊗[R] D.descent ≃ₗ[S] T := D.toDescentDatum.descentEquiv
+  have he (s : S) (x : D.descent) : e (s ⊗ₜ x) = s • (x : T) := rfl
+  AlgEquiv.ofLinearEquiv e fun x y ↦ by
+    induction x with
+    | tmul s m =>
+      induction y with
+      | tmul t n => simp [he, mul_smul, smul_comm s t]
+      | add y y' hy hy' => simp only [mul_add, map_add, hy, hy']
+    | add x x' hx hx' => simp only [add_mul, map_add, hx, hx']
+
+@[simp]
+lemma descentEquiv_tmul [Module.Flat R S] (s : S) (x : D.descent) :
+    D.descentEquiv (s ⊗ₜ x) = s • (x : T) :=
+  rfl
+
+section baseChange
+
+variable (R S) (A : Type*) [Ring A] [Algebra R A]
+
+/-- The canonical descent datum on the `S`-algebra `S ⊗[R] A`, with coaction
+`s ⊗ a ↦ s ⊗ 1 ⊗ a`. -/
+noncomputable def baseChange : DescentDatum R S (S ⊗[R] A) where
+  __ := Module.DescentDatum.baseChange R S A
+  coaction_one := rfl
+  coaction_mul x y := by
+    induction x with
+    | tmul s a =>
+      induction y with
+      | tmul t b => simp [Algebra.TensorProduct.tmul_mul_tmul]
+      | add y y' hy hy' => simp only [mul_add, map_add, hy, hy']
+    | add x x' hx hx' => simp only [add_mul, map_add, hx, hx']
+
+@[simp]
+lemma baseChange_coaction_tmul (s : S) (a : A) :
+    (baseChange R S A).coaction (s ⊗ₜ a) = s ⊗ₜ (1 ⊗ₜ a) :=
+  rfl
+
+/-- **Faithfully flat descent of algebras.** If `S` is faithfully flat over `R`, an `R`-algebra
+`A` is isomorphic to the descended algebra of the canonical descent datum on `S ⊗[R] A`. -/
+noncomputable def descentBaseChangeEquiv [Module.FaithfullyFlat R S] :
+    A ≃ₐ[R] (baseChange R S A).descent :=
+  AlgEquiv.ofBijective
+    ((Algebra.TensorProduct.includeRight (R := R) (A := S) (B := A)).codRestrict _
+      fun a ↦ Module.DescentDatum.one_tmul_mem_descent_baseChange R S A a)
+    (Module.DescentDatum.bijective_toDescentBaseChange R S A)
+
+@[simp]
+lemma coe_descentBaseChangeEquiv_apply [Module.FaithfullyFlat R S] (a : A) :
+    (descentBaseChangeEquiv R S A a : S ⊗[R] A) = 1 ⊗ₜ a :=
+  rfl
+
+end baseChange
+
+end DescentDatum
+
+end Algebra
