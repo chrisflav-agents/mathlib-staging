@@ -80,7 +80,8 @@ variable (U) in
 noncomputable def diffSourceComparison : (n : ℕ) →
     diffSource ((Over.pullback f).obj U) n ⟶ (Over.pullback f).obj (diffSource U n)
   | 0 => Functor.LaxMonoidal.μ (Over.pullback f) U U
-  | n + 1 => (diffSourceComparison n ⊗ₘ Functor.LaxMonoidal.μ (Over.pullback f) U U) ≫ Functor.LaxMonoidal.μ (Over.pullback f) _ _
+  | n + 1 => (diffSourceComparison n ⊗ₘ Functor.LaxMonoidal.μ (Over.pullback f) U U) ≫
+      Functor.LaxMonoidal.μ (Over.pullback f) _ _
 
 instance isIso_diffSourceComparison (n : ℕ) : IsIso (diffSourceComparison f U n) := by
   induction n with
