@@ -41,7 +41,7 @@ cocycle factors through the abelian subvariety it generates without any base poi
   torsor under an abelian variety factor uniquely through an Albanese cocycle.
 * `AlgebraicGeometry.IsAlbaneseCocycle.isAlbaneseHom`: if `X` has a rational point `x₀`, then
   `x ↦ δ(x, x₀)` is an Albanese morphism.
-* `AlgebraicGeometry.IsAlbaneseCocycle.iso`: Albanese cocycles are unique up to unique
+* `AlgebraicGeometry.IsAlbaneseCocycle.existsUnique_iso`: Albanese cocycles are unique up to unique
   isomorphism.
 * `AlgebraicGeometry.Over.exists_isAlbaneseCocycle_of_pullback`: `X` has an Albanese cocycle if
   its base change to an extension `L` with an `L`-point has an Albanese morphism.
@@ -353,8 +353,6 @@ lemma IsAlbaneseCocycle.isAlbaneseTorsor_regular {δ : X ⊗ X ⟶ A} (hδ : IsA
     letI := ModObj.regular A
     IsAlbaneseTorsor A (lift (𝟙 X) (toUnit X ≫ x₀) ≫ δ) := by
   let := ModObj.regular A
-  have : Nonempty A.left := ⟨(x₀ ≫ lift (𝟙 X) (toUnit X ≫ x₀) ≫ δ).left
-    (Classical.arbitrary _)⟩
   have := IsTorsor.regular A
   have : Nonempty X.left := ⟨x₀.left (Classical.arbitrary _)⟩
   refine IsAlbaneseCocycle.isAlbaneseTorsor _ ?_

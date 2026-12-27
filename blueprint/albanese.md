@@ -1176,7 +1176,7 @@ The dimension bound of L8 *itself* is not where characteristic `p` fails: the bo
 (`Scheme.Hom.exists_degree_le`, `Over.exists_degree_le_of_forall_topologicalKrullDim_le`) and
 `IsAbelianVariety.isIso_of_degree_eq_one` (degrees count inseparable degree too) do not use the
 characteristic. Graded Noether normalization needs `Infinite k` only
-(`GradedAlgebra.exists_algebraicIndependent_isIntegral` has no `IsAlgClosed`); in
+(`GradedAlgebra.exists_algebraicIndependent_isIntegral` has no `IsAlgClosed`);
 `Proj.exists_chartData` takes `Infinite k`, which `Proj.finiteDimensional_regularForms` currently
 supplies by `CharZero k`
 (the file imports `Algebra.CharZero.Infinite`), which matters for (B) and for A5.
@@ -1366,19 +1366,19 @@ Total for (A): ~7000–12000 lines, dominated by A4c; the low end is unlikely.
 
 **What each formulation gives.** Let `C` be a smooth projective curve of genus `g` over `k`,
 possibly without a `k`-point.
-- *TB2-diff* (staging) gives `A = Alb⁰(C) = Jac(C)` over `k`, with the universal difference
+- *TB2-diff* (staging) gives `A = Alb⁰(C)` over `k` (classically `Jac(C)`; neither mathlib nor staging has a Jacobian, so this identification is not formalised), with the universal difference
   morphism `δ : C ⊗ C ⟶ Jac(C)`, `(x, y) ↦ [x - y]`. Every morphism `β` from `C` to a torsor `T`
   under an abelian variety `B` gives a unique homomorphism `φ : Jac(C) ⟶ B` with
   `β x - β y = φ (δ(x, y))` (`IsAlbaneseCocycle.existsUnique_torsor`). For genus 1, `Jac(C)` is
   the elliptic curve `E` of which `C` is a torsor. With a rational point it gives TB1
   (`IsAlbaneseCocycle.isAlbaneseHom`).
 - It does *not* give the torsor `Alb¹(C) = Pic¹(C)`, the morphism `C ⟶ Pic¹(C)`, or the class
-  of `Pic¹(C)` in `H¹(k, Jac(C))` (period, index). For genus 1 it does not identify `C` with
+  of `Pic¹(C)` in `H¹(k, Jac(C))` (period, index). No information is lost, though: `(A, δ)` determines `P` up to unique isomorphism (C3), and its class is `σ ↦ δ(σx, x)` for any `x ∈ X(kˢ)`, so period and index are determined by `δ`; what is missing is the construction of `P`. For genus 1 it does not identify `C` with
   `Alb¹(C)`. *Given* a torsor `P` with `α : C ⟶ P` whose differences are `δ`, the factorisation
   `u : P ⟶ T` of `β` follows (C3, staging), so the only missing piece is the existence of `P`.
 - *TB2 in full* gives all of this. It needs the torsor `P` as a scheme (C4 or C5).
 - *Base change.* TB2-diff over `k` is not yet compared with TB1 over `k̄`: that `A_{k̄}` with
-  `δ_{k̄}` is the Albanese of `X_{k̄}` is C6.
+  `δ_{k̄}` is the Albanese of `X_{k̄}` is C6, which needs descent of objects (see C6).
 
 **What mathlib has.**
 - Base change: `Over.pullback` with its (oplax/lax) monoidal structure
@@ -1483,11 +1483,11 @@ possibly without a `k`-point.
       algebraic independence of `u` survives by flatness (`AlgebraicIndependent.one_tmul`,
       `algebraicIndependent_functionFieldMap_pullbackFst`); `k̄(X_{k̄})` is finite over `k̄(u)`
       because `X_{k̄}` is integral and of finite type
-      (`Scheme.Hom.finiteDimensional_functionField_of_isIntegral`); separability is automatic in
+      (`Scheme.Hom.finiteDimensional_functionField_of_isIntegral_germ`); separability is automatic in
       characteristic 0. Then the two-chart criterion applies to `X_{k̄}`
       (`Over.finiteDimensional_regularForms_pullback_of_charts`, and
       `Over.finiteDimensional_regularForms_pullback_of_isEmpty` in dimension 0). — **staging**
-      (stage 17): `Proj.finiteDimensional_regularForms_pullback`, ~450 lines.
+      (stage 17): `Proj.finiteDimensional_regularForms_pullback`, ~580 lines.
   - **B6. T₀ and T over `k`.** `Over.exists_isAlbaneseHom` with `x₀ : X(k)` an explicit
     hypothesis instead of the Nullstellensatz; the rest of the proof is the argument above, formal
     given B2, B3, B5 and the generated abelian subvarieties of stages 6–8, which are already
@@ -1502,7 +1502,7 @@ possibly without a `k`-point.
     `Over.exists_isAlbaneseHom_of_pullback_iso_proj`.
 
   Total for TB1 in characteristic 0 for projective `X` (and for perfect `k` once (A) is done):
-  stage 16 took ~650 lines, stage 17 ~500.
+  stage 16 took ~650 lines, stage 17 ~580.
 - *(TB2) Torsors.* Formulated so that no scheme is descended before C4. Nodes (statement —
   dependencies — status — size of the missing part):
   - **C1. Cocycles and torsors.** Cocycles `X ⊗ X ⟶ B`, stable under homomorphisms, products and
@@ -1555,17 +1555,31 @@ possibly without a `k`-point.
     C4. Effective descent of the trivial torsor `A_X` along `X ⟶ Spec k`, with the
     descent datum `δ`, is the most direct construction, but it is descent along a non-finite
     morphism and is strictly harder than C4. — not recommended.
-  - **C6. Base change of TB2-diff.** `A_{k̄}` with the base-changed cocycle is the Albanese of
-    `X_{k̄}` (so after base change to a field with a point, `P_L ≅ A_L` compatibly with `α`).
-    By C2 over `k̄`, there is a comparison homomorphism `Alb(X_{k̄}) ⟶ A_{k̄}`; it is an isomorphism
-    if the generated abelian subvariety of `X_{k̄}` with maximal dimension is defined over `k`.
-    In characteristic 0 this follows from Galois descent of closed subschemes (quasi-coherent
-    ideals, Galois-invariant on affine opens), which is easier than C4 but also missing. Then
-    `dim A = dim Alb(X_{k̄})` and the comparison is an isogeny of degree one (I4). — missing,
-    ~1500–3000.
+  - **C6. Base change of TB2-diff (= base-change compatibility of TB1).** `A_{k̄}` with the
+    base-changed cocycle is the Albanese of `X_{k̄}` (so after base change to a field with a
+    point, `P_L ≅ A_L` compatibly with `α`). This has nothing to do with the missing rational
+    point. By C2 over `k̄`, there is a comparison homomorphism `Alb(X_{k̄}) ⟶ A_{k̄}`, and it is
+    an isomorphism if and only if `dim A = dim Alb(X_{k̄})` and the degree is 1. The tempting
+    argument "the generated abelian subvariety of maximal dimension is defined over `k`, so
+    descend it" does *not* work: that subvariety is a closed subscheme of `Alb(X_{k̄})`, an
+    abelian variety over `k̄`, and there is no ambient variety over `k` to descend it into.
+    Equal dimensions give only an isogeny, and degree 1 needs that maximality over `k̄` follows
+    from maximality over `k`. So C6 needs descent of *objects*, by one of:
+    - Galois descent of `Alb(X_{k̄})` itself, with the Galois action on `X_{k̄}` (the same kind
+      of effective descent as C4, only simpler since no torsor is involved);
+    - a Weil restriction `R_{L/k}` for a finite Galois `L/k` over which `Alb(X_L)` is defined,
+      comparing `A` with the image of `R_{L/k}(Alb(X_L))`;
+    - a quotient `A/H₀` by a finite subgroup that descends, using the dual isogeny `ψ` with
+      `ψ ∘ φ = [n]` for the comparison isogeny `φ`.
 
-  Total for TB2 in full (characteristic 0, projective `X`): C4 + C6, ~4000–8000 on top of
-  stage 18, dominated by effective descent.
+    None of these is in mathlib (no Weil restriction, no quotients of group schemes, no
+    effective descent). — missing, ~2500–5000, comparable with C4, not cheaper.
+
+  Total for TB2 in full (characteristic 0, projective `X`): C4 + C6, ~5500–11000 on top of
+  stage 18, dominated by effective descent of objects; the two share the descent machinery, so
+  the true total is probably at the lower end of that range if they are done together. In
+  characteristic `p` the extension in C4 (and C6) must be the separable closure `kˢ`, not `k̄`:
+  `k̄/k` is not Galois, and `X(kˢ) ≠ ∅` holds since `X` is geometrically reduced.
 
 **Recommendation.**
 1. TB1 for characteristic 0 by B-direct (B1–B6, with B5c for projective `X`; done). `α` is
@@ -1575,5 +1589,6 @@ possibly without a `k`-point.
 2. (A): A5 and A6 (small, also make the projective finiteness characteristic-free for perfect
    `k`), then A7, then A4 (the main new mathematics, Serre's Th. 3 with exposé 6).
 3. TB2: TB2-diff and the universality of a torsor realising it are done (stage 18, C1–C3),
-   with descent of morphisms only. Next C6 (~1500–3000). The torsor itself (C4) and imperfect
-   `k` come last: they need effective descent of schemes, which mathlib lacks entirely.
+   with descent of morphisms only. Both remaining pieces, the torsor itself (C4) and the base-change comparison (C6), need
+   effective descent of objects, which mathlib lacks entirely; they should be planned together,
+   with C4 first since C6 can reuse its machinery. Imperfect `k` comes last.
