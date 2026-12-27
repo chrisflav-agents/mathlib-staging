@@ -9,6 +9,7 @@ public import MathlibStaging.Init
 public import Mathlib.AlgebraicGeometry.Morphisms.SchemeTheoreticallyDominant
 public import Mathlib.AlgebraicGeometry.Morphisms.ClosedImmersion
 public import Mathlib.AlgebraicGeometry.IdealSheaf.Functorial
+public import MathlibStaging.AlgebraicGeometry.IdealSheaf.Subscheme
 
 /-!
 -/
@@ -110,5 +111,14 @@ lemma Scheme.Hom.imagePullbackSndIso_inv_imageι (f : X ⟶ Z) (g : Y ⟶ Z) [Qu
     [Flat g] :
     (imagePullbackSndIso f g).inv ≫ (pullback.snd f g).imageι = pullback.snd f.imageι g := by
   rw [Iso.inv_comp_eq, imagePullbackSndIso_hom_snd]
+
+/-- For a quasi-compact `f : X ⟶ S` and a flat `g : Y ⟶ S`, the closure of the image of the base
+change `pullback.snd f g` is the preimage under `g` of the closure of the image of `f`. -/
+lemma Scheme.Hom.closure_range_pullbackSnd_of_flat (f : X ⟶ Z) (g : Y ⟶ Z) [QuasiCompact f]
+    [Flat g] : closure (Set.range (pullback.snd f g)) = g ⁻¹' closure (Set.range f) := by
+  rw [← (pullback.snd f g).range_imageι, ← f.range_imageι, ← imagePullbackSndIso_hom_snd,
+    Scheme.Hom.comp_base, TopCat.coe_comp, Set.range_comp,
+    Set.range_eq_univ.mpr (imagePullbackSndIso f g).hom.surjective, Set.image_univ,
+    Scheme.Pullback.range_snd]
 
 end AlgebraicGeometry
