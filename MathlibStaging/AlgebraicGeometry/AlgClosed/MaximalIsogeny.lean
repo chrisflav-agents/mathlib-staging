@@ -26,9 +26,9 @@ depends on the characteristic.
 
 In characteristic `p`, a generating morphism need not pull back invariant differentials
 injectively (the Frobenius isogeny `A ⟶ A⁽ᵖ⁾` pulls back every invariant differential to zero).
-Serre (loc. cit., Proposition 3) shows that a generating morphism from a normal variety does as
-soon as it does not factor through a nontrivial purely inseparable isogeny, in particular if it is
-isogeny-maximal. With the factorisation above, the dimensions of the abelian varieties generated
+Serre (loc. cit., Théorème 3) shows that a morphism from a normal variety to a commutative
+algebraic group does as soon as it does not factor through a nontrivial purely inseparable
+isogeny, in particular if it is isogeny-maximal. With the factorisation above, the dimensions of the abelian varieties generated
 by a normal `X` are then bounded by the dimension of the space of regular differentials of `X`, in
 every characteristic (see
 `AlgebraicGeometry.Over.exists_isAlbaneseHom_of_finiteDimensional_regularForms_of_injective`).

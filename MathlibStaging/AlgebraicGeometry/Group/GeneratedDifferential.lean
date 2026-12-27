@@ -28,7 +28,7 @@ differentials of `U`, and every generating morphism factors through an isogeny-m
 isogeny (`AlgebraicGeometry.Over.IsGenerating.exists_isIsogenyMaximal`). So an Albanese morphism
 exists in every characteristic once the regular differentials are finite-dimensional and
 isogeny-maximal generating morphisms pull back invariant differentials injectively, which is
-Serre's Proposition 3 (Séminaire Chevalley 1958/59, exposé 10) for normal `U`.
+Serre's Théorème 3 (Séminaire Chevalley 1958/59, exposé 10) for normal `U`.
 
 ## Main results
 
@@ -179,7 +179,7 @@ injectively. Every generating `g : X ⟶ B` factors as `γ ≫ q` with `γ` isog
 isogeny (`AlgebraicGeometry.Over.IsGenerating.exists_isIsogenyMaximal`), so
 `dim B = dim C ≤ dim_k Ω¹_reg(X)`. In characteristic zero the hypothesis holds for all generating
 morphisms (`AlgebraicGeometry.InvariantDifferential.injective_pullbackAt_of_isGenerating`); in
-characteristic `p` it holds for normal `X` by Serre's Proposition 3 (Séminaire Chevalley 1958/59,
+characteristic `p` it holds for normal `X` by Serre's Théorème 3 (Séminaire Chevalley 1958/59,
 exposé 10), which is not formalized. -/
 theorem Over.exists_isAlbaneseHom_of_finiteDimensional_regularForms_of_injective
     (X : Over (Spec (.of k))) [GeometricallyIntegral X.hom] [LocallyOfFiniteType X.hom]

@@ -422,7 +422,7 @@ exactly the finiteness `dim_k Ω¹_reg(X) < ∞`, i.e. a bound on `V(g)` indepen
   finite-dimensional `k`-space depending only on `k(X)`; its dimension bounds `dim A`. In
   characteristic `p` an extra separability reduction is needed (e.g. Verschiebung on a
   supersingular elliptic curve is purely inseparable and kills the invariant differential),
-  which Serre handles by passing to a maximal factor (exposé 10, Th. 1 and Prop. 3; see §7A). The bound itself, `dim Alb(X) ≤ h⁰(Ω¹)`, holds in every
+  which Serre handles by passing to a maximal factor (exposé 10, Th. 1 and Th. 3; see §7A). The bound itself, `dim Alb(X) ≤ h⁰(Ω¹)`, holds in every
   characteristic (Igusa, *A fundamental inequality in the theory of Picard varieties*,
   Proc. Nat. Acad. Sci. USA 41 (1955), 317–320; TODO: check the precise reference), so route D
   is not limited to characteristic 0; only the separability step of the proof needs care.
@@ -1076,9 +1076,9 @@ mathlib; along route P considerably more. The largest missing foundations, in or
 Next: T for morphisms out of projective varieties in characteristic 0 is now proved. Remaining
 for T: rational maps and non-projective `X` (Weil's extension theorem L6, Chow's lemma or
 differentials of the first kind on a normal compactification), positive characteristic (§7A:
-Serre's Prop. 3, A4, and a separable Noether normalization, A5; the isogeny bound L10 is
+Serre's Th. 3, A4, and a separable Noether normalization, A5; the isogeny bound L10 is
 characteristic-free), and general base fields (§7B; recommended first: TB1 with a rational point
-by checking statements after base change, B1–B6).
+by constructing `α` over `k` and checking its properties after base change, B1–B6).
 
 ## 6. Open points to settle with the original text
 
@@ -1090,7 +1090,6 @@ by checking statements after base change, B1–B6).
   (exposé 10) uses the ascending chain of function fields inside `R(V²ⁿ)` and Lemme 1
   (subextensions of finitely generated extensions are finitely generated), i.e. the same
   function-field argument as L10 (staging, every characteristic).
-- The exact wording of exposé 10, Prop. 3 (the OCR of the Numdam scan is garbled there), see §7A.
 - Whether T needs full Weil extension (L6b) at all, or only L6a (see under L6).
 - Whether Serre states T for arbitrary varieties (rational maps) or for normal/complete ones;
   with L0 and L6 the rational-map version for arbitrary varieties follows from the smooth case.
@@ -1105,12 +1104,12 @@ of characteristic 0. This section plans the two generalisations: (A) positive ch
 an algebraically closed field, and (B) base fields that are not algebraically closed. Both need new
 mathematics, not just weaker hypotheses.
 
-**References for this section.** Numdam can now be reached from the sandbox, and numéros 1–3 of
-Serre's exposé 10 (pages 10-01 to 10-09) were read for this section. The statements cited as
-*Déf. 2*, *Th. 1*, *Th. 2*, *Prop. 3*, *Cor.* and *Rem. 1, 2* below are those of numéros 1–3 of
-exposé 10. The OCR of the scan is poor in places (the statement of Prop. 3 is partly garbled), so
-the exact wording still needs checking against the printed text. The other references (Lang,
-Milne, Schröer) were not checked line by line.
+**References for this section.** Numéros 1–3 of Serre's exposé 10 (pages 10-01 to 10-09 of the
+Numdam scan) were read for this section, from the page images rather than the OCR. The statements
+cited as *Déf. 2* (p. 10-02), *Th. 1* and *Lemme 1* (pp. 10-02, 10-03), *Th. 2* (p. 10-04),
+*Th. 3* (p. 10-07), *Cor. to Th. 3* (p. 10-08), *Th. 4*, *Lemme 5* and *Rem. 1, 2* below are those
+of exposé 10. Exposé 10 has no Proposition 3. The other references (Lang, Milne, Schröer) were not
+checked line by line.
 
 ### 7.0 Where the current hypotheses are used
 
@@ -1124,11 +1123,14 @@ Milne, Schröer) were not checked line by line.
 | `Ω[K⁄k] = 0` for `K` finite over `k` (the case `dim X = 0` of the same proof) | `Proj.finiteDimensional_regularForms` | `K/k` separable | holds for perfect `k`, so for algebraically closed `k` (A6) |
 
 The dimension bound of L8 *itself* is not where characteristic `p` fails: the bound
-`dim B ≤ dim_k Ω¹_reg(X)` still holds for normal `X` (Serre, Cor. to Prop. 3). Only its proof via
+`dim B ≤ dim_k Ω¹_reg(X)` still holds for normal `X` (Serre, Cor. to Th. 3). Only its proof via
 "every generating `g` pulls back invariant forms injectively" fails. The degree bounds of L10
 (`Scheme.Hom.exists_degree_le`, `Over.exists_degree_le_of_forall_topologicalKrullDim_le`) and
 `IsAbelianVariety.isIso_of_degree_eq_one` (degrees count inseparable degree too) do not use the
-characteristic. Graded Noether normalization needs `Infinite k` only.
+characteristic. Graded Noether normalization needs `Infinite k` only
+(`GradedAlgebra.exists_algebraicIndependent_isIntegral` has no `IsAlgClosed`); in
+`Proj.finiteDimensional_regularForms` this `Infinite k` is currently supplied by `CharZero k`
+(the file imports `Algebra.CharZero.Infinite`), which matters for (B) and for A5.
 
 *Algebraic closedness* (`IsAlgClosed k`) is used for:
 - L3 (`Γ(X, 𝒪_X) = k`, via `IsAlgClosed.ringHom_bijective_of_isIntegral`);
@@ -1150,19 +1152,31 @@ function fields `R(Aᵢ)` inside `R(V²ⁿ)` and the fact that subextensions of 
 field extensions are finitely generated (Lemme 1). A universal morphism is a maximal one with
 `dim A` maximal (Th. 2).
 
-The criterion for the dimension bound is Prop. 3: for `f : V ⟶ A` generating, if `f^*` is
-injective on invariant forms then `f` is radiciellement maximal, and conversely when `V` is normal.
-Hence (Cor.) `dim A ≤ dim Ω(V)` for normal `V` and *every* generating `f`, where `Ω(V)` is the
-space of forms regular at every point. Apply Prop. 3 to the maximal factor of Th. 1, which has
-the same dimension.
+The criterion for the dimension bound is Th. 3 (p. 10-07):
 
-The converse in characteristic `p` (b-2) goes as follows. Let `n ⊆ s_A` be the kernel of `f^*`
-on invariant forms. Since `C f^* = f^* C` for the Cartier operator `C`, `n` is stable under `C`.
-Since `⟨X^p, ω⟩ = ⟨X, Cω⟩^p` (Lemme 4), the orthogonal `n^⊥ ⊆ t_A` of `n` in the Lie algebra is a
-`p`-Lie subalgebra. The theory of height-one purely inseparable isogenies (exposé 6) gives
-`h : A ⟶ B` of height one with kernel `n^⊥` on tangent spaces. Then `h ∘ f` has zero tangent map,
-so it factors through `V ⟶ B^{1/p}`, which is a morphism by Zariski's main theorem (`V` normal).
-Since `h` has height one, `B^{1/p} ⟶ B` factors through `A`, and radicial maximality forces `n = 0`.
+> *Théorème 3. Soit V une variété, A un groupe algébrique commutatif, f : V → A un morphisme. Si
+> f\* : s_A → D(V) est injectif, f est radiciellement maximal. Inversement, si f est
+> radiciellement maximal, et si V est normale, f\* est injectif (cf. [5]).*
+
+Here `f` is not assumed to be generating, and `A` need not be an abelian variety. Hence (Cor. to
+Th. 3, p. 10-08) `dim A ≤ dim Ω(V)` for normal `V` and *every* generating `f`: apply Th. 3 to the
+maximal factor of Th. 1, which has the same dimension. Serre's `Ω(V)` is the space of forms
+regular at every *simple* point of `V`, which can be larger than `Over.regularForms` (forms
+regular at every point). For the bound the smaller space is enough: `g` is a morphism, so
+`g^*ω` is regular at every point of `X` for every invariant form `ω`, and the image of `g^*`
+already lies in `Over.regularForms X`. Serre proves finiteness of `Ω(V)` by another route (Th. 4:
+normalize, remove the singular locus, which has codimension `≥ 2`, then Lemme 5 via coherent
+sheaves); the staging library proves finiteness of `Over.regularForms` for projective `X` by the
+chart argument of stages 13–14 instead.
+
+The converse in characteristic `p` (b-2) goes as follows, in Serre's notation. Let `n* ⊆ s_A` be
+the kernel of `f^*` on invariant forms. Since `C f^* = f^* C` for the Cartier operator `C`, `n*`
+is stable under `C`. Since `⟨X^p, ω⟩ = ⟨X, Cω⟩^p` (Lemme 4), the orthogonal `n ⊆ t_A` of `n*` in
+the Lie algebra is a `p`-Lie subalgebra. The theory of height-one purely inseparable isogenies
+(exposé 6) gives `h : A ⟶ B` of height one with kernel `n` on tangent spaces. Then `h ∘ f` has
+zero tangent map, so it factors through `V ⟶ B^{1/p}`, which is a morphism by Zariski's main
+theorem (`V` normal). Since `h` has height one, `B^{1/p} ⟶ B` factors through `A`, and radicial
+maximality shows that `B^{1/p} ⟶ A` is an isomorphism, so `n = t_A` and `n* = 0`.
 
 Rem. 1: normality can be weakened to `R(V)^p ∩ 𝒪_P = 𝒪_P^p` for all `P`. Rem. 2: `f^*` is
 injective if and only if `f_n : V²ⁿ ⟶ A` is separable for large `n`. So "reducing to separable
@@ -1178,43 +1192,54 @@ generating morphisms" is exactly Serre's route.
 - *`ℓ`-adic `H¹`.* This needs étale cohomology of varieties. Not available.
 
 **Decision.** Follow Serre. The isogeny-maximal factorisation and the assembly (A1–A3) are formal
-on top of stages 9–12 and are done (stage 15). The genuinely new input is A4 (Prop. 3, b-2).
+on top of stages 9–12 and are done (stage 15). The genuinely new input is A4 (Th. 3, b-2).
 
 Nodes (statement — reference — dependencies — status — size of the missing part):
 
 - **A1. Isogeny-maximal morphisms.** `γ : X ⟶ C` is generating, and every `γ = γ' ≫ q` with `γ'`
   generating, `q` a dominant homomorphism and `dim C' ≤ dim C` has `q` an isomorphism. — Déf. 2
   ("maximal"). — D6, L7c. — **staging** (stage 15): `Over.IsIsogenyMaximal`, over any field.
+  Serre's definition uses affine homomorphisms (translated homomorphisms) `q`; `Over.IsIsogenyMaximal`
+  uses homomorphisms. Over an algebraically closed field the two agree, because a translation by
+  `t ∈ C(k)` lifts along the surjective `q` to some `t' ∈ C'(k)`. Over a non-closed field `t` need
+  not lift, so there the definition is the pointed one; for TB1, where everything is pointed at
+  `x₀`, this is the right notion. Requiring `γ'` to be generating adds nothing: the abelian variety
+  generated by `γ'` maps onto `C`, so its dimension is at least `dim C ≥ dim C'`.
 - **A2. Maximal factorisation.** Every generating `α : X ⟶ A` is `γ ≫ q` with `γ` isogeny-maximal
   and `q` an isogeny (`dim C = dim A`). The degrees of such `q` are bounded *without* a dimension
   bound (generated index `≤ dim C ≤ dim A`), so take `deg q` maximal and use
   multiplicativity and I4. — Th. 1. — L10, I4. — **staging** (stage 15):
   `Over.exists_degree_le_of_isGenerating` (any field),
   `Over.IsGenerating.exists_isIsogenyMaximal` (algebraically closed field, any characteristic).
-- **A3. Assembly modulo Prop. 3.** If `Ω¹_reg(X)` is finite-dimensional and isogeny-maximal
+- **A3. Assembly modulo Th. 3.** If `Ω¹_reg(X)` is finite-dimensional and isogeny-maximal
   generating morphisms pull back invariant forms injectively, then `X` has an Albanese morphism,
-  in every characteristic. — Cor. to Prop. 3. — A2, D8. — **staging** (stage 15):
+  in every characteristic. — Cor. to Th. 3. — A2, D8. — **staging** (stage 15):
   `Over.exists_isAlbaneseHom_of_finiteDimensional_regularForms_of_injective`, with the
   characteristic-free `InvariantDifferential.finrank_pullbackSpan_of_injective` and
   `InvariantDifferential.topologicalKrullDim_le_finrank_regularForms_of_injective`.
-- **A4. Prop. 3, b-2.** `X` normal (or Rem. 1), `γ` generating and radiciellement maximal: then
-  `γ^*` is injective on invariant forms. — Prop. 3, exposé 6. — A4a–A4d. — **missing**,
-  ~5000–7500 in total:
+- **A4. Th. 3, b-2.** `X` normal (or Rem. 1), `γ` radiciellement maximal (isogeny-maximal
+  suffices, since maximal implies radiciellement maximal): then `γ^*` is injective on invariant
+  forms. This discharges the hypothesis `hinj` of A3 directly. — Th. 3, exposé 6. — A4a–A4d. — **missing**,
+  ~6000–10000 in total:
   - **A4a. Lie algebra and `p`-operation.** `t_A` = translation-invariant derivations of `k(A)`
     (dual to `s_A`, D6), commutative (Lemme 2), stable under `X ↦ X^p`, which is semilinear.
     *mathlib:* `Derivation` with its Lie bracket; no restricted (`p`-)Lie algebras, nothing for
     group schemes. ~500–800.
-  - **A4b. Kernel stable under the Cartier operator.** `n = ker(γ^* : s_A → Ω[k(X)⁄k])` gives a
-    `p`-Lie subalgebra `n^⊥`. Avoid the de Rham complex (mathlib has no `Ω²` with `d` on schemes):
+  - **A4b. Kernel stable under the Cartier operator.** `n* = ker(γ^* : s_A → Ω[k(X)⁄k])` gives a
+    `p`-Lie subalgebra `n = (n*)^⊥ ⊆ t_A`. Avoid the de Rham complex (mathlib has no `Ω²` with `d` on schemes):
     for fields, `ker(Ω[F⁄k] ⊗ K → Ω[K⁄k])` is spanned by `d(F ∩ K^p)` (`p`-basis theory).
-    Translate the statement into "`n^⊥` is closed under `X ↦ X^p`" directly. *mathlib:* no
+    Translate the statement into "`n` is closed under `X ↦ X^p`" directly. *mathlib:* no
     `p`-bases. ~800–1200.
   - **A4c. Height-one isogenies from `p`-Lie subalgebras.** Jacobson's correspondence between
     intermediate fields `K^p k ⊆ E ⊆ K` and restricted Lie subalgebras of `Der_k(K)` that are
     `K`-subspaces, with `K = k(A)`. Translation-invariant `E` give `B` = the normalization of `A` in
-    `E`, with a group structure and the height-one isogeny `A ⟶ B`. *mathlib:* `Scheme.Normalization`
+    `E`, with a group structure and the height-one isogeny `A ⟶ B`. The group law on `B` is itself
+    real work: the multiplication `B × B ⟶ B` comes from `E ⊗ E`, and one has to show that it
+    extends from the generic point to a morphism. *mathlib:* `Scheme.Normalization`
     (`AlgebraicGeometry/Normalization.lean`), no Jacobson correspondence, no quotients by finite
-    group schemes. This is the largest node, ~2500–4000.
+    group schemes. This is the largest node: the Jacobson correspondence for exponent-one purely
+    inseparable extensions and the group law on the normalization could each take ~2500–4000 on
+    their own, so budget ~4000–7000.
   - **A4d. Zero tangent map factors through Frobenius.** If `h ∘ γ` pulls back all differentials
     to `0`, then `k(B)` maps into `k(X)^p · k`, so `h ∘ γ` factors rationally through
     `B^{1/p} ⟶ B`. For normal `X` the factor is a morphism, because `B^{1/p} ⟶ B` is finite and
@@ -1237,13 +1262,23 @@ Nodes (statement — reference — dependencies — status — size of the missi
   Replace `X` by its normalization `ν : X' ⟶ X` (finite and birational, so `ν` is surjective and
   `g` and `ν ≫ g` generate the same abelian variety). This bounds the dimensions for `X` by
   `dim Ω¹_reg(X')`, and `Over.exists_isAlbaneseHom_of_forall_topologicalKrullDim_le` needs only
-  the bound. Finiteness of `Ω¹_reg(X')` needs `X'` projective: `X' = Proj S'` with `S'` the
-  integral closure, finite over `S` but not generated in degree `1`, so pass to a Veronese
-  subring. *mathlib:* `Scheme.Normalization`; Veronese subrings are missing. ~800–1500.
+  the bound. Finiteness of `Ω¹_reg(X')` does not need `X'` written as `Proj` of a ring generated
+  in degree `1` (no `Proj S'`, no Veronese subrings, no bigraded integral closure).
+  `Over.exists_isAlbaneseHom_of_charts` and the finiteness argument behind it only use two
+  affine opens whose rings of sections are integral over `k[u]` and `k[chartCoord u i₀]`, and the
+  function field. For `ν : X' ⟶ X`:
+  - `ν⁻¹(D₊(y₀))` and `ν⁻¹(D₊(y₁))` are affine, since `ν` is finite;
+  - their rings of sections are the integral closures of those of `D₊(y₀)` and `D₊(y₁)`, so they
+    are still integral over `k[u]` and `k[chartCoord u i₀]` (transitivity of integrality);
+  - `k(X') = k(X)`, so the separability and finiteness hypotheses are unchanged.
+
+  So A7 reduces to: `Scheme.Normalization` is finite, birational and geometrically integral (over
+  `k = k̄`), plus the transfer of the bound along `ν` described above. *mathlib:*
+  `Scheme.Normalization`. ~200–500.
 - **A8. Assembly in characteristic `p`.** `Over.exists_isAlbaneseHom_of_iso_proj` with
   `[IsAlgClosed k]` and no characteristic hypothesis: A3 + A4 + A5–A7. ~200.
 
-Total for (A): ~7500–11500 lines, dominated by A4c.
+Total for (A): ~7000–12000 lines, dominated by A4c; the low end is unlikely.
 
 ### 7B. Base fields that are not algebraically closed
 
@@ -1289,12 +1324,36 @@ Total for (A): ~7500–11500 lines, dominated by A4c.
   that the Albanese commutes with the purely inseparable extension `k̄/kˢ`. This is true, but it
   is a theorem of its own (Grothendieck, FGA, for proper `X`; Schröer, *Albanese maps for open
   algebraic spaces*, arXiv:2204.02613, in general).
-- *(B-direct) Run the argument over `k` with `x₀ : X(k)`.* Every input that now uses
-  `IsAlgClosed k` is a statement whose truth can be checked after base change to `k̄`, along the
-  fpqc covering `Spec k̄ ⟶ Spec k`. Mathlib has the descent of equality of morphisms and of
-  isomorphisms:
+- *(B-direct) Construct over `k`, check after base change.* In this route **nothing is
+  descended**: no scheme and no morphism over `k̄` is brought down to `k`. The Albanese morphism
+  `α` is built over `k` by the T₀ argument (Serre, Th. 2 b), which works over any field once it
+  has a dimension bound, a base point `x₀ : X(k)`, the generated abelian subvarieties, and I4
+  over `k`:
+  - the generated abelian subvarieties (`Group/Generated.lean`, stages 6–8) already have no
+    `IsAlgClosed`;
+  - take a maximal generating `α : X ⟶ A` (Th. 1 over `k`, from the degree bound
+    `Over.exists_degree_le_of_isGenerating`, which holds over any field, and I4 over `k`) with
+    `dim A` maximal (the dimension bound B5);
+  - for `g : X ⟶ B` with `g(x₀) = 0`, factor `(α, g) : X ⟶ A × B` through the abelian
+    subvariety `C ⊆ A × B` it generates. The projection `C ⟶ A` is surjective (`α` is
+    generating) and `dim C ≤ dim A` (maximality of `dim A`), so it is a `k`-isogeny, and by
+    maximality of `α` an isomorphism. Then `g = α ≫ (pr_A|_C)⁻¹ ≫ pr_B`.
+
+  Base change to `k̄`, along the fpqc covering `Spec k̄ ⟶ Spec k`, is used only to *check
+  properties* of objects already defined over `k`: equalities of morphisms (for L5, B2) and
+  `IsIso` and the invariance of degrees (for I4, B3), and the dimension bound (B5). Mathlib's fpqc
+  results (descent of equality of morphisms and of isomorphisms) are enough for this:
   - **B1. Base change of group objects and homomorphisms.** `Over.pullback` maps `GrpObj`,
-    `IsMonHom`, `IsTranslatedHom` and generating morphisms to the same. ~300–500.
+    `IsMonHom`, `IsTranslatedHom` and generating morphisms to the same. The first three are
+    formal. "Generating is stable under base change" hides two foundations that mathlib does not
+    have in usable form:
+    - the scheme-theoretic image commutes with flat base change (the image of `g_{k̄}` is the
+      base change of the image of `g`);
+    - dimension is invariant under base change: `topologicalKrullDim (X_{k̄}) = topologicalKrullDim X`
+      for `X` of finite type over `k`, and, for B3, the function field of a geometrically integral
+      `C` behaves under `k ⊆ k̄` (`k(C) ⊗_k k̄` is a domain with fraction field `k̄(C_{k̄})`).
+
+    ~800–1500.
   - **B2. L5 over `k`.** `h : A ⟶ B` with `h(0) = 0` is a homomorphism: the two morphisms
     `A ⊗ A ⟶ B` agree after base change to `k̄` (L5 there), hence agree. ~200–400.
   - **B3. I4 over `k`.** Degree is invariant under base change (`k(C) ⊗_k k̄` is a domain with
@@ -1302,25 +1361,29 @@ Total for (A): ~7500–11500 lines, dominated by A4c.
     (`descendsAlong_isomorphisms_surjective_inf_flat_inf_quasicompact`). ~400–700.
   - **B4. L3 over `k`.** `Γ(X, 𝒪_X) = k` for `X` proper and geometrically integral, needed only
     if rigidity is redone over `k`. B2 avoids it.
-  - **B5. Dimension bound over `k`.** Invariant forms defined by `μ^*ω = pr₁^*ω + pr₂^*ω`
-    (scheme-theoretically), or equivalently as forms whose base change is invariant. Then
-    `dim B ≤ dim Ω¹_reg(X)`, either directly or via base change of regular forms
-    (`Ω¹_reg(X) ⊗ k̄ ⊆ Ω¹_reg(X_{k̄})`). The stage 13–14 chart argument needs only `k` infinite
-    and (in char 0) nothing else. Finite `k` needs a non-linear Noether normalization or base
-    change. ~600–1000.
+  - **B5. Dimension bound over `k`, by base change.** If `g : X ⟶ B` is generating, so is
+    `g_{k̄} : X_{k̄} ⟶ B_{k̄}` (B1), and `dim B = dim B_{k̄}` (B1). For projective `X ≅ Proj S`,
+    `X_{k̄} ≅ Proj (S ⊗_k k̄)` is covered by the existing theorem over `k̄`, which bounds
+    `dim B_{k̄}` uniformly in `g`. No invariant forms over `k` and no comparison
+    `Ω¹_reg(X) ⊗ k̄ ⊆ Ω¹_reg(X_{k̄})` are needed, and finite `k` is handled too (`k̄` is
+    infinite). Needs: `Proj` commutes with base change of the graded ring, and `S ⊗_k k̄` is
+    still a graded domain generated in degree `1` (`X` geometrically integral). ~300–600.
   - **B6. T₀ and T over `k`.** `Over.exists_isAlbaneseHom` with `x₀ : X(k)` an explicit
-    hypothesis instead of the Nullstellensatz; the rest of the proof is formal given B2, B3, and
-    the generated abelian subvarieties of stages 6–8, which are already constructed over any
-    field. ~300–500.
+    hypothesis instead of the Nullstellensatz; the rest of the proof is the argument above, formal
+    given B2, B3, B5 and the generated abelian subvarieties of stages 6–8, which are already
+    constructed over any field. ~300–500.
 
-  Total ~2000–3500 for TB1 in characteristic 0 (and for perfect `k` once (A) is done).
+  Total ~3000–5000 for TB1 in characteristic 0 (and for perfect `k` once (A) is done), most of it
+  the base-change foundations of B1.
 - *(TB2) Torsors.* With TB1 over `kˢ` (which has rational points on smooth `X`) and Galois descent
   of the torsor. This needs torsors and effective descent. ~5000+, after TB1.
 
 **Recommendation.**
-1. TB1 for characteristic 0 by B-direct (B1–B6). It reuses the stage 9–14 machinery and mathlib's
-   fpqc descent of morphisms and isomorphisms, and needs no effective descent.
+1. TB1 for characteristic 0 by B-direct (B1–B6). `α` is constructed over `k` by the T₀ argument;
+   base change to `k̄` only checks equalities of morphisms, `IsIso`, degrees and the dimension
+   bound. It reuses the stage 9–14 machinery and mathlib's fpqc descent of equalities of
+   morphisms and of isomorphisms, and needs no effective descent.
 2. (A): A5 and A6 (small, also make the projective finiteness characteristic-free for perfect
-   `k`), then A7, then A4 (the main new mathematics, Serre's Prop. 3 with exposé 6).
+   `k`), then A7, then A4 (the main new mathematics, Serre's Th. 3 with exposé 6).
 3. TB2 (torsors) and imperfect `k` last. These need effective Galois descent and the base-change
    behaviour of the Albanese, which mathlib lacks entirely.
