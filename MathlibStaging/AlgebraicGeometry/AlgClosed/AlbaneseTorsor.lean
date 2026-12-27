@@ -16,7 +16,9 @@ Let `X` be a geometrically integral scheme of finite type over a field `K`. If `
 under one, e.g. a curve of genus one without rational points is a torsor under its Jacobian.
 The torsor itself is not constructed here, since that needs effective descent or quotients of
 schemes. Its *linear part* is: the abelian variety `A = Alb⁰(X)`, with the universal difference
-morphism `δ : X ⊗ X ⟶ A`, `(x, y) ↦ α x - α y`, where `α` is the morphism to the torsor.
+morphism `δ : X ⊗ X ⟶ A`, `(x, y) ↦ α x - α y`, where `α` is the morphism to the torsor. And any
+torsor `P` with a morphism `α : X ⟶ P` whose differences are `δ` is universal
+(`AlgebraicGeometry.IsAlbaneseTorsor`), by descent of morphisms only.
 
 A cocycle `δ : X ⊗ X ⟶ A` (`AlgebraicGeometry.Over.IsCocycle`) is an *Albanese cocycle*
 (`AlgebraicGeometry.IsAlbaneseCocycle`) if `A` is an abelian variety and every cocycle
@@ -43,6 +45,11 @@ cocycle factors through the abelian subvariety it generates without any base poi
   isomorphism.
 * `AlgebraicGeometry.Over.exists_isAlbaneseCocycle_of_pullback`: `X` has an Albanese cocycle if
   its base change to an extension `L` with an `L`-point has an Albanese morphism.
+* `AlgebraicGeometry.IsAlbaneseCocycle.isAlbaneseTorsor`: a morphism `α : X ⟶ P` to a torsor
+  whose differences form an Albanese cocycle is universal among morphisms to torsors under
+  abelian varieties.
+* `AlgebraicGeometry.IsAlbaneseCocycle.isAlbaneseTorsor_regular`: with a rational point, the
+  Albanese morphism to `A`, acting on itself, is such a universal morphism.
 -/
 
 @[expose] public section
@@ -280,5 +287,79 @@ theorem Over.exists_isAlbaneseCocycle_of_pullback {L : Type u} [Field L]
   exact exists_isAlbaneseCocycle X
     (exists_forall_isCocycle_topologicalKrullDim_le_of_pullback f x₀
       hα.exists_forall_topologicalKrullDim_le)
+
+section torsor
+
+open Over
+
+/-- A morphism `α : X ⟶ P` to a torsor under an abelian variety `A` is an *Albanese torsor* of `X`
+if every morphism `β : X ⟶ T` to a torsor under an abelian variety `B` factors as `β = α ≫ u` for
+a unique morphism `u : P ⟶ T` that is equivariant along some homomorphism `A ⟶ B`
+(`AlgebraicGeometry.Over.IsEquivariant`). For a curve
+`C` of genus one without rational points, `𝟙 C` is expected to be one, under the Jacobian of `C`.
+-/
+structure IsAlbaneseTorsor {X : Over (Spec (.of K))} (A : Over (Spec (.of K)))
+    {P : Over (Spec (.of K))} [GrpObj A] [ModObj A P] (α : X ⟶ P) : Prop where
+  isAbelianVariety : IsAbelianVariety A
+  isTorsor : IsTorsor A P
+  existsUnique (B T : Over (Spec (.of K))) [GrpObj B] [IsAbelianVariety B] [ModObj B T]
+    [IsTorsor B T] (β : X ⟶ T) :
+    ∃! u : P ⟶ T, α ≫ u = β ∧ ∃ φ : A ⟶ B, IsMonHom φ ∧ IsEquivariant φ u
+
+variable {X A P : Over (Spec (.of K))} [GrpObj A] [ModObj A P] [IsTorsor A P] [QuasiCompact X.hom]
+
+/-- **A torsor whose differences are an Albanese cocycle is an Albanese torsor.** Let
+`α : X ⟶ P` be a morphism to a torsor under `A` whose differences `(x, y) ↦ α x - α y` form an
+Albanese cocycle. Then `α` is an Albanese torsor: for `β : X ⟶ T`, let `φ : A ⟶ B` be the
+homomorphism with `φ (α x - α y) = β x - β y`. The morphism `(p, x) ↦ φ (p - α x) • β x` on
+`P ⊗ X` does not depend on `x`, so it descends along the fpqc covering `P ⊗ X ⟶ P`
+(`AlgebraicGeometry.Over.exists_fst_comp_eq`). Only morphisms are descended: the existence of `P`
+is the hypothesis. -/
+theorem IsAlbaneseCocycle.isAlbaneseTorsor [Nonempty X.left] (α : X ⟶ P)
+    (hα : IsAlbaneseCocycle (torsorDiffHom A α)) : IsAlbaneseTorsor A α := by
+  refine ⟨hα.isAbelianVariety, inferInstance, fun B T _ _ _ _ β ↦ ?_⟩
+  obtain ⟨φ, ⟨_, hφ⟩, hφuniq⟩ := hα.existsUnique_torsor B T β
+  set u₀ : P ⊗ X ⟶ T := (torsorDiv (fst P X) (snd P X ≫ α) ≫ φ) • (snd P X ≫ β) with hu₀
+  have hlift {Z : Over (Spec (.of K))} (p : Z ⟶ P) (x : Z ⟶ X) :
+      lift p x ≫ u₀ = (torsorDiv p (x ≫ α) ≫ φ) • (x ≫ β) := by
+    rw [hu₀, ModObj.comp_smul, comp_torsorDiv_assoc, lift_fst, lift_snd_assoc, lift_snd_assoc]
+  have hdiff {Z : Over (Spec (.of K))} (x y : Z ⟶ X) :
+      torsorDiv (A := A) (y ≫ α) (x ≫ α) ≫ φ = torsorDiv (y ≫ β) (x ≫ β) := by
+    rw [← lift_torsorDiffHom, ← lift_torsorDiffHom, Category.assoc, hφ]
+  obtain ⟨v, hv⟩ := exists_fst_comp_eq u₀ fun Z p x y ↦ by
+    rw [hlift, hlift, ← torsorDiv_mul_torsorDiv p (y ≫ α) (x ≫ α), MonObj.mul_comp, hdiff,
+      mul_smul, torsorDiv_smul]
+  have hpv {Z : Over (Spec (.of K))} (p : Z ⟶ P) (x : Z ⟶ X) :
+      p ≫ v = (torsorDiv p (x ≫ α) ≫ φ) • (x ≫ β) := by
+    rw [← hlift, ← hv, lift_fst_assoc]
+  have hαv : α ≫ v = β := by
+    rw [hpv α (𝟙 X), Category.id_comp, Category.id_comp, torsorDiv_self, MonObj.one_comp,
+      one_smul]
+  have hequiv : IsEquivariant φ v := by
+    intro Z a p
+    rw [← cancel_epi (fst Z X), ModObj.comp_smul, ← Category.assoc, ← Category.assoc,
+      ← Category.assoc, ModObj.comp_smul, hpv _ (snd Z X), hpv _ (snd Z X), torsorDiv_smul_left,
+      MonObj.mul_comp, mul_smul, Category.assoc]
+  refine ⟨v, ⟨hαv, φ, inferInstance, hequiv⟩, fun u ⟨hαu, ψ, _, hu⟩ ↦ ?_⟩
+  have hψ : ψ = φ := hφuniq ψ ⟨inferInstance, by rw [← hu.torsorDiffHom_comp, hαu]⟩
+  subst hψ
+  rw [← cancel_epi (fst P X), hv, hu.comp_eq (fst P X) (snd P X ≫ α), Category.assoc, hαu]
+
+/-- **With a rational point, the Albanese morphism is an Albanese torsor.** If `δ` is an Albanese
+cocycle and `x₀` a `K`-point of `X`, then `x ↦ δ(x, x₀)`, as a morphism to `A` acting on itself,
+is an Albanese torsor. -/
+lemma IsAlbaneseCocycle.isAlbaneseTorsor_regular {δ : X ⊗ X ⟶ A} (hδ : IsAlbaneseCocycle δ)
+    (x₀ : 𝟙_ (Over (Spec (.of K))) ⟶ X) :
+    letI := ModObj.regular A
+    IsAlbaneseTorsor A (lift (𝟙 X) (toUnit X ≫ x₀) ≫ δ) := by
+  let := ModObj.regular A
+  have : Nonempty A.left := ⟨(x₀ ≫ lift (𝟙 X) (toUnit X ≫ x₀) ≫ δ).left
+    (Classical.arbitrary _)⟩
+  have := IsTorsor.regular A
+  have : Nonempty X.left := ⟨x₀.left (Classical.arbitrary _)⟩
+  refine IsAlbaneseCocycle.isAlbaneseTorsor _ ?_
+  rwa [torsorDiffHom_regular, ← hδ.isCocycle.eq_diffHom]
+
+end torsor
 
 end AlgebraicGeometry

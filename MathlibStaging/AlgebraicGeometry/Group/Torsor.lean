@@ -31,6 +31,9 @@ The inverse of `(a, p) ↦ (a • p, p)` gives the *difference* `p - q : A` of t
   form a cocycle.
 * `AlgebraicGeometry.Over.IsTorsor.regular`, `AlgebraicGeometry.Over.torsorDiffHom_regular`: a
   group scheme is a torsor under itself, and the differences are `diffHom`.
+* `AlgebraicGeometry.Over.IsEquivariant`: morphisms of torsors equivariant along a homomorphism.
+* `AlgebraicGeometry.Over.exists_fst_comp_eq`: descent of morphisms along the fpqc covering
+  `P ⊗ X ⟶ P`, for `X` nonempty and quasi-compact over `K`.
 -/
 
 @[expose] public section
@@ -91,6 +94,11 @@ lemma torsorDiv_mul_torsorDiv (p q r : T ⟶ P) :
     torsorDiv (A := A) p q * torsorDiv q r = torsorDiv p r := by
   rw [eq_torsorDiv_iff, mul_smul, torsorDiv_smul, torsorDiv_smul]
 
+/-- `(a • p) - q = a (p - q)`, written multiplicatively. -/
+lemma torsorDiv_smul_left (a : T ⟶ A) (p q : T ⟶ P) :
+    torsorDiv (a • p) q = a * torsorDiv p q := by
+  rw [eq_comm, eq_torsorDiv_iff, mul_smul, torsorDiv_smul]
+
 variable {X : Over (Spec (.of K))} (A)
 
 /-- The differences `(x, y) ↦ β x - β y : X ⊗ X ⟶ A` of a morphism `β : X ⟶ P` to a torsor
@@ -109,6 +117,71 @@ lemma lift_torsorDiffHom (β : X ⟶ P) (x y : T ⟶ X) :
 lemma isCocycle_torsorDiffHom (β : X ⟶ P) : IsCocycle (torsorDiffHom A β) := by
   intro T x y z
   simp only [lift_torsorDiffHom, torsorDiv_mul_torsorDiv]
+
+section equivariant
+
+variable {B Q : Over (Spec (.of K))} [GrpObj B] [ModObj B Q] [IsTorsor B Q]
+
+/-- A morphism `u : P ⟶ Q` of torsors is *equivariant* along a homomorphism `φ : A ⟶ B` if
+`u (a • p) = φ a • u p` on all points. -/
+def IsEquivariant (φ : A ⟶ B) (u : P ⟶ Q) : Prop :=
+  ∀ ⦃T : Over (Spec (.of K))⦄ (a : T ⟶ A) (p : T ⟶ P), (a • p) ≫ u = (a ≫ φ) • (p ≫ u)
+
+variable {φ : A ⟶ B} {u : P ⟶ Q}
+
+/-- An equivariant morphism of torsors maps differences to their images. -/
+lemma IsEquivariant.torsorDiv_comp (hu : IsEquivariant φ u) (p q : T ⟶ P) :
+    torsorDiv (A := B) (p ≫ u) (q ≫ u) = torsorDiv p q ≫ φ := by
+  rw [eq_comm, eq_torsorDiv_iff, ← hu, torsorDiv_smul]
+
+lemma IsEquivariant.torsorDiffHom_comp (hu : IsEquivariant φ u) (β : X ⟶ P) :
+    torsorDiffHom B (β ≫ u) = torsorDiffHom A β ≫ φ := by
+  rw [torsorDiffHom, torsorDiffHom, ← Category.assoc, ← Category.assoc, hu.torsorDiv_comp]
+
+omit [IsTorsor B Q] in
+/-- An equivariant morphism of torsors is determined by its homomorphism and one value:
+`u p = φ (p - q) • u q`. -/
+lemma IsEquivariant.comp_eq (hu : IsEquivariant φ u) (p q : T ⟶ P) :
+    p ≫ u = (torsorDiv p q ≫ φ) • (q ≫ u) := by
+  rw [← hu, torsorDiv_smul]
+
+end equivariant
+
+section descent
+
+variable {P X : Over (Spec (.of K))} [Nonempty X.left] [QuasiCompact X.hom]
+
+/-- Over a field, the projection `P ⊗ X ⟶ P` is an epimorphism for nonempty, quasi-compact `X`:
+it is the base change of the fpqc covering `X ⟶ Spec K`. -/
+instance epi_fst_left : Epi (fst P X).left :=
+  inferInstanceAs (Epi (Limits.pullback.fst P.hom X.hom))
+
+instance epi_fst : Epi (fst P X) :=
+  ⟨fun _ _ e ↦ Over.OverMorphism.ext ((cancel_epi (fst P X).left).mp (congrArg (·.left) e))⟩
+
+/-- **Descent of morphisms along `P ⊗ X ⟶ P`.** A morphism `u : P ⊗ X ⟶ T` that does not depend on
+the second factor, on all points, factors through the projection to `P`. The projection is the
+base change of the fpqc covering `X ⟶ Spec K`, hence an effective epimorphism of schemes. -/
+lemma exists_fst_comp_eq {T : Over (Spec (.of K))} (u : P ⊗ X ⟶ T)
+    (hu : ∀ ⦃Z : Over (Spec (.of K))⦄ (p : Z ⟶ P) (x y : Z ⟶ X), lift p x ≫ u = lift p y ≫ u) :
+    ∃ v : P ⟶ T, fst P X ≫ v = u := by
+  have : EffectiveEpi (fst P X).left :=
+    inferInstanceAs (EffectiveEpi (Limits.pullback.fst P.hom X.hom))
+  let v₀ := EffectiveEpi.desc (fst P X).left u.left fun {Z} g₁ g₂ h ↦ by
+    let Z' : Over (Spec (.of K)) := Over.mk (g₁ ≫ (P ⊗ X).hom)
+    have h₂ : g₂ ≫ (P ⊗ X).hom = g₁ ≫ (P ⊗ X).hom := by
+      rw [← Over.w (fst P X), reassoc_of% h]
+    let w₁ : Z' ⟶ P ⊗ X := Over.homMk g₁ rfl
+    let w₂ : Z' ⟶ P ⊗ X := Over.homMk g₂ h₂
+    have e : w₁ ≫ fst P X = w₂ ≫ fst P X := Over.OverMorphism.ext (by simpa [w₁, w₂] using h)
+    have := hu (w₁ ≫ fst P X) (w₁ ≫ snd P X) (w₂ ≫ snd P X)
+    rw [lift_comp_fst_snd, e, lift_comp_fst_snd] at this
+    exact congrArg (·.left) this
+  have hv₀ : (fst P X).left ≫ v₀ = u.left := EffectiveEpi.fac _ _ _
+  refine ⟨Over.homMk v₀ ((cancel_epi (fst P X).left).mp ?_), Over.OverMorphism.ext hv₀⟩
+  rw [reassoc_of% hv₀, Over.w u, ← Over.w (fst P X)]
+
+end descent
 
 section regular
 
