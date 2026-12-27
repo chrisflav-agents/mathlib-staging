@@ -151,6 +151,54 @@ lemma exists_mem_range_toGenericKaehler (x : A.left) (ω : A.hom.KaehlerStalk x)
       Scheme.Hom.stalkMapOfSpecializes_germ_of_eq_id (𝟙 A : A ⟶ A).left rfl _ _ _ hξU,
       Scheme.Hom.stalkMapOfSpecializes_germ_of_eq_id (𝟙 A : A ⟶ A).left rfl _ _ _ hξU]
 
+/-- The restriction `Ω[Γ(A, U)⁄k] → Ω[k(A)⁄k]` of differentials of sections over an open `U`
+(containing the generic point) to the generic point. -/
+noncomputable def sectionsToGenericKaehler (U : A.left.Opens) (hU : genericPoint A.left ∈ U) :
+    letI := A.hom.sectionsAlgebra U
+    Ω[Γ(A.left, U)⁄k] →ₗ[k] A.hom.KaehlerStalk (genericPoint A.left) :=
+  letI := A.hom.sectionsAlgebra U
+  { toFun := A.hom.sectionsKaehlerMap U hU
+    map_add' := map_add _
+    map_smul' := A.hom.sectionsKaehlerMap_smul U hU }
+
+lemma sectionsToGenericKaehler_apply (U : A.left.Opens) (hU : genericPoint A.left ∈ U)
+    (ω : letI := A.hom.sectionsAlgebra U; Ω[Γ(A.left, U)⁄k]) :
+    sectionsToGenericKaehler A U hU ω = A.hom.sectionsKaehlerMap U hU ω :=
+  rfl
+
+/-- Restricting differentials of sections over `U` to a point `x ∈ U` and then to the generic
+point is the restriction to the generic point. -/
+lemma toGenericKaehler_sectionsKaehlerMap (U : A.left.Opens) {x : A.left} (hx : x ∈ U)
+    (ω : letI := A.hom.sectionsAlgebra U; Ω[Γ(A.left, U)⁄k]) :
+    toGenericKaehler A x (A.hom.sectionsKaehlerMap U hx ω) = sectionsToGenericKaehler A U
+      ((genericPoint_specializes x).mem_open U.isOpen hx) ω :=
+  A.hom.kaehlerStalkMap_sectionsKaehlerMap U (x := genericPoint A.left) _ _ hx ω
+
+/-- **Regular differentials on an affine open.** A rational differential is regular at every
+point of an affine open `U` if and only if it comes from a differential of `Γ(A, U)`. -/
+theorem mem_range_sectionsToGenericKaehler_iff {U : A.left.Opens} (hU : IsAffineOpen U)
+    (hξ : genericPoint A.left ∈ U) (ω : A.hom.KaehlerStalk (genericPoint A.left)) :
+    letI := A.hom.sectionsAlgebra U
+    ω ∈ LinearMap.range (sectionsToGenericKaehler A U hξ) ↔
+      ∀ x ∈ U, ω ∈ LinearMap.range (toGenericKaehler A x) := by
+  refine ⟨?_, fun h ↦ A.hom.exists_sectionsKaehlerMap_eq hU hξ ω fun x hx ↦ h x hx⟩
+  rintro ⟨ν, rfl⟩ x hx
+  exact ⟨A.hom.sectionsKaehlerMap U hx ν, toGenericKaehler_sectionsKaehlerMap A U hx ν⟩
+
+/-- A rational differential is regular at every point if and only if it comes from a
+differential of `Γ(A, U)` for every nonempty affine open `U`. -/
+theorem mem_regularForms_iff (ω : A.hom.KaehlerStalk (genericPoint A.left)) :
+    ω ∈ regularForms A ↔ ∀ (U : A.left.affineOpens) (hξ : genericPoint A.left ∈ (U : A.left.Opens)),
+      letI := A.hom.sectionsAlgebra U
+      ω ∈ LinearMap.range (sectionsToGenericKaehler A U hξ) := by
+  simp only [regularForms, Submodule.mem_iInf]
+  refine ⟨fun h U hξ ↦ (mem_range_sectionsToGenericKaehler_iff A U.property hξ ω).mpr fun x _ ↦ h x,
+    fun h x ↦ ?_⟩
+  obtain ⟨-, ⟨U, hU, rfl⟩, hxU, -⟩ :=
+    A.left.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ x) isOpen_univ
+  have hξ := (genericPoint_specializes x).mem_open U.isOpen hxU
+  exact (mem_range_sectionsToGenericKaehler_iff A hU hξ ω).mp (h ⟨U, hU⟩ hξ) x hxU
+
 end Over
 
 namespace InvariantDifferential

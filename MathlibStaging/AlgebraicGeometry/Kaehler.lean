@@ -528,6 +528,126 @@ lemma Scheme.Hom.kaehlerStalkMap_id_injective [IsIntegral X] [Smooth pX] {x : X}
   exact KaehlerDifferential.map_injective_of_isFractionRing (R := k) (A := X.presheaf.stalk x)
     (K := X.presheaf.stalk (genericPoint X))
 
+/-- The restriction `Ω[Γ(X, U)⁄k] → Ω[𝒪_{X,x}⁄k]` of differentials of sections over `U` to a
+point `x ∈ U`. It is semilinear over the germ map. -/
+noncomputable def Scheme.Hom.sectionsKaehlerMap (U : X.Opens) {x : X} (hx : x ∈ U) :
+    letI := pX.sectionsAlgebra U
+    Ω[Γ(X, U)⁄k] →ₛₗ[(X.presheaf.germ U x hx).hom] pX.KaehlerStalk x :=
+  letI := pX.stalkAlgebra x
+  letI := pX.sectionsAlgebra U
+  letI := TopCat.Presheaf.algebra_section_stalk X.presheaf ⟨x, hx⟩
+  haveI := pX.isScalarTower_stalkAlgebra U x hx
+  { toFun := KaehlerDifferential.map k k Γ(X, U) (X.presheaf.stalk x)
+    map_add' := map_add _
+    map_smul' a ω :=
+      ((KaehlerDifferential.map k k Γ(X, U) (X.presheaf.stalk x)).map_smul a ω).trans
+        (algebraMap_smul (X.presheaf.stalk x) a _).symm }
+
+lemma Scheme.Hom.sectionsKaehlerMap_D (U : X.Opens) {x : X} (hx : x ∈ U) (s : Γ(X, U)) :
+    letI := pX.sectionsAlgebra U
+    pX.sectionsKaehlerMap U hx (KaehlerDifferential.D k Γ(X, U) s) =
+      pX.kaehlerStalkD x (X.presheaf.germ U x hx s) := by
+  let := pX.stalkAlgebra x
+  let := pX.sectionsAlgebra U
+  let := TopCat.Presheaf.algebra_section_stalk X.presheaf ⟨x, hx⟩
+  have := pX.isScalarTower_stalkAlgebra U x hx
+  exact KaehlerDifferential.map_D k k Γ(X, U) (X.presheaf.stalk x) s
+
+/-- The restriction of differentials of sections to a point is `k`-linear. -/
+lemma Scheme.Hom.sectionsKaehlerMap_smul (U : X.Opens) {x : X} (hx : x ∈ U) (c : k)
+    (ω : letI := pX.sectionsAlgebra U; Ω[Γ(X, U)⁄k]) :
+    letI := pX.sectionsAlgebra U
+    pX.sectionsKaehlerMap U hx (c • ω) = c • pX.sectionsKaehlerMap U hx ω := by
+  let := pX.stalkAlgebra x
+  let := pX.sectionsAlgebra U
+  let := TopCat.Presheaf.algebra_section_stalk X.presheaf ⟨x, hx⟩
+  have := pX.isScalarTower_stalkAlgebra U x hx
+  rw [← algebraMap_smul Γ(X, U) c ω, LinearMap.map_smulₛₗ, Scheme.Hom.kaehlerStalk_smul_def]
+  exact congrArg (· • _) (IsScalarTower.algebraMap_apply k Γ(X, U) (X.presheaf.stalk x) c).symm
+
+/-- Restricting differentials of sections to `y` and then along a specialization `x ⤳ y` is the
+restriction to `x`. -/
+lemma Scheme.Hom.kaehlerStalkMap_sectionsKaehlerMap (U : X.Opens) {x y : X}
+    (h : (𝟙 X : X ⟶ X) x ⤳ y) (hx : x ∈ U) (hy : y ∈ U)
+    (ω : letI := pX.sectionsAlgebra U; Ω[Γ(X, U)⁄k]) :
+    Scheme.Hom.kaehlerStalkMap pX pX (𝟙 X) (Category.id_comp _) h (pX.sectionsKaehlerMap U hy ω) =
+      pX.sectionsKaehlerMap U hx ω := by
+  let := pX.sectionsAlgebra U
+  have hω : ω ∈ Submodule.span Γ(X, U) (Set.range (KaehlerDifferential.D k Γ(X, U))) := by
+    rw [KaehlerDifferential.span_range_derivation]; trivial
+  induction hω using Submodule.span_induction with
+  | mem ω hω =>
+    obtain ⟨s, rfl⟩ := hω
+    rw [Scheme.Hom.sectionsKaehlerMap_D, Scheme.Hom.sectionsKaehlerMap_D,
+      Scheme.Hom.kaehlerStalkMap_D,
+      Scheme.Hom.stalkMapOfSpecializes_germ_of_eq_id (𝟙 X) rfl h U hy hx]
+  | zero => simp only [map_zero]
+  | add ω ω' _ _ hω hω' => simp only [map_add, hω, hω']
+  | smul a ω _ hω =>
+    rw [LinearMap.map_smulₛₗ, LinearMap.map_smulₛₗ, LinearMap.map_smulₛₗ, hω,
+      Scheme.Hom.stalkMapOfSpecializes_germ_of_eq_id (𝟙 X) rfl h U hy hx]
+
+
+/-- **Differentials regular on an affine open come from its sections.** Let `X` be an integral
+scheme over `k`, `U` an affine open, and `ω` a rational differential that is regular at every
+point of `U`, i.e. lies in the image of `Ω[𝒪_{X,x}⁄k]` for every `x ∈ U`. Then `ω` lies in the
+image of `Ω[Γ(X, U)⁄k]`: the ideal of `r ∈ Γ(X, U)` with `r ω` in this image is contained in no
+prime, since `Ω[𝒪_{X,x}⁄k]` is the localization of `Ω[Γ(X, U)⁄k]` at the prime of `x`. -/
+theorem Scheme.Hom.exists_sectionsKaehlerMap_eq [IsIntegral X] {U : X.Opens}
+    (hU : IsAffineOpen U)
+    (hξ : genericPoint X ∈ U) (ω : pX.KaehlerStalk (genericPoint X))
+    (hω : ∀ x ∈ U, ∃ η : pX.KaehlerStalk x,
+      Scheme.Hom.kaehlerStalkMap pX pX (𝟙 X) (Category.id_comp _) (x := genericPoint X)
+        (genericPoint_specializes x) η = ω) :
+    letI := pX.sectionsAlgebra U
+    ∃ η : Ω[Γ(X, U)⁄k], pX.sectionsKaehlerMap U hξ η = ω := by
+  let := pX.sectionsAlgebra U
+  let I : Ideal Γ(X, U) :=
+    { carrier := {r | ∃ η, pX.sectionsKaehlerMap U hξ η = X.presheaf.germ U _ hξ r • ω}
+      add_mem' := by
+        rintro r r' ⟨η, hη⟩ ⟨η', hη'⟩
+        exact ⟨η + η', by rw [map_add, hη, hη', map_add, add_smul]⟩
+      zero_mem' := ⟨0, by rw [map_zero, map_zero, zero_smul]⟩
+      smul_mem' := by
+        rintro a r ⟨η, hη⟩
+        exact ⟨a • η, by rw [LinearMap.map_smulₛₗ, hη, smul_eq_mul, map_mul, mul_smul]⟩ }
+  suffices hI : I = ⊤ by
+    obtain ⟨η, hη⟩ : (1 : Γ(X, U)) ∈ I := hI ▸ trivial
+    exact ⟨η, by rw [hη, map_one, one_smul]⟩
+  by_contra hI
+  obtain ⟨m, hm, hIm⟩ := Ideal.exists_le_maximal I hI
+  let q : PrimeSpectrum Γ(X, U) := ⟨m, hm.isPrime⟩
+  have hq : hU.fromSpec q ∈ U := by
+    rw [← SetLike.mem_coe, ← hU.range_fromSpec]; exact ⟨q, rfl⟩
+  let := pX.stalkAlgebra (hU.fromSpec q)
+  let := TopCat.Presheaf.algebra_section_stalk X.presheaf ⟨_, hq⟩
+  have := pX.isScalarTower_stalkAlgebra U _ hq
+  have : IsLocalization q.asIdeal.primeCompl (X.presheaf.stalk (hU.fromSpec q)) :=
+    hU.isLocalization_stalk' q hq
+  have := KaehlerDifferential.isLocalizedModule_map k Γ(X, U) (X.presheaf.stalk (hU.fromSpec q))
+    q.asIdeal.primeCompl
+  obtain ⟨η, hη⟩ := hω _ hq
+  obtain ⟨⟨η', s⟩, hs⟩ := IsLocalizedModule.surj q.asIdeal.primeCompl
+    (KaehlerDifferential.map k k Γ(X, U) (X.presheaf.stalk (hU.fromSpec q))) η
+  refine s.property (hIm ⟨η', ?_⟩)
+  calc pX.sectionsKaehlerMap U hξ η'
+      _ = Scheme.Hom.kaehlerStalkMap pX pX (𝟙 X) (Category.id_comp _) (x := genericPoint X)
+          (genericPoint_specializes _)
+          (pX.sectionsKaehlerMap U hq η') :=
+        (pX.kaehlerStalkMap_sectionsKaehlerMap U (x := genericPoint X) _ hξ hq η').symm
+      _ = Scheme.Hom.kaehlerStalkMap pX pX (𝟙 X) (Category.id_comp _) (x := genericPoint X)
+          (genericPoint_specializes _)
+          (X.presheaf.germ U _ hq s • η) := by
+        have hs' : KaehlerDifferential.map k k Γ(X, U) (X.presheaf.stalk (hU.fromSpec q)) η' =
+            X.presheaf.germ U _ hq s • η :=
+          hs.symm.trans (algebraMap_smul (X.presheaf.stalk (hU.fromSpec q)) (s : Γ(X, U))
+            ((pX.kaehlerStalkEquiv _).symm η))
+        exact congrArg _ hs'
+      _ = _ := by
+        rw [LinearMap.map_smulₛₗ, hη]
+        exact congrArg (· • ω) (Scheme.Hom.stalkMapOfSpecializes_germ_of_eq_id (𝟙 X) rfl
+          (x := genericPoint X) _ U hq hξ (s : Γ(X, U)))
+
 end StalkMap
 
 section Pullback
