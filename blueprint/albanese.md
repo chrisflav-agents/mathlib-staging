@@ -1408,7 +1408,8 @@ possibly without a `k`-point.
 **Routes.**
 - *(B-descent) Galois descent from `kˢ` or `k̄`.* Construct `Alb(X_{k̄})` and use its uniqueness
   (L12) to get descent data. This needs effective descent of the abelian variety, missing in
-  mathlib (~3000–5000, plus ample line bundles or quasi-projectivity to make it effective). For
+  mathlib (~3000–5000; no ample line bundles are needed, since abelian varieties over a field
+  have Galois-stable affine covers by the translation argument of §8, D5). For
   imperfect `k`, `k̄/k` is not Galois. `kˢ/k` is Galois, but the existence theorem over a
   separably closed, imperfect field needs another argument: closed points are not `kˢ`-points,
   and geometric integrality does not reduce to separable base change. Over `k̄`, one also needs
@@ -1550,15 +1551,13 @@ possibly without a `k`-point.
     (`CategoryTheory/Sites/Descent/`), Galois theory, but no effective descent for schemes, not
     even for affine schemes along `Spec L ⟶ Spec k`. Effective descent of affine schemes along a
     finite Galois extension (Galois-invariants of algebras, Speiser's lemma for modules):
-    ~800–1500. Abelian varieties are not affine, so one needs effective descent for
-    quasi-projective schemes with a descent datum preserving an ample line bundle, plus
-    quasi-projectivity of abelian varieties (theorem of the cube). mathlib has no line bundles on
-    schemes and no ampleness: ~3000–6000. Alternatively, descend only an affine open cover of
-    `A_L` stable under the twisted action (translates of a Galois-stable affine open of `A_L`,
-    which need a finite set of `A(L)`-translates covering `A`) and glue: avoids ampleness,
-    needs gluing of descended affines, ~2000–3500. The detailed plan is §8: affine descent (D1) is
-    **staging** (stage 19); the translation variant does not avoid ampleness in general (§8, D4),
-    so the estimate is the one of §8.2, ~6500–12000.
+    ~800–1500. Abelian varieties are not affine, so one descends a cover of `A_L` by affine
+    opens stable under the twisted action and glues. Such a cover exists without line bundles:
+    every finite set of points of a smooth group variety lies in an affine open (translate by
+    `kˢ`-points, which are dense; §8, D5), so every orbit of the twisted action lies in a stable
+    affine. The detailed plan is §8: affine descent (D1) is **staging** (stage 19); the total is
+    the one of §8.2, ~3000–5000. Projectivity of abelian varieties and homogeneous prime
+    avoidance are not needed.
   - **C5. Existence of the torsor as a quotient.** `P = (X ⊗ A)/R` for the flat equivalence
     relation `(x, a) ∼ (y, a + δ(x, y))` (then `α x` is the class of `(x, 0)`), or `P` as an fppf
     sheaf, represented after the fact. mathlib has no quotients of schemes by flat equivalence
@@ -1584,11 +1583,12 @@ possibly without a `k`-point.
       `ψ ∘ φ = [n]` for the comparison isogeny `φ`.
 
     None of these is in mathlib (no Weil restriction, no quotients of group schemes, no
-    effective descent). — missing, ~2500–5000, comparable with C4, not cheaper.
+    effective descent). — missing. By the first route, with the descent machinery of C4 (§8),
+    ~500–1000 on top of C4: `Alb(X_L)` is a smooth group variety, so it has a stable affine
+    cover by §8, D5, exactly as `A_L` does.
 
-  Total for TB2 in full (characteristic 0, projective `X`): C4 + C6, ~5500–11000 on top of
-  stage 18, dominated by effective descent of objects; the two share the descent machinery, so
-  the true total is probably at the lower end of that range if they are done together. In
+  Total for TB2 in full (characteristic 0, projective `X`): C4 + C6, ~3500–6000 on top of
+  stage 18, dominated by effective descent of objects (§8.2), which the two share. In
   characteristic `p` the extension in C4 (and C6) must be the separable closure `kˢ`, not `k̄`:
   `k̄/k` is not Galois, and `X(kˢ) ≠ ∅` holds since `X` is geometrically reduced.
 
@@ -1602,7 +1602,9 @@ possibly without a `k`-point.
 3. TB2: TB2-diff and the universality of a torsor realising it are done (stage 18, C1–C3),
    with descent of morphisms only. Both remaining pieces, the torsor itself (C4) and the base-change comparison (C6), need
    effective descent of objects, which mathlib lacks entirely; they should be planned together,
-   with C4 first since C6 can reuse its machinery. Imperfect `k` comes last.
+   with C4 first since C6 can reuse its machinery. The order is §8.2: D3a, D3b with D2's
+   reduction, D5 (stable affine covers of smooth group varieties by translation by
+   `kˢ`-points), D4; no projectivity of abelian varieties is needed. Imperfect `k` comes last.
 
 ## 8. Effective descent of schemes
 
@@ -1650,7 +1652,8 @@ Sizes are lines of Lean for the missing part.
   defining `M₀`. Only flatness is used. Compatible maps of descent data are the base changes of
   maps of descended modules (flat). — **staging** (this stage): `Module.DescentDatum`,
   `DescentDatum.descent`, `DescentDatum.isBaseChange`, `DescentDatum.descentEquiv`,
-  `DescentDatum.IsHom`, `DescentDatum.isHomEquiv`, in
+  `DescentDatum.IsHom`, `DescentDatum.isHomEquiv`, and `DescentDatum.isHom_descentEquiv` (the
+  isomorphism `S ⊗_R M₀ ≅ M` is one of descent data), in
   `MathlibStaging/RingTheory/Flat/FaithfullyFlat/EffectiveDescent.lean`. **Upstreamable on its
   own** (only mathlib imports).
 - **D1b. Faithfully flat descent of modules.** If `S` is faithfully flat over `R`, then `N` is the
@@ -1665,7 +1668,8 @@ Sizes are lines of Lean for the missing part.
   unital, `T₀ = M₀` is an `R`-subalgebra and `S ⊗_R T₀ ≅ T` as `S`-algebras (flat), with
   `Algebra.IsPushout R S T₀ T` for commutative `T`; `A ≅ (S ⊗_R A)₀` (faithfully flat). —
   **staging** (this stage): `Algebra.DescentDatum`, `Algebra.DescentDatum.descent`,
-  `descentEquiv`, `isPushout`, `descentBaseChangeEquiv`. Upstreamable with D1a.
+  `descentEquiv`, `isHom_descentEquiv`, `isPushout`, `descentBaseChangeEquiv`. Upstreamable with
+  D1a.
 - **D1d. Affine schemes, comodule form.** `Spec T` with a descent datum on `T` is the base change
   of `Spec T₀` along `Spec S ⟶ Spec R` (a pullback square), for `S` flat over `R`. — **staging**
   (this stage): `AlgebraicGeometry.isPullback_spec_descent`, in
@@ -1681,6 +1685,9 @@ Sizes are lines of Lean for the missing part.
     the covering `Spec S ⟶ Spec R`, and `IsStackFor` for affine schemes along faithfully flat maps
     (~800–1500 including the Stacks form). This is the statement mathlib's descent library is
     aiming at, and the natural upstream target after D1a–D1c.
+  - The case `N = R` of D1b is mathlib's `Algebra.IsEffective.of_faithfullyFlat`
+    (`RingTheory/TensorProduct/IncludeLeftSubRight.lean`); **staging**:
+    `Module.DescentDatum.isEffective` rederives it from D1b.
 - **D3a. Galois descent, algebraic form.** For a finite Galois extension `L/k` with group `G`:
   `L ⊗_k L ≅ ∏_{σ ∈ G} L`, `x ⊗ y ↦ (x σ(y))_σ` (by a primitive element and the Chinese remainder
   theorem, or Dedekind independence and a dimension count; ~200–400); under it, a coaction on an
@@ -1700,33 +1707,66 @@ Sizes are lines of Lean for the missing part.
   directly on the affine pieces). Also: properties (proper, smooth, geometrically integral, group
   object structure) descend along `Spec L ⟶ Spec k` (`Morphisms/FlatDescent.lean` covers some;
   group structure via descent of morphisms). ~1500–2500.
-- **D2. Quasi-projective schemes.** If every finite set of points of the separated `L`-scheme `X`
+- **D2. Stable affine covers from finite sets of points.** If every finite set of points of the separated `L`-scheme `X`
   lies in an affine open, then every `G`-orbit `Gx` does, say in `U`, and `⋂_σ ρ_σ(U)` is a
   `G`-stable affine open containing `x`: so `X` has a `G`-stable affine cover and D3b applies
-  (~300). For quasi-projective `X` (a locally closed subscheme of some `Proj`), finite sets of
+  (~300). For smooth group varieties with a twisted action the hypothesis is D5. *Optional:* for
+  quasi-projective `X` (a locally closed subscheme of some `Proj`), finite sets of
   points lie in an affine open by homogeneous prime avoidance: a homogeneous element of positive
   degree outside finitely many relevant primes (mathlib has `Ideal.subset_union_prime`, not the
-  graded version; ~600–1000). With D3b: ~2500–4000 for D2 in total.
+  graded version; ~600–1000). With D3b this gives Galois descent of quasi-projective schemes,
+  ~2500–4000 in total.
+- **D5. Finite sets of points of smooth group varieties lie in an affine open.** Let `A` be a
+  smooth, geometrically irreducible group scheme of finite type over a field `k` (for example
+  an abelian variety, or `Alb(X_L)`; group schemes are separated over a field), `L/k` a finite Galois extension and `F ⊆ A_L` finite. Then `F` lies in an affine open
+  of `A_L` that is stable under any semilinear `Gal(L/k)`-action on `A_L` of the form
+  `ρ_σ = t_{c_σ} ∘ σ_A` with `c_σ ∈ A(L)`. Proof:
+  1. The preimage `Fˢ` of `F` in `A_{kˢ}` is finite: each `κ(x) ⊗_L kˢ` has finitely many primes.
+  2. Fix a nonempty affine open `U ⊆ A`. For `y ∈ Fˢ`, `{g | g + y ∈ U_{kˢ}}` is a nonempty open
+     of `A_{kˢ}` (nonempty since the translates of `U` cover). Their finite intersection is a
+     dense open, since `A_{kˢ}` is irreducible.
+  3. `A(kˢ)` is dense in `A_{kˢ}` since `A` is smooth (smooth schemes over a separably closed
+     field have dense rational points). So there is `g ∈ A(L'')` with `F'' ⊆ U_{L''} − g`, for a
+     finite Galois `L'' ⊇ L` containing the residue fields involved and the `c_σ`, where `F''` is
+     the preimage of `F` in `A_{L''}`.
+  4. `W = ⋂_{τ} τ(U_{L''} − g)`, over `τ ∈ Gal(L''/L)` acting on `A_{L''} = A_L ⊗_L L''` through
+     the second factor, is affine (separatedness: finite intersections of affines are affine),
+     `Gal(L''/L)`-stable and contains `F''`.
+  5. `W` descends to an open `W₀ ⊆ A_L` with `W₀ ⊗_L L'' = W` (images of stable opens under
+     the open, surjective `A_{L''} ⟶ A_L`), and `W₀` is affine: affineness of `W₀ ⟶ Spec L`
+     descends along `Spec L'' ⟶ Spec L` by D1d plus descent of morphisms. `W₀` contains `F`.
+  With D2's orbit trick applied to `F = Gx`, `⋂_σ ρ_σ(W₀)` is a stable affine open containing
+  `x`. Translating by `L`-points instead would need `A(L)` dense, which fails (over a number
+  field `A(k)` can be finite); `kˢ`-points are always dense, and the stable affine is produced
+  over `L` itself, so there is no field-growth circularity. *mathlib:* separatedness and
+  intersections of affines, Galois theory; missing: density of `A(kˢ)` for smooth `A`
+  (via smooth ⇒ étale-locally affine space, and dense points of `𝔸ⁿ` over an infinite field;
+  ~300–600) and descent of affineness along `Spec L'' ⟶ Spec L` (~300–500). Mathlib's
+  `HasAffineProperty.descendsAlong_of_affineAnd` takes `DescendsAlong @IsAffineHom` as a
+  hypothesis, so descent of `IsAffineHom` along faithfully flat (or at least finite étale) maps
+  is a natural upstream lemma on its own. Total ~1000–1800. The group-variety part (steps 1–4)
+  is general (smooth group schemes over a field), hence upstreamable once mathlib has group
+  schemes over a field; the descent of affineness is upstreamable now, modulo D1d.
 - **D4. Twisting by a cocycle; the torsor `P`.** For an abelian variety `A` over `k` and a cocycle
   `c ∈ Z¹(G, A(L))` (`c_{στ} = c_σ + σ(c_τ)`), the twisted action `ρ_σ = t_{c_σ} ∘ σ_A` on `A_L`
   satisfies the cocycle condition by the cocycle identity of `c` (~300–500 on top of the group
   scheme API). For C4: `c_σ = δ_L(σ x₀, x₀)` for `x₀ ∈ X(L)`, the cocycle identity of `δ`. Then
   `P` is the descent of `A_L` (D2), the action `A ⊗ P ⟶ P` and `α : X ⟶ P` descend from
   `A_L ⊗ A_L ⟶ A_L` and `δ_L(-, x₀)` (descent of morphisms), `P` is a torsor (`IsIso` descends),
-  and C3 gives TB2 (~500–800). The hard input is that `A_L` satisfies the hypothesis of D2:
-  - *Projectivity of abelian varieties.* `A` is projective (theorem of the cube, a symmetric ample
-    line bundle); then `A_L` is quasi-projective and D2 applies. Mathlib has no line bundles on
-    schemes, no `Pic`, no ampleness: ~3000–6000.
-  - *Translations instead of ampleness?* For an affine open `U ⊆ A` over `k` and `a ∈ A(L)`, the
-    opens `V_a = ⋂_σ (U_L + c_σ + σ(a))` are stable under the twisted action and affine. They
-    cover `A_L` only if `A(L)` (that is, the `k`-points of the Weil restriction `R_{L/k} A`) is
-    Zariski-dense enough, which fails in general: over a number field `A(k)` can be finite, and
-    `A(L)` need not be dense in `R_{L/k} A`. So this does not avoid projectivity in general. Not
-    recommended.
-  - For curves: `P = Pic¹(C)` and `A = Jac(C)` classically; neither is formalised.
-
-  The stage-18 abelian varieties are constructed as abelian subvarieties generated inside a given
-  abelian variety, so projectivity is not available from the construction either.
+  and C3 gives TB2 (~500–800). The input that `A_L` with the twisted action has a stable affine
+  cover is D5 (translation by `kˢ`-points), so D2's orbit trick applies to `A_L` directly, with
+  no projectivity, no `Pic` and no prime avoidance. In characteristic `p`, `x₀` must be a
+  `kˢ`-point, so `L ⊆ kˢ`.
+  - *Projectivity of abelian varieties* (theorem of the cube, a symmetric ample line bundle;
+    then `A_L` is quasi-projective and the second half of D2 applies) would also work, but costs
+    ~3000–6000 (mathlib has no line bundles on schemes, no `Pic`, no ampleness) and is not needed.
+    It is not available from the construction either: the stage-18 abelian varieties are
+    abelian subvarieties generated inside a given abelian variety.
+  - *Curves.* No curve-specific route is cheaper. `P = Pic¹(C)` needs the representability of the
+    Picard functor, much more than D5. A `k`-rational divisor `D` of degree `d` (for example a
+    closed point of degree `d`) only gives `x ↦ [d·x − D]` into `J`, i.e. the Albanese map
+    composed with `[d]`: it shows that the torsor class is killed by `d`, but does not
+    construct `P`. With D5 a special route for curves is unnecessary.
 
 ### 8.2 Order and upstreaming
 
@@ -1735,13 +1775,16 @@ Sizes are lines of Lean for the missing part.
    them with `comonadicExtendScalars` and `Pseudofunctor.DescentData`.
 2. D3a (~600–1000), upstreamable on its own; then D3b (~1500–2500) and the reduction in D2
    (~300). With D3b, C6 needs Galois descent of `Alb(X_L)` with the descent datum from the
-   uniqueness of the Albanese variety (L12) and the Galois action on `X_L`, provided `Alb(X_L)`
-   satisfies the hypothesis of D2, i.e. the same projectivity input as D4.
-3. Homogeneous prime avoidance and finite sets of points in affine opens of quasi-projective
-   schemes (~600–1000).
-4. Projectivity of abelian varieties (~3000–6000): the main new mathematics, and the bottleneck
-   for both C4 and C6.
-5. D4 (~800–1300).
+   uniqueness of the Albanese variety (L12) and the Galois action on `X_L`; `Alb(X_L)` satisfies
+   the hypothesis of D2 by D5, as `A_L` does.
+3. D5 (~1000–1800): descent of affineness along `Spec L'' ⟶ Spec L` (upstreamable now, and
+   wanted by `HasAffineProperty.descendsAlong_of_affineAnd`), density of `kˢ`-points of smooth
+   schemes, and the translation argument.
+4. D4 (~800–1300).
 
-Total for C4 from here: ~6500–12000, of which ~3000–6000 is projectivity of abelian varieties;
-C6 then costs ~500–1000 on top. Every node except D4 is independent of the Albanese project.
+Total for C4 from here: D3a + D3b + D2's reduction + D5 + D4, ~3000–5000 (at the lower end if
+D3b and D5 share the bookkeeping for descending opens). C6 then costs ~500–1000 on top. Every
+node except D4 is independent of the Albanese project. Optional, not on the critical path:
+homogeneous prime avoidance and finite sets of points in affine opens of quasi-projective
+schemes (the second half of D2, ~600–1000, for Galois descent of general quasi-projective
+schemes), and projectivity of abelian varieties (~3000–6000).
