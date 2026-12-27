@@ -9,7 +9,7 @@ public import MathlibStaging.Init
 public import Mathlib.RingTheory.GradedAlgebra.Basic
 public import Mathlib.RingTheory.MvPolynomial.Homogeneous
 public import Mathlib.RingTheory.IntegralClosure.IsIntegralClosure.Basic
-public import Mathlib.RingTheory.AlgebraicIndependent.Defs
+public import Mathlib.RingTheory.AlgebraicIndependent.Basic
 public import Mathlib.Algebra.MvPolynomial.Funext
 
 /-!
@@ -119,3 +119,201 @@ lemma IsHomogeneous.natDegree_aeval_C_add_C_mul_X_le {F : MvPolynomial ι k} {e 
     simp [hq1, map_prod]
 
 end MvPolynomial
+
+namespace GradedAlgebra
+
+variable {R S ι : Type*} [CommRing R] [CommRing S] [Algebra R S]
+  (𝒜 : ℕ → Submodule R S) [GradedAlgebra 𝒜] {y : ι → S}
+
+/-- An element `a` of degree `n` integral over `R[y]`, for `y` of degree `1`, satisfies an
+integral equation `aᴺ + ∑ Q_l(y) aˡ = 0` with `Q_l` homogeneous of degree `n (N - l)`: take the
+homogeneous component of degree `n N` of any integral equation. -/
+theorem exists_aeval_isHomogeneous_eq_zero (hy : ∀ i, y i ∈ 𝒜 1) {a : S} {n : ℕ}
+    (ha : a ∈ 𝒜 n) (h : IsIntegral (Algebra.adjoin R (Set.range y)) a) :
+    ∃ (N : ℕ) (Q : ℕ → MvPolynomial ι R), (∀ l, (Q l).IsHomogeneous (n * (N - l))) ∧
+      a ^ N + ∑ l ∈ Finset.range N, MvPolynomial.aeval y (Q l) * a ^ l = 0 := by
+  obtain ⟨p, hp, hpa⟩ := h
+  have hcoeff (l : ℕ) : ∃ P : MvPolynomial ι R, MvPolynomial.aeval y P = (p.coeff l : S) := by
+    have : (p.coeff l : S) ∈ (MvPolynomial.aeval (R := R) y).range := by
+      rw [← Algebra.adjoin_range_eq_range_aeval]; exact (p.coeff l).2
+    exact this
+  choose P hP using hcoeff
+  set N := p.natDegree
+  refine ⟨N, fun l ↦ homogeneousComponent (n * (N - l)) (P l),
+    fun l ↦ homogeneousComponent_isHomogeneous _ _, ?_⟩
+  have h0 : a ^ N + ∑ l ∈ Finset.range N, (p.coeff l : S) * a ^ l = 0 := by
+    conv_rhs => rw [← hpa, hp.as_sum]
+    simp [Polynomial.eval₂_finsetSum, N]
+  have key := congrArg (GradedRing.proj 𝒜 (n * N)) h0
+  rw [map_add, map_sum, map_zero, GradedRing.proj_apply,
+    DirectSum.decompose_of_mem_same 𝒜 (by simpa [mul_comm] using SetLike.pow_mem_graded N ha)]
+    at key
+  rw [← key]
+  congr 1
+  refine Finset.sum_congr rfl fun l hl ↦ ?_
+  have hl : l < N := Finset.mem_range.mp hl
+  rw [GradedRing.proj_apply, DirectSum.coe_decompose_mul_of_right_mem_of_le 𝒜
+    (SetLike.pow_mem_graded l ha) (by rw [smul_eq_mul, mul_comm]; gcongr),
+    ← hP, MvPolynomial.decompose_aeval 𝒜 hy, smul_eq_mul, mul_comm l n, ← Nat.mul_sub]
+
+end GradedAlgebra
+
+namespace GradedAlgebra
+
+variable {S ι : Type*} [CommRing S] {k : Type*} [Field k] [Algebra k S]
+
+/-- Let `F` be homogeneous with `F(x) = 0` and `F(c) ≠ 0`. Then `x_j` is integral over any ring
+containing the elements `xᵢ - cᵢ x_j`: the polynomial `F(x - c x_j + c T)` has leading
+coefficient `F(c)`. -/
+lemma isIntegral_of_isHomogeneous [Nontrivial S] {T : Type*} [CommRing T] [Algebra k T] [Algebra T S]
+    [IsScalarTower k T S] {x : ι → S} {F : MvPolynomial ι k} {e : ℕ} (hF : F.IsHomogeneous e)
+    (hFx : MvPolynomial.aeval x F = 0) {c : ι → k} (hc : MvPolynomial.eval c F ≠ 0) (j : ι)
+    (w : ι → T) (hw : ∀ i, algebraMap T S (w i) = x i - c i • x j) : IsIntegral T (x j) := by
+  let G := MvPolynomial.aeval (fun i ↦ Polynomial.C (w i) +
+    Polynomial.C (algebraMap k T (c i)) * Polynomial.X) F
+  obtain ⟨hdeg, hcoeff⟩ := hF.natDegree_aeval_C_add_C_mul_X_le w c
+  have hne : algebraMap k T (MvPolynomial.eval c F) ≠ 0 := by
+    intro h0
+    apply hc
+    have := congrArg (algebraMap T S) h0
+    rwa [← IsScalarTower.algebraMap_apply, map_zero,
+      map_eq_zero_iff _ (algebraMap k S).injective] at this
+  have hlc : G.leadingCoeff = algebraMap k T (MvPolynomial.eval c F) := by
+    rw [Polynomial.leadingCoeff, le_antisymm hdeg
+      (Polynomial.le_natDegree_of_ne_zero (hcoeff ▸ hne)), hcoeff]
+  have hG : Polynomial.aeval (x j) G = 0 := by
+    rw [← hFx, ← AlgHom.restrictScalars_apply k, MvPolynomial.comp_aeval_apply]
+    congr 2
+    funext i
+    simp [hw, Algebra.smul_def, ← IsScalarTower.algebraMap_apply]
+  refine ⟨Polynomial.C (algebraMap k T (MvPolynomial.eval c F)⁻¹) * G,
+    Polynomial.monic_C_mul_of_mul_leadingCoeff_eq_one ?_, ?_⟩
+  · rw [hlc, ← map_mul, inv_mul_cancel₀ hc, map_one]
+  · rw [Polynomial.eval₂_mul, ← Polynomial.aeval_def (x j) G, hG, mul_zero]
+
+variable (𝒜 : ℕ → Submodule k S) [GradedAlgebra 𝒜] [Infinite k] [Nontrivial S]
+
+/-- Graded Noether normalization, for generators indexed by `Fin n`: elements `x` of degree `1` are
+integral over `k[y]` for algebraically independent elements `y` of degree `1`. -/
+theorem exists_algebraicIndependent_forall_isIntegral (n : ℕ) (x : Fin n → S)
+    (hx : ∀ i, x i ∈ 𝒜 1) :
+    ∃ (m : ℕ) (y : Fin m → S), (∀ i, y i ∈ 𝒜 1) ∧ AlgebraicIndependent k y ∧
+      ∀ i, IsIntegral (Algebra.adjoin k (Set.range y)) (x i) := by
+  induction n with
+  | zero => exact ⟨0, Fin.elim0, fun i ↦ i.elim0, algebraicIndependent_empty_type, fun i ↦ i.elim0⟩
+  | succ n ih =>
+  by_cases hind : AlgebraicIndependent k x
+  · exact ⟨n + 1, x, hx, hind, fun i ↦
+      isIntegral_algebraMap (x := (⟨x i, Algebra.subset_adjoin ⟨i, rfl⟩⟩ :
+        Algebra.adjoin k (Set.range x)))⟩
+  -- a nonzero homogeneous relation `F` of degree `e > 0`
+  obtain ⟨F₀, hF₀x, hF₀⟩ : ∃ F₀ : MvPolynomial (Fin (n + 1)) k, MvPolynomial.aeval x F₀ = 0 ∧
+      F₀ ≠ 0 := by
+    by_contra! h
+    exact hind (algebraicIndependent_iff.mpr fun p hp ↦ by_contra fun hp' ↦ hp' (h p hp))
+  set e := F₀.totalDegree
+  set F := homogeneousComponent e F₀
+  have hF : F.IsHomogeneous e := homogeneousComponent_isHomogeneous _ _
+  have hF0 : F ≠ 0 := homogeneousComponent_totalDegree_ne_zero hF₀
+  have hFx : MvPolynomial.aeval x F = 0 := by
+    rw [← MvPolynomial.decompose_aeval 𝒜 hx, hF₀x, DirectSum.decompose_zero]; rfl
+  have he : e ≠ 0 := by
+    intro he
+    apply hF0
+    have hC : F = MvPolynomial.C (F₀.coeff 0) := by
+      simp only [F, he, homogeneousComponent_zero]
+    rw [hC, MvPolynomial.aeval_C, map_eq_zero_iff _ (algebraMap k S).injective] at hFx
+    rw [hC, hFx, map_zero]
+  -- a point `a` with `F(a) ≠ 0`, normalized to `a j = 1`
+  obtain ⟨a, ha⟩ : ∃ a, MvPolynomial.eval a F ≠ 0 := by
+    by_contra! h
+    exact hF0 (MvPolynomial.funext fun a ↦ by simp [h a])
+  obtain ⟨j, hj⟩ : ∃ j, a j ≠ 0 := by
+    by_contra! h
+    apply ha
+    rw [show a = 0 from funext h, MvPolynomial.eval_zero,
+      MvPolynomial.constantCoeff_eq]
+    exact hF.coeff_eq_zero (by simpa using Ne.symm he)
+  set c := (a j)⁻¹ • a
+  have hc : MvPolynomial.eval c F ≠ 0 := by
+    rw [hF.eval_smul]
+    exact mul_ne_zero (pow_ne_zero _ (inv_ne_zero hj)) ha
+  have hcj : c j = 1 := by simp [c, hj]
+  -- induction for `zᵢ = x_{j.succAbove i} - c_{j.succAbove i} x_j`
+  set z : Fin n → S := fun i ↦ x (j.succAbove i) - c (j.succAbove i) • x j
+  obtain ⟨m, y, hy, hyind, hz⟩ := ih z fun i ↦ sub_mem (hx _) (Submodule.smul_mem _ _ (hx j))
+  refine ⟨m, y, hy, hyind, ?_⟩
+  set C := integralClosure (Algebra.adjoin k (Set.range y)) S
+  have hzC (i : Fin n) : z i ∈ C := hz i
+  have hw (i : Fin (n + 1)) : x i - c i • x j ∈ C := by
+    rcases Fin.eq_self_or_eq_succAbove j i with rfl | ⟨i, rfl⟩
+    · rw [hcj, one_smul, sub_self]; exact zero_mem _
+    · exact hzC i
+  have hjC : IsIntegral C (x j) :=
+    isIntegral_of_isHomogeneous hF hFx hc j (fun i ↦ ⟨_, hw i⟩) fun _ ↦ rfl
+  have hj' : IsIntegral (Algebra.adjoin k (Set.range y)) (x j) := isIntegral_trans _ hjC
+  intro i
+  rcases Fin.eq_self_or_eq_succAbove j i with rfl | ⟨i, rfl⟩
+  · exact hj'
+  · have : x (j.succAbove i) = z i + c (j.succAbove i) • x j := by simp [z]
+    rw [this]
+    exact (hz i).add (hj'.smul _)
+
+omit [Infinite k] [Nontrivial S] in
+/-- Every element of `k[s]` lies in `k[t]` for a finite subset `t ⊆ s`. -/
+lemma _root_.Algebra.exists_finset_subset_of_mem_adjoin {s : Set S} {x : S}
+    (hx : x ∈ Algebra.adjoin k s) : ∃ t : Finset S, ↑t ⊆ s ∧ x ∈ Algebra.adjoin k (t : Set S) := by
+  classical
+  induction hx using Algebra.adjoin_induction with
+  | mem x hx => exact ⟨{x}, by simpa using hx, Algebra.subset_adjoin (by simp)⟩
+  | algebraMap r => exact ⟨∅, by simp, Subalgebra.algebraMap_mem _ r⟩
+  | add x y _ _ hx hy =>
+    obtain ⟨t, ht, hxt⟩ := hx
+    obtain ⟨t', ht', hyt⟩ := hy
+    refine ⟨t ∪ t', by simpa using ⟨ht, ht'⟩, add_mem ?_ ?_⟩
+    · exact Algebra.adjoin_mono (by simp) hxt
+    · exact Algebra.adjoin_mono (by simp) hyt
+  | mul x y _ _ hx hy =>
+    obtain ⟨t, ht, hxt⟩ := hx
+    obtain ⟨t', ht', hyt⟩ := hy
+    refine ⟨t ∪ t', by simpa using ⟨ht, ht'⟩, mul_mem ?_ ?_⟩
+    · exact Algebra.adjoin_mono (by simp) hxt
+    · exact Algebra.adjoin_mono (by simp) hyt
+
+omit [GradedAlgebra 𝒜] [Infinite k] [Nontrivial S] in
+/-- A graded algebra of finite type generated in degree `1` is generated by finitely many
+elements of degree `1`. -/
+lemma exists_fin_adjoin_eq_top [Algebra.FiniteType k S]
+    (h : Algebra.adjoin k (𝒜 1 : Set S) = ⊤) :
+    ∃ (n : ℕ) (x : Fin n → S), (∀ i, x i ∈ 𝒜 1) ∧ Algebra.adjoin k (Set.range x) = ⊤ := by
+  classical
+  obtain ⟨F, hF⟩ := Algebra.FiniteType.out (R := k) (A := S)
+  have (f : S) : ∃ t : Finset S, ↑t ⊆ (𝒜 1 : Set S) ∧ f ∈ Algebra.adjoin k (t : Set S) :=
+    Algebra.exists_finset_subset_of_mem_adjoin (h ▸ Algebra.mem_top)
+  choose t ht hft using this
+  set T := F.biUnion t
+  refine ⟨T.card, fun i ↦ (T.equivFin.symm i : S), fun i ↦ ?_, ?_⟩
+  · obtain ⟨f, -, hf⟩ := Finset.mem_biUnion.mp (T.equivFin.symm i).2
+    exact ht f hf
+  · rw [← top_le_iff, ← hF, Algebra.adjoin_le_iff]
+    intro f hf
+    refine Algebra.adjoin_mono ?_ (hft f)
+    intro z hz
+    exact ⟨T.equivFin ⟨z, Finset.mem_biUnion.mpr ⟨f, hf, hz⟩⟩, by simp⟩
+
+/-- **Graded Noether normalization.** Let `S` be a graded algebra of finite type over an infinite
+field `k`, generated in degree `1`. Then `S` is integral over `k[y₀, …, y_d]` for algebraically
+independent elements `yᵢ` of degree `1`. -/
+theorem exists_algebraicIndependent_isIntegral [Algebra.FiniteType k S]
+    (h : Algebra.adjoin k (𝒜 1 : Set S) = ⊤) :
+    ∃ (m : ℕ) (y : Fin m → S), (∀ i, y i ∈ 𝒜 1) ∧ AlgebraicIndependent k y ∧
+      Algebra.IsIntegral (Algebra.adjoin k (Set.range y)) S := by
+  obtain ⟨n, x, hx, hxtop⟩ := exists_fin_adjoin_eq_top 𝒜 h
+  obtain ⟨m, y, hy, hyind, hint⟩ := exists_algebraicIndependent_forall_isIntegral 𝒜 n x hx
+  refine ⟨m, y, hy, hyind, ⟨fun s ↦ ?_⟩⟩
+  have hle : Algebra.adjoin k (Set.range x) ≤
+      (integralClosure (Algebra.adjoin k (Set.range y)) S).restrictScalars k :=
+    Algebra.adjoin_le (Set.range_subset_iff.mpr hint)
+  exact hle (hxtop ▸ Algebra.mem_top : (s : S) ∈ Algebra.adjoin k (Set.range x))
+
+end GradedAlgebra
