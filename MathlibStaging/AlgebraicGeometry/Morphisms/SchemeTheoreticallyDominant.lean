@@ -8,6 +8,7 @@ module
 public import MathlibStaging.Init
 public import Mathlib.AlgebraicGeometry.Morphisms.SchemeTheoreticallyDominant
 public import Mathlib.AlgebraicGeometry.Morphisms.ClosedImmersion
+public import Mathlib.AlgebraicGeometry.IdealSheaf.Functorial
 
 /-!
 -/
@@ -62,5 +63,52 @@ lemma Scheme.Hom.appLE_injective_of_isDominant [IrreducibleSpace X]
   have := X.basicOpen_appLE f U V e s
   rw [hs, Scheme.basicOpen_zero] at this
   exact (congrArg (y ∈ ·) this).mpr ⟨hyU, hy⟩
+
+/-- The kernel of the base change of the closed immersion `f.imageι` along `g` is the pullback of
+the kernel of `f`. -/
+lemma Scheme.Hom.ker_pullbackSnd_imageι (f : X ⟶ Z) (g : Y ⟶ Z) :
+    (pullback.snd f.imageι g).ker = f.ker.comap g := by
+  rw [← pullbackSymmetry_hom_comp_fst, Scheme.Hom.ker_comp_of_isIso,
+    Scheme.IdealSheafData.ker_fst_of_isClosedImmersion, Scheme.IdealSheafData.ker_subschemeι]
+
+/-- **The scheme-theoretic image commutes with flat base change.** For a quasi-compact
+`f : X ⟶ S` and a flat `g : Y ⟶ S`, the kernel of the base change `pullback.snd f g` is the
+pullback along `g` of the kernel of `f`. The comparison morphism
+`pullback f g ⟶ pullback f.imageι g` is the base change of the scheme-theoretically dominant
+`f.toImage` along a flat morphism, so it does not change kernels. -/
+lemma Scheme.Hom.ker_pullbackSnd_of_flat (f : X ⟶ Z) (g : Y ⟶ Z) [QuasiCompact f] [Flat g] :
+    (pullback.snd f g).ker = f.ker.comap g := by
+  let h : pullback f g ⟶ pullback f.imageι g :=
+    pullback.map f g f.imageι g f.toImage (𝟙 Y) (𝟙 Z) (by simp) (by simp)
+  have hh : h ≫ pullback.snd f.imageι g = pullback.snd f g := by simp [h]
+  have H : IsPullback h (pullback.fst f g) (pullback.fst f.imageι g) f.toImage :=
+    IsPullback.of_right (by simpa [hh] using (IsPullback.of_hasPullback f g).flip)
+      (by simp [h]) (IsPullback.of_hasPullback f.imageι g).flip
+  have : IsSchemeTheoreticallyDominant h := .of_isPullback H.flip
+  rw [← hh, h.ker_comp_of_isSchemeTheoreticallyDominant, ker_pullbackSnd_imageι]
+
+/-- For a quasi-compact `f : X ⟶ S` and a flat `g : Y ⟶ S`, the scheme-theoretic image of the
+base change `pullback.snd f g` is the base change of the scheme-theoretic image of `f`. -/
+noncomputable def Scheme.Hom.imagePullbackSndIso (f : X ⟶ Z) (g : Y ⟶ Z) [QuasiCompact f]
+    [Flat g] : (pullback.snd f g).image ≅ pullback f.imageι g :=
+  have e : (pullback.snd f g).imageι.ker = (pullback.snd f.imageι g).ker := by
+    rw [Scheme.IdealSheafData.ker_subschemeι, ker_pullbackSnd_of_flat, ker_pullbackSnd_imageι]
+  have : IsIso (IsClosedImmersion.lift (pullback.snd f.imageι g) (pullback.snd f g).imageι
+      e.ge) :=
+    IsClosedImmersion.isIso_of_ker_eq _ (pullback.snd f.imageι g) _
+      (IsClosedImmersion.lift_fac _ _ e.ge) e
+  asIso (IsClosedImmersion.lift (pullback.snd f.imageι g) (pullback.snd f g).imageι e.ge)
+
+@[reassoc (attr := simp)]
+lemma Scheme.Hom.imagePullbackSndIso_hom_snd (f : X ⟶ Z) (g : Y ⟶ Z) [QuasiCompact f]
+    [Flat g] :
+    (imagePullbackSndIso f g).hom ≫ pullback.snd f.imageι g = (pullback.snd f g).imageι :=
+  IsClosedImmersion.lift_fac _ _ _
+
+@[reassoc (attr := simp)]
+lemma Scheme.Hom.imagePullbackSndIso_inv_imageι (f : X ⟶ Z) (g : Y ⟶ Z) [QuasiCompact f]
+    [Flat g] :
+    (imagePullbackSndIso f g).inv ≫ (pullback.snd f g).imageι = pullback.snd f.imageι g := by
+  rw [Iso.inv_comp_eq, imagePullbackSndIso_hom_snd]
 
 end AlgebraicGeometry
