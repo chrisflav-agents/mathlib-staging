@@ -27,6 +27,8 @@ import MathlibStaging.AlgebraicGeometry.Morphisms.Proper
 import MathlibStaging.AlgebraicGeometry.Morphisms.QuasiCompact
 import MathlibStaging.AlgebraicGeometry.Morphisms.SchemeTheoreticallyDominant
 import MathlibStaging.AlgebraicGeometry.Properties
+import MathlibStaging.AlgebraicGeometry.ProjectiveSpectrum.Basic
+import MathlibStaging.AlgebraicGeometry.ProjectiveSpectrum.RegularForms
 import MathlibStaging.AlgebraicGeometry.PullbackCarrier
 import MathlibStaging.AlgebraicGeometry.Restrict
 import MathlibStaging.AlgebraicGeometry.SpreadingOut

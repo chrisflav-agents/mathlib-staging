@@ -7,6 +7,7 @@ module
 
 public import MathlibStaging.RingTheory.GradedAlgebra.NoetherNormalization
 public import Mathlib.RingTheory.GradedAlgebra.HomogeneousLocalization
+public import Mathlib.Algebra.Ring.Hom.InjSurj
 
 /-!
 -/
@@ -233,6 +234,23 @@ theorem Away.algebraicIndependent_mk [Nontrivial R] [IsDomain A] {d : ℕ} {y : 
     obtain ⟨⟨_, k, rfl⟩, hk⟩ := this
     exact (mul_eq_zero.mp hk).resolve_left (pow_ne_zero _ (hind.ne_zero 0))
   rw [← hρ, hind.eq_zero_of_aeval_eq_zero _ h1, map_zero]
+
+lemma Away.mk_eq_mk {n n' : ℕ} {a a' : A} (hn : n = n') (ha : a = a') (h : a ∈ 𝒜 (n • 1)) :
+    Away.mk 𝒜 hf n a h = Away.mk 𝒜 hf n' a' (hn ▸ ha ▸ h) := by
+  subst hn ha; rfl
+
+/-- Cancelling `f` from numerator and denominator. -/
+lemma Away.mk_mul_self {n : ℕ} {a : A} (ha : a ∈ 𝒜 (n • 1)) :
+    Away.mk 𝒜 hf (n + 1) (a * f) (by rw [add_smul, one_smul]; exact SetLike.mul_mem_graded ha hf) =
+      Away.mk 𝒜 hf n a ha := by
+  rw [← Away.mk_mul 𝒜 hf ha (Away.mk_mem_one_smul 𝒜 hf), Away.mk_self, mul_one]
+
+/-- In a domain, the homogeneous localization at a nonzero element is a domain. -/
+theorem Away.isDomain [IsDomain A] (hf0 : f ≠ 0) : IsDomain (Away 𝒜 f) :=
+  have : IsDomain (Localization.Away f) :=
+    IsLocalization.isDomain_localization (powers_le_nonZeroDivisors_of_noZeroDivisors hf0)
+  Function.Injective.isDomain (algebraMap (Away 𝒜 f) (Localization.Away f))
+    (HomogeneousLocalization.val_injective _)
 
 end Away
 
