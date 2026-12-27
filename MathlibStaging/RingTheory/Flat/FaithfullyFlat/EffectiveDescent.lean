@@ -78,7 +78,7 @@ lemma lTensor_coaction_lTensor_subtype (x : S ⊗[R] D.descent) :
     (D.coaction.restrictScalars R).lTensor S (D.descent.subtype.lTensor S x) =
       (TensorProduct.mk R S M 1).lTensor S (D.descent.subtype.lTensor S x) := by
   induction x with
-  | tmul s m => simpa using congrArg (s ⊗ₜ[R] ·) m.2
+  | tmul s m => simpa using congrArg (s ⊗ₜ[R] ·) m.property
   | add x y hx hy => simp only [map_add, hx, hy]
 
 /-- **Effective descent of modules along flat maps.** If `S` is flat over `R`, every `S`-module
@@ -141,7 +141,7 @@ lemma IsHom.map_mem_descent {f : M →ₗ[S] M'} (hf : D.IsHom D' f) {m : M}
 /-- The `R`-linear map between descended modules induced by a map compatible with descent data. -/
 def IsHom.descentMap {f : M →ₗ[S] M'} (hf : D.IsHom D' f) : D.descent →ₗ[R] D'.descent :=
   ((f.restrictScalars R).domRestrict D.descent).codRestrict D'.descent
-    fun m ↦ hf.map_mem_descent m.2
+    fun m ↦ hf.map_mem_descent m.property
 
 @[simp]
 lemma IsHom.coe_descentMap_apply {f : M →ₗ[S] M'} (hf : D.IsHom D' f) (m : D.descent) :
@@ -166,7 +166,7 @@ lemma isHom_liftDescent [Module.Flat R S] (g : D.descent →ₗ[R] D'.descent) :
   have := D.isBaseChange.algHom_ext
     (D'.coaction ∘ₗ D.liftDescent D' g)
     (AlgebraTensorModule.lTensor S S ((D.liftDescent D' g).restrictScalars R) ∘ₗ D.coaction)
-    fun x ↦ by simp [(mem_descent _).mp x.2, (mem_descent _).mp (g x).2]
+    fun x ↦ by simp [(mem_descent _).mp x.property, (mem_descent _).mp (g x).property]
   exact LinearMap.congr_fun this m
 
 /-- **Descent of morphisms.** If `S` is flat over `R`, the `S`-linear maps compatible with
@@ -174,7 +174,7 @@ descent data are in bijection with the `R`-linear maps between the descended mod
 @[simps]
 noncomputable def isHomEquiv [Module.Flat R S] :
     {f : M →ₗ[S] M' // D.IsHom D' f} ≃ (D.descent →ₗ[R] D'.descent) where
-  toFun f := f.2.descentMap
+  toFun f := f.property.descentMap
   invFun g := ⟨D.liftDescent D' g, D.isHom_liftDescent D' g⟩
   left_inv f := by
     ext1
@@ -273,7 +273,8 @@ lemma coactionAlgHom_apply (x : T) : D.coactionAlgHom x = D.coaction x :=
 
 /-- The descended algebra: the `R`-subalgebra of `T` on which the coaction is `x ↦ 1 ⊗ x`. -/
 def descent : Subalgebra R T :=
-  D.toDescentDatum.descent.toSubalgebra (by simp [Module.DescentDatum.mem_descent, D.coaction_one, Algebra.TensorProduct.one_def])
+  D.toDescentDatum.descent.toSubalgebra
+    (by simp [Module.DescentDatum.mem_descent, D.coaction_one, Algebra.TensorProduct.one_def])
     fun {x y} hx hy ↦ by
       rw [Module.DescentDatum.mem_descent] at hx hy ⊢
       simp [D.coaction_mul, hx, hy]
@@ -301,6 +302,13 @@ noncomputable def descentEquiv [Module.Flat R S] : S ⊗[R] D.descent ≃ₐ[S] 
 lemma descentEquiv_tmul [Module.Flat R S] (s : S) (x : D.descent) :
     D.descentEquiv (s ⊗ₜ x) = s • (x : T) :=
   rfl
+
+/-- **Effective descent of commutative algebras along flat maps**, as a pushout square: if `S`
+is flat over `R`, a commutative `S`-algebra `T` with a descent datum is `S ⊗[R]` its descended
+algebra. -/
+theorem isPushout {T : Type*} [CommRing T] [Algebra S T] [Algebra R T] [IsScalarTower R S T]
+    (D : DescentDatum R S T) [Module.Flat R S] : Algebra.IsPushout R S D.descent T :=
+  ⟨D.toDescentDatum.isBaseChange⟩
 
 section baseChange
 
