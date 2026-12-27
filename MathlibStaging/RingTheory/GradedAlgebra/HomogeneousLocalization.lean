@@ -46,7 +46,8 @@ lemma algebraMap_eq_comp : algebraMap R (HomogeneousLocalization 𝒜 x) =
 @[simp]
 lemma val_algebraMap (c : R) :
     (algebraMap R (HomogeneousLocalization 𝒜 x) c).val = algebraMap R (Localization x) c := by
-  rw [algebraMap_eq_comp, RingHom.comp_apply, val_fromZeroRingHom, SetLike.GradeZero.coe_algebraMap, ← IsScalarTower.algebraMap_apply]
+  rw [algebraMap_eq_comp, RingHom.comp_apply, val_fromZeroRingHom,
+    SetLike.GradeZero.coe_algebraMap, ← IsScalarTower.algebraMap_apply]
 
 instance : IsScalarTower R (HomogeneousLocalization 𝒜 x) (Localization x) :=
   ⟨fun c z w ↦ by
@@ -156,7 +157,7 @@ theorem Away.isIntegral_of_isIntegral (hint : Algebra.IsIntegral (Algebra.adjoin
   rw [Fin.sum_univ_eq_sum_range (fun l ↦ algebraMap B (Away 𝒜 f) ⟨_, hc l⟩ *
     Away.mk 𝒜 hf m a ha ^ l)]
   have hdeg (l : Finset.range N) : m * N = m * (N - l) + m * l := by
-    rw [← Nat.mul_add, Nat.sub_add_cancel (Finset.mem_range.mp l.2).le]
+    rw [← Nat.mul_add, Nat.sub_add_cancel (Finset.mem_range.mp l.property).le]
   have hmem (l : Finset.range N) : aeval y (Q l) * a ^ (l : ℕ) ∈ 𝒜 ((m * N) • 1) := by
     have := SetLike.mul_mem_graded ((hQ l).aeval_mem 𝒜 hy) (SetLike.pow_mem_graded l ha')
     rwa [smul_eq_mul, mul_one, hdeg l, mul_comm m (l : ℕ), ← smul_eq_mul]

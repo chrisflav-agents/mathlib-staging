@@ -108,7 +108,7 @@ lemma isIntegral_map_adjoin {A B : Type*} [CommRing A] [CommRing B] [Algebra k A
     (hx : _root_.IsIntegral (Algebra.adjoin k s) x) : _root_.IsIntegral t (φ x) := by
   have hle : Algebra.adjoin k s ≤ t.comap φ := Algebra.adjoin_le fun a ha ↦ hst a ha
   let g : Algebra.adjoin k s →+* t :=
-    ((φ.comp (Algebra.adjoin k s).val).codRestrict t fun a ↦ hle a.2).toRingHom
+    ((φ.comp (Algebra.adjoin k s).val).codRestrict t fun a ↦ hle a.property).toRingHom
   exact IsIntegral.map_of_comp_eq g φ.toRingHom (by ext; rfl) hx
 
 namespace Proj
@@ -169,7 +169,8 @@ lemma finiteDimensional_of_isIntegral {f : S} (hf : f ∈ 𝒜 1) [Nonempty (bas
   intro hint₀
   let ψ₀ : Away 𝒜 f →ₐ[k] (Proj 𝒜).functionField :=
     { awayToFunctionField f with commutes' := awayToFunctionField_algebraMap hf one_pos }
-  let g (j : Fin n) : (Proj 𝒜).functionField := ψ₀ (Away.mk 𝒜 hf 1 (x j) (Away.mk_mem_one_smul 𝒜 (hx j)))
+  let g (j : Fin n) : (Proj 𝒜).functionField :=
+    ψ₀ (Away.mk 𝒜 hf 1 (x j) (Away.mk_mem_one_smul 𝒜 (hx j)))
   have hg (j : Fin n) : _root_.IsIntegral (IntermediateField.adjoin k (Set.range u)) (g j) := by
     open scoped IntermediateField.algebraAdjoinAdjoin in exact (hint₀ _).tower_top
   have : FiniteDimensional (IntermediateField.adjoin k (Set.range u))
@@ -186,10 +187,12 @@ lemma finiteDimensional_of_isIntegral {f : S} (hf : f ∈ 𝒜 1) [Nonempty (bas
       rw [Set.range_comp', ← AlgHom.map_adjoin]
       exact Subalgebra.mem_map.mpr ⟨w, hw', rfl⟩
     have h2 : Algebra.adjoin k (Set.range g) ≤
-        ((IntermediateField.adjoin (IntermediateField.adjoin k (Set.range u)) (Set.range g)).restrictScalars k).toSubalgebra :=
+        ((IntermediateField.adjoin (IntermediateField.adjoin k (Set.range u))
+          (Set.range g)).restrictScalars k).toSubalgebra :=
       Algebra.adjoin_le fun _ h ↦ IntermediateField.subset_adjoin _ _ h
     exact hw ▸ h2 h1
-  have htop : IntermediateField.adjoin (IntermediateField.adjoin k (Set.range u)) (Set.range g) = ⊤ := by
+  have htop :
+      IntermediateField.adjoin (IntermediateField.adjoin k (Set.range u)) (Set.range g) = ⊤ := by
     have := functionField_isFractionRing_of_isAffineOpen (Proj 𝒜) (basicOpen 𝒜 f)
       (isAffineOpen_basicOpen 𝒜 f hf one_pos)
     refine eq_top_iff.mpr fun z _ ↦ ?_
@@ -313,8 +316,8 @@ end Proj
 
 /-- **Albanese morphisms of projective varieties.** Let `k` be algebraically closed of
 characteristic zero and let `X` be geometrically integral of finite type over `k`, isomorphic over
-`k` to `Proj S` for a graded domain `S` of finite type over `k` generated in degree `1`. Then `X` has
-an Albanese morphism. Smoothness of `X` is not needed. -/
+`k` to `Proj S` for a graded domain `S` of finite type over `k` generated in degree `1`. Then `X`
+has an Albanese morphism. Smoothness of `X` is not needed. -/
 theorem Over.exists_isAlbaneseHom_of_iso_proj (X : Over (Spec (.of k)))
     [GeometricallyIntegral X.hom] [LocallyOfFiniteType X.hom] [QuasiCompact X.hom]
     [IsAlgClosed k] [CharZero k] [IsDomain S] [Algebra.FiniteType k S]

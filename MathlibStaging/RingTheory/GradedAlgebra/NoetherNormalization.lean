@@ -92,8 +92,8 @@ lemma _root_.Polynomial.coeff_prod_pow_of_natDegree_le_one {q : ι → T[X]}
 omit [CommRing S] [Algebra R S] in
 /-- For `F` homogeneous of degree `e`, the polynomial `F(w + c T)` has degree at most `e`, and
 its coefficient of `T ^ e` is `F(c)`. -/
-lemma IsHomogeneous.natDegree_aeval_C_add_C_mul_X_le {F : MvPolynomial ι k} {e : ℕ} (hF : F.IsHomogeneous e)
-    (w : ι → T) (c : ι → k) :
+lemma IsHomogeneous.natDegree_aeval_C_add_C_mul_X_le {F : MvPolynomial ι k} {e : ℕ}
+    (hF : F.IsHomogeneous e) (w : ι → T) (c : ι → k) :
     (MvPolynomial.aeval (fun i ↦ Polynomial.C (w i) + Polynomial.C (algebraMap k T (c i)) *
       Polynomial.X) F).natDegree ≤ e ∧
     (MvPolynomial.aeval (fun i ↦ Polynomial.C (w i) + Polynomial.C (algebraMap k T (c i)) *
@@ -135,7 +135,7 @@ theorem exists_aeval_isHomogeneous_eq_zero (hy : ∀ i, y i ∈ 𝒜 1) {a : S} 
   obtain ⟨p, hp, hpa⟩ := h
   have hcoeff (l : ℕ) : ∃ P : MvPolynomial ι R, MvPolynomial.aeval y P = (p.coeff l : S) := by
     have : (p.coeff l : S) ∈ (MvPolynomial.aeval (R := R) y).range := by
-      rw [← Algebra.adjoin_range_eq_range_aeval]; exact (p.coeff l).2
+      rw [← Algebra.adjoin_range_eq_range_aeval]; exact (p.coeff l).property
     exact this
   choose P hP using hcoeff
   set N := p.natDegree
@@ -165,10 +165,11 @@ variable {S ι : Type*} [CommRing S] {k : Type*} [Field k] [Algebra k S]
 /-- Let `F` be homogeneous with `F(x) = 0` and `F(c) ≠ 0`. Then `x_j` is integral over any ring
 containing the elements `xᵢ - cᵢ x_j`: the polynomial `F(x - c x_j + c T)` has leading
 coefficient `F(c)`. -/
-lemma isIntegral_of_isHomogeneous [Nontrivial S] {T : Type*} [CommRing T] [Algebra k T] [Algebra T S]
-    [IsScalarTower k T S] {x : ι → S} {F : MvPolynomial ι k} {e : ℕ} (hF : F.IsHomogeneous e)
-    (hFx : MvPolynomial.aeval x F = 0) {c : ι → k} (hc : MvPolynomial.eval c F ≠ 0) (j : ι)
-    (w : ι → T) (hw : ∀ i, algebraMap T S (w i) = x i - c i • x j) : IsIntegral T (x j) := by
+lemma isIntegral_of_isHomogeneous [Nontrivial S] {T : Type*} [CommRing T] [Algebra k T]
+    [Algebra T S] [IsScalarTower k T S] {x : ι → S} {F : MvPolynomial ι k} {e : ℕ}
+    (hF : F.IsHomogeneous e) (hFx : MvPolynomial.aeval x F = 0) {c : ι → k}
+    (hc : MvPolynomial.eval c F ≠ 0) (j : ι) (w : ι → T)
+    (hw : ∀ i, algebraMap T S (w i) = x i - c i • x j) : IsIntegral T (x j) := by
   let G := MvPolynomial.aeval (fun i ↦ Polynomial.C (w i) +
     Polynomial.C (algebraMap k T (c i)) * Polynomial.X) F
   obtain ⟨hdeg, hcoeff⟩ := hF.natDegree_aeval_C_add_C_mul_X_le w c
@@ -293,7 +294,7 @@ lemma exists_fin_adjoin_eq_top [Algebra.FiniteType k S]
   choose t ht hft using this
   set T := F.biUnion t
   refine ⟨T.card, fun i ↦ (T.equivFin.symm i : S), fun i ↦ ?_, ?_⟩
-  · obtain ⟨f, -, hf⟩ := Finset.mem_biUnion.mp (T.equivFin.symm i).2
+  · obtain ⟨f, -, hf⟩ := Finset.mem_biUnion.mp (T.equivFin.symm i).property
     exact ht f hf
   · rw [← top_le_iff, ← hF, Algebra.adjoin_le_iff]
     intro f hf
