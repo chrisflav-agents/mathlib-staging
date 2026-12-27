@@ -111,6 +111,75 @@ theorem isBaseChange [Module.Flat R S] : IsBaseChange S D.descent.subtype := by
   refine IsBaseChange.of_equiv (LinearEquiv.ofBijective u hbij) fun x ↦ ?_
   simp [u]
 
+/-- If `S` is flat over `R`, an `S`-module with a descent datum is `S ⊗[R]` its descended
+module. -/
+noncomputable def descentEquiv [Module.Flat R S] : S ⊗[R] D.descent ≃ₗ[S] M :=
+  D.isBaseChange.equiv
+
+@[simp]
+lemma descentEquiv_tmul [Module.Flat R S] (s : S) (m : D.descent) :
+    D.descentEquiv (s ⊗ₜ m) = s • (m : M) :=
+  rfl
+
+section baseChange
+
+variable (R S) (N : Type*) [AddCommGroup N] [Module R N]
+
+/-- The canonical descent datum on `S ⊗[R] N`, with coaction `s ⊗ n ↦ s ⊗ 1 ⊗ n`. -/
+noncomputable def baseChange : DescentDatum R S (S ⊗[R] N) where
+  coaction := (TensorProduct.mk R S N 1).baseChange S
+  counit x := by
+    induction x with
+    | tmul s n => simp [smul_tmul']
+    | add x y hx hy => simp only [map_add, hx, hy]
+  coassoc x := by
+    induction x with
+    | tmul s n => simp
+    | add x y hx hy => simp only [map_add, hx, hy]
+
+@[simp]
+lemma baseChange_coaction_tmul (s : S) (n : N) :
+    (baseChange R S N).coaction (s ⊗ₜ n) = s ⊗ₜ (1 ⊗ₜ n) :=
+  rfl
+
+lemma one_tmul_mem_descent_baseChange (n : N) :
+    (1 : S) ⊗ₜ[R] n ∈ (baseChange R S N).descent := by
+  simp [mem_descent]
+
+/-- The map from `N` to the descended module of the canonical descent datum on `S ⊗[R] N`. -/
+noncomputable def toDescentBaseChange : N →ₗ[R] (baseChange R S N).descent :=
+  (TensorProduct.mk R S N 1).codRestrict _ (one_tmul_mem_descent_baseChange R S N)
+
+@[simp]
+lemma coe_toDescentBaseChange (n : N) :
+    (toDescentBaseChange R S N n : S ⊗[R] N) = 1 ⊗ₜ n :=
+  rfl
+
+/-- **Faithfully flat descent of modules** (exactness of the Amitsur complex). If `S` is
+faithfully flat over `R`, an `R`-module `N` is the descended module of the canonical descent
+datum on `S ⊗[R] N`: the elements of `S ⊗[R] N` whose two images in `S ⊗[R] S ⊗[R] N` agree are
+exactly the `1 ⊗ n`. -/
+theorem bijective_toDescentBaseChange [Module.FaithfullyFlat R S] :
+    Function.Bijective (toDescentBaseChange R S N) := by
+  refine (Module.FaithfullyFlat.lTensor_bijective_iff_bijective R S (N := N)
+    (N' := (baseChange R S N).descent)
+    (toDescentBaseChange R S N)).mp ?_
+  have : ((baseChange R S N).descentEquiv.restrictScalars R : _ →ₗ[R] _) ∘ₗ
+      (toDescentBaseChange R S N).lTensor S = LinearMap.id := by
+    ext s n
+    simp [smul_tmul']
+  rw [← ((baseChange R S N).descentEquiv.restrictScalars R).bijective.of_comp_iff',
+    ← LinearEquiv.coe_toLinearMap, ← LinearMap.coe_comp, this]
+  exact Function.bijective_id
+
+/-- If `S` is faithfully flat over `R`, an `R`-module is linearly equivalent to the descended
+module of the canonical descent datum on `S ⊗[R] N`. -/
+noncomputable def descentBaseChangeEquiv [Module.FaithfullyFlat R S] :
+    N ≃ₗ[R] (baseChange R S N).descent :=
+  LinearEquiv.ofBijective _ (bijective_toDescentBaseChange R S N)
+
+end baseChange
+
 end DescentDatum
 
 end Module
