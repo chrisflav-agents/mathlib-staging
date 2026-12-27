@@ -152,7 +152,8 @@ lemma functionFieldMap_pullbackFst_algebraMap (c : k) :
     rw [Scheme.Hom.germToFunctionField_functionFieldMap (U := ⊤) (V := ⊤) _ le_top,
       Scheme.ΓSpecIso_inv_naturality_assoc, ← Scheme.Hom.comp_appTop_assoc, ← pullback.condition,
       Scheme.Hom.comp_appTop]
-    have : (pullback.fst p (Spec.map φ)).appLE ⊤ ⊤ le_top = (pullback.fst p (Spec.map φ)).appTop := by
+    have : (pullback.fst p (Spec.map φ)).appLE ⊤ ⊤ le_top =
+        (pullback.fst p (Spec.map φ)).appTop := by
       simp [Scheme.Hom.appLE]
       rfl
     rw [this, Category.assoc]
@@ -199,8 +200,8 @@ lemma isIntegral_germToFunctionField_pullbackFst (hU : IsAffineOpen U) {σ : Typ
   have := (pullback.snd p (Spec.map φ)).isScalarTower_sectionsAlgebra
     (pullback.fst p (Spec.map φ) ⁻¹ᵁ U)
   obtain ⟨e, he⟩ := exists_algEquiv_tensorProduct_appLE_pullback_fst φ p hU
-  let T := ((integralClosure A (pullback p (Spec.map φ)).functionField).restrictScalars L).comap (IsScalarTower.toAlgHom L
-    Γ(pullback p (Spec.map φ), pullback.fst p (Spec.map φ) ⁻¹ᵁ U)
+  let T := ((integralClosure A (pullback p (Spec.map φ)).functionField).restrictScalars L).comap
+    (IsScalarTower.toAlgHom L Γ(pullback p (Spec.map φ), pullback.fst p (Spec.map φ) ⁻¹ᵁ U)
       (pullback p (Spec.map φ)).functionField)
   intro s
   obtain ⟨t, rfl⟩ := e.surjective s
@@ -230,7 +231,8 @@ lemma algebraicIndependent_functionFieldMap_pullbackFst (hU : IsAffineOpen U) {�
   have := (pullback.snd p (Spec.map φ)).isScalarTower_sectionsAlgebra
     (pullback.fst p (Spec.map φ) ⁻¹ᵁ U)
   obtain ⟨e, he⟩ := exists_algEquiv_tensorProduct_appLE_pullback_fst φ p hU
-  have h₁ : AlgebraicIndependent L fun i ↦ (pullback.fst p (Spec.map φ)).appLE U _ le_rfl (v i) := by
+  have h₁ : AlgebraicIndependent L
+      fun i ↦ (pullback.fst p (Spec.map φ)).appLE U _ le_rfl (v i) := by
     convert (hv'.one_tmul (L := L)).map' (f := e.toAlgHom) e.injective using 2 with i
     simp [he]
   convert h₁.map' (f := IsScalarTower.toAlgHom L
@@ -302,7 +304,8 @@ theorem Over.finiteDimensional_regularForms_pullback_of_charts [CharZero k]
   let := (pullback.snd p (Spec.map φ)).functionFieldAlgebra
   set u := fun i ↦ X.germToFunctionField U₀ (v i)
   set u' := fun i ↦ (pullback.fst p (Spec.map φ)).functionFieldMap (u i)
-  have hu' : AlgebraicIndependent L u' := algebraicIndependent_functionFieldMap_pullbackFst φ hU₀ v hu
+  have hu' : AlgebraicIndependent L u' :=
+    algebraicIndependent_functionFieldMap_pullbackFst φ hU₀ v hu
   have h₀' := isIntegral_germToFunctionField_pullbackFst φ hU₀ u h₀
   have h₁' := isIntegral_germToFunctionField_pullbackFst φ hU₁ (chartCoord u i₀) h₁
   have hc : (fun i ↦ (pullback.fst p (Spec.map φ)).functionFieldMap (chartCoord u i₀ i)) =

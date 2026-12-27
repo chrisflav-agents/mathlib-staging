@@ -82,7 +82,6 @@ theorem isMonHom_of_one_comp_of_field (h : A ⟶ B) (h₀ : η[A] ≫ h = η[B])
       Functor.obj.η_def]
   exact isMonHom_of_isMonHom_pullback_map f h
 
-
 /-- For a morphism `h` from an abelian variety to a separated group scheme locally of finite type
 over any field, `h · h(1)⁻¹` is a homomorphism. -/
 instance isMonHom_mul_inv_toUnit_comp_of_field (h : A ⟶ B) :
