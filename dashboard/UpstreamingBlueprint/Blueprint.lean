@@ -9,6 +9,9 @@ open Verso.Genre
 open Verso.Genre.Manual
 open Informal
 
+-- The `{blueprint_graph}` block elaborates the whole dependency graph in one go,
+-- so the recursion depth needed grows with the number of declarations.
+set_option maxRecDepth 20000 in
 #doc (Manual) "MathlibStaging upstreaming dashboard" =>
 
 This dashboard visualises the staging-internal dependency graph of the
