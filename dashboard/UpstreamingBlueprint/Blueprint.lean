@@ -11,7 +11,12 @@ open Informal
 
 -- The `{blueprint_graph}` block elaborates the whole dependency graph in one go,
 -- so the recursion depth needed grows with the number of declarations.
-set_option maxRecDepth 20000 in
+-- This must be a file-level `set_option`, not `set_option … in #doc`: Verso's
+-- `#doc` command only covers the header line; each block after it is elaborated
+-- as a separate top-level command, and the document (including the graph) is
+-- assembled in the last one, outside the scope of an `in`.
+set_option maxRecDepth 20000
+
 #doc (Manual) "MathlibStaging upstreaming dashboard" =>
 
 This dashboard visualises the staging-internal dependency graph of the
