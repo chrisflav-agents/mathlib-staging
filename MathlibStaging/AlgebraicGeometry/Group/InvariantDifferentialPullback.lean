@@ -215,6 +215,38 @@ theorem mem_regularForms_iff (ω : A.hom.KaehlerStalk (genericPoint A.left)) :
   have hξ := (genericPoint_specializes x).mem_open U.isOpen hxU
   exact (mem_range_sectionsToGenericKaehler_iff A hU hξ ω).mp (h ⟨U, hU⟩ hξ) x hxU
 
+omit [IsIntegral A.left] in
+/-- Regular differentials are invariant under isomorphisms: pulling back along `e.hom` maps the
+regular differentials of `B` onto those of `A`. -/
+lemma regularForms_le_map_of_iso [IsIntegral A.left] [IsIntegral B.left] (e : A ≅ B) :
+    regularForms A ≤ (regularForms B).map (kaehlerStalkLinearMap e.hom
+      ((left_genericPoint_of_comp_eq_id e.hom e.inv_hom_id).symm ▸ specializes_rfl)) := by
+  have hφ := left_genericPoint_of_comp_eq_id e.hom e.inv_hom_id
+  have hχ := left_genericPoint_of_comp_eq_id e.inv e.hom_inv_id
+  intro ω hω
+  have hχξ : e.inv.left (genericPoint B.left) ⤳ genericPoint A.left := hχ ▸ specializes_rfl
+  refine ⟨kaehlerStalkLinearMap e.inv hχξ ω, ?_, ?_⟩
+  · refine Submodule.mem_iInf _ |>.mpr fun y ↦ ?_
+    obtain ⟨ν, hν⟩ := Submodule.mem_iInf _ |>.mp hω (e.inv.left y)
+    have hy : e.inv.left y ⤳ e.inv.left y := specializes_rfl
+    have h : e.inv.left (genericPoint B.left) ⤳ e.inv.left y :=
+      hχ ▸ genericPoint_specializes _
+    refine ⟨kaehlerStalkLinearMap e.inv hy ν, ?_⟩
+    rw [kaehlerStalkLinearMap_apply, kaehlerStalkLinearMap_apply, toGenericKaehler_apply,
+      ← Over.kaehlerStalkMap_comp_of_eq (𝟙 B) e.inv e.inv (Category.id_comp _) _ hy h, ← hν,
+      toGenericKaehler_apply,
+      ← Over.kaehlerStalkMap_comp_of_eq e.inv (𝟙 A) e.inv (Category.comp_id _) hχξ _ h]
+  · rw [kaehlerStalkLinearMap_apply, kaehlerStalkLinearMap_apply,
+      ← Over.kaehlerStalkMap_comp_of_eq e.hom e.inv (𝟙 A) e.hom_inv_id _ hχξ
+        (genericPoint_specializes_id_left A _), ← toGenericKaehler_apply,
+      toGenericKaehler_genericPoint]
+
+omit [IsIntegral A.left] in
+/-- Finiteness of regular differentials is invariant under isomorphisms. -/
+theorem finiteDimensional_regularForms_of_iso [IsIntegral A.left] [IsIntegral B.left] (e : A ≅ B)
+    [FiniteDimensional k (regularForms B)] : FiniteDimensional k (regularForms A) :=
+  Submodule.finiteDimensional_of_le (regularForms_le_map_of_iso A e)
+
 /-- **Finiteness of regular differentials from two charts.** Let `A` be integral over `k` with
 function field `K`, and let `u` be algebraically independent in `K` with `K` finite separable over
 `k(u)`. If `A` has two nonempty affine opens whose rings of sections are integral over `k[u]` and
