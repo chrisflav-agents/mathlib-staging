@@ -34,12 +34,14 @@ import MathlibStaging.CategoryTheory.Monoidal.Cartesian.Grp
 import MathlibStaging.CategoryTheory.Monoidal.Cartesian.Over
 import MathlibStaging.FieldTheory.FinTrdeg
 import MathlibStaging.Init
+import MathlibStaging.LinearAlgebra.Basis.Basic
 import MathlibStaging.Linter.Staging
 import MathlibStaging.Meta.Overrides
 import MathlibStaging.Meta.Upstreamed
 import MathlibStaging.Meta.UpstreamedExt
 import MathlibStaging.RingTheory.IntegralClosure.Algebra.Basic
 import MathlibStaging.RingTheory.Kaehler.JacobiZariski
+import MathlibStaging.RingTheory.Kaehler.ProjectiveCharts
 import MathlibStaging.RingTheory.KrullDimension.FiniteType
 import MathlibStaging.RingTheory.KrullDimension.Integral
 import MathlibStaging.RingTheory.Smooth.Field

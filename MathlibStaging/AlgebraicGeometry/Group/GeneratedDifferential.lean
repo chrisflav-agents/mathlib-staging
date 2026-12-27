@@ -31,6 +31,8 @@ differentials of function fields injectively, so `ω = 0`.
 * `AlgebraicGeometry.Over.exists_isAlbaneseHom_of_finiteDimensional_regularForms`: since `V(g)`
   consists of differentials regular at every point of `U`, an Albanese morphism exists as soon as
   these regular differentials form a finite-dimensional space.
+* `AlgebraicGeometry.Over.exists_isAlbaneseHom_of_charts`: in particular, an Albanese morphism
+  exists when `U` has two affine opens integral over two standard charts of projective space.
 -/
 
 @[expose] public section
@@ -42,24 +44,6 @@ namespace AlgebraicGeometry
 universe u
 
 variable {k : Type u} [Field k]
-
-namespace Over
-
-/-- The first projection `X ⊗ Y ⟶ X` maps the generic point to the generic point if `Y` has a
-`k`-point. -/
-lemma fst_genericPoint {X Y : Over (Spec (.of k))} [IsIntegral X.left] [IsIntegral (X ⊗ Y).left]
-    (y : 𝟙_ (Over (Spec (.of k))) ⟶ Y) :
-    (fst X Y).left (genericPoint (X ⊗ Y).left) = genericPoint X.left :=
-  left_genericPoint_of_comp_eq_id _ (lift_fst (𝟙 X) (toUnit X ≫ y))
-
-/-- The second projection `X ⊗ Y ⟶ Y` maps the generic point to the generic point if `X` has a
-`k`-point. -/
-lemma snd_genericPoint {X Y : Over (Spec (.of k))} [IsIntegral Y.left] [IsIntegral (X ⊗ Y).left]
-    (x : 𝟙_ (Over (Spec (.of k))) ⟶ X) :
-    (snd X Y).left (genericPoint (X ⊗ Y).left) = genericPoint Y.left :=
-  left_genericPoint_of_comp_eq_id _ (lift_snd (toUnit Y ≫ x) (𝟙 Y))
-
-end Over
 
 namespace InvariantDifferential
 
@@ -148,13 +132,39 @@ end InvariantDifferential
 /-- **Albanese morphisms from finite-dimensional regular differentials.** Over an algebraically
 closed field of characteristic zero, a geometrically integral scheme `X` of finite type whose
 differentials regular at every point form a finite-dimensional space has an Albanese morphism.
-For `X` smooth and proper, these differentials are `Γ(X, Ω¹_{X/k})`, which is finite-dimensional
-by the finiteness of cohomology of coherent sheaves. -/
+For `X` smooth and proper, these differentials are `Γ(X, Ω¹_{X/k})` (not formalized: mathlib has no
+sheaf `Ω¹_{X/k}`), which is finite-dimensional by the finiteness of cohomology of coherent
+sheaves. -/
 theorem Over.exists_isAlbaneseHom_of_finiteDimensional_regularForms (X : Over (Spec (.of k)))
     [GeometricallyIntegral X.hom] [LocallyOfFiniteType X.hom] [QuasiCompact X.hom]
     [IsAlgClosed k] [CharZero k] [FiniteDimensional k (Over.regularForms X)] :
     ∃ (A : Over (Spec (.of k))) (_ : GrpObj A) (α : X ⟶ A), IsAlbaneseHom α :=
   exists_isAlbaneseHom_of_forall_topologicalKrullDim_le X ⟨_, fun _ _ _ g hg ↦
     InvariantDifferential.topologicalKrullDim_le_finrank_regularForms g hg⟩
+
+/-- **Albanese morphisms from two integral charts.** Over an algebraically closed field of
+characteristic zero, a geometrically integral scheme `X` of finite type with two nonempty affine
+opens whose rings of sections are integral over the coordinate rings `k[u]` and
+`k[chartCoord u i₀]` of two standard charts of projective space (with `k(X)` finite over `k(u)`)
+has an Albanese morphism. For a projective variety, a finite linear projection to projective
+space provides such charts. -/
+theorem Over.exists_isAlbaneseHom_of_charts (X : Over (Spec (.of k)))
+    [GeometricallyIntegral X.hom] [LocallyOfFiniteType X.hom] [QuasiCompact X.hom]
+    [IsAlgClosed k] [CharZero k] {σ : Type*} [Finite σ] [DecidableEq σ]
+    (u : σ → X.left.functionField) (i₀ : σ) {U₀ U₁ : X.left.Opens} (hU₀ : IsAffineOpen U₀)
+    (hU₁ : IsAffineOpen U₁) (hξ₀ : genericPoint X.left ∈ U₀) (hξ₁ : genericPoint X.left ∈ U₁) :
+    letI := X.hom.stalkAlgebra (genericPoint X.left)
+    AlgebraicIndependent k u →
+    FiniteDimensional (IntermediateField.adjoin k (Set.range u)) X.left.functionField →
+    (∀ s, _root_.IsIntegral (Algebra.adjoin k (Set.range u)) (X.left.presheaf.germ U₀ _ hξ₀ s)) →
+    (∀ s, _root_.IsIntegral (Algebra.adjoin k (Set.range (chartCoord u i₀)))
+      (X.left.presheaf.germ U₁ _ hξ₁ s)) →
+    ∃ (A : Over (Spec (.of k))) (_ : GrpObj A) (α : X ⟶ A), IsAlbaneseHom α := by
+  let := X.hom.stalkAlgebra (genericPoint X.left)
+  intro hu _ h₀ h₁
+  have : FiniteDimensional k (Over.regularForms X) :=
+    Over.finiteDimensional_regularForms_of_charts X u i₀ hU₀ hU₁ hξ₀ hξ₁ hu ‹_›
+      (Algebra.IsSeparable.of_integral _ _) h₀ h₁
+  exact Over.exists_isAlbaneseHom_of_finiteDimensional_regularForms X
 
 end AlgebraicGeometry

@@ -515,6 +515,78 @@ the missing part:
   finiteness that is not available either; the standard proofs go through Čech cohomology of
   `𝒪(n)` on `ℙⁿ` and Chow's lemma. **Missing**, ~2500–4000; the largest node of route D, and
   of independent interest.
+  *Projective route (chosen, stage 13).* For `X` projective only `Ω¹_reg(X)` is needed, and
+  there is a route that uses neither coherent sheaves nor cohomology, nor normality of `X`. Let
+  `X ⊆ ℙⁿ` be integral of dimension `d` over an infinite field `k` of characteristic 0 (or with
+  `k(X)` separable over a purely transcendental subfield). Choose linear forms `y₀, …, y_d` with
+  `X ∩ V(y₀, …, y_d) = ∅` (graded Noether normalization), so that the projection `X → ℙ^d` is
+  finite. Put `uᵢ = yᵢ / y₀`, `F = k(u) ⊆ K = k(X)`, `P₀ = k[u]` and, for a second index `i₀`,
+  `P₁ = k[w]` with `w = chartCoord u i₀` (`w_{i₀} = 1 / u_{i₀}`, `wᵢ = uᵢ / u_{i₀}`), the
+  coordinate rings of the charts `y₀ ≠ 0` and `y_{i₀} ≠ 0` of `ℙ^d`. The rings of sections of
+  `U_j = X ∩ D₊(y_j)` (`j = 0, i₀`) are integral over `P_j`. Two charts suffice: their complement
+  in `ℙ^d` has codimension 2. The nodes:
+  - **D4a. Regular forms on affine opens.** For `X` integral and `U` a nonempty affine open,
+    `ω ∈ Ω[k(X)⁄k]` is regular at every point of `U` iff it lies in the image of `Ω[Γ(U)⁄k]`:
+    the ideal of `r ∈ Γ(U)` with `r ω` in that image lies in no prime, because `Ω[𝒪_{X,x}⁄k]`
+    is the localization of `Ω[Γ(U)⁄k]`. — **staging** (stage 13):
+    `Scheme.Hom.exists_sectionsKaehlerMap_eq`, `Over.mem_range_sectionsToGenericKaehler_iff`,
+    `Over.mem_regularForms_iff` (regular forms are the forms coming from every nonempty affine
+    open), in `AlgebraicGeometry/Kaehler.lean` and `Group/InvariantDifferentialPullback.lean`.
+  - **D4b. Common denominators for derivatives.** For `R` integrally closed with fraction field
+    `F`, `L / F` finite separable and a derivation `∂` with `∂(R)` integral over `R`, there is
+    `D ∈ R ∖ 0` with `D ∂b` integral over `R` for all `b` integral over `R` (discriminant of a
+    primitive element `θ`, `discr · b ∈ R[θ]`, and a denominator of `1 / f'(θ)`). — **staging**:
+    `Derivation.exists_mul_isIntegral` in `RingTheory/Kaehler/ProjectiveCharts.lean`.
+  - **D4c. Finiteness through the trace.** With `R, R'` both of fraction field `F`, `c ∈ F` and
+    every element of `R'` of the form `r cᴰ`, if the spaces `{t ∈ F : t integral over R,
+    t cᴺ integral over R'}` (sections of `𝒪(N)` over the two charts) are finite-dimensional, so
+    are the corresponding spaces in `L`, by `h ↦ (Tr(h θⁱ))ᵢ` for a suitable primitive `θ`. —
+    **staging**: `twoChartSubmodule`, `finiteDimensional_twoChartSubmodule`.
+  - **D4d. Sections of `𝒪(N)` on `ℙ^d`.** In `F = k(u)` these are polynomials of total degree
+    `≤ N` (`P₀`, `P₁` are polynomial rings, hence integrally closed; homogenization of elements
+    of `k[w]`). — **staging**: `exists_aeval_chartCoord_mul_pow_eq`,
+    `aeval_mul_inv_pow_mem_adjoin_chartCoord`, `algebraicIndependent_chartCoord`,
+    `AlgebraicIndependent.totalDegree_le_of_mul_inv_pow_mem`.
+  - **D4e. Algebraic finiteness.** For `k`-subalgebras `B₀, B₁ ⊆ K` integral over `P₀`, `P₁`, the
+    forms coming from both `Ω[B₀⁄k]` and `Ω[B₁⁄k]` form a finite-dimensional space: in the
+    basis `d uᵢ` of `Ω[K⁄k]` (`AlgebraicIndependent.exists_basis_kaehlerDifferential`), the
+    coordinates of such forms, times fixed nonzero elements (D4b for `∂/∂uᵢ`, which preserves
+    `P₀` and `P₁`), are sections of `𝒪(N)` over the two charts (D4c, D4d). — **staging**:
+    `finiteDimensional_range_map_inf_range_map`.
+  - **D4f. Finiteness from two charts.** If an integral `X` over `k` has nonempty affine opens
+    `U₀`, `U₁` and algebraically independent `u ∈ k(X)` with `k(X) / k(u)` finite separable,
+    `Γ(U₀)` integral over `k[u]` and `Γ(U₁)` integral over `k[chartCoord u i₀]`, then
+    `Ω¹_reg(X)` is finite-dimensional (D4a + D4e). — **staging**:
+    `Over.finiteDimensional_regularForms_of_charts`; with stage 12, such `X` (geometrically
+    integral of finite type, `k` algebraically closed of characteristic 0) has an Albanese
+    morphism: `Over.exists_isAlbaneseHom_of_charts`.
+  - **D4g. Projective space and projective schemes.** `ℙⁿ_k` (e.g. as `Proj k[x₀, …, xₙ]`),
+    closed subschemes, or directly `X ≅ Proj S` for a graded domain `S` finitely generated in
+    degree 1 over `k`; the charts `D₊(f) = Spec S_(f)` (mathlib: `Proj.awayι`,
+    `Proj.basicOpenIsoSpec`, properness `Proj.toSpecZero`), their images in `k(X)`, and that
+    `k(X) = Frac S_(y₀)`. **Missing**, ~400–600.
+  - **D4h. Graded Noether normalization.** For such `S` and `k` infinite, linear forms
+    `y₀, …, y_d ∈ S₁` algebraically independent with `S` integral over `k[y]` (by induction,
+    with a linear change of coordinates avoiding the zero set of a homogeneous relation).
+    *mathlib:* only the ungraded `Algebra.exists_finite_inj_algHom_of_fg`
+    (`RingTheory/NoetherNormalization.lean`). **Missing**, ~300–400.
+  - **D4i. Charts of the projection.** From D4h: `S_(y_j)` is integral over `k[y / y_j]` (take
+    the homogeneous component of degree `n·m` of an integral equation of `a ∈ S_n`), the
+    `y_i / y₀` are algebraically independent in `k(X)` with `k(X)` finite over `k(u)`, and
+    `k[y / y_{i₀}] = k[chartCoord u i₀]`. **Missing**, ~200–300.
+  - **D4j. Assembly.** D4f + D4g–D4i give `FiniteDimensional k (Over.regularForms X)` for `X`
+    integral and projective over `k`, hence `Over.exists_isAlbaneseHom` for `X` geometrically
+    integral and projective over `k` algebraically closed of characteristic 0 (the existing
+    `Over.exists_isAlbaneseHom_of_finiteDimensional_regularForms`; smoothness is not needed for
+    this bound, and a `k`-point exists since `k` is algebraically closed). ~100.
+  Remaining for D4 (projective): D4g–D4j, ~1000–1400 lines, all about graded rings and `Proj`;
+  no sheaf theory. Alternatives considered: the graded-module argument for `Γ(X, Ω¹)` needs
+  Serre's comparison of graded modules with sheaves on `Proj` (which uses cohomology of
+  `𝒪(n)`); a Hartogs-type argument via the normalization of the homogeneous coordinate ring
+  needs graded integral closures and "normal noetherian domains are intersections of their
+  localizations at height-one primes", both missing from mathlib. The route above needs only
+  integrality, traces and discriminants, which mathlib has.
+
 - **D5. Smooth group schemes: the cotangent space.** For `G` smooth over `k`, `e^*Ω_{G/k}` has
   dimension `dim G`. *mathlib:* `smooth_of_grpObj`, `SmoothOfRelativeDimension`,
   `IsStandardSmoothOfRelativeDimension.rank_kaehlerDifferential`,
@@ -552,9 +624,9 @@ the missing part:
   (`InvariantDifferential.regularLocus_eq_univ`): the regular locus is open, contains the generic
   point and is translation-stable, and translations act transitively on closed points
   (`InvariantDifferential.exists_translation_apply_eq`). By injectivity of
-  `Ω[𝒪_{G,x}⁄k] → Ω[k(G)⁄k]` the value `InvariantDifferential.regular x ω ∈ Ω[𝒪_{G,x}⁄k]` is
+  `Ω[𝒪_{G,x}⁄k] → Ω[k(G)⁄k]` the value `InvariantDifferential.valueAt x ω ∈ Ω[𝒪_{G,x}⁄k]` is
   unique, so `ω` pulls back along any `φ : A ⟶ G` at any point `a` of `A`
-  (`InvariantDifferential.pullbackAt φ a ω`, the pullback of `regular (φ a) ω`; functorial, and
+  (`InvariantDifferential.pullbackAt φ a ω`, the pullback of `valueAt (φ a) ω`; functorial, and
   compatible with specializations and with restriction to the generic point). (b) Additivity at
   every point: `(φ * ψ)^*ω = φ^*ω + ψ^*ω` and `(φ⁻¹)^*ω = −φ^*ω` for all `φ ψ : A ⟶ G`
   (`InvariantDifferential.pullbackAt_mul`, `pullbackAt_inv`). The proof avoids "a basis at every
@@ -629,12 +701,17 @@ together with L6a (step 4).
 
 - *Proper `X`.* For `X` smooth and proper, `Ω¹_reg(X) = Γ(X, Ω¹_{X/k})`; its finiteness is D4 for
   `F = Ω¹_{X/k}`. A direct route avoiding the sheaf: choose a finite affine cover `Uᵢ = Spec Aᵢ`
-  of `X`; `Ω¹_reg(X)` embeds into `∏ Ω[Aᵢ⁄k]` (forms regular on `Uᵢ` come from `Ω[Aᵢ⁄k]` for
-  smooth `Aᵢ`, the stalk-to-ring step of D1(b)), and one still needs that the compatible
+  of `X`; `Ω¹_reg(X)` embeds into `∏ Ω[Aᵢ⁄k]` (forms regular on `Uᵢ` come from `Ω[Aᵢ⁄k]`, the
+  stalk-to-ring step of D1(b), **staging** as D4a for any integral `X`), and one still needs that the compatible
   families form a finite-dimensional space, which is the actual content of D4 (it fails for
   affine `X`). The staged statement does not assume `X` smooth: for any integral `X`,
   `Ω¹_reg(X) = Γ(X, F)` for the coherent sheaf `F`, the image of `Ω¹_{X/k}` in the constant sheaf
   `Ω[k(X)⁄k]`, so for proper `X` its finiteness is again D4.
+- *Projective `X` (stage 13).* Two affine charts suffice (D4, projective route): the algebraic
+  core and the reduction to two charts with integrality data are **staging**
+  (`finiteDimensional_range_map_inf_range_map`, `Over.finiteDimensional_regularForms_of_charts`).
+  What remains is to produce the chart data for `X` projective, nodes D4g–D4i (`Proj` charts,
+  graded Noether normalization), ~1000–1400 lines, then the assembly D4j.
 - *Non-proper `X`.* `Ω¹_reg(X)` is infinite-dimensional in general (`Ω¹(𝔸¹) = k[x] dx`), so one
   needs a smaller `g`-independent space containing all `V(g)`: Serre's differentials of the first
   kind (regular at every divisorial valuation of `k(X)/k`). That `g^*ω` is of the first kind
@@ -940,8 +1017,23 @@ mathlib; along route P considerably more. The largest missing foundations, in or
     hypotheses) and `Group/InvariantDifferential.lean` (descriptive names, transitivity of
     translations on closed points, finite-dimensionality of the invariant differentials).
 
-Next: the finiteness `FiniteDimensional k (Over.regularForms X)` for smooth proper `X` (D4 for
-`Ω¹`, see "What remains for L8" under L8), which completes T for morphisms out of smooth proper
+13. **Finiteness of regular differentials over two charts (D4a–D4f, projective route) (done).**
+    Differentials regular at every point of an affine open come from its ring of sections, so
+    regular differentials are those coming from every nonempty affine open; the derivatives of
+    integral elements over an integrally closed domain have a common denominator; sections of
+    `𝒪(N)` over two charts embed by traces into those on `ℙ^d`, which are polynomials of bounded
+    degree; hence the differentials coming from two rings integral over the coordinate rings of
+    two standard charts of `ℙ^d` form a finite-dimensional space, and `Ω¹_reg(X)` is
+    finite-dimensional when `X` has two such affine opens. New file
+    `MathlibStaging/RingTheory/Kaehler/ProjectiveCharts.lean`; new mirror
+    `LinearAlgebra/Basis/Basic.lean`; additions to `AlgebraicGeometry/Kaehler.lean`,
+    `Group/InvariantDifferentialPullback.lean` (also: `Over.regularLocus`, `valueAt`, one copy of
+    the generic-point lemmas for projections) and the mirror `RingTheory/Smooth/Field.lean`
+    (the basis of `Ω[L⁄k]` is `d yᵢ`).
+
+Next: the chart data for projective `X` (D4g–D4i: `Proj` charts and graded Noether
+normalization, ~1000–1400 lines) and the assembly D4j, which give
+`FiniteDimensional k (Over.regularForms X)` and `Over.exists_isAlbaneseHom` for projective
 varieties in characteristic 0. Weil's extension theorem (L6) is only needed for rational maps
 and non-proper `X`.
 
