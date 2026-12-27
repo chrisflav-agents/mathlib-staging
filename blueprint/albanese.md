@@ -624,7 +624,7 @@ the missing part:
   (`InvariantDifferential.exists_translation_apply_eq`). By injectivity of
   `Ω[𝒪_{G,x}⁄k] → Ω[k(G)⁄k]` the value `InvariantDifferential.valueAt x ω ∈ Ω[𝒪_{G,x}⁄k]` is
   unique, so `ω` pulls back along any `φ : A ⟶ G` at any point `a` of `A`
-  (`InvariantDifferential.pullbackAt φ a ω`, the pullback of `regular (φ a) ω`; functorial, and
+  (`InvariantDifferential.pullbackAt φ a ω`, the pullback of `valueAt (φ a) ω`; functorial, and
   compatible with specializations and with restriction to the generic point). (b) Additivity at
   every point: `(φ * ψ)^*ω = φ^*ω + ψ^*ω` and `(φ⁻¹)^*ω = −φ^*ω` for all `φ ψ : A ⟶ G`
   (`InvariantDifferential.pullbackAt_mul`, `pullbackAt_inv`). The proof avoids "a basis at every
