@@ -17,9 +17,10 @@ public import Mathlib.RingTheory.TensorProduct.MvPolynomial
 
 Let `X` be a scheme over a field `k` and `L` a field extension of `k`, given by
 `φ : k ⟶ L` or by `Spec.map φ : Spec L ⟶ Spec k`, with base change `X_L = X ×ₖ Spec L`. The
-preimage in `X_L` of an affine open `U` of `X` is affine, with ring of sections `L ⊗[k] Γ(X, U)`. Hence the chart data of the two-chart
-criterion `AlgebraicGeometry.Over.finiteDimensional_regularForms_of_charts` carries over from `X`
-to `X_L`, with the preimages of the charts as charts:
+preimage in `X_L` of an affine open `U` of `X` is affine, with ring of sections `L ⊗[k] Γ(X, U)`.
+Hence the chart data of the two-chart criterion
+`AlgebraicGeometry.Over.finiteDimensional_regularForms_of_charts` carries over from `X` to `X_L`,
+with the preimages of the charts as charts:
 * if `Γ(X, U)` is integral over `k[w]` in the function field `K` of `X`, then `Γ(X_L, U_L)` is
   integral over `L[w]` in the function field `K_L` of `X_L`;
 * algebraically independent elements of `K` coming from `Γ(X, U)` stay algebraically independent
