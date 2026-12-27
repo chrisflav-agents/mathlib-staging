@@ -60,7 +60,6 @@ instance faithful_pullback {S T : Scheme.{u}} (f : T ⟶ S) [QuasiCompact f] [Su
     have := congrArg (fun g ↦ g.left ≫ pullback.fst Y.hom f) h
     simpa using this
 
-
 section sumDiffHom
 
 open Functor
@@ -68,8 +67,10 @@ open scoped CategoryTheory.Obj
 
 variable (f : Spec (.of L) ⟶ Spec (.of K)) {U B : Over (Spec (.of K))} [GrpObj B] (g : U ⟶ B)
 
+/-- The base change of `diffHom g` is `diffHom g_L`, up to the comparison isomorphism
+`U_L ⊗ U_L ≅ (U ⊗ U)_L`. -/
 lemma μ_pullback_map_diffHom :
-    Functor.LaxMonoidal.μ (Over.pullback f) U U ≫ (Over.pullback f).map (diffHom g) =
+    LaxMonoidal.μ (Over.pullback f) U U ≫ (Over.pullback f).map (diffHom g) =
       diffHom ((Over.pullback f).map g) := by
   rw [diffHom, Functor.map_mul, comp_mul, Functor.map_inv', GrpObj.comp_inv,
     Functor.map_comp, Functor.map_comp, Functor.Monoidal.μ_fst_assoc,
@@ -79,15 +80,17 @@ variable (U) in
 /-- The comparison isomorphism between the powers `((U ⊗ U)ⁿ⁺¹)_L` and `(U_L ⊗ U_L)ⁿ⁺¹`. -/
 noncomputable def diffSourceComparison : (n : ℕ) →
     diffSource ((Over.pullback f).obj U) n ⟶ (Over.pullback f).obj (diffSource U n)
-  | 0 => Functor.LaxMonoidal.μ (Over.pullback f) U U
-  | n + 1 => (diffSourceComparison n ⊗ₘ Functor.LaxMonoidal.μ (Over.pullback f) U U) ≫
-      Functor.LaxMonoidal.μ (Over.pullback f) _ _
+  | 0 => LaxMonoidal.μ (Over.pullback f) U U
+  | n + 1 => (diffSourceComparison n ⊗ₘ LaxMonoidal.μ (Over.pullback f) U U) ≫
+      LaxMonoidal.μ (Over.pullback f) _ _
 
 instance isIso_diffSourceComparison (n : ℕ) : IsIso (diffSourceComparison f U n) := by
   induction n with
   | zero => dsimp [diffSourceComparison]; infer_instance
   | succ n ih => dsimp [diffSourceComparison]; infer_instance
 
+/-- The base change of `sumDiffHom g n` is `sumDiffHom g_L n`, up to the comparison isomorphism
+`(U_L ⊗ U_L)ⁿ⁺¹ ≅ ((U ⊗ U)ⁿ⁺¹)_L`. -/
 lemma diffSourceComparison_sumDiffHom (n : ℕ) :
     diffSourceComparison f U n ≫ (Over.pullback f).map (sumDiffHom g n) =
       sumDiffHom ((Over.pullback f).map g) n := by
@@ -130,15 +133,19 @@ open scoped CategoryTheory.Obj
 
 variable (f : Spec (.of L) ⟶ Spec (.of K)) {U B : Over (Spec (.of K))}
 
+/-- Base change preserves geometric integrality. -/
 instance [GeometricallyIntegral U.hom] : GeometricallyIntegral ((Over.pullback f).obj U).hom := by
   dsimp; infer_instance
 
+/-- Base change preserves being locally of finite type. -/
 instance [LocallyOfFiniteType U.hom] : LocallyOfFiniteType ((Over.pullback f).obj U).hom := by
   dsimp; infer_instance
 
+/-- Base change preserves quasi-compactness. -/
 instance [QuasiCompact U.hom] : QuasiCompact ((Over.pullback f).obj U).hom := by
   dsimp; infer_instance
 
+/-- The base change of an abelian variety is an abelian variety. -/
 instance [GrpObj B] [IsAbelianVariety B] : IsAbelianVariety ((Over.pullback f).obj B) :=
   IsAbelianVariety.pullback B f
 

@@ -1073,12 +1073,28 @@ mathlib; along route P considerably more. The largest missing foundations, in or
     `MathlibStaging/AlgebraicGeometry/AlgClosed/MaximalIsogeny.lean`; additions to
     `Group/GeneratedDifferential.lean`.
 
+16. **Base change to an algebraic closure; Albanese morphisms with a rational point over any
+    field (§7B, B1–B3, B5 formal part, B6) (done).** Scheme-theoretic images of quasi-compact
+    morphisms commute with flat base change; Krull dimension of schemes locally of finite type
+    over a field is invariant under field extension; base change along `Spec L ⟶ Spec K` is
+    faithful; generated abelian subvarieties and generating morphisms commute with base change;
+    rigidity (L5) and degree-one isogenies (I4) over any field; the T₀ argument over any field
+    with a rational point; an Albanese morphism over `K` whenever the base change to an
+    algebraically closed extension has one, in particular when that base change is projective
+    (characteristic 0). New files `MathlibStaging/AlgebraicGeometry/Group/BaseChange.lean`,
+    `MathlibStaging/AlgebraicGeometry/AlgClosed/BaseChange.lean`; additions to the mirrors
+    `AlgebraicGeometry/Morphisms/SchemeTheoreticallyDominant.lean`,
+    `AlgebraicGeometry/Restrict.lean`, to `RingTheory/KrullDimension/FiniteType.lean`,
+    `AlgebraicGeometry/Dimension.lean`, `AlgClosed/Isogeny.lean`, `AlgClosed/Albanese.lean` and
+    `ProjectiveSpectrum/RegularForms.lean`.
+
 Next: T for morphisms out of projective varieties in characteristic 0 is now proved. Remaining
 for T: rational maps and non-projective `X` (Weil's extension theorem L6, Chow's lemma or
 differentials of the first kind on a normal compactification), positive characteristic (§7A:
 Serre's Th. 3, A4, and a separable Noether normalization, A5; the isogeny bound L10 is
-characteristic-free), and general base fields (§7B; recommended first: TB1 with a rational point
-by constructing `α` over `k` and checking its properties after base change, B1–B6).
+characteristic-free), and general base fields (§7B: TB1 is proved for `X` whose base change to
+`k̄` is projective; what is missing for projective `X` over `k` is B5b, `Proj` commutes with base
+change of the graded ring, and TB2 needs torsors).
 
 ## 6. Open points to settle with the original text
 
@@ -1132,7 +1148,9 @@ characteristic. Graded Noether normalization needs `Infinite k` only
 `Proj.finiteDimensional_regularForms` this `Infinite k` is currently supplied by `CharZero k`
 (the file imports `Algebra.CharZero.Infinite`), which matters for (B) and for A5.
 
-*Algebraic closedness* (`IsAlgClosed k`) is used for:
+*Algebraic closedness* (`IsAlgClosed k`) is used for the items below. Since stage 16, L5, I4 and
+T₀ also hold over any field (with an explicit rational point for T₀), by base change to `k̄`
+(§7B); the statements over `k̄` remain the input.
 - L3 (`Γ(X, 𝒪_X) = k`, via `IsAlgClosed.ringHom_bijective_of_isIntegral`);
 - L4 and L5 (rigidity, and morphisms of abelian varieties are translated homomorphisms), through
   `k`-points (closed points are `k`-points: `pointEquivClosedPoint`);
@@ -1341,47 +1359,79 @@ Total for (A): ~7000–12000 lines, dominated by A4c; the low end is unlikely.
 
   Base change to `k̄`, along the fpqc covering `Spec k̄ ⟶ Spec k`, is used only to *check
   properties* of objects already defined over `k`: equalities of morphisms (for L5, B2) and
-  `IsIso` and the invariance of degrees (for I4, B3), and the dimension bound (B5). Mathlib's fpqc
+  `IsIso` (for I4, B3), and the dimension bound (B5). Mathlib's fpqc
   results (descent of equality of morphisms and of isomorphisms) are enough for this:
   - **B1. Base change of group objects and homomorphisms.** `Over.pullback` maps `GrpObj`,
-    `IsMonHom`, `IsTranslatedHom` and generating morphisms to the same. The first three are
-    formal. "Generating is stable under base change" hides two foundations that mathlib does not
-    have in usable form:
-    - the scheme-theoretic image commutes with flat base change (the image of `g_{k̄}` is the
-      base change of the image of `g`);
-    - dimension is invariant under base change: `topologicalKrullDim (X_{k̄}) = topologicalKrullDim X`
-      for `X` of finite type over `k`, and, for B3, the function field of a geometrically integral
-      `C` behaves under `k ⊆ k̄` (`k(C) ⊗_k k̄` is a domain with fraction field `k̄(C_{k̄})`).
+    `IsMonHom`, `IsTranslatedHom` and generating morphisms to the same. — **staging**
+    (stage 16), ~350 lines in total:
+    - group objects and homomorphisms: mathlib (`Functor.grpObjObj`, `Functor.map.instIsMonHom`);
+      translated homomorphisms: `IsTranslatedHom.pullback_map`; abelian varieties:
+      `IsAbelianVariety.pullback`;
+    - base change along a quasi-compact, surjective, flat morphism is faithful:
+      `Over.faithful_pullback`;
+    - the scheme-theoretic image commutes with flat base change:
+      `Scheme.Hom.ker_pullbackSnd_of_flat`, `Scheme.Hom.imagePullbackSndIso`,
+      `Scheme.Hom.closure_range_pullbackSnd_of_flat`, for any quasi-compact morphism and any
+      flat base change, not only for field extensions;
+    - dimension is invariant under field extension: `Algebra.FiniteType.ringKrullDim_tensorProduct_field`
+      (`dim (K ⊗_k A) = dim A`, by Noether normalization) and `topologicalKrullDim_pullback_field`
+      (`dim X_K = dim X` for `X` locally of finite type over `k`);
+    - generated abelian subvarieties commute with base change: `Over.diffSourceComparison_sumDiffHom`,
+      `Over.range_generatedι_pullback_map` (the generated subvariety of `g_L` is the preimage of
+      that of `g`) and `Over.isGenerating_pullback_map_iff`.
 
-    ~800–1500.
+    The function field of `C_{k̄}` (`k(C) ⊗_k k̄` a domain with fraction field `k̄(C_{k̄})`) was
+    planned for B3; it is not needed, see B3.
   - **B2. L5 over `k`.** `h : A ⟶ B` with `h(0) = 0` is a homomorphism: the two morphisms
-    `A ⊗ A ⟶ B` agree after base change to `k̄` (L5 there), hence agree. ~200–400.
-  - **B3. I4 over `k`.** Degree is invariant under base change (`k(C) ⊗_k k̄` is a domain with
-    fraction field `k̄(C_{k̄})` for geometrically integral `C`), and `IsIso` descends
-    (`descendsAlong_isomorphisms_surjective_inf_flat_inf_quasicompact`). ~400–700.
+    `A ⊗ A ⟶ B` agree after base change to `k̄` (L5 there), hence agree. — **staging**
+    (stage 16): `IsAbelianVariety.isMonHom_of_one_comp_of_field`,
+    `IsAbelianVariety.isTranslatedHom_of_field`, via
+    `IsAbelianVariety.isMonHom_of_isMonHom_pullback_map`.
+  - **B3. I4 over `k`.** A dominant homomorphism `q : C ⟶ A` of abelian varieties of degree one
+    is an isomorphism. — **staging** (stage 16): `IsAbelianVariety.isIso_of_degree_eq_one_of_field`.
+    The proof avoids the base change of degrees: `q` is an isomorphism over a nonempty open
+    `U ⊆ A` (spreading out), hence `q_{k̄}` is one over the preimage of `U`
+    (`isIso_morphismRestrict_of_isPullback`), hence `q_{k̄}` is an isomorphism (the translation
+    argument over `k̄`, `IsAbelianVariety.isIso_of_isIso_morphismRestrict`), and `IsIso`
+    descends along `Spec k̄ ⟶ Spec k`
+    (`descendsAlong_isomorphisms_surjective_inf_flat_inf_quasicompact`).
   - **B4. L3 over `k`.** `Γ(X, 𝒪_X) = k` for `X` proper and geometrically integral, needed only
-    if rigidity is redone over `k`. B2 avoids it.
-  - **B5. Dimension bound over `k`, by base change.** If `g : X ⟶ B` is generating, so is
-    `g_{k̄} : X_{k̄} ⟶ B_{k̄}` (B1), and `dim B = dim B_{k̄}` (B1). For projective `X ≅ Proj S`,
-    `X_{k̄} ≅ Proj (S ⊗_k k̄)` is covered by the existing theorem over `k̄`, which bounds
-    `dim B_{k̄}` uniformly in `g`. No invariant forms over `k` and no comparison
-    `Ω¹_reg(X) ⊗ k̄ ⊆ Ω¹_reg(X_{k̄})` are needed, and finite `k` is handled too (`k̄` is
-    infinite). Needs: `Proj` commutes with base change of the graded ring, and `S ⊗_k k̄` is
-    still a graded domain generated in degree `1` (`X` geometrically integral). ~300–600.
+    if rigidity is redone over `k`. B2 avoids it. — not needed.
+  - **B5. Dimension bound over `k`, by base change.**
+    - **B5a (formal part).** If `g : X ⟶ B` is generating, so is `g_{k̄}` (B1), and
+      `dim B = dim B_{k̄}` (B1), so a bound for `X_{k̄}` is a bound for `X`. — **staging**
+      (stage 16): `Over.exists_forall_topologicalKrullDim_le_of_pullback`. No invariant forms
+      over `k` and no comparison `Ω¹_reg(X) ⊗ k̄ ⊆ Ω¹_reg(X_{k̄})` are needed, and finite `k` is
+      handled too (`k̄` is infinite).
+    - **B5b (projective `X`).** For `X ≅ Proj S` over `k`, `X_{k̄} ≅ Proj (S ⊗_k k̄)` (mathlib has
+      the graded algebra `GradedAlgebra.baseChange` and functoriality `Proj.map`, but not this
+      isomorphism; it is local on the charts, `(S ⊗_k k̄)_(f) ≅ S_(f) ⊗_k k̄`), and `S ⊗_k k̄` is
+      still a domain of finite type generated in degree `1`. For the domain property: `S` embeds
+      into `S_{y₀} ≅ S_(y₀)[t, t⁻¹]` for `y₀ ∈ S₁` nonzero, so `S ⊗_k k̄` embeds into
+      `(S_(y₀) ⊗_k k̄)[t, t⁻¹]`, and `S_(y₀) ⊗_k k̄` is a ring of sections of the integral scheme
+      `X_{k̄}`. — **missing**, ~400–800.
   - **B6. T₀ and T over `k`.** `Over.exists_isAlbaneseHom` with `x₀ : X(k)` an explicit
     hypothesis instead of the Nullstellensatz; the rest of the proof is the argument above, formal
     given B2, B3, B5 and the generated abelian subvarieties of stages 6–8, which are already
-    constructed over any field. ~300–500.
+    constructed over any field. — **staging** (stage 16): `Over.exists_isAlbaneseHom_of_point`
+    (both boundedness hypotheses), `Over.exists_isAlbaneseHom_of_point_of_forall_topologicalKrullDim_le`
+    (dimension bound only), and `Over.exists_isAlbaneseHom_of_pullback` (`X` has an Albanese
+    morphism with `x₀ ↦ 0` if `X_L` has one for some algebraically closed `L ⊇ k`). The
+    algebraically closed `Over.exists_isAlbaneseHom` is now a corollary.
+  - **TB1 in characteristic 0.** — **staging** (stage 16) for `X` whose base change to an
+    algebraically closed extension is projective:
+    `Over.exists_isAlbaneseHom_of_pullback_iso_proj`. For `X ≅ Proj S` over `k` itself, only
+    B5b is missing.
 
-  Total ~3000–5000 for TB1 in characteristic 0 (and for perfect `k` once (A) is done), most of it
-  the base-change foundations of B1.
+  Total for TB1 in characteristic 0 (and for perfect `k` once (A) is done): stage 16 took ~650
+  lines; B5b remains, ~400–800.
 - *(TB2) Torsors.* With TB1 over `kˢ` (which has rational points on smooth `X`) and Galois descent
   of the torsor. This needs torsors and effective descent. ~5000+, after TB1.
 
 **Recommendation.**
-1. TB1 for characteristic 0 by B-direct (B1–B6). `α` is constructed over `k` by the T₀ argument;
-   base change to `k̄` only checks equalities of morphisms, `IsIso`, degrees and the dimension
-   bound. It reuses the stage 9–14 machinery and mathlib's fpqc descent of equalities of
+1. TB1 for characteristic 0 by B-direct (B1–B6; done except B5b, `Proj` and base change). `α` is
+   constructed over `k` by the T₀ argument; base change to `k̄` only checks equalities of
+   morphisms, `IsIso` and the dimension bound. It reuses the stage 9–14 machinery and mathlib's fpqc descent of equalities of
    morphisms and of isomorphisms, and needs no effective descent.
 2. (A): A5 and A6 (small, also make the projective finiteness characteristic-free for perfect
    `k`), then A7, then A4 (the main new mathematics, Serre's Th. 3 with exposé 6).
