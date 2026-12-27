@@ -242,4 +242,65 @@ lemma algebraicIndependent_functionFieldMap_pullbackFst (hU : IsAffineOpen U) {�
 
 end BaseChange
 
+instance {X : Scheme.{u}} (p : X ⟶ Spec (.of k)) [GeometricallyIntegral p]
+    (f : Spec (.of L) ⟶ Spec (.of k)) : IsIntegral ((Over.pullback f).obj (Over.mk p)).left :=
+  inferInstanceAs (IsIntegral (pullback p f))
+
+/-- **Finiteness of regular differentials after base change, from two charts.** Let `X` be
+geometrically integral and locally of finite type over a field `k` of characteristic zero, and let
+`L` be a field extension of `k`. Suppose that `X` has two nonempty affine opens `U₀` and `U₁` whose
+rings of sections are integral over `k[u]` and `k[chartCoord u i₀]`, for algebraically independent
+`u` coming from sections over `U₀`. Then the differentials of `X_L` regular at every point form a
+finite-dimensional `L`-vector space.
+
+The charts of `X_L` are the preimages of `U₀` and `U₁`, with rings of sections `L ⊗[k] Γ(X, Uᵢ)`
+(`AlgebraicGeometry.exists_algEquiv_tensorProduct_appLE_pullback_fst`). -/
+theorem Over.finiteDimensional_regularForms_pullback_of_charts [CharZero k]
+    (f : Spec (.of L) ⟶ Spec (.of k)) {X : Scheme.{u}} (p : X ⟶ Spec (.of k)) [IsIntegral X]
+    [GeometricallyIntegral p] [LocallyOfFiniteType p] {σ : Type*} [Finite σ] [DecidableEq σ]
+    (i₀ : σ) {U₀ U₁ : X.Opens} (hU₀ : IsAffineOpen U₀) (hU₁ : IsAffineOpen U₁) [Nonempty U₀]
+    [Nonempty U₁] (v : σ → Γ(X, U₀)) :
+    letI := p.functionFieldAlgebra
+    AlgebraicIndependent k (fun i ↦ X.germToFunctionField U₀ (v i)) →
+    (∀ s, _root_.IsIntegral (Algebra.adjoin k (Set.range fun i ↦ X.germToFunctionField U₀ (v i)))
+      (X.germToFunctionField U₀ s)) →
+    (∀ s, _root_.IsIntegral (Algebra.adjoin k
+      (Set.range (chartCoord (fun i ↦ X.germToFunctionField U₀ (v i)) i₀)))
+      (X.germToFunctionField U₁ s)) →
+    FiniteDimensional L (Over.regularForms ((Over.pullback f).obj (Over.mk p))) := by
+  obtain ⟨φ, rfl⟩ : ∃ φ, Spec.map φ = f := ⟨_, Spec.map_preimage f⟩
+  let := p.functionFieldAlgebra
+  intro hu h₀ h₁
+  have : CharZero L := charZero_of_injective_ringHom φ.hom.injective
+  have : IsAffineHom (pullback.fst p (Spec.map φ)) := isAffineHom.pullback_fst _ _ inferInstance
+  have hne (U : X.Opens) [Nonempty U] : Nonempty (pullback.fst p (Spec.map φ) ⁻¹ᵁ U) := by
+    obtain ⟨⟨x, hx⟩⟩ := ‹Nonempty U›
+    obtain ⟨y, rfl⟩ := (pullback.fst p (Spec.map φ)).surjective x
+    exact ⟨⟨y, hx⟩⟩
+  have := hne U₀
+  have := hne U₁
+  have hξ (U : X.Opens) [Nonempty U] :
+      genericPoint (pullback p (Spec.map φ) : Scheme.{u}) ∈ pullback.fst p (Spec.map φ) ⁻¹ᵁ U :=
+    ((genericPoint_spec _).mem_open_set_iff (pullback.fst p (Spec.map φ) ⁻¹ᵁ U).isOpen).mpr
+      (by simpa using hne U)
+  let := (pullback.snd p (Spec.map φ)).functionFieldAlgebra
+  set u := fun i ↦ X.germToFunctionField U₀ (v i)
+  set u' := fun i ↦ (pullback.fst p (Spec.map φ)).functionFieldMap (u i)
+  have hu' : AlgebraicIndependent L u' := algebraicIndependent_functionFieldMap_pullbackFst φ hU₀ v hu
+  have h₀' := isIntegral_germToFunctionField_pullbackFst φ hU₀ u h₀
+  have h₁' := isIntegral_germToFunctionField_pullbackFst φ hU₁ (chartCoord u i₀) h₁
+  have hc : (fun i ↦ (pullback.fst p (Spec.map φ)).functionFieldMap (chartCoord u i₀ i)) =
+      chartCoord u' i₀ := by
+    ext i
+    simp only [chartCoord, map_mul, map_inv₀, u']
+    rw [Function.apply_update (fun _ ↦ (pullback.fst p (Spec.map φ)).functionFieldMap), map_one]
+  rw [hc] at h₁'
+  have hfin := (pullback.snd p (Spec.map φ)).finiteDimensional_functionField_of_isIntegral
+    (hU₀.preimage _) u' h₀'
+  have hsep : Algebra.IsSeparable (IntermediateField.adjoin L (Set.range u'))
+      (pullback p (Spec.map φ)).functionField := Algebra.IsSeparable.of_integral _ _
+  exact Over.finiteDimensional_regularForms_of_charts ((Over.pullback (Spec.map φ)).obj (Over.mk p))
+    u' i₀ (hU₀.preimage _) (hU₁.preimage _) (hξ U₀) (hξ U₁) hu' hfin
+    hsep h₀' h₁'
+
 end AlgebraicGeometry
