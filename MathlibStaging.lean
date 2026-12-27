@@ -7,6 +7,7 @@ import MathlibStaging.AlgebraicGeometry.AlgClosed.Isogeny
 import MathlibStaging.AlgebraicGeometry.AlgClosed.MaximalIsogeny
 import MathlibStaging.AlgebraicGeometry.AlgClosed.Rigidity
 import MathlibStaging.AlgebraicGeometry.Birational.RationalMap
+import MathlibStaging.AlgebraicGeometry.ChartBaseChange
 import MathlibStaging.AlgebraicGeometry.Degree
 import MathlibStaging.AlgebraicGeometry.Dimension
 import MathlibStaging.AlgebraicGeometry.FunctionField
