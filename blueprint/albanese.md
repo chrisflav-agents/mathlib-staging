@@ -1408,7 +1408,7 @@ possibly without a `k`-point.
 **Routes.**
 - *(B-descent) Galois descent from `kˢ` or `k̄`.* Construct `Alb(X_{k̄})` and use its uniqueness
   (L12) to get descent data. This needs effective descent of the abelian variety, missing in
-  mathlib (~3000–5000; no ample line bundles are needed, since abelian varieties over a field
+  mathlib (~4000–6500; no ample line bundles are needed, since abelian varieties over a field
   have Galois-stable affine covers by the translation argument of §8, D5). For
   imperfect `k`, `k̄/k` is not Galois. `kˢ/k` is Galois, but the existence theorem over a
   separably closed, imperfect field needs another argument: closed points are not `kˢ`-points,
@@ -1556,7 +1556,7 @@ possibly without a `k`-point.
     every finite set of points of a smooth group variety lies in an affine open (translate by
     `kˢ`-points, which are dense; §8, D5), so every orbit of the twisted action lies in a stable
     affine. The detailed plan is §8: affine descent (D1) is **staging** (stage 19); the total is
-    the one of §8.2, ~3000–5000. Projectivity of abelian varieties and homogeneous prime
+    the one of §8.2, ~4000–6500. Projectivity of abelian varieties and homogeneous prime
     avoidance are not needed.
   - **C5. Existence of the torsor as a quotient.** `P = (X ⊗ A)/R` for the flat equivalence
     relation `(x, a) ∼ (y, a + δ(x, y))` (then `α x` is the class of `(x, 0)`), or `P` as an fppf
@@ -1587,7 +1587,7 @@ possibly without a `k`-point.
     ~500–1000 on top of C4: `Alb(X_L)` is a smooth group variety, so it has a stable affine
     cover by §8, D5, exactly as `A_L` does.
 
-  Total for TB2 in full (characteristic 0, projective `X`): C4 + C6, ~3500–6000 on top of
+  Total for TB2 in full (characteristic 0, projective `X`): C4 + C6, ~4500–7500 on top of
   stage 18, dominated by effective descent of objects (§8.2), which the two share. In
   characteristic `p` the extension in C4 (and C6) must be the separable closure `kˢ`, not `k̄`:
   `k̄/k` is not Galois, and `X(kˢ) ≠ ∅` holds since `X` is geometrically reduced.
@@ -1780,9 +1780,9 @@ Sizes are lines of Lean for the missing part.
 3. D5 (~1000–1800): descent of affineness along `Spec L'' ⟶ Spec L` (upstreamable now, and
    wanted by `HasAffineProperty.descendsAlong_of_affineAnd`), density of `kˢ`-points of smooth
    schemes, and the translation argument.
-4. D4 (~800–1300).
+4. D4 (~500–800).
 
-Total for C4 from here: D3a + D3b + D2's reduction + D5 + D4, ~3000–5000 (at the lower end if
+Total for C4 from here: D3a + D3b + D2's reduction + D5 + D4, ~4000–6500 (the sum of the five estimates; the lower end if
 D3b and D5 share the bookkeeping for descending opens). C6 then costs ~500–1000 on top. Every
 node except D4 is independent of the Albanese project. Optional, not on the critical path:
 homogeneous prime avoidance and finite sets of points in affine opens of quasi-projective
