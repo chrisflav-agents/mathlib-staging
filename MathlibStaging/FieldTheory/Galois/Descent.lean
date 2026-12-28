@@ -52,6 +52,12 @@ extensions of commutative rings in the sense of Chase, Harrison and Rosenberg.
 
 open TensorProduct
 
+/-- An action by multiplicative maps on a monoid is semilinear for the action of the monoid on
+itself: `g • (x * y) = g • x * g • y`. -/
+instance MulDistribMulAction.smulDistribClass (G M : Type*) [Monoid G] [Monoid M]
+    [MulDistribMulAction G M] : SMulDistribClass G M M :=
+  ⟨smul_mul'⟩
+
 section FixedPoints
 
 variable (R M G : Type*) [Semiring R] [AddCommMonoid M] [Module R M] [Monoid G]
@@ -106,7 +112,7 @@ def FixedPoints.submoduleMap {M' : Type*} [AddCommMonoid M'] [Module R M'] [Dist
     [SMulCommClass G R M'] (f : M →ₗ[R] M') (hf : ∀ (g : G) m, f (g • m) = g • f m) :
     FixedPoints.submodule R M G →ₗ[R] FixedPoints.submodule R M' G :=
   (f.domRestrict _).codRestrict _ fun m g ↦ by
-    simp [← hf, FixedPoints.smul_mem_submodule m.2]
+    simp [← hf, FixedPoints.smul_mem_submodule m.property]
 
 variable {R M G} in
 @[simp]
@@ -146,7 +152,7 @@ end MulSemiringAction
 namespace FixedPoints
 
 variable {R S V : Type*} (G : Type*) [CommRing R] [CommRing S] [Algebra R S] [Group G]
-  [Fintype G] [MulSemiringAction G S] [SMulCommClass G R S] [Algebra.IsInvariant R S G]
+  [Finite G] [MulSemiringAction G S] [SMulCommClass G R S] [Algebra.IsInvariant R S G]
   [AddCommGroup V] [Module R V] [Module S V] [IsScalarTower R S V] [DistribMulAction G V]
   [SMulDistribClass G S V] [SMulCommClass G R V]
 
@@ -158,6 +164,7 @@ theorem isBaseChange_of_surjective
     (h : Function.Surjective (MulSemiringAction.tensorProductPi R S G)) :
     IsBaseChange S (FixedPoints.submodule R V G).subtype := by
   classical
+  have := Fintype.ofFinite G
   let W := FixedPoints.submodule R V G
   obtain ⟨t, ht⟩ := h (Pi.single 1 1)
   obtain ⟨s, rfl⟩ := TensorProduct.exists_finset t
@@ -187,9 +194,10 @@ theorem isBaseChange_of_surjective
     | tmul y w =>
       have hw (c : S) : FixedPoints.sumSMul R V (c • (w : V)) = r c • w := by
         ext
-        simp only [coe_sumSMul_apply, smul_distrib_smul, FixedPoints.smul_mem_submodule w.2,
+        simp only [coe_sumSMul_apply, smul_distrib_smul, FixedPoints.smul_mem_submodule w.property,
           ← Finset.sum_smul, ← hr, algebraMap_smul, SetLike.val_smul]
-      simp only [u, LinearMap.liftBaseChange_tmul, Submodule.subtype_apply, hψ, smul_smul, hw, tmul_smul, smul_tmul', ← sum_tmul]
+      simp only [u, LinearMap.liftBaseChange_tmul, Submodule.subtype_apply, hψ, smul_smul, hw,
+        tmul_smul, smul_tmul', ← sum_tmul]
       congr 1
       simp only [Algebra.smul_def, hr, Finset.sum_mul, smul_mul', mul_comm _ (_ • y)]
       rw [Finset.sum_comm]
@@ -291,7 +299,6 @@ variable (G : Type*) {K L V : Type*} [Group G] [Finite G] [Field K] [Field L] [A
 with Galois group `G`. An `L`-vector space with a semilinear `G`-action is the base change of its
 invariants. -/
 theorem isBaseChange_fixedPoints : IsBaseChange L (FixedPoints.submodule K V G).subtype :=
-  have := Fintype.ofFinite G
   have := IsGaloisGroup.faithful (G := G) (A := K) (B := L)
   FixedPoints.isBaseChange_of_surjective G (surjective_tensorProductPi G L K)
 
@@ -311,7 +318,7 @@ lemma fixedPointsEquiv_smul (g : G) (x : L ⊗[K] FixedPoints.submodule K V G) :
     fixedPointsEquiv G (g • x) = g • fixedPointsEquiv G x := by
   induction x with
   | add x y hx hy => simp only [map_add, hx, smul_add, hy]
-  | tmul x v => simp [smul_tmul', smul_distrib_smul, FixedPoints.smul_mem_submodule v.2]
+  | tmul x v => simp [smul_tmul', smul_distrib_smul, FixedPoints.smul_mem_submodule v.property]
 
 section Hom
 
@@ -339,7 +346,7 @@ lemma liftFixedPoints_smul
     liftFixedPoints G L φ (g • v) = g • liftFixedPoints G L φ v := by
   refine (isBaseChange_fixedPoints G (K := K) (L := L) (V := V)).inductionOn v (fun v ↦ ?_)
     (fun x v hv ↦ ?_) fun v w hv hw ↦ ?_
-  · simp [FixedPoints.smul_mem_submodule v.2, FixedPoints.smul_mem_submodule (φ v).2]
+  · simp [FixedPoints.smul_mem_submodule v.property, FixedPoints.smul_mem_submodule (φ v).property]
   · simp [smul_distrib_smul, hv]
   · simp [smul_add, hv, hw]
 
@@ -350,7 +357,7 @@ bijection with the `K`-linear maps between the invariants. -/
 noncomputable def equivariantEquiv :
     {f : V →ₗ[L] V' // ∀ (g : G) v, f (g • v) = g • f v} ≃
       (FixedPoints.submodule K V G →ₗ[K] FixedPoints.submodule K V' G) where
-  toFun f := FixedPoints.submoduleMap G (f.1.restrictScalars K) f.2
+  toFun f := FixedPoints.submoduleMap G (f.val.restrictScalars K) f.property
   invFun φ := ⟨liftFixedPoints G L φ, liftFixedPoints_smul G L φ⟩
   left_inv f := by
     ext1
@@ -417,6 +424,95 @@ lemma coe_fixedPointsBaseChangeEquiv_apply (n : N) :
 
 end baseChange
 
+section DescentDatum
+
+/-- The descent datum in comodule form attached to a semilinear action of the Galois group `G`
+of `L/K` on an `L`-vector space `V`: the canonical datum on `L ⊗[K] V^G`, transported to `V` along
+`IsGaloisGroup.fixedPointsEquiv`. Its descended module is `V^G`
+(`IsGaloisGroup.descent_descentDatum`). -/
+noncomputable def descentDatum : Module.DescentDatum K L V :=
+  (Module.DescentDatum.baseChange K L (FixedPoints.submodule K V G)).ofLinearEquiv
+    (fixedPointsEquiv G)
+
+lemma descentDatum_coaction_apply (v : FixedPoints.submodule K V G) :
+    (descentDatum G (L := L)).coaction (v : V) = (1 : L) ⊗ₜ[K] (v : V) := by
+  have := (Module.DescentDatum.baseChange K L
+    (FixedPoints.submodule K V G)).ofLinearEquiv_coaction_apply (fixedPointsEquiv G) (1 ⊗ₜ v)
+  simpa [descentDatum] using this
+
+/-- The isomorphism `L ⊗[K] V^G ≃ₗ[L] V` is an isomorphism of descent data. -/
+lemma isHom_fixedPointsEquiv :
+    (Module.DescentDatum.baseChange K L (FixedPoints.submodule K V G)).IsHom (descentDatum G)
+      (fixedPointsEquiv G).toLinearMap :=
+  Module.DescentDatum.isHom_ofLinearEquiv _ _
+
+/-- The descended module of the descent datum attached to a semilinear Galois action is the
+space of invariants. -/
+theorem descent_descentDatum :
+    (descentDatum G (L := L)).descent = FixedPoints.submodule K V G := by
+  ext v
+  rw [descentDatum, Module.DescentDatum.mem_descent_ofLinearEquiv]
+  constructor
+  · intro hv
+    obtain ⟨w, hw⟩ := (Module.DescentDatum.bijective_toDescentBaseChange K L
+      (FixedPoints.submodule K V G)).surjective ⟨_, hv⟩
+    have := congrArg (fixedPointsEquiv G) (congrArg Subtype.val hw)
+    simp only [Module.DescentDatum.coe_toDescentBaseChange, fixedPointsEquiv_tmul, one_smul,
+      LinearEquiv.apply_symm_apply] at this
+    exact this ▸ w.property
+  · intro hv
+    have : (fixedPointsEquiv G).symm v = (1 : L) ⊗ₜ ⟨v, hv⟩ :=
+      (isBaseChange_fixedPoints G).equiv_symm_apply ⟨v, hv⟩
+    rw [this]
+    exact Module.DescentDatum.one_tmul_mem_descent_baseChange K L _ _
+
+end DescentDatum
+
 end Module
+
+section Algebra
+
+variable (G : Type*) {K L A : Type*} [Group G] [Finite G] [Field K] [Field L] [Algebra K L]
+  [MulSemiringAction G L] [IsGaloisGroup G K L]
+  [Ring A] [Algebra L A] [Algebra K A] [IsScalarTower K L A] [MulSemiringAction G A]
+  [SMulDistribClass G L A] [SMulCommClass G K A]
+
+/-- **Galois descent of algebras.** For a finite Galois extension `L/K` with Galois group `G`
+acting on an `L`-algebra `A` by semilinear ring automorphisms, `L ⊗[K] A^G ≃ₐ[L] A`. -/
+noncomputable def fixedPointsAlgEquiv : L ⊗[K] FixedPoints.subalgebra K A G ≃ₐ[L] A :=
+  let e : L ⊗[K] FixedPoints.subalgebra K A G ≃ₗ[L] A := fixedPointsEquiv G
+  have he (x : L) (a : FixedPoints.subalgebra K A G) : e (x ⊗ₜ a) = x • (a : A) := rfl
+  AlgEquiv.ofLinearEquiv e fun x y ↦ by
+    induction x with
+    | tmul s m =>
+      induction y with
+      | tmul t n => simp [he, mul_smul, smul_comm s t]
+      | add y y' hy hy' => simp only [mul_add, map_add, hy, hy']
+    | add x x' hx hx' => simp only [add_mul, map_add, hx, hx']
+
+@[simp]
+lemma fixedPointsAlgEquiv_tmul (x : L) (a : FixedPoints.subalgebra K A G) :
+    fixedPointsAlgEquiv G (K := K) (L := L) (A := A) (x ⊗ₜ a) = x • (a : A) :=
+  rfl
+
+/-- **Galois descent of commutative algebras**, as a pushout square. -/
+theorem isPushout_fixedPoints {A : Type*} [CommRing A] [Algebra L A] [Algebra K A]
+    [IsScalarTower K L A] [MulSemiringAction G A] [SMulDistribClass G L A] [SMulCommClass G K A] :
+    Algebra.IsPushout K L (FixedPoints.subalgebra K A G) A :=
+  ⟨isBaseChange_fixedPoints G⟩
+
+/-- The algebra descent datum in comodule form attached to an action of the Galois group `G` of
+`L/K` on an `L`-algebra by semilinear ring automorphisms. Its descended algebra is `A^G`
+(`IsGaloisGroup.descent_algebraDescentDatum`). -/
+noncomputable def algebraDescentDatum : Algebra.DescentDatum K L A :=
+  (Algebra.DescentDatum.baseChange K L (FixedPoints.subalgebra K A G)).ofAlgEquiv
+    (fixedPointsAlgEquiv G)
+
+theorem descent_algebraDescentDatum :
+    (algebraDescentDatum G (L := L) (A := A)).descent = FixedPoints.subalgebra K A G := by
+  apply Subalgebra.toSubmodule_injective
+  exact descent_descentDatum G
+
+end Algebra
 
 end IsGaloisGroup

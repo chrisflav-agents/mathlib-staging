@@ -1602,7 +1602,7 @@ possibly without a `k`-point.
 3. TB2: TB2-diff and the universality of a torsor realising it are done (stage 18, C1–C3),
    with descent of morphisms only. Both remaining pieces, the torsor itself (C4) and the base-change comparison (C6), need
    effective descent of objects, which mathlib lacks entirely; they should be planned together,
-   with C4 first since C6 can reuse its machinery. The order is §8.2: D3a, D3b with D2's
+   with C4 first since C6 can reuse its machinery. The order is §8.2: D3a (done), D3b with D2's
    reduction, D5 (stable affine covers of smooth group varieties by translation by
    `kˢ`-points), D4; no projectivity of abelian varieties is needed. Imperfect `k` comes last.
 
@@ -1633,9 +1633,11 @@ project, independent of the Albanese variety; most nodes are natural mathlib con
   The comparison of `DescentData` with `DescentDataAsCoalgebra` is a TODO there.
 - Gluing of schemes (`Scheme.GlueData`), `Spec` of pushouts is a pullback
   (`isPullback_SpecMap_of_isPushout`, `CommRingCat.isPushout_of_isPushout`).
-- Galois theory of fields, Dedekind independence of characters (`linearIndependent_monoidHom`),
-  Hilbert 90 (`RepresentationTheory/Homological/GroupCohomology/Hilbert90.lean`), but no
-  `L ⊗_k L ≅ ∏_{σ ∈ Gal(L/k)} L` and no Galois descent of vector spaces (Speiser's lemma).
+- Galois theory of fields, `IsGaloisGroup G K L` (a finite group acting faithfully with fixed field
+  `K`), Dedekind independence of characters (`linearIndependent_monoidHom`), Hilbert 90
+  (`RepresentationTheory/Homological/GroupCohomology/Hilbert90.lean`), but no
+  `L ⊗_k L ≅ ∏_{σ ∈ Gal(L/k)} L` and no Galois descent of vector spaces (Speiser's lemma); these
+  are now D3a.
 - Not in mathlib: line bundles on schemes, ampleness, quasi-projective morphisms beyond `Proj`,
   algebraic spaces, quotients of schemes by finite groups.
 
@@ -1688,14 +1690,37 @@ Sizes are lines of Lean for the missing part.
   - The case `N = R` of D1b is mathlib's `Algebra.IsEffective.of_faithfullyFlat`
     (`RingTheory/TensorProduct/IncludeLeftSubRight.lean`); **staging**:
     `Module.DescentDatum.isEffective` rederives it from D1b.
-- **D3a. Galois descent, algebraic form.** For a finite Galois extension `L/k` with group `G`:
-  `L ⊗_k L ≅ ∏_{σ ∈ G} L`, `x ⊗ y ↦ (x σ(y))_σ` (by a primitive element and the Chinese remainder
-  theorem, or Dedekind independence and a dimension count; ~200–400); under it, a coaction on an
-  `L`-vector space `V` is the same as a semilinear action `G → Aut_k(V)` with `ρ_σ(xv) = σ(x) ρ_σ(v)`
-  and `ρ_{στ} = ρ_σ ρ_τ`, the descended module being the invariants `V^G` (~300–500). Corollary
-  (Speiser): `L ⊗_k V^G ≅ V`; the same for `L`-algebras with an action by algebra automorphisms.
-  Alternatively prove Speiser's lemma directly (Dedekind independence; ~300) and avoid the
-  comodule form. Total ~600–1000. Upstreamable on its own.
+- **D3a. Galois descent, algebraic form.** For a finite group `G` acting on a field `L` with
+  fixed field `K` (`IsGaloisGroup G K L`, e.g. `G = Gal(L/K)` for finite Galois `L/K`):
+  `L ⊗_K L ≅ ∏_{g ∈ G} L`, `x ⊗ y ↦ (x · g(y))_g`; for an `L`-vector space `V` with a semilinear
+  `G`-action (`SMulDistribClass G L V`), `L ⊗_K V^G ≅ V` (Speiser), with no finiteness assumption
+  on `V`; `G`-equivariant `L`-linear maps are the base changes of `K`-linear maps between the
+  invariants; `N ≅ (L ⊗_K N)^G` for a `K`-vector space `N`; the same for `L`-algebras with `G`
+  acting by semilinear ring automorphisms (`L ⊗_K A^G ≅ A`, `Algebra.IsPushout` for commutative
+  `A`). Proof: Dedekind independence (`linearIndependent_monoidHom`) gives surjectivity of
+  `L ⊗_K L → ∏_G L` directly (a nonzero functional vanishing on the image would give a linear
+  relation between the `g`), and bijectivity by a dimension count. A preimage `∑ aᵢ ⊗ bᵢ` of
+  `(δ_{g,1})_g` gives the explicit inverse `v ↦ ∑ aᵢ ⊗ ∑_g g(bᵢ v)` of `L ⊗_K V^G → V`; this
+  step only uses the surjectivity, so it holds for a finite group acting on a commutative ring
+  with fixed ring `R` such that `S ⊗_R S → ∏_G S` is onto (Galois extensions of rings in the
+  sense of Chase–Harrison–Rosenberg). Comodule form: a semilinear action gives a
+  `Module.DescentDatum` (resp. `Algebra.DescentDatum`, so that D1d applies) whose descended module
+  is `V^G` (resp. `A^G`), by transporting the canonical datum along `L ⊗_K V^G ≅ V`; the converse
+  direction (a descent datum gives a semilinear action, and the two constructions are mutually
+  inverse) is not formalised. — **staging** (this stage): `FixedPoints.submodule`,
+  `FixedPoints.sumSMul`, `MulSemiringAction.tensorProductPi`,
+  `FixedPoints.isBaseChange_of_surjective`, `IsGaloisGroup.surjective_tensorProductPi`,
+  `IsGaloisGroup.exists_sum_smul_eq_one`, `IsGaloisGroup.bijective_tensorProductPi`,
+  `IsGaloisGroup.tensorProductEquivPi`, `IsGaloisGroup.isBaseChange_fixedPoints`,
+  `IsGaloisGroup.fixedPointsEquiv`, `IsGaloisGroup.equivariantEquiv`,
+  `IsGaloisGroup.fixedPoints_baseChange`, `IsGaloisGroup.fixedPointsBaseChangeEquiv`,
+  `IsGaloisGroup.descentDatum`, `IsGaloisGroup.descent_descentDatum`,
+  `IsGaloisGroup.fixedPointsAlgEquiv`, `IsGaloisGroup.isPushout_fixedPoints`,
+  `IsGaloisGroup.algebraDescentDatum`, `IsGaloisGroup.descent_algebraDescentDatum`, in
+  `MathlibStaging/FieldTheory/Galois/Descent.lean` (examples in `DescentExamples.lean`, including
+  the pullback square of affine schemes from D1d); transport of descent data along isomorphisms
+  (`Module.DescentDatum.ofLinearEquiv`, `Algebra.DescentDatum.ofAlgEquiv`) in the D1 file.
+  ~550 lines. **Upstreamable on its own** (mathlib imports plus the D1 file).
 - **D3b. Galois descent of schemes with a stable affine cover.** An `L`-scheme `X` with a
   semilinear `G`-action (morphisms `ρ_σ : X ⟶ X` over `Spec σ : Spec L ⟶ Spec L` with
   `ρ_{στ} = ρ_τ ≫ ρ_σ` up to the order convention, `ρ_1 = id`) that is separated and covered by
@@ -1770,19 +1795,23 @@ Sizes are lines of Lean for the missing part.
 
 ### 8.2 Order and upstreaming
 
-1. D1a–D1d (this stage, ~540 lines including examples). D1a–D1c are self-contained and depend on
+1. D1a–D1d (done, ~540 lines including examples). D1a–D1c are self-contained and depend on
    mathlib only; they are the most valuable piece for mathlib, together with D1e, which connects
    them with `comonadicExtendScalars` and `Pseudofunctor.DescentData`.
-2. D3a (~600–1000), upstreamable on its own; then D3b (~1500–2500) and the reduction in D2
-   (~300). With D3b, C6 needs Galois descent of `Alb(X_L)` with the descent datum from the
-   uniqueness of the Albanese variety (L12) and the Galois action on `X_L`; `Alb(X_L)` satisfies
-   the hypothesis of D2 by D5, as `A_L` does.
+2. D3a (this stage, ~550 lines including examples), upstreamable on its own. Next D3b
+   (~1500–2500) and the reduction in D2 (~300). For D3b, each `G`-stable affine open `U` gives
+   the `L`-algebra `Γ(U)` with a semilinear `G`-action, hence `IsGaloisGroup.algebraDescentDatum`
+   and, by D1d, a pullback square `Spec Γ(U) ≅ Spec Γ(U)^G ×_k L`; what remains is the
+   scheme-level bookkeeping (the action on `Γ(U)` from `ρ_σ`, gluing, descent of morphisms). With
+   D3b, C6 needs Galois descent of `Alb(X_L)` with the descent datum from the uniqueness of the
+   Albanese variety (L12) and the Galois action on `X_L`; `Alb(X_L)` satisfies the hypothesis of D2
+   by D5, as `A_L` does.
 3. D5 (~1000–1800): descent of affineness along `Spec L'' ⟶ Spec L` (upstreamable now, and
    wanted by `HasAffineProperty.descendsAlong_of_affineAnd`), density of `kˢ`-points of smooth
    schemes, and the translation argument.
 4. D4 (~500–800).
 
-Total for C4 from here: D3a + D3b + D2's reduction + D5 + D4, ~4000–6500 (the sum of the five estimates; the lower end if
+Total for C4 from here: D3b + D2's reduction + D5 + D4, ~3300–5600 (the sum of the four remaining estimates; the lower end if
 D3b and D5 share the bookkeeping for descending opens). C6 then costs ~500–1000 on top. Every
 node except D4 is independent of the Albanese project. Optional, not on the critical path:
 homogeneous prime avoidance and finite sets of points in affine opens of quasi-projective
