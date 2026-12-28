@@ -22,6 +22,8 @@ import MathlibStaging.AlgebraicGeometry.Geometrically.Irreducible
 import MathlibStaging.AlgebraicGeometry.Geometrically.Reduced
 import MathlibStaging.AlgebraicGeometry.Group.Abelian
 import MathlibStaging.AlgebraicGeometry.Group.AbelianSubvariety
+import MathlibStaging.AlgebraicGeometry.Group.AffineOpen
+import MathlibStaging.AlgebraicGeometry.Group.AffineOpenExamples
 import MathlibStaging.AlgebraicGeometry.Group.BaseChange
 import MathlibStaging.AlgebraicGeometry.Group.Cocycle
 import MathlibStaging.AlgebraicGeometry.Group.Generated
@@ -44,6 +46,7 @@ import MathlibStaging.AlgebraicGeometry.ProjectiveSpectrum.RegularForms
 import MathlibStaging.AlgebraicGeometry.Properties
 import MathlibStaging.AlgebraicGeometry.PullbackCarrier
 import MathlibStaging.AlgebraicGeometry.Restrict
+import MathlibStaging.AlgebraicGeometry.SeparablePoints
 import MathlibStaging.AlgebraicGeometry.SpreadingOut
 import MathlibStaging.CategoryTheory.Monoidal.Cartesian.Grp
 import MathlibStaging.CategoryTheory.Monoidal.Cartesian.Over
@@ -67,6 +70,7 @@ import MathlibStaging.RingTheory.Kaehler.ProjectiveCharts
 import MathlibStaging.RingTheory.KrullDimension.FiniteType
 import MathlibStaging.RingTheory.KrullDimension.Integral
 import MathlibStaging.RingTheory.Smooth.Field
+import MathlibStaging.RingTheory.Smooth.SeparablePoints
 import MathlibStaging.RingTheory.Spectrum.Prime.Topology
 import MathlibStaging.Topology.Irreducible
 import MathlibStaging.Topology.KrullDimension

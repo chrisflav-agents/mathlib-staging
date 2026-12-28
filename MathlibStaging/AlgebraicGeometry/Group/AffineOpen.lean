@@ -11,9 +11,43 @@ public import Mathlib.AlgebraicGeometry.Morphisms.QuasiFinite
 public import Mathlib.AlgebraicGeometry.Morphisms.Smooth
 public import Mathlib.CategoryTheory.Monoidal.Cartesian.Grp
 public import MathlibStaging.AlgebraicGeometry.EffectiveDescent.Galois
+public import MathlibStaging.AlgebraicGeometry.SeparablePoints
 
 /-!
 # Finite sets of points of smooth group schemes lie in an affine open
+
+Let `A` be a smooth, geometrically irreducible group scheme over a field `K`. We show that every
+finite set of points of `A` lies in an affine open
+(`AlgebraicGeometry.Over.exists_isAffineOpen_subset`), without using projectivity. Hence every
+semilinear action of a finite group on such a group scheme over a field `L` has a stable affine
+cover, so that Galois descent of schemes applies
+(`AlgebraicGeometry.Over.hasStableAffineCover`). This is the input for descending twisted forms
+`act σ = t_{c σ} ∘ σ` of `A_L` along a finite Galois extension `L/K`, e.g. torsors under `A`.
+
+## Main results
+
+* `AlgebraicGeometry.Over.exists_isAffineOpen_subset`: a finite set of points of a smooth,
+  geometrically irreducible group scheme over a field lies in an affine open.
+* `AlgebraicGeometry.Over.hasStableAffineCover`: every semilinear action of a finite group on
+  such a group scheme has a stable affine cover.
+
+## Proof
+
+Each point specializes to a closed point (`A` is Jacobson), so we may assume that the points `y`
+of `s` are closed. Fix a nonempty affine open `U`. A translation `g` is *bad* for `y` if some point
+over `(g, y)` is mapped outside `U` by `(g, y) ↦ g * y`
+(`AlgebraicGeometry.Over.badTranslates`). This is a closed set, as the image of a closed set
+under the finite projection `A ⊗ Spec κ(y) ⟶ A`, and it does not contain the generic point of
+`A`: `A ⊗ Spec κ(y)` is irreducible, the only point over the generic point of `A` is its generic
+point (the fibres of a finite morphism are discrete), and right translation by `y` fixes it. So
+the good translations form a nonempty open of `A`, which contains a point `g` with values in a
+finite Galois extension `L/K` (`AlgebraicGeometry.Smooth.exists_fromSpec_isGalois`: points with
+finite separable residue fields are dense in smooth schemes). The preimage of `s` in `A ×[K] L`
+then lies in the affine open `t_g⁻¹ (U ×[K] L)`, so `s` lies in an affine open of `A` by Galois
+descent (`AlgebraicGeometry.Scheme.SemilinearAction.exists_isAffineOpen_subset_of_baseChange`).
+
+Translating by `K`-points instead would need `A(K)` to be dense, which fails in general (over a
+number field `A(K)` can be finite).
 -/
 
 @[expose] public section
@@ -150,38 +184,7 @@ lemma genericPoint_notMem_badTranslates [GeometricallyIrreducible A.hom] [Irredu
 
 end Translation
 
--- TEMPORARY placeholder, replaced by the density of separable points.
-theorem _root_.AlgebraicGeometry.Smooth.exists_fromSpec_isGalois {K : Type u} [Field K]
-    {X : Scheme.{u}} (f : X ⟶ Spec (.of K)) [Smooth f] {U : X.Opens} (hU : (U : Set X).Nonempty) :
-    ∃ (L : Type u) (_ : Field L) (_ : Algebra K L), FiniteDimensional K L ∧ IsGalois K L ∧
-      ∃ g : Spec (.of L) ⟶ X, g ≫ f = Spec.map (CommRingCat.ofHom (algebraMap K L)) ∧
-        Set.range g ⊆ U := sorry
-
 section AffineOpen
-
-/-- If the preimage of a finite set `s` of points of a `K`-scheme `X` in `X ×[K] L` lies in an
-affine open, for a finite Galois extension `L/K`, then `s` lies in an affine open of `X`. -/
-lemma _root_.AlgebraicGeometry.exists_isAffineOpen_of_baseChange {X : Scheme.{u}}
-    (f : X ⟶ Spec (.of K)) (L : Type u) [Field L] [Algebra K L]
-    [FiniteDimensional K L] [IsGalois K L] {s : Set X} {V : Scheme.Opens
-      (pullback f (Spec.map (CommRingCat.ofHom (algebraMap K L))))}
-    (hV : IsAffineOpen V)
-    (hsV : pullback.fst f (Spec.map (CommRingCat.ofHom (algebraMap K L))) ⁻¹' s ⊆ V)
-    (hs : (pullback.fst f (Spec.map (CommRingCat.ofHom (algebraMap K L))) ⁻¹' s).Finite) :
-    ∃ U : X.Opens, IsAffineOpen U ∧ s ⊆ U := by
-  let ρ := Scheme.SemilinearAction.baseChange (L ≃ₐ[K] L) (L := L) f
-  obtain ⟨W, hW, -⟩ := ρ.exists_stableAffineOpens_subset_le hV le_rfl hs fun σ x hx ↦ hsV (by
-    simpa [Set.mem_preimage, ← Scheme.Hom.comp_apply, ρ,
-      Scheme.SemilinearAction.baseChange_act_fst] using hx)
-  let φ := ρ.descentι K W ≫ Scheme.SemilinearAction.descentToBaseChange _ K (L := L) f
-  refine ⟨φ.opensRange, isAffineOpen_opensRange φ, fun y hy ↦ ?_⟩
-  obtain ⟨x, rfl⟩ := (pullback.fst f
-    (Spec.map (CommRingCat.ofHom (algebraMap K L)))).surjective y
-  have key : (ρ.restrict W.isStable).toAffineDescent K ≫ φ = W.val.ι ≫ pullback.fst _ _ := by
-    rw [← Category.assoc, ← Scheme.SemilinearAction.ι_toDescent, Category.assoc,
-      Scheme.SemilinearAction.toDescent_descentToBaseChange]
-  refine ⟨(ρ.restrict W.isStable).toAffineDescent K ⟨x, hW hy⟩, ?_⟩
-  exact congr($key ⟨x, hW hy⟩)
 
 variable [Smooth A.hom] [GeometricallyIrreducible A.hom]
 
@@ -203,11 +206,13 @@ theorem exists_isAffineOpen_subset_of_isClosed {s : Set A.left} (hs : s.Finite)
   let e := lift ((snd A T ≫ t) * fst A T) (snd A T)
   have : IsAffineHom (fst A T).left := isAffineHom.pullback_fst _ _
     (inferInstanceAs (IsAffineHom (Spec.map (CommRingCat.ofHom (algebraMap K L)))))
-  have : IsFinite T.hom := (IsFinite.SpecMap_iff _).mpr (RingHom.finite_algebraMap.mpr inferInstance)
+  have : IsFinite T.hom :=
+    (IsFinite.SpecMap_iff _).mpr (RingHom.finite_algebraMap.mpr inferInstance)
   have : IsIso e := isIso_lift_mul_fst t
   have : IsFinite (fst A T).left := inferInstanceAs (IsFinite (pullback.fst _ _))
-  refine exists_isAffineOpen_of_baseChange A.hom L (V := e.left ⁻¹ᵁ (fst A T).left ⁻¹ᵁ U)
-    ((hU.preimage _).preimage_of_isIso _) (fun x hx ↦ ?_) ((fst A T).left.finite_preimage hs)
+  refine Scheme.SemilinearAction.exists_isAffineOpen_subset_of_baseChange K A.hom
+    (V := e.left ⁻¹ᵁ (fst A T).left ⁻¹ᵁ U) ((hU.preimage _).preimage_of_isIso _) (fun x hx ↦ ?_)
+    ((fst A T).left.finite_preimage hs)
   have h := mem_of_notMem_badTranslates t x fun h ↦ hgO ⟨_, rfl⟩
     (Set.mem_iUnion₂.mpr ⟨_, hx, h⟩)
   rwa [← lift_fst ((snd A T ≫ t) * fst A T) (snd A T), Over.comp_left,
@@ -228,5 +233,17 @@ theorem exists_isAffineOpen_subset {s : Set A.left} (hs : s.Finite) :
     (hcU ⟨y, hy, rfl⟩)⟩
 
 end AffineOpen
+
+/-- **Galois descent of twisted forms of smooth group schemes.** Every semilinear action of a
+finite group on a smooth, geometrically irreducible group scheme over a field `L` has a stable
+affine cover, so that Galois descent of schemes applies
+(`AlgebraicGeometry.Scheme.SemilinearAction.isPullback_toDescent`). This covers the twisted
+actions `act σ = t_{c σ} ∘ σ` by a cocycle `c` of `Gal(L/K)` in `A(L)`, which need not respect the
+group structure. -/
+instance hasStableAffineCover {G : Type*} [Group G] [Finite G] {L : Type u} [Field L]
+    [MulSemiringAction G L] {A : Over (Spec (.of L))} [GrpObj A] [Smooth A.hom]
+    [GeometricallyIrreducible A.hom] (ρ : A.left.SemilinearAction G A.hom) :
+    ρ.HasStableAffineCover :=
+  .of_finite_subset ρ fun _ hs ↦ exists_isAffineOpen_subset hs
 
 end AlgebraicGeometry.Over
