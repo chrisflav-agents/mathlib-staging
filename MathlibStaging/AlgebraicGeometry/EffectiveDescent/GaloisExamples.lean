@@ -60,4 +60,26 @@ example {X Y : Scheme.{u}} [IsAffine X] [IsAffine Y] {p : X ⟶ Spec (.of L)}
     IsPullback (ρ'.toAffineDescent K) f (hf.affineDescentMap K) (ρ.toAffineDescent K) :=
   hf.isPullback_affineDescentMap K
 
+/-- **Galois descent of morphisms**: equivariant morphisms correspond to morphisms of the descents
+over `Spec K`. -/
+example {X Y : Scheme.{u}} {p : X ⟶ Spec (.of L)} {p' : Y ⟶ Spec (.of L)}
+    (ρ : X.SemilinearAction Gal(L/K) p) (ρ' : Y.SemilinearAction Gal(L/K) p')
+    [ρ.HasStableAffineCover] [ρ'.HasStableAffineCover] :
+    {f : Y ⟶ X // ρ.IsEquivariant ρ' f} ≃
+      {f₀ : ρ'.descent K ⟶ ρ.descent K // f₀ ≫ ρ.descentToSpec K = ρ'.descentToSpec K} :=
+  ρ.isEquivariantEquiv K ρ'
+
+/-- An equivariant morphism is the base change of its descent. -/
+example {X Y : Scheme.{u}} {p : X ⟶ Spec (.of L)} {p' : Y ⟶ Spec (.of L)}
+    {ρ : X.SemilinearAction Gal(L/K) p} {ρ' : Y.SemilinearAction Gal(L/K) p'}
+    [ρ.HasStableAffineCover] [ρ'.HasStableAffineCover] {f : Y ⟶ X} (hf : ρ.IsEquivariant ρ' f) :
+    IsPullback (ρ'.toDescent K) f (hf.descentMap K) (ρ.toDescent K) :=
+  hf.isPullback_descentMap K
+
+/-- `Gal(L/K)`-invariant morphisms out of `X` factor through the descent. -/
+example {X T : Scheme.{u}} {p : X ⟶ Spec (.of L)} (ρ : X.SemilinearAction Gal(L/K) p)
+    [ρ.HasStableAffineCover] (h : X ⟶ T) (hh : ∀ σ, ρ.act σ ≫ h = h) :
+    ρ.toDescent K ≫ ρ.descDescent K h hh = h :=
+  ρ.toDescent_descDescent K h hh
+
 end

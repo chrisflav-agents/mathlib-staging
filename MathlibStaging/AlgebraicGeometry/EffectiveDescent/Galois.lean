@@ -37,6 +37,16 @@ acts on the base change `Y ×[Spec K] Spec L` of a `K`-scheme `Y` through the se
   stable affine opens `U` form a locally directed diagram of open immersions; its colimit
   `ρ.descent K` is a `K`-scheme whose base change along `Spec L ⟶ Spec K` is `X`, and the action of
   `g` on `X` is the base change of `Spec g` (`act g ≫ ρ.toDescent K = ρ.toDescent K`).
+* `AlgebraicGeometry.Scheme.SemilinearAction.exists_openCover_eq_comp_act`: two morphisms
+  `a b : Z ⟶ X` with the same composite to `ρ.descent K` differ, locally on `Z`, by the action
+  (this is `X ×[ρ.descent K] X ≅ ∐_G X`, from `L ⊗[K] L ≅ (G → L)`). Hence `G`-invariant
+  morphisms out of `X` factor through the fpqc covering `ρ.toDescent K`
+  (`AlgebraicGeometry.Scheme.SemilinearAction.descDescent`).
+* `AlgebraicGeometry.Scheme.SemilinearAction.isEquivariantEquiv`: **Galois descent of
+  morphisms.** Equivariant morphisms `Y ⟶ X` correspond to morphisms
+  `ρ'.descent K ⟶ ρ.descent K` over `Spec K`
+  (`AlgebraicGeometry.Scheme.SemilinearAction.IsEquivariant.descentMap`, a pullback square by
+  `AlgebraicGeometry.Scheme.SemilinearAction.IsEquivariant.isPullback_descentMap`).
 
 ## Implementation notes
 
@@ -51,13 +61,16 @@ is locally directed), and the base change of `ρ.descent K` is the colimit of th
 the pieces (`AlgebraicGeometry.Scheme.SemilinearAction.pullbackCover`), which are the stable
 affine opens by the affine case.
 
+The descent of morphisms takes `G` in the universe of the schemes (as for `Gal(L/K)`), since it
+uses the cover of `Spec (G → L)` by copies of `Spec L`.
+
 ## TODO
 
-* Descent of equivariant morphisms between schemes with stable affine covers, via fpqc descent of
-  morphisms along `X ⟶ ρ.descent K`: this needs `X ×[ρ.descent K] X ≅ ∐_G X`, from
-  `L ⊗[K] L ≅ (G → L)`.
-* The descended scheme is unique, and the descent of `Y ×[Spec K] Spec L` with the action
-  `AlgebraicGeometry.Scheme.SemilinearAction.baseChange` is `Y`.
+* The descent of `Y ×[Spec K] Spec L` with the action
+  `AlgebraicGeometry.Scheme.SemilinearAction.baseChange` is `Y` (for `Y` with an affine cover
+  whose base change is a stable affine cover), so that descent is an equivalence of categories.
+* Descent of properties of `X ⟶ Spec L` (proper, smooth, ...) to `ρ.descent K ⟶ Spec K`, from
+  `Mathlib.AlgebraicGeometry.Morphisms.FlatDescent` and the pullback square.
 -/
 
 @[expose] public section
@@ -1078,5 +1091,59 @@ lemma descentMap_comp {Z : Scheme.{u}} {p'' : Z ⟶ Spec (.of L)}
   ((hf.comp' hf').eq_descentMap K (by simp)).symm
 
 end Scheme.SemilinearAction.IsEquivariant
+
+namespace Scheme.SemilinearAction
+
+variable {G : Type u} [Group G] (K : Type u) {L : Type u} [Field K] [Field L] [Algebra K L]
+  [MulSemiringAction G L] [IsGaloisGroup G K L] [Finite G]
+  {X Y : Scheme.{u}} {p : X ⟶ Spec (.of L)} {p' : Y ⟶ Spec (.of L)}
+  (ρ : X.SemilinearAction G p) (ρ' : Y.SemilinearAction G p') [ρ.HasStableAffineCover]
+  [ρ'.HasStableAffineCover]
+
+/-- The base change `Y ⟶ X` of a morphism `ρ'.descent K ⟶ ρ.descent K` over `Spec K`. -/
+noncomputable def baseChangeMap (f₀ : ρ'.descent K ⟶ ρ.descent K)
+    (hf₀ : f₀ ≫ ρ.descentToSpec K = ρ'.descentToSpec K) : Y ⟶ X :=
+  (ρ.isPullback_toDescent K).lift (ρ'.toDescent K ≫ f₀) p' (by
+    rw [Category.assoc, hf₀, toDescent_descentToSpec])
+
+@[reassoc (attr := simp)]
+lemma baseChangeMap_toDescent (f₀ : ρ'.descent K ⟶ ρ.descent K)
+    (hf₀ : f₀ ≫ ρ.descentToSpec K = ρ'.descentToSpec K) :
+    ρ.baseChangeMap K ρ' f₀ hf₀ ≫ ρ.toDescent K = ρ'.toDescent K ≫ f₀ :=
+  IsPullback.lift_fst _ _ _ _
+
+@[reassoc (attr := simp)]
+lemma baseChangeMap_comp (f₀ : ρ'.descent K ⟶ ρ.descent K)
+    (hf₀ : f₀ ≫ ρ.descentToSpec K = ρ'.descentToSpec K) :
+    ρ.baseChangeMap K ρ' f₀ hf₀ ≫ p = p' :=
+  IsPullback.lift_snd _ _ _ _
+
+lemma isEquivariant_baseChangeMap (f₀ : ρ'.descent K ⟶ ρ.descent K)
+    (hf₀ : f₀ ≫ ρ.descentToSpec K = ρ'.descentToSpec K) :
+    ρ.IsEquivariant ρ' (ρ.baseChangeMap K ρ' f₀ hf₀) where
+  comp := ρ.baseChangeMap_comp K ρ' f₀ hf₀
+  act_comp g := by
+    apply (ρ.isPullback_toDescent K).hom_ext
+    · simp
+    · rw [Category.assoc, Category.assoc, ρ.act_comp, baseChangeMap_comp_assoc,
+        baseChangeMap_comp, ρ'.act_comp]
+
+/-- **Galois descent of morphisms.** Equivariant morphisms `Y ⟶ X` are in bijection with
+morphisms `ρ'.descent K ⟶ ρ.descent K` over `Spec K`. -/
+@[simps]
+noncomputable def isEquivariantEquiv :
+    {f : Y ⟶ X // ρ.IsEquivariant ρ' f} ≃
+      {f₀ : ρ'.descent K ⟶ ρ.descent K // f₀ ≫ ρ.descentToSpec K = ρ'.descentToSpec K} where
+  toFun f := ⟨f.property.descentMap K, f.property.descentMap_descentToSpec K⟩
+  invFun f₀ := ⟨ρ.baseChangeMap K ρ' f₀.val f₀.property,
+    ρ.isEquivariant_baseChangeMap K ρ' f₀.val f₀.property⟩
+  left_inv f := Subtype.ext ((ρ.isPullback_toDescent K).hom_ext
+    (by rw [baseChangeMap_toDescent, IsEquivariant.toDescent_descentMap])
+    (by rw [baseChangeMap_comp, f.property.comp]))
+  right_inv f₀ := Subtype.ext
+    ((ρ.isEquivariant_baseChangeMap K ρ' f₀.val f₀.property).eq_descentMap K
+      (ρ.baseChangeMap_toDescent K ρ' f₀.val f₀.property).symm).symm
+
+end Scheme.SemilinearAction
 
 end AlgebraicGeometry
