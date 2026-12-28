@@ -22,7 +22,9 @@ extension and restriction of scalars (see `ModuleCat.comonadicExtendScalars`). C
 correspond to descent data in the sense of an isomorphism `φ : M ⊗[R] S ≅ S ⊗[R] M` of
 `S ⊗[R] S`-modules satisfying the cocycle condition (Stacks, Tag 023F), via `c m = φ (m ⊗ 1)`,
 and, for a finite Galois extension of fields `R → S` with group `G`, to semilinear actions of `G`
-on `M`. Neither comparison is formalised here.
+on `M`. The first comparison is not formalised; for the second, see `IsGaloisGroup.descentDatum`
+in `MathlibStaging.FieldTheory.Galois.Descent`, which attaches a descent datum with descended
+module `M^G` to a semilinear action.
 
 The *descended module* `D.descent` is the `R`-submodule of `M` of the `m` with `c m = 1 ⊗ m`.
 
@@ -42,6 +44,8 @@ The *descended module* `D.descent` is the `R`-submodule of `M` of the `m` with `
 * `Algebra.DescentDatum.descentEquiv`, `Algebra.DescentDatum.isPushout`: the same for algebras,
   where the coaction is multiplicative; the descended module is then an `R`-subalgebra.
 * `Algebra.DescentDatum.descentBaseChangeEquiv`: faithfully flat descent of algebras.
+* `Module.DescentDatum.ofLinearEquiv`, `Algebra.DescentDatum.ofAlgEquiv`: transport of descent
+  data along isomorphisms, with `Module.DescentDatum.mem_descent_ofLinearEquiv`.
 * `Module.DescentDatum.isHom_descentEquiv`, `Algebra.DescentDatum.isHom_descentEquiv`: the
   isomorphisms `S ⊗[R] D.descent ≅ M` are compatible with the descent data, so they are
   isomorphisms of descent data.

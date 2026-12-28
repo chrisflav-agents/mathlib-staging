@@ -1720,7 +1720,7 @@ Sizes are lines of Lean for the missing part.
   `MathlibStaging/FieldTheory/Galois/Descent.lean` (examples in `DescentExamples.lean`, including
   the pullback square of affine schemes from D1d); transport of descent data along isomorphisms
   (`Module.DescentDatum.ofLinearEquiv`, `Algebra.DescentDatum.ofAlgEquiv`) in the D1 file.
-  ~550 lines. **Upstreamable on its own** (mathlib imports plus the D1 file).
+  ~720 lines. **Upstreamable on its own** (mathlib imports plus the D1 file).
 - **D3b. Galois descent of schemes with a stable affine cover.** An `L`-scheme `X` with a
   semilinear `G`-action (morphisms `ρ_σ : X ⟶ X` over `Spec σ : Spec L ⟶ Spec L` with
   `ρ_{στ} = ρ_τ ≫ ρ_σ` up to the order convention, `ρ_1 = id`) that is separated and covered by
@@ -1798,9 +1798,9 @@ Sizes are lines of Lean for the missing part.
 1. D1a–D1d (done, ~540 lines including examples). D1a–D1c are self-contained and depend on
    mathlib only; they are the most valuable piece for mathlib, together with D1e, which connects
    them with `comonadicExtendScalars` and `Pseudofunctor.DescentData`.
-2. D3a (this stage, ~550 lines including examples), upstreamable on its own. Next D3b
-   (~1500–2500) and the reduction in D2 (~300). For D3b, each `G`-stable affine open `U` gives
-   the `L`-algebra `Γ(U)` with a semilinear `G`-action, hence `IsGaloisGroup.algebraDescentDatum`
+2. D3a (this stage, ~720 lines including examples and the transport lemmas), upstreamable on
+   its own. Next D3b (~1500–2500) and the reduction in D2 (~300). For D3b, each `G`-stable
+   affine open `U` gives the `L`-algebra `Γ(U)` with a semilinear `G`-action, hence `IsGaloisGroup.algebraDescentDatum`
    and, by D1d, a pullback square `Spec Γ(U) ≅ Spec Γ(U)^G ×_k L`; what remains is the
    scheme-level bookkeeping (the action on `Γ(U)` from `ρ_σ`, gluing, descent of morphisms). With
    D3b, C6 needs Galois descent of `Alb(X_L)` with the descent datum from the uniqueness of the

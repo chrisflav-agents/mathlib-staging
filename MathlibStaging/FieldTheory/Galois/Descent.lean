@@ -25,16 +25,19 @@ on an `L`-vector space `V` is a distributive action of `G` on `V` with
   spaces): `V` is the base change of its invariants, `L ⊗[K] V^G ≃ₗ[L] V`
   (`IsGaloisGroup.fixedPointsEquiv`). No finiteness assumption on `V` is needed.
 * `IsGaloisGroup.equivariantEquiv`: `G`-equivariant `L`-linear maps `V → V'` are in bijection
-  with `K`-linear maps `V^G → V'^G`. Together with `IsGaloisGroup.isBaseChange_fixedPoints` and
-  `IsGaloisGroup.fixedPoints_baseChange`, this is the equivalence between `K`-vector spaces and
-  `L`-vector spaces with a semilinear `G`-action, stated unbundled.
+  with `K`-linear maps `V^G → V'^G`.
+* `IsGaloisGroup.fixedPointsBaseChangeEquiv`: a `K`-vector space `N` is the space of invariants of
+  `L ⊗[K] N`, for `G` acting on the left factor (`IsGaloisGroup.fixedPoints_baseChange`).
+  Together with the two previous items, `N ↦ L ⊗[K] N` and `V ↦ V^G` are inverse equivalences
+  between `K`-vector spaces and `L`-vector spaces with a semilinear `G`-action, stated unbundled.
 * `IsGaloisGroup.fixedPointsAlgEquiv`, `IsGaloisGroup.isPushout_fixedPoints`: the same for
   `L`-algebras with an action of `G` by semilinear ring automorphisms: `L ⊗[K] A^G ≃ₐ[L] A`.
 * `IsGaloisGroup.descentDatum`, `IsGaloisGroup.descent_descentDatum`: a semilinear action gives
   a descent datum in comodule form (`Module.DescentDatum`) whose descended module is `V^G`; and
   `IsGaloisGroup.algebraDescentDatum` for algebras, so that the results of
   `MathlibStaging.RingTheory.Flat.FaithfullyFlat.EffectiveDescent` (and the affine schemes they
-  give) apply to semilinear actions.
+  give) apply to semilinear actions. The converse, that every descent datum along `K → L` comes
+  from a semilinear action, is not formalised here.
 
 The key input is an element of `L ⊗[K] L` mapping to `(δ_{g,1})_g`, which exists by Dedekind's
 independence of characters (`linearIndependent_monoidHom`). Writing it as `∑ i, a i ⊗ b i`, the
@@ -45,7 +48,9 @@ extensions of commutative rings in the sense of Chase, Harrison and Rosenberg.
 
 ## References
 
-* [Stacks: Galois descent for vector spaces](https://stacks.math.columbia.edu/tag/0CDR)
+* [Stacks: Galois descent for vector spaces, Lemma 0CDR](https://stacks.math.columbia.edu/tag/0CDR)
+* S. U. Chase, D. K. Harrison, A. Rosenberg, *Galois theory and Galois cohomology of commutative
+  rings*, Mem. Amer. Math. Soc. 52 (1965)
 -/
 
 @[expose] public section
