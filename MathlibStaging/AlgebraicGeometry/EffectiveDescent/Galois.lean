@@ -13,6 +13,49 @@ public import Mathlib.AlgebraicGeometry.Cover.Directed
 /-!
 # Galois descent of schemes
 
+Let `L/K` be a finite Galois extension with Galois group `G` (`IsGaloisGroup G K L`). A
+*semilinear action* of `G` on a scheme `X` over `Spec L`
+(`AlgebraicGeometry.Scheme.SemilinearAction`) is a family of morphisms `act g : X ⟶ X` over `Spec g : Spec L ⟶ Spec L` with `act 1 = 𝟙` and
+`act (g * h) = act g ≫ act h`. For example, `G` acts on the base change `Y ×[Spec K] Spec L` of a
+`K`-scheme `Y` through the second factor (`AlgebraicGeometry.Scheme.SemilinearAction.baseChange`).
+
+## Main results
+
+* `AlgebraicGeometry.Scheme.SemilinearAction.isPullback_toAffineDescent`: **Galois descent of
+  affine schemes.** If `X` is affine, `G` acts on `Γ(X, ⊤)` by semilinear ring automorphisms and
+  `X` is the base change of `Spec Γ(X, ⊤)^G` along `Spec L ⟶ Spec K`.
+* `AlgebraicGeometry.Scheme.SemilinearAction.IsEquivariant.affineDescentMap`,
+  `AlgebraicGeometry.Scheme.SemilinearAction.IsEquivariant.isPullback_affineDescentMap`:
+  an equivariant morphism of affine schemes descends, and the square formed by it and its descent
+  is a pullback square; equivariant open immersions descend to open immersions.
+* `AlgebraicGeometry.Scheme.SemilinearAction.isPullback_toDescent`: **Galois descent of
+  schemes.** Suppose that `X` is covered by stable affine opens and that the intersection of two
+  stable affine opens is affine (`AlgebraicGeometry.Scheme.SemilinearAction.HasStableAffineCover`,
+  e.g. for separated `X` covered by stable affine opens). The descents `Spec Γ(U, ⊤)^G` of the
+  stable affine opens `U` form a locally directed diagram of open immersions; its colimit
+  `ρ.descent K` is a `K`-scheme whose base change along `Spec L ⟶ Spec K` is `X`, and the action of
+  `g` on `X` is the base change of `Spec g` (`act g ≫ ρ.toDescent K = ρ.toDescent K`).
+
+## Implementation notes
+
+The ring of global sections with its `L`-algebra structure and its `G`-action is the type
+synonym `AlgebraicGeometry.Scheme.SemilinearAction.Sections`. There is a single instance
+`Algebra K ρ.Sections` for every `K` with `Algebra K L`, so that the instance for `K = L` agrees
+with the `L`-algebra structure.
+
+The base change of `ρ.descent K` is identified with `X` by comparing two colimits: `X` is the
+colimit of its stable affine opens (`AlgebraicGeometry.Scheme.SemilinearAction.stableAffineCover`
+is locally directed), and the base change of `ρ.descent K` is the colimit of the base changes of
+the pieces (`AlgebraicGeometry.Scheme.SemilinearAction.pullbackCover`), which are the stable
+affine opens by the affine case.
+
+## TODO
+
+* Descent of equivariant morphisms between schemes with stable affine covers, via fpqc descent of
+  morphisms along `X ⟶ ρ.descent K`: this needs `X ×[ρ.descent K] X ≅ ∐_G X`, from
+  `L ⊗[K] L ≅ (G → L)`.
+* The descended scheme is unique, and the descent of `Y ×[Spec K] Spec L` with the action
+  `AlgebraicGeometry.Scheme.SemilinearAction.baseChange` is `Y`.
 -/
 
 @[expose] public section
@@ -115,6 +158,60 @@ lemma restrict_act (g : G) : (ρ.restrict hU).act g = ρ.restrictAct hU g :=
   rfl
 
 end restrict
+
+section Examples
+
+variable (G L) in
+/-- The action of `G` on `Spec L` itself, by `Spec g`. -/
+@[simps]
+noncomputable def spec : (Spec (.of L)).SemilinearAction G (𝟙 _) where
+  act g := Spec.map (CommRingCat.ofHom (MulSemiringAction.toRingHom G L g))
+  act_one := by
+    rw [← Spec.map_id]
+    congr 1
+    ext x
+    exact one_smul G x
+  act_mul g h := by
+    rw [← Spec.map_comp]
+    congr 1
+    ext x
+    exact mul_smul g h x
+  act_comp g := by simp
+
+variable (G) in
+/-- The semilinear action of `G` on the base change `Y ×[Spec K] Spec L` of a scheme `Y` over
+`Spec K`, through the second factor. -/
+noncomputable def baseChange {K : Type u} [CommRing K] [Algebra K L] [SMulCommClass G K L]
+    {Y : Scheme.{u}} (f : Y ⟶ Spec (.of K)) :
+    (pullback f (Spec.map (CommRingCat.ofHom (algebraMap K L)))).SemilinearAction G
+      (pullback.snd _ _) where
+  act g := pullback.map _ _ _ _ (𝟙 _) ((spec G L).act g) (𝟙 _) (by simp) (by
+    rw [Category.comp_id, spec_act, ← Spec.map_comp]
+    congr 2
+    ext x
+    exact (smul_algebraMap (A := L) g x).symm)
+  act_one := by
+    have h := (spec G L).act_one
+    rw [spec_act] at h
+    apply pullback.hom_ext <;> simp [h]
+  act_mul g h := by
+    have h' := (spec G L).act_mul g h
+    rw [spec_act, spec_act, spec_act] at h'
+    apply pullback.hom_ext <;> simp [h']
+  act_comp g := by simp
+
+@[simp]
+lemma baseChange_act {K : Type u} [CommRing K] [Algebra K L] [SMulCommClass G K L]
+    {Y : Scheme.{u}} (f : Y ⟶ Spec (.of K)) (g : G) :
+    (baseChange G f).act g = pullback.map _ _ _ _ (𝟙 _) ((spec G L).act g) (𝟙 _) (by simp)
+      (by
+        rw [Category.comp_id, spec_act, ← Spec.map_comp]
+        congr 2
+        ext x
+        exact (smul_algebraMap (A := L) g x).symm) :=
+  rfl
+
+end Examples
 
 section Sections
 
