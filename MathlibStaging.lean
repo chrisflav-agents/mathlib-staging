@@ -43,6 +43,7 @@ import MathlibStaging.AlgebraicGeometry.SpreadingOut
 import MathlibStaging.CategoryTheory.Monoidal.Cartesian.Grp
 import MathlibStaging.CategoryTheory.Monoidal.Cartesian.Over
 import MathlibStaging.FieldTheory.FinTrdeg
+import MathlibStaging.FieldTheory.Galois.Descent
 import MathlibStaging.Init
 import MathlibStaging.LinearAlgebra.Basis.Basic
 import MathlibStaging.Linter.Staging
