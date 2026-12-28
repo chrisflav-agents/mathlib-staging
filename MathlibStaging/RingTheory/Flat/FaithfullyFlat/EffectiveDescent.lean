@@ -22,7 +22,9 @@ extension and restriction of scalars (see `ModuleCat.comonadicExtendScalars`). C
 correspond to descent data in the sense of an isomorphism `φ : M ⊗[R] S ≅ S ⊗[R] M` of
 `S ⊗[R] S`-modules satisfying the cocycle condition (Stacks, Tag 023F), via `c m = φ (m ⊗ 1)`,
 and, for a finite Galois extension of fields `R → S` with group `G`, to semilinear actions of `G`
-on `M`. Neither comparison is formalised here.
+on `M`. The first comparison is not formalised; for the second, see `IsGaloisGroup.descentDatum`
+in `MathlibStaging.FieldTheory.Galois.Descent`, which attaches a descent datum with descended
+module `M^G` to a semilinear action.
 
 The *descended module* `D.descent` is the `R`-submodule of `M` of the `m` with `c m = 1 ⊗ m`.
 
@@ -42,6 +44,8 @@ The *descended module* `D.descent` is the `R`-submodule of `M` of the `m` with `
 * `Algebra.DescentDatum.descentEquiv`, `Algebra.DescentDatum.isPushout`: the same for algebras,
   where the coaction is multiplicative; the descended module is then an `R`-subalgebra.
 * `Algebra.DescentDatum.descentBaseChangeEquiv`: faithfully flat descent of algebras.
+* `Module.DescentDatum.ofLinearEquiv`, `Algebra.DescentDatum.ofAlgEquiv`: transport of descent
+  data along isomorphisms, with `Module.DescentDatum.mem_descent_ofLinearEquiv`.
 * `Module.DescentDatum.isHom_descentEquiv`, `Algebra.DescentDatum.isHom_descentEquiv`: the
   isomorphisms `S ⊗[R] D.descent ≅ M` are compatible with the descent data, so they are
   isomorphisms of descent data.
@@ -246,6 +250,73 @@ noncomputable def isHomEquiv [Module.Flat R S] :
 
 end Hom
 
+section ofLinearEquiv
+
+variable {M' : Type*} [AddCommGroup M'] [Module R M'] [Module S M'] [IsScalarTower R S M']
+
+lemma smulMap_lTensor (f : M →ₗ[S] M') (x : S ⊗[R] M) :
+    smulMap R S M' ((f.restrictScalars R).lTensor S x) = f (smulMap R S M x) := by
+  induction x with
+  | tmul s m => simp
+  | add x y hx hy => simp only [map_add, hx, hy]
+
+omit [Module S M] [IsScalarTower R S M] [Module S M'] [IsScalarTower R S M'] in
+lemma congr_refl_apply (e : M ≃ₗ[R] M') (x : S ⊗[R] M) :
+    AlgebraTensorModule.congr (LinearEquiv.refl S S) e x = e.toLinearMap.lTensor S x := by
+  induction x with
+  | tmul s m => simp
+  | add x y hx hy => simp only [map_add, hx, hy]
+
+/-- Transport of a descent datum along an `S`-linear isomorphism `e : M ≃ₗ[S] M'`: the coaction
+is `m' ↦ (id ⊗ e) (c (e⁻¹ m'))`. -/
+noncomputable def ofLinearEquiv (e : M ≃ₗ[S] M') : DescentDatum R S M' where
+  coaction := (AlgebraTensorModule.congr (LinearEquiv.refl S S) (e.restrictScalars R)).toLinearMap
+    ∘ₗ D.coaction ∘ₗ e.symm.toLinearMap
+  counit m' := by
+    obtain ⟨m, rfl⟩ := e.surjective m'
+    simp only [LinearMap.coe_comp, LinearEquiv.coe_toLinearMap, Function.comp_apply,
+      LinearEquiv.symm_apply_apply, congr_refl_apply]
+    exact (smulMap_lTensor e.toLinearMap (D.coaction m)).trans (congrArg e (D.counit m))
+  coassoc m' := by
+    obtain ⟨m, rfl⟩ := e.surjective m'
+    let E : M →ₗ[R] M' := e.toLinearMap.restrictScalars R
+    let c' : M' →ₗ[R] S ⊗[R] M' := E.lTensor S ∘ₗ D.coaction.restrictScalars R ∘ₗ
+      e.symm.toLinearMap.restrictScalars R
+    have hc' : ((AlgebraTensorModule.congr (LinearEquiv.refl S S) (e.restrictScalars R)).toLinearMap
+        ∘ₗ D.coaction ∘ₗ e.symm.toLinearMap).restrictScalars R = c' := by
+      ext m'
+      simp [c', E, congr_refl_apply]
+    have h1 : c' ∘ₗ E = E.lTensor S ∘ₗ D.coaction.restrictScalars R := by
+      ext m
+      simp [c', E]
+    have h2 : E.lTensor S ∘ₗ TensorProduct.mk R S M 1 = TensorProduct.mk R S M' 1 ∘ₗ E := by
+      ext m
+      rfl
+    have hm : ((AlgebraTensorModule.congr (LinearEquiv.refl S S) (e.restrictScalars R)).toLinearMap
+        ∘ₗ D.coaction ∘ₗ e.symm.toLinearMap) (e m) = E.lTensor S (D.coaction m) := by
+      simp [E, congr_refl_apply]
+    rw [hc', hm, ← LinearMap.lTensor_comp_apply,
+      h1, LinearMap.lTensor_comp_apply, D.coassoc, ← LinearMap.lTensor_comp_apply, h2,
+      LinearMap.lTensor_comp_apply]
+
+lemma ofLinearEquiv_coaction_apply (e : M ≃ₗ[S] M') (m : M) :
+    (D.ofLinearEquiv e).coaction (e m) =
+      (e.toLinearMap.restrictScalars R).lTensor S (D.coaction m) := by
+  simp [ofLinearEquiv, congr_refl_apply]
+
+/-- The isomorphism `e` is an isomorphism from `D` to the transported descent datum. -/
+lemma isHom_ofLinearEquiv (e : M ≃ₗ[S] M') : D.IsHom (D.ofLinearEquiv e) e.toLinearMap :=
+  D.ofLinearEquiv_coaction_apply e
+
+lemma mem_descent_ofLinearEquiv (e : M ≃ₗ[S] M') {m' : M'} :
+    m' ∈ (D.ofLinearEquiv e).descent ↔ e.symm m' ∈ D.descent := by
+  obtain ⟨m, rfl⟩ := e.surjective m'
+  have h : (1 : S) ⊗ₜ[R] e m = (e.toLinearMap.restrictScalars R).lTensor S (1 ⊗ₜ m) := rfl
+  rw [mem_descent, mem_descent, ofLinearEquiv_coaction_apply, LinearEquiv.symm_apply_apply, h]
+  exact (LinearEquiv.lTensor S (e.restrictScalars R)).injective.eq_iff
+
+end ofLinearEquiv
+
 section baseChange
 
 variable (R S) (N : Type*) [AddCommGroup N] [Module R N]
@@ -429,6 +500,43 @@ algebra. -/
 theorem isPushout {T : Type*} [CommRing T] [Algebra S T] [Algebra R T] [IsScalarTower R S T]
     (D : DescentDatum R S T) [Module.Flat R S] : Algebra.IsPushout R S D.descent T :=
   ⟨D.toDescentDatum.isBaseChange⟩
+
+section ofAlgEquiv
+
+variable {T' : Type*} [Ring T'] [Algebra S T'] [Algebra R T'] [IsScalarTower R S T']
+
+omit [Algebra S T] [IsScalarTower R S T] [Algebra S T'] [IsScalarTower R S T'] in
+lemma lTensor_algHom_apply (f : T →ₐ[R] T') (x : S ⊗[R] T) :
+    f.toLinearMap.lTensor S x = Algebra.TensorProduct.map (AlgHom.id S S) f x := by
+  induction x with
+  | tmul s t => simp
+  | add x y hx hy => simp only [map_add, hx, hy]
+
+/-- Transport of an algebra descent datum along an `S`-algebra isomorphism. -/
+noncomputable def ofAlgEquiv (e : T ≃ₐ[S] T') : DescentDatum R S T' where
+  __ := D.toDescentDatum.ofLinearEquiv e.toLinearEquiv
+  coaction_one := by
+    rw [← map_one e, ← AlgEquiv.toLinearEquiv_apply,
+      Module.DescentDatum.ofLinearEquiv_coaction_apply, D.coaction_one]
+    exact (lTensor_algHom_apply ((e : T →ₐ[S] T').restrictScalars R) 1).trans (map_one _)
+  coaction_mul x y := by
+    obtain ⟨a, rfl⟩ := e.surjective x
+    obtain ⟨b, rfl⟩ := e.surjective y
+    rw [← map_mul e]
+    simp only [← AlgEquiv.toLinearEquiv_apply, Module.DescentDatum.ofLinearEquiv_coaction_apply,
+      D.coaction_mul]
+    simp only [AlgEquiv.toLinearEquiv_toLinearMap]
+    exact (lTensor_algHom_apply ((e : T →ₐ[S] T').restrictScalars R) _).trans (map_mul _ _ _)
+
+lemma ofAlgEquiv_coaction_apply (e : T ≃ₐ[S] T') (x : T) :
+    (D.ofAlgEquiv e).coaction (e x) = (e.toLinearMap.restrictScalars R).lTensor S (D.coaction x) :=
+  D.toDescentDatum.ofLinearEquiv_coaction_apply e.toLinearEquiv x
+
+lemma mem_descent_ofAlgEquiv (e : T ≃ₐ[S] T') {x : T'} :
+    x ∈ (D.ofAlgEquiv e).descent ↔ e.symm x ∈ D.descent :=
+  D.toDescentDatum.mem_descent_ofLinearEquiv e.toLinearEquiv
+
+end ofAlgEquiv
 
 section baseChange
 
