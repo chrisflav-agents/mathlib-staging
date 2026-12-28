@@ -12,6 +12,8 @@ import MathlibStaging.AlgebraicGeometry.ChartBaseChange
 import MathlibStaging.AlgebraicGeometry.Degree
 import MathlibStaging.AlgebraicGeometry.Dimension
 import MathlibStaging.AlgebraicGeometry.EffectiveDescent.Affine
+import MathlibStaging.AlgebraicGeometry.EffectiveDescent.Galois
+import MathlibStaging.AlgebraicGeometry.EffectiveDescent.GaloisExamples
 import MathlibStaging.AlgebraicGeometry.FunctionField
 import MathlibStaging.AlgebraicGeometry.Geometrically.Integral
 import MathlibStaging.AlgebraicGeometry.Geometrically.Irreducible

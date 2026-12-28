@@ -47,15 +47,34 @@ example (N : Type*) [AddCommGroup N] [Module K N] :
     N ≃ₗ[K] FixedPoints.submodule K (L ⊗[K] N) Gal(L/K) :=
   IsGaloisGroup.fixedPointsBaseChangeEquiv _ K L N
 
-/-- Equivariant maps descend. -/
+/-- Equivariant maps descend, `K`-linearly. -/
 example {V V' : Type*} [AddCommGroup V] [Module K V] [Module L V] [IsScalarTower K L V]
     [DistribMulAction Gal(L/K) V] [SMulDistribClass Gal(L/K) L V] [SMulCommClass Gal(L/K) K V]
     [AddCommGroup V'] [Module K V'] [Module L V'] [IsScalarTower K L V']
     [DistribMulAction Gal(L/K) V'] [SMulDistribClass Gal(L/K) L V']
     [SMulCommClass Gal(L/K) K V'] :
-    {f : V →ₗ[L] V' // ∀ (σ : Gal(L/K)) v, f (σ • v) = σ • f v} ≃
+    LinearMap.equivariantSubmodule Gal(L/K) K L V V' ≃ₗ[K]
       (FixedPoints.submodule K V Gal(L/K) →ₗ[K] FixedPoints.submodule K V' Gal(L/K)) :=
   IsGaloisGroup.equivariantEquiv _
+
+/-- The coaction of the descent datum attached to a semilinear action: applying `σ ⊗ id` and
+multiplying out gives `σ • v`, and this characterises it. -/
+example {V : Type*} [AddCommGroup V] [Module K V] [Module L V] [IsScalarTower K L V]
+    [DistribMulAction Gal(L/K) V] [SMulDistribClass Gal(L/K) L V] [SMulCommClass Gal(L/K) K V]
+    (σ : Gal(L/K)) (v : V) :
+    Module.DescentDatum.smulMap K L V ((MulSemiringAction.toAlgHom K L σ).toLinearMap.rTensor V
+      ((IsGaloisGroup.descentDatum Gal(L/K) (K := K) (L := L) (V := V)).coaction v)) = σ • v :=
+  IsGaloisGroup.smulMap_rTensor_descentDatum_coaction _ σ v
+
+/-- Equivariant algebra maps descend. -/
+example {A A' : Type*} [Ring A] [Algebra L A] [Algebra K A] [IsScalarTower K L A]
+    [MulSemiringAction Gal(L/K) A] [SMulDistribClass Gal(L/K) L A] [SMulCommClass Gal(L/K) K A]
+    [Ring A'] [Algebra L A'] [Algebra K A'] [IsScalarTower K L A']
+    [MulSemiringAction Gal(L/K) A'] [SMulDistribClass Gal(L/K) L A']
+    [SMulCommClass Gal(L/K) K A'] :
+    {f : A →ₐ[L] A' // ∀ (σ : Gal(L/K)) a, f (σ • a) = σ • f a} ≃
+      (FixedPoints.subalgebra K A Gal(L/K) →ₐ[K] FixedPoints.subalgebra K A' Gal(L/K)) :=
+  IsGaloisGroup.equivariantAlgEquiv _
 
 /-- A finite group acting faithfully on a field, with its fixed field. -/
 example (G F : Type*) [Group G] [Finite G] [Field F] [MulSemiringAction G F] [FaithfulSMul G F] :
@@ -68,7 +87,7 @@ example {A : Type*} [CommRing A] [Algebra L A] [Algebra K A] [IsScalarTower K L 
     [MulSemiringAction Gal(L/K) A] [SMulDistribClass Gal(L/K) L A]
     [SMulCommClass Gal(L/K) K A] :
     Algebra.IsPushout K L (FixedPoints.subalgebra K A Gal(L/K)) A :=
-  IsGaloisGroup.isPushout_fixedPoints _
+  IsGaloisGroup.isPushout_fixedPoints _ A
 
 example {A : Type u} [CommRing A] [Algebra L A] [Algebra K A] [IsScalarTower K L A]
     [MulSemiringAction Gal(L/K) A] [SMulDistribClass Gal(L/K) L A]

@@ -8,6 +8,7 @@ module
 public import MathlibStaging.RingTheory.Flat.FaithfullyFlat.EffectiveDescent
 public import Mathlib.FieldTheory.Galois.IsGaloisGroup
 public import Mathlib.LinearAlgebra.Basis.VectorSpace
+public import Mathlib.LinearAlgebra.TensorProduct.Pi
 
 /-!
 # Galois descent of vector spaces and algebras
@@ -24,8 +25,9 @@ on an `L`-vector space `V` is a distributive action of `G` on `V` with
 * `IsGaloisGroup.isBaseChange_fixedPoints` (**Speiser's lemma**, Galois descent of vector
   spaces): `V` is the base change of its invariants, `L ⊗[K] V^G ≃ₗ[L] V`
   (`IsGaloisGroup.fixedPointsEquiv`). No finiteness assumption on `V` is needed.
-* `IsGaloisGroup.equivariantEquiv`: `G`-equivariant `L`-linear maps `V → V'` are in bijection
-  with `K`-linear maps `V^G → V'^G`.
+* `IsGaloisGroup.equivariantEquiv`: `G`-equivariant `L`-linear maps `V → V'` are in `K`-linear
+  bijection with `K`-linear maps `V^G → V'^G`; `IsGaloisGroup.equivariantAlgEquiv` is the same
+  for algebra maps.
 * `IsGaloisGroup.fixedPointsBaseChangeEquiv`: a `K`-vector space `N` is the space of invariants of
   `L ⊗[K] N`, for `G` acting on the left factor (`IsGaloisGroup.fixedPoints_baseChange`).
   Together with the two previous items, `N ↦ L ⊗[K] N` and `V ↦ V^G` are inverse equivalences
@@ -36,8 +38,13 @@ on an `L`-vector space `V` is a distributive action of `G` on `V` with
   a descent datum in comodule form (`Module.DescentDatum`) whose descended module is `V^G`; and
   `IsGaloisGroup.algebraDescentDatum` for algebras, so that the results of
   `MathlibStaging.RingTheory.Flat.FaithfullyFlat.EffectiveDescent` (and the affine schemes they
-  give) apply to semilinear actions. The converse, that every descent datum along `K → L` comes
-  from a semilinear action, is not formalised here.
+  give) apply to semilinear actions. The coaction is `v ↦ ∑ i, a i ⊗ v i` where
+  `g • v = ∑ i, (g • a i) • v i` for all `g`
+  (`IsGaloisGroup.smulMap_rTensor_descentDatum_coaction`), and this formula characterises it
+  (`IsGaloisGroup.descentDatum_coaction_eq_iff`), since
+  `L ⊗[K] V → (G → V)`, `x ⊗ v ↦ ((g • x) • v)_g` is bijective
+  (`IsGaloisGroup.bijective_tensorProductPiSMul`). The converse, that every descent datum along
+  `K → L` comes from a semilinear action, is not formalised here.
 
 The key input is an element of `L ⊗[K] L` mapping to `(δ_{g,1})_g`, which exists by Dedekind's
 independence of characters (`linearIndependent_monoidHom`). Writing it as `∑ i, a i ⊗ b i`, the
@@ -87,7 +94,7 @@ lemma FixedPoints.toAddSubmonoid_submodule :
   rfl
 
 variable {R M G} in
-lemma FixedPoints.smul_mem_submodule {m : M} (hm : m ∈ FixedPoints.submodule R M G) (g : G) :
+lemma FixedPoints.smul_eq_of_mem_submodule {m : M} (hm : m ∈ FixedPoints.submodule R M G) (g : G) :
     g • m = m :=
   hm g
 
@@ -117,7 +124,7 @@ def FixedPoints.submoduleMap {M' : Type*} [AddCommMonoid M'] [Module R M'] [Dist
     [SMulCommClass G R M'] (f : M →ₗ[R] M') (hf : ∀ (g : G) m, f (g • m) = g • f m) :
     FixedPoints.submodule R M G →ₗ[R] FixedPoints.submodule R M' G :=
   (f.domRestrict _).codRestrict _ fun m g ↦ by
-    simp [← hf, FixedPoints.smul_mem_submodule m.property]
+    simp [← hf, FixedPoints.smul_eq_of_mem_submodule m.property]
 
 variable {R M G} in
 @[simp]
@@ -132,6 +139,23 @@ end FixedPoints
 lemma FixedPoints.toSubmodule_subalgebra (R A G : Type*) [CommSemiring R] [Semiring A]
     [Algebra R A] [Monoid G] [MulSemiringAction G A] [SMulCommClass G R A] :
     Subalgebra.toSubmodule (FixedPoints.subalgebra R A G) = FixedPoints.submodule R A G :=
+  rfl
+
+/-- The `R`-algebra map between fixed points induced by an equivariant `R`-algebra map. -/
+def FixedPoints.subalgebraMap (G : Type*) {R A A' : Type*} [CommSemiring R] [Semiring A]
+    [Semiring A'] [Algebra R A] [Algebra R A'] [Monoid G] [MulSemiringAction G A]
+    [MulSemiringAction G A'] [SMulCommClass G R A] [SMulCommClass G R A'] (f : A →ₐ[R] A')
+    (hf : ∀ (g : G) a, f (g • a) = g • f a) :
+    FixedPoints.subalgebra R A G →ₐ[R] FixedPoints.subalgebra R A' G :=
+  (f.comp (FixedPoints.subalgebra R A G).val).codRestrict _ fun a g ↦ by
+    simp [← hf, FixedPoints.mem_subalgebra.1 a.property g]
+
+@[simp]
+lemma FixedPoints.coe_subalgebraMap_apply (G : Type*) {R A A' : Type*} [CommSemiring R]
+    [Semiring A] [Semiring A'] [Algebra R A] [Algebra R A'] [Monoid G] [MulSemiringAction G A]
+    [MulSemiringAction G A'] [SMulCommClass G R A] [SMulCommClass G R A'] (f : A →ₐ[R] A')
+    (hf : ∀ (g : G) a, f (g • a) = g • f a) (a : FixedPoints.subalgebra R A G) :
+    (FixedPoints.subalgebraMap G f hf a : A') = f a :=
   rfl
 
 namespace MulSemiringAction
@@ -151,6 +175,51 @@ variable {R S G}
 @[simp]
 lemma tensorProductPi_tmul (x y : S) (g : G) : tensorProductPi R S G (x ⊗ₜ y) g = x * g • y := by
   simp [tensorProductPi, Algebra.TensorProduct.lift_tmul]
+
+end MulSemiringAction
+
+namespace MulSemiringAction
+
+variable (G L : Type*) [Group G] [Field L] [MulSemiringAction G L]
+
+/-- Dedekind's independence of characters, in the form needed here: `L ⊗[R] L → (G → L)` is
+surjective for a finite group `G` acting faithfully on a field `L`. -/
+theorem surjective_tensorProductPi [Finite G] (R : Type*) [CommRing R] [Algebra R L]
+    [SMulCommClass G R L] [FaithfulSMul G L] : Function.Surjective (tensorProductPi R L G) := by
+  classical
+  have := Fintype.ofFinite G
+  rw [← AlgHom.coe_toLinearMap, ← LinearMap.range_eq_top]
+  by_contra hne
+  obtain ⟨f, hf0, hf⟩ := (LinearMap.range _).exists_le_ker_of_lt_top (lt_top_iff_ne_top.2 hne)
+  let d (g : G) : L := f fun h ↦ if g = h then 1 else 0
+  have hli : LinearIndependent L fun g : G ↦ ⇑(MulSemiringAction.toRingHom G L g : L →* L) :=
+    (linearIndependent_monoidHom L L).comp _ fun g h e ↦
+      toRingHom_injective G L (RingHom.toMonoidHom_injective e)
+  have hd : d = 0 := by
+    ext g
+    refine Fintype.linearIndependent_iff.1 hli d (funext fun y ↦ ?_) g
+    have := hf (LinearMap.mem_range_self _ (1 ⊗ₜ y))
+    rw [LinearMap.mem_ker, LinearMap.pi_apply_eq_sum_univ] at this
+    simpa [mul_comm, d] using this
+  refine hf0 (LinearMap.ext fun x ↦ ?_)
+  rw [LinearMap.pi_apply_eq_sum_univ]
+  have hd' (g : G) : (f fun h ↦ if g = h then 1 else 0) = 0 := congrFun hd g
+  simp [hd']
+
+/-- For a finite group `G` acting faithfully on a field `L`, there is `c : L` with
+`∑ g, g • c = 1` (a consequence of Dedekind's independence of characters). -/
+theorem exists_sum_smul_eq_one [Fintype G] [FaithfulSMul G L] : ∃ c : L, ∑ g : G, g • c = 1 := by
+  have hli : LinearIndependent L fun g : G ↦ ⇑(MulSemiringAction.toRingHom G L g : L →* L) :=
+    (linearIndependent_monoidHom L L).comp _ fun g h e ↦
+      toRingHom_injective G L (RingHom.toMonoidHom_injective e)
+  obtain ⟨c, hc⟩ : ∃ c : L, ∑ g : G, g • c ≠ 0 := by
+    by_contra! h
+    have := Fintype.linearIndependent_iff.1 hli (fun _ ↦ 1) (funext fun y ↦ by simpa using h y) 1
+    exact one_ne_zero this
+  refine ⟨(∑ g : G, g • c)⁻¹ * c, ?_⟩
+  have hinv (g : G) : g • (∑ g : G, g • c)⁻¹ = (∑ g : G, g • c)⁻¹ := by
+    rw [smul_inv'', FixedPoints.smul_sum_smul]
+  simp_rw [smul_mul', hinv, ← Finset.mul_sum, inv_mul_cancel₀ hc]
 
 end MulSemiringAction
 
@@ -199,7 +268,8 @@ theorem isBaseChange_of_surjective
     | tmul y w =>
       have hw (c : S) : FixedPoints.sumSMul R V (c • (w : V)) = r c • w := by
         ext
-        simp only [coe_sumSMul_apply, smul_distrib_smul, FixedPoints.smul_mem_submodule w.property,
+        simp only [coe_sumSMul_apply, smul_distrib_smul,
+          FixedPoints.smul_eq_of_mem_submodule w.property,
           ← Finset.sum_smul, ← hr, algebraMap_smul, SetLike.val_smul]
       simp only [u, LinearMap.liftBaseChange_tmul, Submodule.subtype_apply, hψ, smul_smul, hw,
         tmul_smul, smul_tmul', ← sum_tmul]
@@ -215,6 +285,45 @@ theorem isBaseChange_of_surjective
 
 end FixedPoints
 
+section Maps
+
+variable (G K L V V' : Type*) [Group G] [Field K] [Field L] [Algebra K L]
+  [AddCommGroup V] [Module L V] [AddCommGroup V'] [Module K V'] [Module L V']
+  [IsScalarTower K L V']
+
+/-- The `K`-submodule of `G`-equivariant `L`-linear maps `V →ₗ[L] V'`. -/
+def LinearMap.equivariantSubmodule [DistribMulAction G V] [DistribMulAction G V']
+    [SMulCommClass G K V'] : Submodule K (V →ₗ[L] V') where
+  carrier := {f | ∀ (g : G) v, f (g • v) = g • f v}
+  add_mem' hf hf' g v := by simp [hf g, hf' g, smul_add]
+  zero_mem' g v := by simp
+  smul_mem' c f hf g v := by simp [hf g, smul_comm g c]
+
+variable {G K L V V'} in
+@[simp]
+lemma LinearMap.mem_equivariantSubmodule [DistribMulAction G V] [DistribMulAction G V']
+    [SMulCommClass G K V'] {f : V →ₗ[L] V'} :
+    f ∈ LinearMap.equivariantSubmodule G K L V V' ↔ ∀ (g : G) v, f (g • v) = g • f v :=
+  Iff.rfl
+
+/-- The `K`-linear map `L ⊗[K] V → (G → V)`, `x ⊗ v ↦ ((g • x) • v)_g`. For a Galois group `G`
+of `L/K` it is bijective (`IsGaloisGroup.bijective_tensorProductPiSMul`); for `V = L` it is
+`IsGaloisGroup.tensorProductEquivPi` composed with the flip of the two factors. -/
+noncomputable def MulSemiringAction.tensorProductPiSMul [MulSemiringAction G L]
+    [SMulCommClass G K L] [Module K V] [IsScalarTower K L V] :
+    L ⊗[K] V →ₗ[K] (G → V) :=
+  LinearMap.pi fun g ↦ (Module.DescentDatum.smulMap K L V).restrictScalars K ∘ₗ
+    (MulSemiringAction.toAlgHom K L g).toLinearMap.rTensor V
+
+variable {G K L V} in
+@[simp]
+lemma MulSemiringAction.tensorProductPiSMul_tmul [MulSemiringAction G L] [SMulCommClass G K L]
+    [Module K V] [IsScalarTower K L V] (x : L) (v : V) (g : G) :
+    MulSemiringAction.tensorProductPiSMul G K L V (x ⊗ₜ v) g = (g • x) • v := by
+  simp [MulSemiringAction.tensorProductPiSMul, Module.DescentDatum.smulMap_tmul]
+
+end Maps
+
 namespace IsGaloisGroup
 
 section TensorProduct
@@ -222,51 +331,11 @@ section TensorProduct
 variable (G K L : Type*) [Group G] [Finite G] [Field K] [Field L] [Algebra K L]
   [MulSemiringAction G L]
 
-/-- Dedekind's independence of characters, in the form needed here: `S ⊗[R] S → (G → S)` is
-surjective for a finite group `G` acting faithfully on a field `S`. -/
-theorem surjective_tensorProductPi (R : Type*) [CommRing R] [Algebra R L] [SMulCommClass G R L]
-    [FaithfulSMul G L] : Function.Surjective (MulSemiringAction.tensorProductPi R L G) := by
-  classical
-  have := Fintype.ofFinite G
-  rw [← AlgHom.coe_toLinearMap, ← LinearMap.range_eq_top]
-  by_contra hne
-  obtain ⟨f, hf0, hf⟩ := (LinearMap.range _).exists_le_ker_of_lt_top (lt_top_iff_ne_top.2 hne)
-  let d (g : G) : L := f fun h ↦ if g = h then 1 else 0
-  have hli : LinearIndependent L fun g : G ↦ ⇑(MulSemiringAction.toRingHom G L g : L →* L) :=
-    (linearIndependent_monoidHom L L).comp _ fun g h e ↦
-      toRingHom_injective G L (RingHom.toMonoidHom_injective e)
-  have hd : d = 0 := by
-    ext g
-    refine Fintype.linearIndependent_iff.1 hli d (funext fun y ↦ ?_) g
-    have := hf (LinearMap.mem_range_self _ (1 ⊗ₜ y))
-    rw [LinearMap.mem_ker, LinearMap.pi_apply_eq_sum_univ] at this
-    simpa [mul_comm, d] using this
-  refine hf0 (LinearMap.ext fun x ↦ ?_)
-  rw [LinearMap.pi_apply_eq_sum_univ]
-  have hd' (g : G) : (f fun h ↦ if g = h then 1 else 0) = 0 := congrFun hd g
-  simp [hd']
-
-omit [Finite G] in
-/-- For a finite group `G` acting faithfully on a field `L`, there is `c : L` with
-`∑ g, g • c = 1` (a consequence of Dedekind's independence of characters). -/
-theorem exists_sum_smul_eq_one [Fintype G] [FaithfulSMul G L] : ∃ c : L, ∑ g : G, g • c = 1 := by
-  have hli : LinearIndependent L fun g : G ↦ ⇑(MulSemiringAction.toRingHom G L g : L →* L) :=
-    (linearIndependent_monoidHom L L).comp _ fun g h e ↦
-      toRingHom_injective G L (RingHom.toMonoidHom_injective e)
-  obtain ⟨c, hc⟩ : ∃ c : L, ∑ g : G, g • c ≠ 0 := by
-    by_contra! h
-    have := Fintype.linearIndependent_iff.1 hli (fun _ ↦ 1) (funext fun y ↦ by simpa using h y) 1
-    exact one_ne_zero this
-  refine ⟨(∑ g : G, g • c)⁻¹ * c, ?_⟩
-  have hinv (g : G) : g • (∑ g : G, g • c)⁻¹ = (∑ g : G, g • c)⁻¹ := by
-    rw [smul_inv'', FixedPoints.smul_sum_smul]
-  simp_rw [smul_mul', hinv, ← Finset.mul_sum, inv_mul_cancel₀ hc]
-
 variable [IsGaloisGroup G K L]
 
 /-- The action of a Galois group commutes with the scalar action of the base field, in the
 order needed for the action on the left factor of `L ⊗[K] N`. -/
-instance (priority := low) : SMulCommClass K G L :=
+instance (priority := low) smulCommClass' : SMulCommClass K G L :=
   SMulCommClass.symm G K L
 
 theorem bijective_tensorProductPi :
@@ -274,7 +343,7 @@ theorem bijective_tensorProductPi :
   have := Fintype.ofFinite G
   have := IsGaloisGroup.finiteDimensional G K L
   have := IsGaloisGroup.faithful (G := G) (A := K) (B := L)
-  have hs := surjective_tensorProductPi G L K
+  have hs := MulSemiringAction.surjective_tensorProductPi G L K
   refine ⟨?_, hs⟩
   rw [← AlgHom.coe_toLinearMap] at hs ⊢
   refine (LinearMap.injective_iff_surjective_of_finrank_eq_finrank ?_).2 hs
@@ -305,7 +374,7 @@ with Galois group `G`. An `L`-vector space with a semilinear `G`-action is the b
 invariants. -/
 theorem isBaseChange_fixedPoints : IsBaseChange L (FixedPoints.submodule K V G).subtype :=
   have := IsGaloisGroup.faithful (G := G) (A := K) (B := L)
-  FixedPoints.isBaseChange_of_surjective G (surjective_tensorProductPi G L K)
+  FixedPoints.isBaseChange_of_surjective G (MulSemiringAction.surjective_tensorProductPi G L K)
 
 /-- **Speiser's lemma**: `L ⊗[K] V^G ≃ₗ[L] V` for an `L`-vector space `V` with a semilinear
 action of the Galois group `G` of `L/K`. -/
@@ -323,7 +392,8 @@ lemma fixedPointsEquiv_smul (g : G) (x : L ⊗[K] FixedPoints.submodule K V G) :
     fixedPointsEquiv G (g • x) = g • fixedPointsEquiv G x := by
   induction x with
   | add x y hx hy => simp only [map_add, hx, smul_add, hy]
-  | tmul x v => simp [smul_tmul', smul_distrib_smul, FixedPoints.smul_mem_submodule v.property]
+  | tmul x v =>
+    simp [smul_tmul', smul_distrib_smul, FixedPoints.smul_eq_of_mem_submodule v.property]
 
 section Hom
 
@@ -351,18 +421,21 @@ lemma liftFixedPoints_smul
     liftFixedPoints G L φ (g • v) = g • liftFixedPoints G L φ v := by
   refine (isBaseChange_fixedPoints G (K := K) (L := L) (V := V)).inductionOn v (fun v ↦ ?_)
     (fun x v hv ↦ ?_) fun v w hv hw ↦ ?_
-  · simp [FixedPoints.smul_mem_submodule v.property, FixedPoints.smul_mem_submodule (φ v).property]
+  · simp [FixedPoints.smul_eq_of_mem_submodule v.property,
+      FixedPoints.smul_eq_of_mem_submodule (φ v).property]
   · simp [smul_distrib_smul, hv]
   · simp [smul_add, hv, hw]
 
 /-- **Galois descent of morphisms.** For a finite Galois extension `L/K` with Galois group `G`,
 the `G`-equivariant `L`-linear maps between `L`-vector spaces with semilinear `G`-actions are in
-bijection with the `K`-linear maps between the invariants. -/
+`K`-linear bijection with the `K`-linear maps between the invariants. -/
 @[simps]
 noncomputable def equivariantEquiv :
-    {f : V →ₗ[L] V' // ∀ (g : G) v, f (g • v) = g • f v} ≃
+    LinearMap.equivariantSubmodule G K L V V' ≃ₗ[K]
       (FixedPoints.submodule K V G →ₗ[K] FixedPoints.submodule K V' G) where
   toFun f := FixedPoints.submoduleMap G (f.val.restrictScalars K) f.property
+  map_add' f f' := rfl
+  map_smul' c f := rfl
   invFun φ := ⟨liftFixedPoints G L φ, liftFixedPoints_smul G L φ⟩
   left_inv f := by
     ext1
@@ -378,7 +451,8 @@ variable (K L) (N : Type*) [AddCommGroup N] [Module K N]
 
 omit [Finite G] [IsGaloisGroup G K L] [SMulCommClass G K V] in
 /-- The action of `G` on `L ⊗[K] N` through the left factor is semilinear. -/
-instance [SMulCommClass K G L] : SMulDistribClass G L (L ⊗[K] N) where
+instance smulDistribClass_tensorProduct [SMulCommClass K G L] :
+    SMulDistribClass G L (L ⊗[K] N) where
   smul_distrib_smul g x y := by
     induction y with
     | add y z hy hz => simp only [smul_add, hy, hz]
@@ -392,10 +466,10 @@ theorem fixedPoints_baseChange :
   have := Fintype.ofFinite G
   refine le_antisymm (fun x hx ↦ ?_) ?_
   · have := IsGaloisGroup.faithful (G := G) (A := K) (B := L)
-    obtain ⟨c, hc⟩ := exists_sum_smul_eq_one G L
+    obtain ⟨c, hc⟩ := MulSemiringAction.exists_sum_smul_eq_one G L
     -- `x = ∑ g, g • (c • x)`, and `∑ g, g • y` is in the image of `N` for every `y`
     have hx' : x = ∑ g : G, g • (c • x) := by
-      simp_rw [smul_distrib_smul, FixedPoints.smul_mem_submodule hx, ← Finset.sum_smul, hc,
+      simp_rw [smul_distrib_smul, FixedPoints.smul_eq_of_mem_submodule hx, ← Finset.sum_smul, hc,
         one_smul]
     rw [hx']
     induction c • x with
@@ -408,18 +482,10 @@ theorem fixedPoints_baseChange :
   · rintro _ ⟨n, rfl⟩ g
     simp [smul_tmul']
 
-omit [SMulCommClass G K V] in
-lemma injective_mk_one : Function.Injective (TensorProduct.mk K L N 1) := by
-  have h := Module.Flat.rTensor_preserves_injective_linearMap (M := N) (Algebra.linearMap K L)
-    (algebraMap K L).injective
-  intro a b hab
-  apply h.comp (TensorProduct.lid K N).symm.injective
-  simpa using hab
-
 /-- **Galois descent, the other way round.** A `K`-vector space `N` is the space of invariants of
 `L ⊗[K] N`, for the action of the Galois group on the left factor. -/
 noncomputable def fixedPointsBaseChangeEquiv : N ≃ₗ[K] FixedPoints.submodule K (L ⊗[K] N) G :=
-  (LinearEquiv.ofInjective _ (injective_mk_one K L N)).trans
+  (LinearEquiv.ofInjective _ (Module.FaithfullyFlat.tensorProduct_mk_injective N)).trans
     (LinearEquiv.ofEq _ _ (fixedPoints_baseChange G K L N).symm)
 
 @[simp]
@@ -439,11 +505,71 @@ noncomputable def descentDatum : Module.DescentDatum K L V :=
   (Module.DescentDatum.baseChange K L (FixedPoints.submodule K V G)).ofLinearEquiv
     (fixedPointsEquiv G)
 
+lemma descentDatum_coaction_smul (x : L) (v : FixedPoints.submodule K V G) :
+    (descentDatum G (L := L)).coaction (x • (v : V)) = x ⊗ₜ[K] (v : V) := by
+  have := (Module.DescentDatum.baseChange K L
+    (FixedPoints.submodule K V G)).ofLinearEquiv_coaction_apply (fixedPointsEquiv G) (x ⊗ₜ v)
+  simpa [descentDatum] using this
+
 lemma descentDatum_coaction_apply (v : FixedPoints.submodule K V G) :
     (descentDatum G (L := L)).coaction (v : V) = (1 : L) ⊗ₜ[K] (v : V) := by
-  have := (Module.DescentDatum.baseChange K L
-    (FixedPoints.submodule K V G)).ofLinearEquiv_coaction_apply (fixedPointsEquiv G) (1 ⊗ₜ v)
-  simpa [descentDatum] using this
+  simpa using descentDatum_coaction_smul G (1 : L) v
+
+/-- The coaction of the descent datum attached to a semilinear action, in terms of the action:
+applying `g ⊗ id` to `c v ∈ L ⊗[K] V` and multiplying out gives `g • v`. Equivalently, if
+`c v = ∑ i, a i ⊗ v i`, then `g • v = ∑ i, (g • a i) • v i` for every `g : G`. Since the map
+`L ⊗[K] V → (G → V)`, `x ⊗ v ↦ ((g • x) • v)_g` is injective
+(`IsGaloisGroup.bijective_tensorProductPiSMul`), this characterises the coaction. For `V = L`
+this is `x ⊗ y ↦ (g • x * y)_g`, i.e. `IsGaloisGroup.tensorProductEquivPi` composed with the
+flip of the two factors. -/
+lemma smulMap_rTensor_descentDatum_coaction (g : G) (v : V) :
+    Module.DescentDatum.smulMap K L V
+      ((MulSemiringAction.toAlgHom K L g).toLinearMap.rTensor V
+        ((descentDatum G (L := L)).coaction v)) = g • v := by
+  obtain ⟨t, rfl⟩ := (fixedPointsEquiv G (K := K) (L := L) (V := V)).surjective v
+  induction t with
+  | add x y hx hy => simp only [map_add, hx, hy, smul_add]
+  | tmul x w =>
+    rw [fixedPointsEquiv_tmul, descentDatum_coaction_smul]
+    simp [Module.DescentDatum.smulMap_tmul, smul_distrib_smul,
+      FixedPoints.smul_eq_of_mem_submodule w.property]
+
+theorem bijective_tensorProductPiSMul :
+    Function.Bijective (MulSemiringAction.tensorProductPiSMul G K L V) := by
+  classical
+  have := Fintype.ofFinite G
+  let W := FixedPoints.submodule K V G
+  let e : L ⊗[K] W ≃ₗ[K] V := (fixedPointsEquiv G (K := K) (L := L) (V := V)).restrictScalars K
+  let f : L ⊗[K] L ≃ₗ[K] (G → L) :=
+    (TensorProduct.comm K L L).trans ((tensorProductEquivPi G K L).toLinearEquiv.restrictScalars K)
+  let Ψ : L ⊗[K] (L ⊗[K] W) ≃ₗ[K] (G → V) := (TensorProduct.assoc K L L W).symm ≪≫ₗ
+    LinearEquiv.rTensor W f ≪≫ₗ TensorProduct.piLeft K W (fun _ : G ↦ L) ≪≫ₗ
+    LinearEquiv.piCongrRight fun _ ↦ e
+  let E : L ⊗[K] (L ⊗[K] W) ≃ₗ[K] L ⊗[K] V := LinearEquiv.lTensor L e
+  have h : MulSemiringAction.tensorProductPiSMul G K L V ∘ₗ E.toLinearMap = Ψ.toLinearMap := by
+    refine TensorProduct.ext' fun x t ↦ ?_
+    induction t with
+    | add t t' ht ht' => simp only [tmul_add, map_add, ht, ht']
+    | tmul y w =>
+      ext g
+      simp [Ψ, E, e, f, W, mul_smul, mul_comm y]
+  have hb : Function.Bijective (MulSemiringAction.tensorProductPiSMul G K L V ∘ E) := by
+    rw [← LinearEquiv.coe_toLinearMap, ← LinearMap.coe_comp, h]
+    exact Ψ.bijective
+  exact (Function.Bijective.of_comp_iff _ E.bijective).1 hb
+
+/-- The coaction of the descent datum of a semilinear action is characterised by the formula of
+`IsGaloisGroup.smulMap_rTensor_descentDatum_coaction`. -/
+theorem descentDatum_coaction_eq_iff (v : V) (t : L ⊗[K] V) :
+    (descentDatum G (L := L)).coaction v = t ↔
+      ∀ g : G, Module.DescentDatum.smulMap K L V
+        ((MulSemiringAction.toAlgHom K L g).toLinearMap.rTensor V t) = g • v := by
+  refine ⟨fun h g ↦ h ▸ smulMap_rTensor_descentDatum_coaction G (K := K) (L := L) g v, fun h ↦ ?_⟩
+  refine (bijective_tensorProductPiSMul G (K := K) (L := L) (V := V)).injective (funext fun g ↦ ?_)
+  simp only [MulSemiringAction.tensorProductPiSMul, LinearMap.pi_apply, LinearMap.coe_comp,
+    LinearMap.coe_restrictScalars, Function.comp_apply]
+  rw [h g]
+  exact smulMap_rTensor_descentDatum_coaction G (K := K) (L := L) g v
 
 /-- The isomorphism `L ⊗[K] V^G ≃ₗ[L] V` is an isomorphism of descent data. -/
 lemma isHom_fixedPointsEquiv :
@@ -500,10 +626,72 @@ lemma fixedPointsAlgEquiv_tmul (x : L) (a : FixedPoints.subalgebra K A G) :
     fixedPointsAlgEquiv G (K := K) (L := L) (A := A) (x ⊗ₜ a) = x • (a : A) :=
   rfl
 
+lemma fixedPointsAlgEquiv_symm_apply (a : FixedPoints.subalgebra K A G) :
+    (fixedPointsAlgEquiv G (K := K) (L := L) (A := A)).symm a = 1 ⊗ₜ a := by
+  rw [AlgEquiv.symm_apply_eq, fixedPointsAlgEquiv_tmul, one_smul]
+
+/-- The `L`-algebra isomorphism `L ⊗[K] A^G ≃ₐ[L] A` is `G`-equivariant, for `G` acting on
+`L ⊗[K] A^G` through the left factor. -/
+lemma fixedPointsAlgEquiv_smul (g : G) (x : L ⊗[K] FixedPoints.subalgebra K A G) :
+    fixedPointsAlgEquiv G (K := K) (L := L) (A := A) (g • x) =
+      g • fixedPointsAlgEquiv G (K := K) (L := L) (A := A) x :=
+  fixedPointsEquiv_smul G (V := A) g x
+
+section AlgHom
+
+variable {A' : Type*} [Ring A'] [Algebra L A'] [Algebra K A'] [IsScalarTower K L A']
+  [MulSemiringAction G A'] [SMulDistribClass G L A'] [SMulCommClass G K A']
+
+variable (L) in
+/-- The `L`-algebra map `A →ₐ[L] A'` obtained by base change from a `K`-algebra map between the
+invariants. -/
+noncomputable def liftFixedPointsAlgHom
+    (φ : FixedPoints.subalgebra K A G →ₐ[K] FixedPoints.subalgebra K A' G) : A →ₐ[L] A' :=
+  ((fixedPointsAlgEquiv G).toAlgHom.comp (Algebra.TensorProduct.map (AlgHom.id L L) φ)).comp
+    (fixedPointsAlgEquiv G).symm.toAlgHom
+
+variable (L) in
+@[simp]
+lemma liftFixedPointsAlgHom_apply
+    (φ : FixedPoints.subalgebra K A G →ₐ[K] FixedPoints.subalgebra K A' G)
+    (a : FixedPoints.subalgebra K A G) : liftFixedPointsAlgHom G L φ a = φ a := by
+  simp [liftFixedPointsAlgHom, fixedPointsAlgEquiv_symm_apply]
+
+variable (L) in
+lemma liftFixedPointsAlgHom_smul
+    (φ : FixedPoints.subalgebra K A G →ₐ[K] FixedPoints.subalgebra K A' G) (g : G) (a : A) :
+    liftFixedPointsAlgHom G L φ (g • a) = g • liftFixedPointsAlgHom G L φ a := by
+  obtain ⟨t, rfl⟩ := (fixedPointsAlgEquiv G (K := K) (L := L) (A := A)).surjective a
+  rw [← fixedPointsAlgEquiv_smul]
+  simp only [liftFixedPointsAlgHom, AlgHom.coe_comp, Function.comp_apply, AlgEquiv.coe_toAlgHom,
+    AlgEquiv.symm_apply_apply]
+  rw [← fixedPointsAlgEquiv_smul]
+  congr 1
+  induction t with
+  | add x y hx hy => simp only [smul_add, map_add, hx, hy]
+  | tmul x w => simp [smul_tmul']
+
+/-- **Galois descent of algebra maps.** For a finite Galois extension `L/K` with Galois group
+`G`, the `G`-equivariant `L`-algebra maps between `L`-algebras with actions of `G` by semilinear
+ring automorphisms are in bijection with the `K`-algebra maps between the invariants. -/
+@[simps]
+noncomputable def equivariantAlgEquiv :
+    {f : A →ₐ[L] A' // ∀ (g : G) a, f (g • a) = g • f a} ≃
+      (FixedPoints.subalgebra K A G →ₐ[K] FixedPoints.subalgebra K A' G) where
+  toFun f := FixedPoints.subalgebraMap G (f.val.restrictScalars K) f.property
+  invFun φ := ⟨liftFixedPointsAlgHom G L φ, liftFixedPointsAlgHom_smul G L φ⟩
+  left_inv f := by
+    refine Subtype.ext (AlgHom.toLinearMap_injective ?_)
+    exact (isBaseChange_fixedPoints G (K := K) (L := L) (V := A)).algHom_ext _ _ fun a ↦
+      liftFixedPointsAlgHom_apply G L _ a
+  right_inv φ := AlgHom.ext fun a ↦ Subtype.ext (liftFixedPointsAlgHom_apply G L φ a)
+
+end AlgHom
+
 /-- **Galois descent of commutative algebras**, as a pushout square. -/
-theorem isPushout_fixedPoints {A : Type*} [CommRing A] [Algebra L A] [Algebra K A]
-    [IsScalarTower K L A] [MulSemiringAction G A] [SMulDistribClass G L A] [SMulCommClass G K A] :
-    Algebra.IsPushout K L (FixedPoints.subalgebra K A G) A :=
+theorem isPushout_fixedPoints (B : Type*) [CommRing B] [Algebra L B] [Algebra K B]
+    [IsScalarTower K L B] [MulSemiringAction G B] [SMulDistribClass G L B] [SMulCommClass G K B] :
+    Algebra.IsPushout K L (FixedPoints.subalgebra K B G) B :=
   ⟨isBaseChange_fixedPoints G⟩
 
 /-- The algebra descent datum in comodule form attached to an action of the Galois group `G` of
