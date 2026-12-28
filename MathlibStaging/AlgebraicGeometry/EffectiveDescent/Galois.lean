@@ -17,7 +17,8 @@ Let `L/K` be a finite Galois extension with Galois group `G` (`IsGaloisGroup G K
 *semilinear action* of `G` on a scheme `X` over `Spec L`
 (`AlgebraicGeometry.Scheme.SemilinearAction`) is a family of morphisms `act g : X ⟶ X` over
 `Spec g : Spec L ⟶ Spec L` with `act 1 = 𝟙` and `act (g * h) = act g ≫ act h`. For example, `G`
-acts on the base change `Y ×[Spec K] Spec L` of a `K`-scheme `Y` through the second factor (`AlgebraicGeometry.Scheme.SemilinearAction.baseChange`).
+acts on the base change `Y ×[Spec K] Spec L` of a `K`-scheme `Y` through the second factor
+(`AlgebraicGeometry.Scheme.SemilinearAction.baseChange`).
 
 ## Main results
 
