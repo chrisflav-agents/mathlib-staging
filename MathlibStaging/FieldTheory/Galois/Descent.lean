@@ -39,8 +39,9 @@ on an `L`-vector space `V` is a distributive action of `G` on `V` with
   `IsGaloisGroup.algebraDescentDatum` for algebras, so that the results of
   `MathlibStaging.RingTheory.Flat.FaithfullyFlat.EffectiveDescent` (and the affine schemes they
   give) apply to semilinear actions. The coaction is `v ↦ ∑ i, a i ⊗ v i` where
-  `g • v = ∑ i, (g • a i) • v i` for all `g` (`IsGaloisGroup.smulMap_rTensor_descentDatum_coaction`),
-  and this formula characterises it (`IsGaloisGroup.descentDatum_coaction_eq_iff`), since
+  `g • v = ∑ i, (g • a i) • v i` for all `g`
+  (`IsGaloisGroup.smulMap_rTensor_descentDatum_coaction`), and this formula characterises it
+  (`IsGaloisGroup.descentDatum_coaction_eq_iff`), since
   `L ⊗[K] V → (G → V)`, `x ⊗ v ↦ ((g • x) • v)_g` is bijective
   (`IsGaloisGroup.bijective_tensorProductPiSMul`). The converse, that every descent datum along
   `K → L` comes from a semilinear action, is not formalised here.
