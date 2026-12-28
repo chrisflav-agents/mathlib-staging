@@ -47,6 +47,9 @@ acts on the base change `Y ×[Spec K] Spec L` of a `K`-scheme `Y` through the se
   `ρ'.descent K ⟶ ρ.descent K` over `Spec K`
   (`AlgebraicGeometry.Scheme.SemilinearAction.IsEquivariant.descentMap`, a pullback square by
   `AlgebraicGeometry.Scheme.SemilinearAction.IsEquivariant.isPullback_descentMap`).
+* `AlgebraicGeometry.Scheme.SemilinearAction.descentToSpec_of_descendsAlong`: properties of
+  morphisms satisfying fpqc descent (smooth, étale, universally closed, ...) descend from
+  `X ⟶ Spec L` to `ρ.descent K ⟶ Spec K`.
 
 ## Implementation notes
 
@@ -69,8 +72,8 @@ uses the cover of `Spec (G → L)` by copies of `Spec L`.
 * The descent of `Y ×[Spec K] Spec L` with the action
   `AlgebraicGeometry.Scheme.SemilinearAction.baseChange` is `Y` (for `Y` with an affine cover
   whose base change is a stable affine cover), so that descent is an equivalence of categories.
-* Descent of properties of `X ⟶ Spec L` (proper, smooth, ...) to `ρ.descent K ⟶ Spec K`, from
-  `Mathlib.AlgebraicGeometry.Morphisms.FlatDescent` and the pullback square.
+* Descent of properties that mathlib does not yet know to satisfy fpqc descent, e.g. separated
+  and proper morphisms, and of group object structures (via descent of morphisms).
 -/
 
 @[expose] public section
@@ -929,6 +932,30 @@ theorem isPullback_toDescent :
   IsPullback.of_iso_pullback ⟨ρ.toDescent_descentToSpec K⟩
     (asIso (pullback.lift (ρ.toDescent K) p (ρ.toDescent_descentToSpec K)))
     (pullback.lift_fst _ _ _) (pullback.lift_snd _ _ _)
+
+end Scheme.SemilinearAction
+
+namespace Scheme.SemilinearAction
+
+variable {G : Type*} [Group G] (K : Type u) {L : Type u} [Field K] [Field L] [Algebra K L]
+  [MulSemiringAction G L] [IsGaloisGroup G K L] [Finite G]
+  {X : Scheme.{u}} {p : X ⟶ Spec (.of L)} (ρ : X.SemilinearAction G p) [ρ.HasStableAffineCover]
+
+/-- **Descent of properties.** A property of morphisms satisfying fpqc descent descends from
+`p : X ⟶ Spec L` to `ρ.descentToSpec K : ρ.descent K ⟶ Spec K`. Mathlib provides this for
+universally closed, universally open and universally injective morphisms, isomorphisms, open
+immersions and surjective morphisms (`Mathlib.AlgebraicGeometry.Morphisms.FlatDescent`), and for
+morphisms locally of finite type or presentation, smooth, formally unramified and étale morphisms
+(`Mathlib.AlgebraicGeometry.Morphisms.LocalFlatDescent`). -/
+lemma descentToSpec_of_descendsAlong (P : MorphismProperty Scheme.{u})
+    [P.DescendsAlong (surjective ⊓ flat ⊓ quasiCompact)] (h : P p) : P (ρ.descentToSpec K) :=
+  MorphismProperty.of_isPullback_of_descendsAlong (ρ.isPullback_toDescent K).flip
+    (surjective_flat_quasiCompact_SpecMap_algebraMap K) h
+
+/-- Conversely, a property stable under base change passes from `ρ.descentToSpec K` to `p`. -/
+lemma of_descentToSpec (P : MorphismProperty Scheme.{u}) [P.IsStableUnderBaseChange]
+    (h : P (ρ.descentToSpec K)) : P p :=
+  MorphismProperty.of_isPullback (ρ.isPullback_toDescent K) h
 
 end Scheme.SemilinearAction
 

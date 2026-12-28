@@ -7,6 +7,7 @@ module
 
 public import MathlibStaging.AlgebraicGeometry.EffectiveDescent.Galois
 public import Mathlib.AlgebraicGeometry.Morphisms.Separated
+public import Mathlib.AlgebraicGeometry.Morphisms.LocalFlatDescent
 
 /-!
 # Examples of Galois descent of schemes
@@ -59,6 +60,13 @@ example {X Y : Scheme.{u}} [IsAffine X] [IsAffine Y] {p : X ⟶ Spec (.of L)}
     {ρ' : Y.SemilinearAction Gal(L/K) p'} {f : Y ⟶ X} (hf : ρ.IsEquivariant ρ' f) :
     IsPullback (ρ'.toAffineDescent K) f (hf.affineDescentMap K) (ρ.toAffineDescent K) :=
   hf.isPullback_affineDescentMap K
+
+/-- Smoothness and universal closedness descend. -/
+example {X : Scheme.{u}} {p : X ⟶ Spec (.of L)} (ρ : X.SemilinearAction Gal(L/K) p)
+    [ρ.HasStableAffineCover] [Smooth p] [UniversallyClosed p] :
+    Smooth (ρ.descentToSpec K) ∧ UniversallyClosed (ρ.descentToSpec K) :=
+  ⟨ρ.descentToSpec_of_descendsAlong K @Smooth ‹_›,
+    ρ.descentToSpec_of_descendsAlong K @UniversallyClosed ‹_›⟩
 
 /-- **Galois descent of morphisms**: equivariant morphisms correspond to morphisms of the descents
 over `Spec K`. -/
