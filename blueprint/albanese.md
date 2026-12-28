@@ -1127,6 +1127,19 @@ mathlib; along route P considerably more. The largest missing foundations, in or
     `MathlibStaging/RingTheory/Flat/FaithfullyFlat/EffectiveDescent.lean`,
     `.../EffectiveDescentExamples.lean`, `MathlibStaging/AlgebraicGeometry/EffectiveDescent/Affine.lean`.
 
+20. **Galois descent of vector spaces and algebras (§8, D3a) (done).** `L ⊗_K L ≅ ∏_G L`,
+    Speiser's lemma `L ⊗_K V^G ≅ V`, descent of equivariant maps, of algebras, and the comodule
+    form of the descent datum of a semilinear action. New files
+    `MathlibStaging/FieldTheory/Galois/Descent.lean`, `.../DescentExamples.lean`.
+
+21. **Galois descent of schemes with a stable affine cover (§8, D3b) (done).** Semilinear
+    actions on schemes over `Spec L`; the affine case; the descents of the stable affine opens
+    glue (a locally directed colimit) to a `K`-scheme whose base change is `X`; equivariant
+    morphisms correspond to morphisms of the descents; properties satisfying fpqc descent descend.
+    Additions to D3a: `K`-linear and algebra versions of the descent of equivariant maps and the
+    coaction formula. New files `MathlibStaging/AlgebraicGeometry/EffectiveDescent/Galois.lean`,
+    `.../GaloisExamples.lean`.
+
 Next: T for morphisms out of projective varieties in characteristic 0 is now proved. Remaining
 for T: rational maps and non-projective `X` (Weil's extension theorem L6, Chow's lemma or
 differentials of the first kind on a normal compactification), positive characteristic (§7A:
@@ -1555,8 +1568,10 @@ possibly without a `k`-point.
     opens stable under the twisted action and glues. Such a cover exists without line bundles:
     every finite set of points of a smooth group variety lies in an affine open (translate by
     `kˢ`-points, which are dense; §8, D5), so every orbit of the twisted action lies in a stable
-    affine. The detailed plan is §8: affine descent (D1) is **staging** (stage 19); the total is
-    the one of §8.2, ~4000–6500. Projectivity of abelian varieties and homogeneous prime
+    affine. The detailed plan is §8: affine descent (D1) is **staging** (stage 19), Galois
+    descent of modules and algebras (D3a) and of schemes with a stable affine cover, with
+    descent of morphisms (D3b), are **staging** (stages 20, 21); what remains is §8.2,
+    ~1700–2900. Projectivity of abelian varieties and homogeneous prime
     avoidance are not needed.
   - **C5. Existence of the torsor as a quotient.** `P = (X ⊗ A)/R` for the flat equivalence
     relation `(x, a) ∼ (y, a + δ(x, y))` (then `α x` is the class of `(x, 0)`), or `P` as an fppf
@@ -1602,7 +1617,7 @@ possibly without a `k`-point.
 3. TB2: TB2-diff and the universality of a torsor realising it are done (stage 18, C1–C3),
    with descent of morphisms only. Both remaining pieces, the torsor itself (C4) and the base-change comparison (C6), need
    effective descent of objects, which mathlib lacks entirely; they should be planned together,
-   with C4 first since C6 can reuse its machinery. The order is §8.2: D3a (done), D3b with D2's
+   with C4 first since C6 can reuse its machinery. The order is §8.2: D3a and D3b (done), D2's
    reduction, D5 (stable affine covers of smooth group varieties by translation by
    `kˢ`-points), D4; no projectivity of abelian varieties is needed. Imperfect `k` comes last.
 
@@ -1631,13 +1646,19 @@ project, independent of the Albanese variety; most nodes are natural mathlib con
 - `CategoryTheory.Pseudofunctor.DescentData`, `IsStackFor`, `DescentDataAsCoalgebra` and the
   comparison of the latter with comonad coalgebras (`isEquivalence_toDescentDataAsCoalgebra_iff_isEquivalence_comonadComparison`).
   The comparison of `DescentData` with `DescentDataAsCoalgebra` is a TODO there.
-- Gluing of schemes (`Scheme.GlueData`), `Spec` of pushouts is a pullback
-  (`isPullback_SpecMap_of_isPushout`, `CommRingCat.isPushout_of_isPushout`).
+- Gluing of schemes (`Scheme.GlueData`), colimits of locally directed diagrams of open
+  immersions (`Scheme.IsLocallyDirected.openCover`, used by D3b instead of explicit glue data),
+  locally directed open covers as colimits (`Scheme.OpenCover.isColimitCoconeOfLocallyDirected`),
+  relative gluing over a locally directed cover of the base (`RelativeGluing.lean`), `Spec` of
+  pushouts is a pullback (`isPullback_SpecMap_of_isPushout`, `CommRingCat.isPushout_of_isPushout`).
+- Quasi-compact, surjective, flat morphisms are effective epimorphisms (`Sites/Fpqc.lean`); fpqc
+  descent of properties of morphisms (`Morphisms/FlatDescent.lean`,
+  `Morphisms/LocalFlatDescent.lean`).
 - Galois theory of fields, `IsGaloisGroup G K L` (a finite group acting faithfully with fixed field
   `K`), Dedekind independence of characters (`linearIndependent_monoidHom`), Hilbert 90
   (`RepresentationTheory/Homological/GroupCohomology/Hilbert90.lean`), but no
   `L ⊗_k L ≅ ∏_{σ ∈ Gal(L/k)} L` and no Galois descent of vector spaces (Speiser's lemma); these
-  are now D3a.
+  are now D3a, and Galois descent of schemes is D3b.
 - Not in mathlib: line bundles on schemes, ampleness, quasi-projective morphisms beyond `Proj`,
   algebraic spaces, quotients of schemes by finite groups.
 
@@ -1652,7 +1673,7 @@ Sizes are lines of Lean for the missing part.
   `M₀ = {m | c m = 1 ⊗ m}`. If `S` is flat over `R`, then `S ⊗_R M₀ ≅ M`. Proof: `c` identifies `M`
   with the split equalizer of `S ⊗ M ⇉ S ⊗ S ⊗ M`, and flat base change preserves the equalizer
   defining `M₀`. Only flatness is used. Compatible maps of descent data are the base changes of
-  maps of descended modules (flat). — **staging** (this stage): `Module.DescentDatum`,
+  maps of descended modules (flat). — **staging** (stage 19): `Module.DescentDatum`,
   `DescentDatum.descent`, `DescentDatum.isBaseChange`, `DescentDatum.descentEquiv`,
   `DescentDatum.IsHom`, `DescentDatum.isHomEquiv`, and `DescentDatum.isHom_descentEquiv` (the
   isomorphism `S ⊗_R M₀ ≅ M` is one of descent data), in
@@ -1664,17 +1685,17 @@ Sizes are lines of Lean for the missing part.
   the isomorphism of D1a, and faithful flatness reflects bijectivity. Compatible maps
   `S ⊗ N → S ⊗ N'` are exactly the `f ⊗ id`. With D1a: `N ↦ (S ⊗_R N, can)` is an equivalence
   between `R`-modules and `S`-modules with descent data (Stacks 023N), stated unbundled. —
-  **staging** (this stage): `DescentDatum.baseChange`, `bijective_toDescentBaseChange`,
+  **staging** (stage 19): `DescentDatum.baseChange`, `bijective_toDescentBaseChange`,
   `descentBaseChangeEquiv`, `isHomBaseChangeEquiv`. Upstreamable with D1a.
 - **D1c. Algebras.** If the coaction of a datum on an `S`-algebra `T` is multiplicative and
   unital, `T₀ = M₀` is an `R`-subalgebra and `S ⊗_R T₀ ≅ T` as `S`-algebras (flat), with
   `Algebra.IsPushout R S T₀ T` for commutative `T`; `A ≅ (S ⊗_R A)₀` (faithfully flat). —
-  **staging** (this stage): `Algebra.DescentDatum`, `Algebra.DescentDatum.descent`,
+  **staging** (stage 19): `Algebra.DescentDatum`, `Algebra.DescentDatum.descent`,
   `descentEquiv`, `isHom_descentEquiv`, `isPushout`, `descentBaseChangeEquiv`. Upstreamable with
   D1a.
 - **D1d. Affine schemes, comodule form.** `Spec T` with a descent datum on `T` is the base change
   of `Spec T₀` along `Spec S ⟶ Spec R` (a pullback square), for `S` flat over `R`. — **staging**
-  (this stage): `AlgebraicGeometry.isPullback_spec_descent`, in
+  (stage 19): `AlgebraicGeometry.isPullback_spec_descent`, in
   `MathlibStaging/AlgebraicGeometry/EffectiveDescent/Affine.lean`.
 - **D1e. Comparisons (upstream quality, not on the critical path).**
   - D1a data are the coalgebras of `(extendRestrictScalarsAdj (algebraMap R S)).toComonad`, so
@@ -1705,37 +1726,82 @@ Sizes are lines of Lean for the missing part.
   with fixed ring `R` such that `S ⊗_R S → ∏_G S` is onto (Galois extensions of rings in the
   sense of Chase–Harrison–Rosenberg). Comodule form: a semilinear action gives a
   `Module.DescentDatum` (resp. `Algebra.DescentDatum`, so that D1d applies) whose descended module
-  is `V^G` (resp. `A^G`), by transporting the canonical datum along `L ⊗_K V^G ≅ V`; the converse
-  direction (a descent datum gives a semilinear action, and the two constructions are mutually
-  inverse) is not formalised. — **staging** (this stage): `FixedPoints.submodule`,
-  `FixedPoints.sumSMul`, `MulSemiringAction.tensorProductPi`,
-  `FixedPoints.isBaseChange_of_surjective`, `IsGaloisGroup.surjective_tensorProductPi`,
-  `IsGaloisGroup.exists_sum_smul_eq_one`, `IsGaloisGroup.bijective_tensorProductPi`,
-  `IsGaloisGroup.tensorProductEquivPi`, `IsGaloisGroup.isBaseChange_fixedPoints`,
-  `IsGaloisGroup.fixedPointsEquiv`, `IsGaloisGroup.equivariantEquiv`,
+  is `V^G` (resp. `A^G`), by transporting the canonical datum along `L ⊗_K V^G ≅ V`. Its coaction
+  is `v ↦ ∑ aᵢ ⊗ vᵢ` with `g • v = ∑ g(aᵢ) vᵢ` for all `g` (the convention: apply `g ⊗ id` and
+  multiply out), and this formula characterises it, since `L ⊗_K V → ∏_G V`,
+  `x ⊗ v ↦ (g(x) v)_g` is bijective (for `V = L` this is `L ⊗_K L ≅ ∏_G L` composed with the flip
+  of the factors). The converse construction (a descent datum gives a semilinear action
+  `g • v = ∑ g(aᵢ) vᵢ`, and the two constructions are mutually inverse) is not formalised. —
+  **staging** (stage 20, extended in stage 21): `FixedPoints.submodule`,
+  `FixedPoints.smul_eq_of_mem_submodule`, `FixedPoints.sumSMul`, `FixedPoints.submoduleMap`,
+  `FixedPoints.subalgebraMap`, `MulSemiringAction.tensorProductPi`,
+  `MulSemiringAction.surjective_tensorProductPi` and `MulSemiringAction.exists_sum_smul_eq_one`
+  (these two only need a faithful action), `FixedPoints.isBaseChange_of_surjective`,
+  `IsGaloisGroup.bijective_tensorProductPi`, `IsGaloisGroup.tensorProductEquivPi`,
+  `IsGaloisGroup.isBaseChange_fixedPoints`, `IsGaloisGroup.fixedPointsEquiv`,
+  `LinearMap.equivariantSubmodule`, `IsGaloisGroup.equivariantEquiv` (a `K`-linear equivalence),
+  `IsGaloisGroup.equivariantAlgEquiv` (algebra maps, via `IsGaloisGroup.liftFixedPointsAlgHom`),
   `IsGaloisGroup.fixedPoints_baseChange`, `IsGaloisGroup.fixedPointsBaseChangeEquiv`,
   `IsGaloisGroup.descentDatum`, `IsGaloisGroup.descent_descentDatum`,
-  `IsGaloisGroup.fixedPointsAlgEquiv`, `IsGaloisGroup.isPushout_fixedPoints`,
+  `IsGaloisGroup.smulMap_rTensor_descentDatum_coaction` (the coaction formula),
+  `MulSemiringAction.tensorProductPiSMul`, `IsGaloisGroup.bijective_tensorProductPiSMul`,
+  `IsGaloisGroup.descentDatum_coaction_eq_iff`, `IsGaloisGroup.fixedPointsAlgEquiv`,
+  `IsGaloisGroup.fixedPointsAlgEquiv_smul`, `IsGaloisGroup.isPushout_fixedPoints`,
   `IsGaloisGroup.algebraDescentDatum`, `IsGaloisGroup.descent_algebraDescentDatum`, in
   `MathlibStaging/FieldTheory/Galois/Descent.lean` (examples in `DescentExamples.lean`, including
   the pullback square of affine schemes from D1d); transport of descent data along isomorphisms
   (`Module.DescentDatum.ofLinearEquiv`, `Algebra.DescentDatum.ofAlgEquiv`) in the D1 file.
-  ~720 lines. **Upstreamable on its own** (mathlib imports plus the D1 file).
-- **D3b. Galois descent of schemes with a stable affine cover.** An `L`-scheme `X` with a
-  semilinear `G`-action (morphisms `ρ_σ : X ⟶ X` over `Spec σ : Spec L ⟶ Spec L` with
-  `ρ_{στ} = ρ_τ ≫ ρ_σ` up to the order convention, `ρ_1 = id`) that is separated and covered by
-  `G`-stable affine opens descends: each `G`-stable affine `U` gives an `L`-algebra `Γ(U)` with a
-  semilinear `G`-action, hence `Spec Γ(U)^G` over `k` (D3a, D1d); intersections of `G`-stable
-  affines are `G`-stable affine (separatedness); glue with `Scheme.GlueData` and check that the
-  base change of the glued scheme is `X` (the base change is local, `Γ(U)^G ⊗_k L ≅ Γ(U)`).
-  Functoriality: `G`-equivariant morphisms descend (mathlib's fpqc descent of morphisms, or
-  directly on the affine pieces). Also: properties (proper, smooth, geometrically integral, group
-  object structure) descend along `Spec L ⟶ Spec k` (`Morphisms/FlatDescent.lean` covers some;
-  group structure via descent of morphisms). ~1500–2500.
+  ~950 lines. **Upstreamable on its own** (mathlib imports plus the D1 file).
+- **D3b. Galois descent of schemes with a stable affine cover.** A *semilinear action* of `G` on
+  an `L`-scheme `p : X ⟶ Spec L` is a family `ρ_σ : X ⟶ X` with `ρ_σ ≫ p = p ≫ Spec σ`,
+  `ρ_1 = id` and `ρ_{στ} = ρ_σ ≫ ρ_τ` (diagrammatic order; forced by
+  `Spec (στ) = Spec σ ≫ Spec τ`, and it makes `σ • s = ρ_σ^* s` a left action on sections; for
+  `X = Y ×_k Spec L` it is `ρ_σ = id × Spec σ`). Suppose `X` is covered by `G`-stable affine opens
+  and the intersection of two stable affine opens is affine (e.g. `X` separated). Then:
+  1. *Affine case.* For affine `X`, `G` acts on `Γ(X)` by semilinear ring automorphisms, and
+     `X ≅ Spec Γ(X)^G ×_k Spec L` (D3a, D1d), with `ρ_σ ≫ (X ⟶ Spec Γ(X)^G)` the projection.
+     Equivariant morphisms of affine schemes descend (`Spec` of the map of invariants), forming a
+     pullback square with their descent; equivariant open immersions descend to open immersions
+     (mathlib's fpqc descent of open immersions).
+  2. *Gluing.* The `Spec Γ(U)^G`, for `U` running over the stable affine opens, form a locally
+     directed diagram of open immersions (points: the pullback squares of 1. and
+     `U ∩ V` stable affine), so mathlib's colimit of locally directed diagrams glues them to a
+     `k`-scheme `X₀` (no explicit `Scheme.GlueData`). `X ≅ X₀ ×_k Spec L`: both sides are
+     colimits of the same diagram (`X` of its stable affine opens, `X₀ ×_k L` of the base changes
+     of the pieces, which are the stable affine opens by 1.), and `ρ_σ` is the base change of
+     `Spec σ`.
+  3. *Morphisms.* Two morphisms `a, b : Z ⟶ X` with the same image in `X₀` differ, locally on
+     `Z`, by some `ρ_σ` (this is `X ×_{X₀} X ≅ ∐_G X`, from `L ⊗_k L ≅ ∏_G L`), so
+     `G`-invariant morphisms out of `X` factor through the fpqc covering `X ⟶ X₀` (mathlib's
+     `EffectiveEpi`), equivariant morphisms `Y ⟶ X` correspond to `k`-morphisms `Y₀ ⟶ X₀`, and
+     they are the base changes of their descents.
+  4. *Properties.* Every property satisfying fpqc descent descends from `X ⟶ Spec L` to
+     `X₀ ⟶ Spec k`: mathlib has universally closed, universally open, universally injective,
+     isomorphisms, open immersions, surjective (`Morphisms/FlatDescent.lean`), locally of finite
+     type or presentation, smooth, formally unramified, étale (`Morphisms/LocalFlatDescent.lean`).
+     Not in mathlib: descent of separated and proper morphisms (closed immersions), and of
+     geometric integrality.
+  — **staging** (stage 21): `AlgebraicGeometry.Scheme.SemilinearAction` (with `restrict` to stable
+  opens, `spec`, `baseChange`, `IsEquivariant`), `Sections`, `isPullback_toAffineDescent`,
+  `act_toAffineDescent`, `IsEquivariant.affineDescentMap`,
+  `IsEquivariant.isPullback_affineDescentMap`, `HasStableAffineCover` (and
+  `HasStableAffineCover.of_isAffineHom_diagonal` for separated `X`), `stableAffineCover`,
+  `descentFunctor`, `descent`, `descentToSpec`, `toDescent`, `isPullback_toDescent`,
+  `act_toDescent`, `exists_openCover_eq_comp_act`, `descDescent`, `IsEquivariant.descentMap`,
+  `IsEquivariant.isPullback_descentMap`, `isEquivariantEquiv`,
+  `descentToSpec_of_descendsAlong`, and the general instance
+  `Scheme.IsLocallyDirected.locallyDirectedOpenCover` (the open cover of a locally directed colimit
+  is locally directed), in `MathlibStaging/AlgebraicGeometry/EffectiveDescent/Galois.lean`
+  (examples in `GaloisExamples.lean`). ~1200 lines plus ~250 for the D3a additions. Descent of
+  morphisms takes `G` in the universe of the schemes (as `Gal(L/k)` is). *Remaining (optional,
+  ~200–400):* uniqueness of the descent, i.e. the descent of `Y ×_k Spec L` with `baseChange` is
+  `Y` (from `descDescent` and descent of isomorphisms), so that descent is an equivalence of
+  categories; the comparison with mathlib's `Pseudofunctor.DescentData`. **Upstreamable** after
+  D3a and D1d.
 - **D2. Stable affine covers from finite sets of points.** If every finite set of points of the separated `L`-scheme `X`
   lies in an affine open, then every `G`-orbit `Gx` does, say in `U`, and `⋂_σ ρ_σ(U)` is a
   `G`-stable affine open containing `x`: so `X` has a `G`-stable affine cover and D3b applies
-  (~300). For smooth group varieties with a twisted action the hypothesis is D5. *Optional:* for
+  (~200–300: produce `HasStableAffineCover` from `HasStableAffineCover.of_isAffineHom_diagonal`). For smooth group varieties with a twisted action the hypothesis is D5. *Optional:* for
   quasi-projective `X` (a locally closed subscheme of some `Proj`), finite sets of
   points lie in an affine open by homogeneous prime avoidance: a homogeneous element of positive
   degree outside finitely many relevant primes (mathlib has `Ideal.subset_union_prime`, not the
@@ -1760,16 +1826,22 @@ Sizes are lines of Lean for the missing part.
   5. `W` descends to an open `W₀ ⊆ A_L` with `W₀ ⊗_L L'' = W` (images of stable opens under
      the open, surjective `A_{L''} ⟶ A_L`), and `W₀` is affine: affineness of `W₀ ⟶ Spec L`
      descends along `Spec L'' ⟶ Spec L` by D1d plus descent of morphisms. `W₀` contains `F`.
+     With D3b (for `L''/L`): `A_{L''}` with the action `baseChange` descends to `A_L` (the
+     projection `A_{L''} ⟶ A_L` is invariant, so it factors through the descent by `descDescent`,
+     and the factorisation is an isomorphism since its base change is), and the descent
+     `Spec Γ(W)^G` of the stable affine `W` is an affine open of it (`descentι`). So this step
+     needs only the uniqueness part of D3b (~200–400), not a separate descent of affineness.
   With D2's orbit trick applied to `F = Gx`, `⋂_σ ρ_σ(W₀)` is a stable affine open containing
   `x`. Translating by `L`-points instead would need `A(L)` dense, which fails (over a number
   field `A(k)` can be finite); `kˢ`-points are always dense, and the stable affine is produced
   over `L` itself, so there is no field-growth circularity. *mathlib:* separatedness and
   intersections of affines, Galois theory; missing: density of `A(kˢ)` for smooth `A`
   (via smooth ⇒ étale-locally affine space, and dense points of `𝔸ⁿ` over an infinite field;
-  ~300–600) and descent of affineness along `Spec L'' ⟶ Spec L` (~300–500). Mathlib's
+  ~300–600) and descent of affineness along `Spec L'' ⟶ Spec L` (step 5, now from D3b). Mathlib's
   `HasAffineProperty.descendsAlong_of_affineAnd` takes `DescendsAlong @IsAffineHom` as a
   hypothesis, so descent of `IsAffineHom` along faithfully flat (or at least finite étale) maps
-  is a natural upstream lemma on its own. Total ~1000–1800. The group-variety part (steps 1–4)
+  is still a natural upstream lemma on its own (~300–500, not on the critical path). Total
+  ~800–1400. The group-variety part (steps 1–4)
   is general (smooth group schemes over a field), hence upstreamable once mathlib has group
   schemes over a field; the descent of affineness is upstreamable now, modulo D1d.
 - **D4. Twisting by a cocycle; the torsor `P`.** For an abelian variety `A` over `k` and a cocycle
@@ -1798,21 +1870,25 @@ Sizes are lines of Lean for the missing part.
 1. D1a–D1d (done, ~540 lines including examples). D1a–D1c are self-contained and depend on
    mathlib only; they are the most valuable piece for mathlib, together with D1e, which connects
    them with `comonadicExtendScalars` and `Pseudofunctor.DescentData`.
-2. D3a (this stage, ~720 lines including examples and the transport lemmas), upstreamable on
-   its own. Next D3b (~1500–2500) and the reduction in D2 (~300). For D3b, each `G`-stable
-   affine open `U` gives the `L`-algebra `Γ(U)` with a semilinear `G`-action, hence `IsGaloisGroup.algebraDescentDatum`
-   and, by D1d, a pullback square `Spec Γ(U) ≅ Spec Γ(U)^G ×_k L`; what remains is the
-   scheme-level bookkeeping (the action on `Γ(U)` from `ρ_σ`, gluing, descent of morphisms). With
-   D3b, C6 needs Galois descent of `Alb(X_L)` with the descent datum from the uniqueness of the
-   Albanese variety (L12) and the Galois action on `X_L`; `Alb(X_L)` satisfies the hypothesis of D2
-   by D5, as `A_L` does.
-3. D5 (~1000–1800): descent of affineness along `Spec L'' ⟶ Spec L` (upstreamable now, and
-   wanted by `HasAffineProperty.descendsAlong_of_affineAnd`), density of `kˢ`-points of smooth
-   schemes, and the translation argument.
-4. D4 (~500–800).
+2. D3a (stage 20, ~950 lines with the stage-21 additions: linear and algebra versions of the
+   descent of equivariant maps, the coaction formula), upstreamable on its own.
+3. D3b (stage 21, done, ~1200 lines): affine case, gluing of the descents of the stable affine
+   opens, descent of equivariant morphisms (an equivalence with morphisms of the descents), descent
+   of the properties mathlib knows to satisfy fpqc descent. Remaining in D3b: the uniqueness of
+   the descent (descent of `Y ×_k L` is `Y`, ~200–400), wanted by D5 step 5 and by C4 for `P`.
+   With D3b, C6 needs Galois descent of `Alb(X_L)` with the descent datum from the uniqueness of
+   the Albanese variety (L12) and the Galois action on `X_L`; `Alb(X_L)` satisfies the hypothesis
+   of D2 by D5, as `A_L` does.
+4. D2's reduction (~200–300): `HasStableAffineCover` from orbits in affine opens, for separated
+   `X`.
+5. D5 (~800–1400): density of `kˢ`-points of smooth schemes, the translation argument, and step
+   5 via D3b.
+6. D4 (~500–800): the twisted action is a semilinear action (`SemilinearAction` with
+   `ρ_σ = t_{c_σ} ∘ σ_A`), then `P`, the action `A ⊗ P ⟶ P` and `α` by `isEquivariantEquiv` (for
+   the product action on `A_L ×_L P_L`, whose products of stable affines are stable affines).
 
-Total for C4 from here: D3b + D2's reduction + D5 + D4, ~3300–5600 (the sum of the four remaining estimates; the lower end if
-D3b and D5 share the bookkeeping for descending opens). C6 then costs ~500–1000 on top. Every
+Total for C4 from here: the rest of D3b + D2's reduction + D5 + D4, ~1700–2900 (the sum of the
+four remaining estimates). C6 then costs ~500–1000 on top. Every
 node except D4 is independent of the Albanese project. Optional, not on the critical path:
 homogeneous prime avoidance and finite sets of points in affine opens of quasi-projective
 schemes (the second half of D2, ~600–1000, for Galois descent of general quasi-projective
