@@ -30,10 +30,10 @@ This file sets up the input of Galois descent of schemes
 * `AlgebraicGeometry.Scheme.SemilinearAction.HasStableAffineCover`: `X` is covered by stable
   affine opens. The stable affine opens then form a locally directed open cover
   (`AlgebraicGeometry.Scheme.SemilinearAction.stableAffineCover`), for finite `G`.
-* `AlgebraicGeometry.Scheme.SemilinearAction.exists_stableAffineOpens_mem_le`: for finite `G`, a
-  point whose orbit lies in an open `V` of an affine open lies in a stable affine open contained
-  in `V`. No separatedness is needed: the stable affine open is an intersection of translates of
-  a basic open, all contained in the affine open.
+* `AlgebraicGeometry.Scheme.SemilinearAction.exists_stableAffineOpens_subset_le`: for finite
+  `G`, a finite set of points whose translates lie in an open `V` of an affine open lies in a
+  stable affine open contained in `V`. No separatedness is needed: the stable affine open is an
+  intersection of translates of a basic open, all contained in the affine open.
 * `AlgebraicGeometry.Scheme.SemilinearAction.HasStableAffineCover.of_exists_isAffineOpen`,
   `AlgebraicGeometry.Scheme.SemilinearAction.HasStableAffineCover.of_finite_subset`: if every
   orbit (e.g. if every finite set of points) lies in an affine open, then `X` has a stable affine
@@ -186,7 +186,7 @@ lemma baseChange_act {K : Type u} [CommRing K] [Algebra K L] [SMulCommClass G K 
         exact (smul_algebraMap (A := L) g x).symm) :=
   rfl
 
-@[reassoc (attr := simp)]
+@[reassoc]
 lemma baseChange_act_fst {K : Type u} [CommRing K] [Algebra K L] [SMulCommClass G K L]
     {Y : Scheme.{u}} (f : Y ⟶ Spec (.of K)) (g : G) :
     (baseChange G (L := L) f).act g ≫ pullback.fst _ _ = pullback.fst _ _ := by
@@ -362,21 +362,22 @@ lemma StableAffineOpens.isStable {ρ : X.SemilinearAction G p} (U : ρ.StableAff
     ρ.IsStable U.val :=
   U.property.2
 
-/-- **Stable affine opens from orbits.** Let `x` be a point whose orbit lies in an open `V`
-contained in an affine open `U`. Then `x` lies in a stable affine open contained in `V`.
+/-- **Stable affine opens from orbits.** Let `s` be a finite set of points whose translates lie
+in an open `V` contained in an affine open `U` (e.g. `s` stable and `s ⊆ V`). Then `s` lies in a
+stable affine open contained in `V`.
 
-The intersection `S` of the translates of `V` is a stable open containing the orbit, a basic open
-`T` of `U` contains the orbit and lies in `S` (prime avoidance), and the intersection of the
-translates of `T` is a stable affine open: the translates of `T` are affine opens of the affine
-scheme `U`. -/
-theorem exists_stableAffineOpens_mem_le [Finite G] {U V : X.Opens} (hU : IsAffineOpen U)
-    (hVU : V ≤ U) {x : X} (hx : ∀ g, ρ.act g x ∈ V) :
-    ∃ W : ρ.StableAffineOpens, x ∈ W.val ∧ W.val ≤ V := by
+The intersection `S` of the translates of `V` is a stable open containing the orbits, a basic
+open `T` of `U` contains the orbits and lies in `S` (prime avoidance), and the intersection of
+the translates of `T` is a stable affine open: the translates of `T` are affine opens of the
+affine scheme `U`, so no separatedness is needed. -/
+theorem exists_stableAffineOpens_subset_le [Finite G] {U V : X.Opens} (hU : IsAffineOpen U)
+    (hVU : V ≤ U) {s : Set X} (hs : s.Finite) (hsV : ∀ g, ∀ x ∈ s, ρ.act g x ∈ V) :
+    ∃ W : ρ.StableAffineOpens, s ⊆ W.val ∧ W.val ≤ V := by
   have hS := ρ.isStable_iInf_preimage_act V
-  have horbit : Set.range (ρ.act · x) ⊆ (⨅ g, ρ.act g ⁻¹ᵁ V :) := by
-    rintro _ ⟨g, rfl⟩
-    exact ρ.mem_iInf_preimage_act_iff.2 fun h ↦ by rw [act_act_apply]; exact hx _
-  obtain ⟨f, hf, hfS⟩ := hU.exists_subset_basicOpen_le (Set.finite_range _) horbit
+  have horbit : Set.image2 (ρ.act · ·) Set.univ s ⊆ (⨅ g, ρ.act g ⁻¹ᵁ V :) := by
+    rintro _ ⟨g, -, x, hx, rfl⟩
+    exact ρ.mem_iInf_preimage_act_iff.2 fun h ↦ by rw [act_act_apply]; exact hsV _ x hx
+  obtain ⟨f, hf, hfS⟩ := hU.exists_subset_basicOpen_le (Set.finite_univ.image2 _ hs) horbit
     ((ρ.iInf_preimage_act_le V).trans hVU)
   have hT (g : G) : ρ.act g ⁻¹ᵁ X.basicOpen f ≤ ⨅ g, ρ.act g ⁻¹ᵁ V := fun y hy ↦
     (hS.act_mem_iff g y).1 (hfS hy)
@@ -384,8 +385,17 @@ theorem exists_stableAffineOpens_mem_le [Finite G] {U V : X.Opens} (hU : IsAffin
       (fun g ↦ (hU.basicOpen f).preimage_of_isIso (ρ.act g))
       (fun g ↦ (hT g).trans ((ρ.iInf_preimage_act_le V).trans hVU)),
       ρ.isStable_iInf_preimage_act _⟩,
-    ρ.mem_iInf_preimage_act_iff.2 fun g ↦ hf ⟨g, rfl⟩, ?_⟩
+    fun x hx ↦ ρ.mem_iInf_preimage_act_iff.2 fun g ↦ hf (Set.mem_image2_of_mem trivial hx), ?_⟩
   exact (ρ.iInf_preimage_act_le _).trans (hfS.trans (ρ.iInf_preimage_act_le V))
+
+/-- A point whose orbit lies in an open `V` contained in an affine open lies in a stable affine
+open contained in `V`. -/
+theorem exists_stableAffineOpens_mem_le [Finite G] {U V : X.Opens} (hU : IsAffineOpen U)
+    (hVU : V ≤ U) {x : X} (hx : ∀ g, ρ.act g x ∈ V) :
+    ∃ W : ρ.StableAffineOpens, x ∈ W.val ∧ W.val ≤ V := by
+  obtain ⟨W, hW, hWV⟩ := ρ.exists_stableAffineOpens_subset_le hU hVU (Set.finite_singleton x)
+    fun g y hy ↦ by rw [Set.mem_singleton_iff.1 hy]; exact hx g
+  exact ⟨W, hW rfl, hWV⟩
 
 /-- Two stable affine opens containing `x` contain a stable affine open containing `x`. -/
 theorem exists_stableAffineOpens_le_inf [Finite G] (U V : ρ.StableAffineOpens) {x : X}

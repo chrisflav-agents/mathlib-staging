@@ -53,6 +53,14 @@ example {X : Scheme.{u}} {p : X ⟶ Spec (.of L)} (ρ : X.SemilinearAction Gal(L
     ∃ W : ρ.StableAffineOpens, x ∈ W.val ∧ W.val ≤ U :=
   ρ.exists_stableAffineOpens_mem_le hU le_rfl hx
 
+/-- A finite stable set of points contained in an affine open lies in a stable affine open. -/
+example {X : Scheme.{u}} {p : X ⟶ Spec (.of L)} (ρ : X.SemilinearAction Gal(L/K) p)
+    {U : X.Opens} (hU : IsAffineOpen U) {s : Set X} (hs : s.Finite) (hsU : s ⊆ U)
+    (hstable : ∀ σ, ∀ x ∈ s, ρ.act σ x ∈ s) :
+    ∃ W : ρ.StableAffineOpens, s ⊆ W.val :=
+  (ρ.exists_stableAffineOpens_subset_le hU le_rfl hs fun σ x hx ↦ hsU (hstable σ x hx)).imp
+    fun _ h ↦ h.1
+
 /-- The isomorphism `X ≅ ρ.descent K ×[Spec K] Spec L` is equivariant. -/
 example {X : Scheme.{u}} {p : X ⟶ Spec (.of L)} (ρ : X.SemilinearAction Gal(L/K) p)
     [ρ.HasStableAffineCover] :
