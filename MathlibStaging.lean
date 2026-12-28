@@ -1,4 +1,5 @@
 import MathlibStaging.Algebra.Category.ModuleCat.Sheaf.Annihilator
+import MathlibStaging.AlgebraicGeometry.AffineScheme
 import MathlibStaging.AlgebraicGeometry.AlgClosed.AbelianVariety
 import MathlibStaging.AlgebraicGeometry.AlgClosed.Albanese
 import MathlibStaging.AlgebraicGeometry.AlgClosed.AlbaneseTorsor
@@ -14,6 +15,7 @@ import MathlibStaging.AlgebraicGeometry.Dimension
 import MathlibStaging.AlgebraicGeometry.EffectiveDescent.Affine
 import MathlibStaging.AlgebraicGeometry.EffectiveDescent.Galois
 import MathlibStaging.AlgebraicGeometry.EffectiveDescent.GaloisExamples
+import MathlibStaging.AlgebraicGeometry.EffectiveDescent.SemilinearAction
 import MathlibStaging.AlgebraicGeometry.FunctionField
 import MathlibStaging.AlgebraicGeometry.Geometrically.Integral
 import MathlibStaging.AlgebraicGeometry.Geometrically.Irreducible
@@ -31,6 +33,7 @@ import MathlibStaging.AlgebraicGeometry.Group.Torsor
 import MathlibStaging.AlgebraicGeometry.IdealSheaf.Basic
 import MathlibStaging.AlgebraicGeometry.IdealSheaf.Subscheme
 import MathlibStaging.AlgebraicGeometry.Kaehler
+import MathlibStaging.AlgebraicGeometry.Morphisms.Affine
 import MathlibStaging.AlgebraicGeometry.Morphisms.ClosedImmersion
 import MathlibStaging.AlgebraicGeometry.Morphisms.Flat
 import MathlibStaging.AlgebraicGeometry.Morphisms.Proper
@@ -64,6 +67,7 @@ import MathlibStaging.RingTheory.Kaehler.ProjectiveCharts
 import MathlibStaging.RingTheory.KrullDimension.FiniteType
 import MathlibStaging.RingTheory.KrullDimension.Integral
 import MathlibStaging.RingTheory.Smooth.Field
+import MathlibStaging.RingTheory.Spectrum.Prime.Topology
 import MathlibStaging.Topology.Irreducible
 import MathlibStaging.Topology.KrullDimension
 import MathlibStaging.Topology.Sets.Closeds

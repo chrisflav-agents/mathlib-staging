@@ -9,10 +9,6 @@ public import MathlibStaging.Init
 public import Mathlib.RingTheory.Spectrum.Prime.Topology
 
 /-!
-# Basic opens containing finitely many points
-
-By prime avoidance, a finite set of points of `Spec R` contained in an open `U` is contained in a
-basic open contained in `U`.
 -/
 
 @[expose] public section

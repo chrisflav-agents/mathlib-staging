@@ -9,10 +9,6 @@ public import MathlibStaging.RingTheory.Spectrum.Prime.Topology
 public import Mathlib.AlgebraicGeometry.AffineScheme
 
 /-!
-# Basic opens of affine opens containing finitely many points
-
-A finite set of points of an affine open `U`, contained in an open `V ≤ U`, lies in a basic open
-`X.basicOpen f ≤ V` of `U` (prime avoidance).
 -/
 
 @[expose] public section

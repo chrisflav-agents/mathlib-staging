@@ -10,10 +10,6 @@ public import Mathlib.AlgebraicGeometry.Morphisms.Affine
 public import Mathlib.AlgebraicGeometry.Morphisms.Separated
 
 /-!
-# Intersections of affine opens inside an affine open
-
-An affine scheme is separated, so the intersection of two affine opens contained in an affine
-open `U` is affine, without any separatedness assumption on the ambient scheme.
 -/
 
 @[expose] public section
