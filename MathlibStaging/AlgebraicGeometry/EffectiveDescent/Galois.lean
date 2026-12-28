@@ -5,10 +5,9 @@ Authors: Christian Merten
 -/
 module
 
+public import MathlibStaging.AlgebraicGeometry.EffectiveDescent.SemilinearAction
 public import MathlibStaging.FieldTheory.Galois.Descent
-public import Mathlib.AlgebraicGeometry.Pullbacks
 public import Mathlib.AlgebraicGeometry.Morphisms.FlatDescent
-public import Mathlib.AlgebraicGeometry.Cover.Directed
 public import Mathlib.AlgebraicGeometry.Sites.Fpqc
 
 /-!
@@ -19,7 +18,9 @@ Let `L/K` be a finite Galois extension with Galois group `G` (`IsGaloisGroup G K
 (`AlgebraicGeometry.Scheme.SemilinearAction`) is a family of morphisms `act g : X ⟶ X` over
 `Spec g : Spec L ⟶ Spec L` with `act 1 = 𝟙` and `act (g * h) = act g ≫ act h`. For example, `G`
 acts on the base change `Y ×[Spec K] Spec L` of a `K`-scheme `Y` through the second factor
-(`AlgebraicGeometry.Scheme.SemilinearAction.baseChange`).
+(`AlgebraicGeometry.Scheme.SemilinearAction.baseChange`). Semilinear actions, stable affine opens
+and the construction of stable affine covers are in
+`MathlibStaging.AlgebraicGeometry.EffectiveDescent.SemilinearAction`.
 
 ## Main results
 
@@ -31,24 +32,30 @@ acts on the base change `Y ×[Spec K] Spec L` of a `K`-scheme `Y` through the se
   an equivariant morphism of affine schemes descends, and the square formed by it and its descent
   is a pullback square; equivariant open immersions descend to open immersions.
 * `AlgebraicGeometry.Scheme.SemilinearAction.isPullback_toDescent`: **Galois descent of
-  schemes.** Suppose that `X` is covered by stable affine opens and that the intersection of two
-  stable affine opens is affine (`AlgebraicGeometry.Scheme.SemilinearAction.HasStableAffineCover`,
-  e.g. for separated `X` covered by stable affine opens). The descents `Spec Γ(U, ⊤)^G` of the
-  stable affine opens `U` form a locally directed diagram of open immersions; its colimit
-  `ρ.descent K` is a `K`-scheme whose base change along `Spec L ⟶ Spec K` is `X`, and the action of
-  `g` on `X` is the base change of `Spec g` (`act g ≫ ρ.toDescent K = ρ.toDescent K`).
+  schemes.** Suppose that `X` is covered by stable affine opens
+  (`AlgebraicGeometry.Scheme.SemilinearAction.HasStableAffineCover`; this holds as soon as every
+  orbit, e.g. every finite set of points, lies in an affine open). The descents `Spec Γ(U, ⊤)^G`
+  of the stable affine opens `U` form a locally directed diagram of open immersions; its colimit
+  `ρ.descent K` is a `K`-scheme whose base change along `Spec L ⟶ Spec K` is `X`
+  (`AlgebraicGeometry.Scheme.SemilinearAction.isoBaseChange`), and the action of `G` on `X` is
+  the base change of the action on `Spec L`
+  (`AlgebraicGeometry.Scheme.SemilinearAction.isEquivariant_isoBaseChange_hom`).
 * `AlgebraicGeometry.Scheme.SemilinearAction.exists_openCover_eq_comp_act`: two morphisms
   `a b : Z ⟶ X` with the same composite to `ρ.descent K` differ, locally on `Z`, by the action
   (this is `X ×[ρ.descent K] X ≅ ∐_G X`, from `L ⊗[K] L ≅ (G → L)`). Hence `G`-invariant
   morphisms out of `X` factor through the fpqc covering `ρ.toDescent K`
   (`AlgebraicGeometry.Scheme.SemilinearAction.descDescent`).
-* `AlgebraicGeometry.Scheme.SemilinearAction.isEquivariantEquiv`: **Galois descent of
+* `AlgebraicGeometry.Scheme.SemilinearAction.equivariantHomEquiv`: **Galois descent of
   morphisms.** Equivariant morphisms `Y ⟶ X` correspond to morphisms
   `ρ'.descent K ⟶ ρ.descent K` over `Spec K`
   (`AlgebraicGeometry.Scheme.SemilinearAction.IsEquivariant.descentMap`, a pullback square by
   `AlgebraicGeometry.Scheme.SemilinearAction.IsEquivariant.isPullback_descentMap`).
+* `AlgebraicGeometry.Scheme.SemilinearAction.IsEquivariant.isIso_descentMap`: the descent of an
+  equivariant isomorphism is an isomorphism.
 * `AlgebraicGeometry.Scheme.SemilinearAction.isIso_descentToBaseChange`: **uniqueness.** The
-  descent of `Y ×[Spec K] Spec L`, with the action on the second factor, is `Y`.
+  descent of `Y ×[Spec K] Spec L`, with the action on the second factor, is `Y`. Hence two
+  `K`-schemes with equivariantly isomorphic base changes are isomorphic over `Spec K`
+  (`AlgebraicGeometry.Scheme.SemilinearAction.isoOfIsEquivariant`).
 * `AlgebraicGeometry.Scheme.SemilinearAction.descentToSpec_of_descendsAlong`: properties of
   morphisms satisfying fpqc descent (smooth, étale, universally closed, ...) descend from
   `X ⟶ Spec L` to `ρ.descent K ⟶ Spec K`.
@@ -67,13 +74,16 @@ the pieces (`AlgebraicGeometry.Scheme.SemilinearAction.pullbackCover`), which ar
 affine opens by the affine case.
 
 The descent of morphisms takes `G` in the universe of the schemes (as for `Gal(L/K)`), since it
-uses the cover of `Spec (G → L)` by copies of `Spec L`.
+uses the cover of `Spec (G → L)` by copies of `Spec L`
+(`AlgebraicGeometry.Scheme.specPiOpenCover`, which is mathlib's
+`AlgebraicGeometry.sigmaOpenCover` transported along the isomorphism
+`AlgebraicGeometry.sigmaSpec`, with the components written as `Spec` of the projections).
 
 ## TODO
 
-* Package descent as an equivalence between `K`-schemes (whose base change has a stable affine
-  cover) and `L`-schemes with a semilinear action satisfying `HasStableAffineCover`, and compare
-  with mathlib's `CategoryTheory.Pseudofunctor.DescentData`.
+* Package descent as an equivalence between `K`-schemes and `L`-schemes with a semilinear
+  action satisfying `HasStableAffineCover`, and compare with mathlib's
+  `CategoryTheory.Pseudofunctor.DescentData`.
 * Descent of properties that mathlib does not yet know to satisfy fpqc descent, e.g. separated
   and proper morphisms, and of group object structures (via descent of morphisms).
 -/
@@ -86,23 +96,6 @@ open CategoryTheory Limits TensorProduct
 
 namespace AlgebraicGeometry
 
-/-- A *semilinear action* of a group `G` acting on a commutative ring `L` on a scheme `X` over
-`Spec L` (with structure morphism `p`): morphisms `act g : X ⟶ X` lying over
-`Spec g : Spec L ⟶ Spec L`, with `act 1 = 𝟙` and `act (g * h) = act g ≫ act h`.
-
-The order convention is forced by `Spec (g * h) = Spec g ≫ Spec h` (`Spec` is contravariant): `act`
-is a right action on `X` in diagrammatic order, and `g • s = (act g)^* s` is a left action on the
-sections of `X`. For `X = Spec (L ⊗[K] A)` and `act g = Spec (g ⊗ id)` this is the action of `G`
-on the left factor. -/
-structure Scheme.SemilinearAction (G : Type*) [Group G] {L : Type u} [CommRing L]
-    [MulSemiringAction G L] {X : Scheme.{u}} (p : X ⟶ Spec (.of L)) where
-  /-- The morphism `X ⟶ X` attached to `g : G`. -/
-  act : G → (X ⟶ X)
-  act_one : act 1 = 𝟙 X
-  act_mul (g h : G) : act (g * h) = act g ≫ act h
-  act_comp (g : G) :
-    act g ≫ p = p ≫ Spec.map (CommRingCat.ofHom (MulSemiringAction.toRingHom G L g))
-
 /-- A morphism `p : X ⟶ Spec R` is `X ⟶ Spec Γ(X, ⊤) ⟶ Spec R`, for the ring map
 `R ≅ Γ(Spec R, ⊤) ⟶ Γ(X, ⊤)` induced by `p`. -/
 lemma Scheme.toSpecΓ_SpecMap_ΓSpecIso_inv_comp_appTop {X : Scheme.{u}} {R : CommRingCat.{u}}
@@ -110,256 +103,6 @@ lemma Scheme.toSpecΓ_SpecMap_ΓSpecIso_inv_comp_appTop {X : Scheme.{u}} {R : Co
   rw [Spec.map_comp, ← Category.assoc, ← Scheme.toSpecΓ_naturality,
     Category.assoc, toSpecΓ_SpecMap_ΓSpecIso_inv, Category.comp_id]
 
-namespace Scheme.SemilinearAction
-
-variable {G : Type*} [Group G] {L : Type u} [CommRing L] [MulSemiringAction G L]
-  {X : Scheme.{u}} {p : X ⟶ Spec (.of L)} (ρ : X.SemilinearAction G p)
-
-attribute [reassoc] act_comp
-
-@[reassoc (attr := simp)]
-lemma act_inv_hom (g : G) : ρ.act g⁻¹ ≫ ρ.act g = 𝟙 X := by
-  rw [← ρ.act_mul, inv_mul_cancel, ρ.act_one]
-
-@[reassoc (attr := simp)]
-lemma act_hom_inv (g : G) : ρ.act g ≫ ρ.act g⁻¹ = 𝟙 X := by
-  rw [← ρ.act_mul, mul_inv_cancel, ρ.act_one]
-
-/-- The automorphism of `X` attached to `g : G`. -/
-@[simps]
-def actIso (g : G) : X ≅ X where
-  hom := ρ.act g
-  inv := ρ.act g⁻¹
-
-instance (g : G) : IsIso (ρ.act g) :=
-  (ρ.actIso g).isIso_hom
-
-/-- An open `U` of `X` is *stable* if `act g ⁻¹ U = U` for all `g`. -/
-def IsStable (U : X.Opens) : Prop :=
-  ∀ g : G, ρ.act g ⁻¹ᵁ U = U
-
-variable {ρ} in
-lemma IsStable.inf {U V : X.Opens} (hU : ρ.IsStable U) (hV : ρ.IsStable V) :
-    ρ.IsStable (U ⊓ V) := fun g ↦ by
-  rw [Scheme.Hom.preimage_inf, hU g, hV g]
-
-lemma isStable_top : ρ.IsStable ⊤ := fun _ ↦ rfl
-
-variable {ρ} in
-lemma IsStable.act_mem_iff {U : X.Opens} (hU : ρ.IsStable U) (g : G) (x : X) :
-    ρ.act g x ∈ U ↔ x ∈ U := by
-  conv_rhs => rw [← hU g]
-  rfl
-
-section restrict
-
-variable {U : X.Opens} (hU : ρ.IsStable U)
-
-/-- The restriction of `act g` to a stable open `U`. -/
-noncomputable def restrictAct (g : G) : U.toScheme ⟶ U.toScheme :=
-  IsOpenImmersion.lift U.ι (U.ι ≫ ρ.act g) (by
-    rintro _ ⟨x, rfl⟩
-    rw [Scheme.Opens.range_ι]
-    exact (hU.act_mem_iff g (U.ι x)).2 x.property)
-
-@[reassoc (attr := simp)]
-lemma restrictAct_ι (g : G) : ρ.restrictAct hU g ≫ U.ι = U.ι ≫ ρ.act g :=
-  IsOpenImmersion.lift_fac _ _ _
-
-/-- The restriction of a semilinear action to a stable open. -/
-noncomputable def restrict : U.toScheme.SemilinearAction G (U.ι ≫ p) where
-  act := ρ.restrictAct hU
-  act_one := by rw [← cancel_mono U.ι]; simp [ρ.act_one]
-  act_mul g h := by rw [← cancel_mono U.ι]; simp [ρ.act_mul]
-  act_comp g := by simp [ρ.act_comp]
-
-@[simp]
-lemma restrict_act (g : G) : (ρ.restrict hU).act g = ρ.restrictAct hU g :=
-  rfl
-
-end restrict
-
-section Examples
-
-variable (G L) in
-/-- The action of `G` on `Spec L` itself, by `Spec g`. -/
-@[simps]
-noncomputable def spec : (Spec (.of L)).SemilinearAction G (𝟙 _) where
-  act g := Spec.map (CommRingCat.ofHom (MulSemiringAction.toRingHom G L g))
-  act_one := by
-    rw [← Spec.map_id]
-    congr 1
-    ext x
-    exact one_smul G x
-  act_mul g h := by
-    rw [← Spec.map_comp]
-    congr 1
-    ext x
-    exact mul_smul g h x
-  act_comp g := by simp
-
-variable (G) in
-/-- The semilinear action of `G` on the base change `Y ×[Spec K] Spec L` of a scheme `Y` over
-`Spec K`, through the second factor. -/
-noncomputable def baseChange {K : Type u} [CommRing K] [Algebra K L] [SMulCommClass G K L]
-    {Y : Scheme.{u}} (f : Y ⟶ Spec (.of K)) :
-    (pullback f (Spec.map (CommRingCat.ofHom (algebraMap K L)))).SemilinearAction G
-      (pullback.snd _ _) where
-  act g := pullback.map _ _ _ _ (𝟙 _) ((spec G L).act g) (𝟙 _) (by simp) (by
-    rw [Category.comp_id, spec_act, ← Spec.map_comp]
-    congr 2
-    ext x
-    exact (smul_algebraMap (A := L) g x).symm)
-  act_one := by
-    have h := (spec G L).act_one
-    rw [spec_act] at h
-    apply pullback.hom_ext <;> simp [h]
-  act_mul g h := by
-    have h' := (spec G L).act_mul g h
-    rw [spec_act, spec_act, spec_act] at h'
-    apply pullback.hom_ext <;> simp [h']
-  act_comp g := by simp
-
-@[simp]
-lemma baseChange_act {K : Type u} [CommRing K] [Algebra K L] [SMulCommClass G K L]
-    {Y : Scheme.{u}} (f : Y ⟶ Spec (.of K)) (g : G) :
-    (baseChange G f).act g = pullback.map _ _ _ _ (𝟙 _) ((spec G L).act g) (𝟙 _) (by simp)
-      (by
-        rw [Category.comp_id, spec_act, ← Spec.map_comp]
-        congr 2
-        ext x
-        exact (smul_algebraMap (A := L) g x).symm) :=
-  rfl
-
-end Examples
-
-section Sections
-
-/-- The ring of global sections of `X`, as an `L`-algebra via `p`, with the action of `G` by
-`g • s = (act g)^* s`. -/
-@[nolint unusedArguments]
-def Sections (_ : X.SemilinearAction G p) : Type u := Γ(X, ⊤)
-
-noncomputable instance : CommRing ρ.Sections := inferInstanceAs (CommRing Γ(X, ⊤))
-
-/-- The ring map `L → Γ(X, ⊤)` induced by `p`. -/
-noncomputable def algebraMapSections : L →+* ρ.Sections :=
-  ((Scheme.ΓSpecIso (.of L)).inv ≫ p.appTop).hom
-
-/-- The sections of `X` are an algebra over `L`, and over every `K` with `Algebra K L`. This is a
-single instance (rather than one for `L` and one for `K`), so that the instance for `K = L` is
-the instance for `L`. -/
-noncomputable instance (K : Type*) [CommRing K] [Algebra K L] : Algebra K ρ.Sections :=
-  (ρ.algebraMapSections.comp (algebraMap K L)).toAlgebra
-
-lemma algebraMap_sections_apply (x : L) :
-    algebraMap L ρ.Sections x = ((Scheme.ΓSpecIso (.of L)).inv ≫ p.appTop) x :=
-  rfl
-
-lemma act_one_appTop_apply (s : Γ(X, ⊤)) : (ρ.act 1).appTop s = s := by
-  rw [ρ.act_one, Scheme.Hom.id_appTop, CommRingCat.id_apply]
-
-lemma act_mul_appTop_apply (g h : G) (s : Γ(X, ⊤)) :
-    (ρ.act (g * h)).appTop s = (ρ.act g).appTop ((ρ.act h).appTop s) := by
-  rw [ρ.act_mul, Scheme.Hom.comp_appTop, CommRingCat.comp_apply]
-
-lemma act_appTop_algebraMap_apply (g : G) (x : L) :
-    (ρ.act g).appTop (((Scheme.ΓSpecIso (.of L)).inv ≫ p.appTop) x) =
-      ((Scheme.ΓSpecIso (.of L)).inv ≫ p.appTop) (g • x) := by
-  rw [← CommRingCat.comp_apply, Category.assoc, ← Scheme.Hom.comp_appTop, ρ.act_comp,
-    Scheme.Hom.comp_appTop, ← Category.assoc, ← Scheme.ΓSpecIso_inv_naturality,
-    Category.assoc, CommRingCat.comp_apply]
-  rfl
-
-noncomputable instance : MulSemiringAction G ρ.Sections where
-  smul g s := (ρ.act g).appTop s
-  one_smul := ρ.act_one_appTop_apply
-  mul_smul := ρ.act_mul_appTop_apply
-  smul_zero g := map_zero (ρ.act g).appTop.hom
-  smul_add g := map_add (ρ.act g).appTop.hom
-  smul_one g := map_one (ρ.act g).appTop.hom
-  smul_mul g := map_mul (ρ.act g).appTop.hom
-
-lemma smul_def (g : G) (s : ρ.Sections) : g • s = (ρ.act g).appTop s :=
-  rfl
-
-lemma smul_algebraMap_sections (g : G) (x : L) :
-    g • algebraMap L ρ.Sections x = algebraMap L ρ.Sections (g • x) :=
-  ρ.act_appTop_algebraMap_apply g x
-
-instance : SMulDistribClass G L ρ.Sections where
-  smul_distrib_smul g x s := by
-    rw [Algebra.smul_def, Algebra.smul_def, smul_mul', smul_algebraMap_sections]
-
-
-variable (K : Type*) [CommRing K] [Algebra K L]
-
-instance : IsScalarTower K L ρ.Sections :=
-  IsScalarTower.of_algebraMap_eq fun _ ↦ rfl
-
-instance [SMulCommClass G K L] : SMulCommClass G K ρ.Sections where
-  smul_comm g k s := by
-    rw [← algebraMap_smul L k s, smul_distrib_smul, _root_.smul_algebraMap, algebraMap_smul]
-
-end Sections
-
-section Equivariant
-
-variable {Y : Scheme.{u}} {p' : Y ⟶ Spec (.of L)} (ρ' : Y.SemilinearAction G p')
-
-/-- A morphism `f : Y ⟶ X` over `Spec L` is *equivariant* for semilinear actions on `Y` and `X`
-if `act g ≫ f = f ≫ act g` for all `g`. -/
-structure IsEquivariant (f : Y ⟶ X) : Prop where
-  comp : f ≫ p = p'
-  act_comp (g : G) : ρ'.act g ≫ f = f ≫ ρ.act g
-
-lemma isEquivariant_id : ρ.IsEquivariant ρ (𝟙 X) :=
-  ⟨by simp, fun g ↦ by simp⟩
-
-variable {ρ ρ'}
-
-lemma IsEquivariant.comp' {Z : Scheme.{u}} {p'' : Z ⟶ Spec (.of L)}
-    {ρ'' : Z.SemilinearAction G p''} {f : Y ⟶ X} {f' : Z ⟶ Y} (hf : ρ.IsEquivariant ρ' f)
-    (hf' : ρ'.IsEquivariant ρ'' f') : ρ.IsEquivariant ρ'' (f' ≫ f) :=
-  ⟨by rw [Category.assoc, hf.comp, hf'.comp], fun g ↦ by
-    rw [reassoc_of% hf'.act_comp, hf.act_comp, Category.assoc]⟩
-
-lemma IsEquivariant.appTop_algebraMap_apply {f : Y ⟶ X} (hf : ρ.IsEquivariant ρ' f) (x : L) :
-    f.appTop (((Scheme.ΓSpecIso (.of L)).inv ≫ p.appTop) x) =
-      ((Scheme.ΓSpecIso (.of L)).inv ≫ p'.appTop) x := by
-  rw [← hf.comp, Scheme.Hom.comp_appTop, ← Category.assoc, CommRingCat.comp_apply]
-  rfl
-
-lemma IsEquivariant.appTop_act_apply {f : Y ⟶ X} (hf : ρ.IsEquivariant ρ' f) (g : G)
-    (s : Γ(X, ⊤)) : f.appTop ((ρ.act g).appTop s) = (ρ'.act g).appTop (f.appTop s) := by
-  rw [← CommRingCat.comp_apply, ← CommRingCat.comp_apply, ← Scheme.Hom.comp_appTop,
-    ← Scheme.Hom.comp_appTop, hf.act_comp]
-
-/-- The `L`-algebra map on sections induced by an equivariant morphism. -/
-noncomputable def IsEquivariant.sectionsMap {f : Y ⟶ X} (hf : ρ.IsEquivariant ρ' f) :
-    ρ.Sections →ₐ[L] ρ'.Sections where
-  toRingHom := f.appTop.hom
-  commutes' := hf.appTop_algebraMap_apply
-
-lemma IsEquivariant.sectionsMap_apply {f : Y ⟶ X} (hf : ρ.IsEquivariant ρ' f) (s : ρ.Sections) :
-    hf.sectionsMap s = f.appTop s :=
-  rfl
-
-lemma IsEquivariant.sectionsMap_smul {f : Y ⟶ X} (hf : ρ.IsEquivariant ρ' f) (g : G)
-    (s : ρ.Sections) : hf.sectionsMap (g • s) = g • hf.sectionsMap s :=
-  hf.appTop_act_apply g s
-
-/-- The restriction to a stable open is equivariant for the inclusion. -/
-lemma isEquivariant_ι {U : X.Opens} (hU : ρ.IsStable U) : ρ.IsEquivariant (ρ.restrict hU) U.ι :=
-  ⟨rfl, fun g ↦ by simp⟩
-
-lemma isEquivariant_homOfLE {U V : X.Opens} (hU : ρ.IsStable U) (hV : ρ.IsStable V) (h : V ≤ U) :
-    (ρ.restrict hU).IsEquivariant (ρ.restrict hV) (X.homOfLE h) :=
-  ⟨by simp, fun g ↦ by rw [← cancel_mono U.ι]; simp⟩
-
-end Equivariant
-
-end Scheme.SemilinearAction
 
 /-! ### Galois descent of affine schemes -/
 
@@ -424,6 +167,13 @@ lemma surjective_flat_quasiCompact_SpecMap_algebraMap :
     (RingHom.faithfullyFlat_algebraMap_iff.2 inferInstance)
   exact ⟨⟨h.2, h.1⟩, inferInstance⟩
 
+/-- A base change of `Spec L ⟶ Spec K` is surjective, flat and quasi-compact. -/
+lemma surjective_flat_quasiCompact_of_isPullback {P Y : Scheme.{u}} {fst : P ⟶ Y}
+    {snd : P ⟶ Spec (.of L)} {f : Y ⟶ Spec (.of K)}
+    (h : IsPullback fst snd f (Spec.map (CommRingCat.ofHom (algebraMap K L)))) :
+    (surjective ⊓ flat ⊓ quasiCompact) fst :=
+  MorphismProperty.of_isPullback h.flip (surjective_flat_quasiCompact_SpecMap_algebraMap K)
+
 variable [Finite G] [IsAffine X]
 
 /-- **Galois descent of affine schemes.** An affine scheme `X` over `Spec L` with a semilinear
@@ -445,21 +195,17 @@ theorem isPullback_toAffineDescent :
   have := h₁.paste_horiz h'.flip
   rwa [Category.id_comp] at this
 
-lemma toAffineDescent_prop : (surjective ⊓ flat ⊓ quasiCompact) (ρ.toAffineDescent K) := by
-  have h := (ρ.isPullback_toAffineDescent K).flip
-  refine ⟨⟨?_, ?_⟩, ?_⟩
-  · exact MorphismProperty.of_isPullback (P := surjective) h
-      (surjective_flat_quasiCompact_SpecMap_algebraMap K).1.1
-  · exact MorphismProperty.of_isPullback (P := flat) h
-      (surjective_flat_quasiCompact_SpecMap_algebraMap K).1.2
-  · exact MorphismProperty.of_isPullback (P := quasiCompact) h
-      (surjective_flat_quasiCompact_SpecMap_algebraMap K).2
+lemma surjective_flat_quasiCompact_toAffineDescent :
+    (surjective ⊓ flat ⊓ quasiCompact) (ρ.toAffineDescent K) :=
+  surjective_flat_quasiCompact_of_isPullback K (ρ.isPullback_toAffineDescent K)
 
-instance : Surjective (ρ.toAffineDescent K) := (ρ.toAffineDescent_prop K).1.1
+instance : Surjective (ρ.toAffineDescent K) :=
+  (ρ.surjective_flat_quasiCompact_toAffineDescent K).1.1
 
-instance : Flat (ρ.toAffineDescent K) := (ρ.toAffineDescent_prop K).1.2
+instance : Flat (ρ.toAffineDescent K) := (ρ.surjective_flat_quasiCompact_toAffineDescent K).1.2
 
-instance : QuasiCompact (ρ.toAffineDescent K) := (ρ.toAffineDescent_prop K).2
+instance : QuasiCompact (ρ.toAffineDescent K) :=
+  (ρ.surjective_flat_quasiCompact_toAffineDescent K).2
 
 end Scheme.SemilinearAction
 
@@ -504,7 +250,7 @@ lemma affineDescentMap_id :
 
 lemma affineDescentMap_comp {Z : Scheme.{u}} {p'' : Z ⟶ Spec (.of L)}
     {ρ'' : Z.SemilinearAction G p''} {f' : Z ⟶ Y} (hf' : ρ'.IsEquivariant ρ'' f') :
-    (hf.comp' hf').affineDescentMap K = hf'.affineDescentMap K ≫ hf.affineDescentMap K := by
+    (hf.comp hf').affineDescentMap K = hf'.affineDescentMap K ≫ hf.affineDescentMap K := by
   rw [affineDescentMap, affineDescentMap, affineDescentMap, ← Spec.map_comp]
   congr 1
 
@@ -529,14 +275,14 @@ theorem isPullback_affineDescentMap :
   refine IsPullback.of_bot (v₂₁ := p) (v₂₂ := ρ.affineDescentToSpec K)
     (h₃₁ := Spec.map (CommRingCat.ofHom (algebraMap K L))) ?_ (by simp)
     (ρ.isPullback_toAffineDescent K)
-  rw [hf.comp, affineDescentMap_affineDescentToSpec]
+  rw [hf.comp_over, affineDescentMap_affineDescentToSpec]
   exact ρ'.isPullback_toAffineDescent K
 
 /-- **Descent of equivariant open immersions of affine schemes.** -/
 instance [IsOpenImmersion f] : IsOpenImmersion (hf.affineDescentMap K) :=
   MorphismProperty.of_isPullback_of_descendsAlong (P := @IsOpenImmersion)
     (Q := surjective ⊓ flat ⊓ quasiCompact) (hf.isPullback_affineDescentMap K).flip
-    (ρ.toAffineDescent_prop K) inferInstance
+    (ρ.surjective_flat_quasiCompact_toAffineDescent K) inferInstance
 
 end Scheme.SemilinearAction.IsEquivariant
 
@@ -574,109 +320,17 @@ lemma openCover_trans {i j : J} (h : i ⟶ j) : Scheme.Cover.trans (openCover F)
 
 end Scheme.IsLocallyDirected
 
-/-! ### Gluing the descents of stable affine opens -/
-
-namespace Scheme.SemilinearAction
-
-variable {G : Type*} [Group G] {L : Type u} [CommRing L] [MulSemiringAction G L]
-  {X : Scheme.{u}} {p : X ⟶ Spec (.of L)} (ρ : X.SemilinearAction G p)
-
-/-- The stable affine opens of `X`, ordered by inclusion. -/
-abbrev StableAffineOpens : Type u :=
-  {U : X.Opens // IsAffineOpen U ∧ ρ.IsStable U}
-
-/-- The hypothesis of Galois descent of schemes: `X` is covered by stable affine opens, and the
-intersection of two stable affine opens is affine (for example, if `X` is separated, see
-`AlgebraicGeometry.Scheme.SemilinearAction.HasStableAffineCover.of_isAffineHom_diagonal`). -/
-class HasStableAffineCover : Prop where
-  exists_mem (x : X) : ∃ U : ρ.StableAffineOpens, x ∈ U.val
-  isAffineOpen_inf (U V : ρ.StableAffineOpens) : IsAffineOpen (U.val ⊓ V.val)
-
-lemma HasStableAffineCover.of_isAffineHom_diagonal [IsAffineHom (pullback.diagonal p)]
-    (h : ∀ x : X, ∃ U : ρ.StableAffineOpens, x ∈ U.val) : ρ.HasStableAffineCover where
-  exists_mem := h
-  isAffineOpen_inf U V := isAffineHom_diagonal_iff.mp ‹_› ⊤ (isAffineOpen_top _) U.val (by simp)
-    V.val (by simp) U.property.1 V.property.1
-
-variable [ρ.HasStableAffineCover]
-
-lemma StableAffineOpens.isAffineOpen {ρ : X.SemilinearAction G p} (U : ρ.StableAffineOpens) :
-    IsAffineOpen U.val :=
-  U.property.1
-
-lemma StableAffineOpens.isStable {ρ : X.SemilinearAction G p} (U : ρ.StableAffineOpens) :
-    ρ.IsStable U.val :=
-  U.property.2
-
-/-- The intersection of two stable affine opens. -/
-def stableAffineInf (U V : ρ.StableAffineOpens) : ρ.StableAffineOpens :=
-  ⟨U.val ⊓ V.val, HasStableAffineCover.isAffineOpen_inf U V, U.isStable.inf V.isStable⟩
-
-lemma stableAffineInf_le_left (U V : ρ.StableAffineOpens) : ρ.stableAffineInf U V ≤ U :=
-  inf_le_left (a := U.val)
-
-lemma stableAffineInf_le_right (U V : ρ.StableAffineOpens) : ρ.stableAffineInf U V ≤ V :=
-  inf_le_right (a := U.val)
-
-lemma coe_stableAffineInf_le_left (U V : ρ.StableAffineOpens) :
-    (ρ.stableAffineInf U V).val ≤ U.val :=
-  inf_le_left (a := U.val)
-
-lemma coe_stableAffineInf_le_right (U V : ρ.StableAffineOpens) :
-    (ρ.stableAffineInf U V).val ≤ V.val :=
-  inf_le_right (a := U.val)
-
-/-- The open cover of `X` by its stable affine opens. -/
-@[simps I₀ X f]
-noncomputable def stableAffineCover : X.OpenCover where
-  I₀ := ρ.StableAffineOpens
-  X U := U.val
-  f U := U.val.ι
-  mem₀ := by
-    rw [presieve₀_mem_precoverage_iff]
-    refine ⟨fun x ↦ ?_, inferInstance⟩
-    obtain ⟨U, hx⟩ := HasStableAffineCover.exists_mem (ρ := ρ) x
-    exact ⟨U, by simpa using hx⟩
-
-
-instance : Preorder ρ.stableAffineCover.I₀ := inferInstanceAs (Preorder ρ.StableAffineOpens)
-
-noncomputable instance : Scheme.Cover.LocallyDirected ρ.stableAffineCover where
-  trans {U V} h := X.homOfLE (leOfHom h : U.val ≤ V.val)
-  trans_id U := X.homOfLE_rfl U.val
-  trans_comp h h' := (X.homOfLE_homOfLE _ _).symm
-  w h := X.homOfLE_ι _
-  property_trans h := inferInstanceAs (IsOpenImmersion (X.homOfLE _))
-  directed {U V} x := by
-    have hx : (pullback.fst U.val.ι V.val.ι ≫ U.val.ι) x ∈ U.val ⊓ V.val := by
-      refine ⟨?_, ?_⟩
-      · exact (pullback.fst U.val.ι V.val.ι x).property
-      · rw [pullback.condition]
-        exact (pullback.snd U.val.ι V.val.ι x).property
-    refine ⟨ρ.stableAffineInf U V, homOfLE (ρ.stableAffineInf_le_left U V),
-      homOfLE (ρ.stableAffineInf_le_right U V), ⟨_, hx⟩, ?_⟩
-    apply (pullback.fst U.val.ι V.val.ι ≫ U.val.ι).isOpenEmbedding.injective
-    have w : X.homOfLE (ρ.coe_stableAffineInf_le_left U V) ≫ U.val.ι =
-        X.homOfLE (ρ.coe_stableAffineInf_le_right U V) ≫ V.val.ι := by
-      simp
-    have h := congr($(pullback.lift_fst_assoc _ _ w U.val.ι)
-      (⟨_, hx⟩ : (ρ.stableAffineInf U V).val.toScheme))
-    rw [X.homOfLE_ι] at h
-    exact h
-
-lemma stableAffineCover_trans {U V : ρ.StableAffineOpens} (h : U ⟶ V) :
-    Scheme.Cover.trans ρ.stableAffineCover h = X.homOfLE (leOfHom h : U.val ≤ V.val) :=
-  rfl
-
-end Scheme.SemilinearAction
-
 namespace Scheme.SemilinearAction
 
 variable {G : Type*} [Group G] (K : Type u) {L : Type u} [Field K] [Field L] [Algebra K L]
   [MulSemiringAction G L] [IsGaloisGroup G K L] [Finite G]
   {X : Scheme.{u}} {p : X ⟶ Spec (.of L)} (ρ : X.SemilinearAction G p)
 
-/-- The diagram of the descents `Spec Γ(U, ⊤)^G` of the stable affine opens `U` of `X`. -/
+/-- The diagram of the descents `Spec Γ(U, ⊤)^G` of the stable affine opens `U` of `X`.
+
+This is an `abbrev`: the proofs below apply morphisms of the diagram to points, and
+`Scheme.Hom.comp_apply` only rewrites if `(ρ.descentFunctor K).obj U` unfolds reducibly to
+`Spec Γ(U, ⊤)^G`. -/
 noncomputable abbrev descentFunctor : ρ.StableAffineOpens ⥤ Scheme.{u} where
   obj U := (ρ.restrict U.isStable).affineDescent K
   map {U V} h := (ρ.isEquivariant_homOfLE V.isStable U.isStable (leOfHom h)).affineDescentMap K
@@ -705,8 +359,6 @@ instance {U V : ρ.StableAffineOpens} (h : U ⟶ V) :
   have : IsAffine V.val := V.isAffineOpen
   inferInstanceAs (IsOpenImmersion (IsEquivariant.affineDescentMap K _))
 
-variable [ρ.HasStableAffineCover]
-
 instance : (ρ.descentFunctor K ⋙ Scheme.forget).IsLocallyDirected where
   cond {U V W} fU fV xU xV hx := by
     have : IsAffine U.val := U.isAffineOpen
@@ -729,24 +381,19 @@ instance : (ρ.descentFunctor K ⋙ Scheme.forget).IsLocallyDirected where
     have hvu : V.val.ι v = U.val.ι u := by
       rw [← X.homOfLE_ι (leOfHom fV : V.val ≤ W.val), Scheme.Hom.comp_apply, hv₁,
         ← Scheme.Hom.comp_apply, X.homOfLE_ι]
-    have hx'' : u.val ∈ (ρ.stableAffineInf U V).val := ⟨u.property, by
-      have h := v.property
-      rwa [show v.val = u.val from hvu] at h⟩
-    let w : (ρ.stableAffineInf U V).val.toScheme := ⟨u.val, hx''⟩
-    have hwU : X.homOfLE (ρ.coe_stableAffineInf_le_left U V) w = u :=
+    obtain ⟨T, huT, hTU, hTV⟩ := ρ.exists_stableAffineOpens_le_inf U V (x := u.val)
+      ⟨u.property, by rw [← show v.val = u.val from hvu]; exact v.property⟩
+    let w : T.val.toScheme := ⟨u.val, huT⟩
+    have hwU : X.homOfLE (show T.val ≤ U.val from hTU) w = u :=
       U.val.ι.isOpenEmbedding.injective (by rw [← Scheme.Hom.comp_apply, X.homOfLE_ι]; rfl)
-    have hwV : X.homOfLE (ρ.coe_stableAffineInf_le_right U V) w = v :=
+    have hwV : X.homOfLE (show T.val ≤ V.val from hTV) w = v :=
       V.val.ι.isOpenEmbedding.injective (by
         rw [← Scheme.Hom.comp_apply, X.homOfLE_ι, hvu]; rfl)
-    refine ⟨ρ.stableAffineInf U V, homOfLE (ρ.stableAffineInf_le_left U V),
-      homOfLE (ρ.stableAffineInf_le_right U V),
-      (ρ.restrict (ρ.stableAffineInf U V).isStable).toAffineDescent K w, ?_, ?_⟩
-    · have := congr($((ρ.isPullback_descentFunctor_map K
-        (homOfLE (ρ.stableAffineInf_le_left U V))).w) w)
+    refine ⟨T, homOfLE hTU, homOfLE hTV, (ρ.restrict T.isStable).toAffineDescent K w, ?_, ?_⟩
+    · have := congr($((ρ.isPullback_descentFunctor_map K (homOfLE hTU)).w) w)
       rw [Scheme.Hom.comp_apply, Scheme.Hom.comp_apply, hwU] at this
       exact this
-    · have := congr($((ρ.isPullback_descentFunctor_map K
-        (homOfLE (ρ.stableAffineInf_le_right U V))).w) w)
+    · have := congr($((ρ.isPullback_descentFunctor_map K (homOfLE hTV)).w) w)
       rw [Scheme.Hom.comp_apply, Scheme.Hom.comp_apply, hwV, hv₂] at this
       exact this
 
@@ -787,6 +434,8 @@ lemma homOfLE_toAffineDescent_descentι {U V : ρ.StableAffineOpens} (h : U ⟶ 
         ρ.descentι K V =
       (ρ.restrict U.isStable).toAffineDescent K ≫ ρ.descentι K U := by
   rw [← (ρ.isPullback_descentFunctor_map K h).w_assoc, descentFunctor_map_descentι]
+
+variable [ρ.HasStableAffineCover]
 
 /-- The morphism `X ⟶ ρ.descent K`, glued from the `U ⟶ Spec Γ(U, ⊤)^G`. -/
 noncomputable def toDescent : X ⟶ ρ.descent K :=
@@ -835,6 +484,7 @@ noncomputable instance : Scheme.Cover.LocallyDirected (ρ.pullbackCover K) :=
   inferInstanceAs (Scheme.Cover.LocallyDirected
     ((Scheme.IsLocallyDirected.openCover (ρ.descentFunctor K)).pullback₁ (pullback.fst _ _)))
 
+omit [ρ.HasStableAffineCover] in
 lemma isPullback_pullback_descentι (U : ρ.StableAffineOpens) :
     IsPullback (pullback.snd (pullback.fst (ρ.descentToSpec K)
         (Spec.map (CommRingCat.ofHom (algebraMap K L)))) (ρ.descentι K U))
@@ -857,12 +507,14 @@ noncomputable def pullbackIso (U : ρ.StableAffineOpens) :
   ((ρ.restrict U.isStable).isPullback_toAffineDescent K).isoIsPullback _ _
     (ρ.isPullback_pullback_descentι K U)
 
+omit [ρ.HasStableAffineCover] in
 @[reassoc (attr := simp)]
 lemma pullbackIso_hom_snd (U : ρ.StableAffineOpens) :
     (ρ.pullbackIso K U).hom ≫ pullback.snd _ _ = (ρ.restrict U.isStable).toAffineDescent K :=
   have : IsAffine U.val := U.isAffineOpen
   IsPullback.isoIsPullback_hom_fst _ _ _ _
 
+omit [ρ.HasStableAffineCover] in
 @[reassoc (attr := simp)]
 lemma pullbackIso_hom_fst_snd (U : ρ.StableAffineOpens) :
     (ρ.pullbackIso K U).hom ≫ pullback.fst _ _ ≫ pullback.snd _ _ = U.val.ι ≫ p :=
@@ -878,6 +530,7 @@ lemma pullbackIso_hom_fst (U : ρ.StableAffineOpens) :
       pullback.lift_fst, ι_toDescent]
   · rw [Category.assoc, pullbackIso_hom_fst_snd, Category.assoc, pullback.lift_snd]
 
+omit [ρ.HasStableAffineCover] in
 lemma pullbackCover_trans_fst {U V : ρ.StableAffineOpens} (h : U ⟶ V) :
     Scheme.Cover.trans (ρ.pullbackCover K) h ≫
         pullback.fst (pullback.fst (ρ.descentToSpec K)
@@ -885,6 +538,7 @@ lemma pullbackCover_trans_fst {U V : ρ.StableAffineOpens} (h : U ⟶ V) :
       pullback.fst _ (ρ.descentι K U) :=
   (pullback.lift_fst _ _ _).trans (Category.comp_id _)
 
+omit [ρ.HasStableAffineCover] in
 lemma pullbackCover_trans_snd {U V : ρ.StableAffineOpens} (h : U ⟶ V) :
     Scheme.Cover.trans (ρ.pullbackCover K) h ≫
         pullback.snd (pullback.fst (ρ.descentToSpec K)
@@ -935,6 +589,24 @@ theorem isPullback_toDescent :
     (asIso (pullback.lift (ρ.toDescent K) p (ρ.toDescent_descentToSpec K)))
     (pullback.lift_fst _ _ _) (pullback.lift_snd _ _ _)
 
+/-- The isomorphism `X ≅ ρ.descent K ×[Spec K] Spec L`. -/
+noncomputable def isoBaseChange :
+    X ≅ pullback (ρ.descentToSpec K) (Spec.map (CommRingCat.ofHom (algebraMap K L))) :=
+  asIso (pullback.lift (ρ.toDescent K) p (ρ.toDescent_descentToSpec K))
+
+@[simp]
+lemma isoBaseChange_hom :
+    (ρ.isoBaseChange K).hom = pullback.lift (ρ.toDescent K) p (ρ.toDescent_descentToSpec K) :=
+  rfl
+
+/-- **The action is the base change of the action on `Spec L`.** The isomorphism
+`X ≅ ρ.descent K ×[Spec K] Spec L` is equivariant for the action of `G` on the second factor. -/
+theorem isEquivariant_isoBaseChange_hom :
+    (baseChange G (ρ.descentToSpec K)).IsEquivariant ρ (ρ.isoBaseChange K).hom where
+  comp_over := pullback.lift_snd _ _ _
+  act_comp g := by
+    apply pullback.hom_ext <;> simp [ρ.act_comp]
+
 end Scheme.SemilinearAction
 
 namespace Scheme.SemilinearAction
@@ -963,7 +635,9 @@ end Scheme.SemilinearAction
 
 /-! ### Descent of equivariant morphisms -/
 
-/-- The open cover of `Spec (Π i, R i)` by the `Spec (R i)`, for a finite product. -/
+/-- The open cover of `Spec (Π i, R i)` by the `Spec (R i)`, for a finite product. Up to the
+isomorphism `AlgebraicGeometry.sigmaSpec`, this is `AlgebraicGeometry.sigmaOpenCover`; here the
+components are the `Spec` of the projections `Π i, R i → R i`, as needed for pullbacks. -/
 @[simps I₀ X f]
 noncomputable def Scheme.specPiOpenCover (ι : Type u) [Finite ι] (R : ι → Type u)
     [∀ i, CommRing (R i)] : (Spec (.of (Π i, R i))).OpenCover where
@@ -982,21 +656,15 @@ variable {G : Type u} [Group G] (K : Type u) {L : Type u} [Field K] [Field L] [A
   [MulSemiringAction G L] [IsGaloisGroup G K L] [Finite G]
   {X : Scheme.{u}} {p : X ⟶ Spec (.of L)} (ρ : X.SemilinearAction G p) [ρ.HasStableAffineCover]
 
-lemma toDescent_prop : (surjective ⊓ flat ⊓ quasiCompact) (ρ.toDescent K) := by
-  have h := (ρ.isPullback_toDescent K).flip
-  refine ⟨⟨?_, ?_⟩, ?_⟩
-  · exact MorphismProperty.of_isPullback (P := surjective) h
-      (surjective_flat_quasiCompact_SpecMap_algebraMap K).1.1
-  · exact MorphismProperty.of_isPullback (P := flat) h
-      (surjective_flat_quasiCompact_SpecMap_algebraMap K).1.2
-  · exact MorphismProperty.of_isPullback (P := quasiCompact) h
-      (surjective_flat_quasiCompact_SpecMap_algebraMap K).2
+lemma surjective_flat_quasiCompact_toDescent :
+    (surjective ⊓ flat ⊓ quasiCompact) (ρ.toDescent K) :=
+  surjective_flat_quasiCompact_of_isPullback K (ρ.isPullback_toDescent K)
 
-instance : Surjective (ρ.toDescent K) := (ρ.toDescent_prop K).1.1
+instance : Surjective (ρ.toDescent K) := (ρ.surjective_flat_quasiCompact_toDescent K).1.1
 
-instance : Flat (ρ.toDescent K) := (ρ.toDescent_prop K).1.2
+instance : Flat (ρ.toDescent K) := (ρ.surjective_flat_quasiCompact_toDescent K).1.2
 
-instance : QuasiCompact (ρ.toDescent K) := (ρ.toDescent_prop K).2
+instance : QuasiCompact (ρ.toDescent K) := (ρ.surjective_flat_quasiCompact_toDescent K).2
 
 lemma includeLeft_tensorProductEquivPi_eval (g : G) :
     CommRingCat.ofHom (Algebra.TensorProduct.includeLeftRingHom : L →+* L ⊗[K] L) ≫
@@ -1093,7 +761,7 @@ lemma toDescent_descentMap : ρ'.toDescent K ≫ hf.descentMap K = f ≫ ρ.toDe
 @[reassoc (attr := simp)]
 lemma descentMap_descentToSpec : hf.descentMap K ≫ ρ.descentToSpec K = ρ'.descentToSpec K := by
   rw [← cancel_epi (ρ'.toDescent K), toDescent_descentMap_assoc, toDescent_descentToSpec,
-    toDescent_descentToSpec, reassoc_of% hf.comp]
+    toDescent_descentToSpec, reassoc_of% hf.comp_over]
 
 /-- The descent of an equivariant morphism is the unique morphism compatible with `toDescent`. -/
 lemma eq_descentMap {f₀ : ρ'.descent K ⟶ ρ.descent K}
@@ -1106,8 +774,27 @@ theorem isPullback_descentMap :
   refine IsPullback.of_bot (v₂₁ := p) (v₂₂ := ρ.descentToSpec K)
     (h₃₁ := Spec.map (CommRingCat.ofHom (algebraMap K L))) ?_ (by simp)
     (ρ.isPullback_toDescent K)
-  rw [hf.comp, descentMap_descentToSpec]
+  rw [hf.comp_over, descentMap_descentToSpec]
   exact ρ'.isPullback_toDescent K
+
+/-- The descent of an equivariant isomorphism is an isomorphism. -/
+lemma isIso_descentMap [IsIso f] : IsIso (hf.descentMap K) :=
+  ⟨hf.inv.descentMap K,
+    by rw [← cancel_epi (ρ'.toDescent K), hf.toDescent_descentMap_assoc K,
+      hf.inv.toDescent_descentMap K, IsIso.hom_inv_id_assoc, Category.comp_id],
+    by rw [← cancel_epi (ρ.toDescent K), hf.inv.toDescent_descentMap_assoc K,
+      hf.toDescent_descentMap K, IsIso.inv_hom_id_assoc, Category.comp_id]⟩
+
+/-- Equivariantly isomorphic schemes have isomorphic descents. -/
+noncomputable def descentIso {e : Y ≅ X} (he : ρ.IsEquivariant ρ' e.hom) :
+    ρ'.descent K ≅ ρ.descent K :=
+  have := he.isIso_descentMap K
+  asIso (he.descentMap K)
+
+@[simp]
+lemma descentIso_hom {e : Y ≅ X} (he : ρ.IsEquivariant ρ' e.hom) :
+    (he.descentIso K).hom = he.descentMap K :=
+  rfl
 
 lemma descentMap_id :
     (Scheme.SemilinearAction.isEquivariant_id ρ).descentMap K = 𝟙 _ :=
@@ -1116,8 +803,8 @@ lemma descentMap_id :
 lemma descentMap_comp {Z : Scheme.{u}} {p'' : Z ⟶ Spec (.of L)}
     {ρ'' : Z.SemilinearAction G p''} [ρ''.HasStableAffineCover] {f' : Z ⟶ Y}
     (hf' : ρ'.IsEquivariant ρ'' f') :
-    (hf.comp' hf').descentMap K = hf'.descentMap K ≫ hf.descentMap K :=
-  ((hf.comp' hf').eq_descentMap K (by simp)).symm
+    (hf.comp hf').descentMap K = hf'.descentMap K ≫ hf.descentMap K :=
+  ((hf.comp hf').eq_descentMap K (by simp)).symm
 
 end Scheme.SemilinearAction.IsEquivariant
 
@@ -1142,7 +829,7 @@ lemma baseChangeMap_toDescent (f₀ : ρ'.descent K ⟶ ρ.descent K)
   IsPullback.lift_fst _ _ _ _
 
 @[reassoc (attr := simp)]
-lemma baseChangeMap_comp (f₀ : ρ'.descent K ⟶ ρ.descent K)
+lemma baseChangeMap_comp_over (f₀ : ρ'.descent K ⟶ ρ.descent K)
     (hf₀ : f₀ ≫ ρ.descentToSpec K = ρ'.descentToSpec K) :
     ρ.baseChangeMap K ρ' f₀ hf₀ ≫ p = p' :=
   IsPullback.lift_snd _ _ _ _
@@ -1150,17 +837,17 @@ lemma baseChangeMap_comp (f₀ : ρ'.descent K ⟶ ρ.descent K)
 lemma isEquivariant_baseChangeMap (f₀ : ρ'.descent K ⟶ ρ.descent K)
     (hf₀ : f₀ ≫ ρ.descentToSpec K = ρ'.descentToSpec K) :
     ρ.IsEquivariant ρ' (ρ.baseChangeMap K ρ' f₀ hf₀) where
-  comp := ρ.baseChangeMap_comp K ρ' f₀ hf₀
+  comp_over := ρ.baseChangeMap_comp_over K ρ' f₀ hf₀
   act_comp g := by
     apply (ρ.isPullback_toDescent K).hom_ext
     · simp
-    · rw [Category.assoc, Category.assoc, ρ.act_comp, baseChangeMap_comp_assoc,
-        baseChangeMap_comp, ρ'.act_comp]
+    · rw [Category.assoc, Category.assoc, ρ.act_comp, baseChangeMap_comp_over_assoc,
+        baseChangeMap_comp_over, ρ'.act_comp]
 
 /-- **Galois descent of morphisms.** Equivariant morphisms `Y ⟶ X` are in bijection with
 morphisms `ρ'.descent K ⟶ ρ.descent K` over `Spec K`. -/
 @[simps]
-noncomputable def isEquivariantEquiv :
+noncomputable def equivariantHomEquiv :
     {f : Y ⟶ X // ρ.IsEquivariant ρ' f} ≃
       {f₀ : ρ'.descent K ⟶ ρ.descent K // f₀ ≫ ρ.descentToSpec K = ρ'.descentToSpec K} where
   toFun f := ⟨f.property.descentMap K, f.property.descentMap_descentToSpec K⟩
@@ -1168,7 +855,7 @@ noncomputable def isEquivariantEquiv :
     ρ.isEquivariant_baseChangeMap K ρ' f₀.val f₀.property⟩
   left_inv f := Subtype.ext ((ρ.isPullback_toDescent K).hom_ext
     (by rw [baseChangeMap_toDescent, IsEquivariant.toDescent_descentMap])
-    (by rw [baseChangeMap_comp, f.property.comp]))
+    (by rw [baseChangeMap_comp_over, f.property.comp_over]))
   right_inv f₀ := Subtype.ext
     ((ρ.isEquivariant_baseChangeMap K ρ' f₀.val f₀.property).eq_descentMap K
       (ρ.baseChangeMap_toDescent K ρ' f₀.val f₀.property).symm).symm
@@ -1178,20 +865,14 @@ section BaseChange
 variable {G : Type u} [Group G] (K : Type u) {L : Type u} [Field K] [Field L] [Algebra K L]
   [MulSemiringAction G L] [IsGaloisGroup G K L] [Finite G]
 
-omit [Finite G] in
-variable (G) in
-lemma baseChange_act_fst {Y : Scheme.{u}} (f : Y ⟶ Spec (.of K)) (g : G) :
-    (baseChange G (L := L) f).act g ≫ pullback.fst _ _ = pullback.fst _ _ := by
-  simp
-
-variable {Y : Scheme.{u}} (f : Y ⟶ Spec (.of K)) [(baseChange G (L := L) f).HasStableAffineCover]
+variable {Y : Scheme.{u}} (f : Y ⟶ Spec (.of K))
 
 variable (G) in
 /-- The morphism from the descent of `Y ×[Spec K] Spec L` to `Y`. It is an isomorphism
 (`AlgebraicGeometry.Scheme.SemilinearAction.isIso_descentToBaseChange`): descent is unique.
 -/
 noncomputable def descentToBaseChange : (baseChange G (L := L) f).descent K ⟶ Y :=
-  (baseChange G (L := L) f).descDescent K (pullback.fst _ _) (baseChange_act_fst G K (L := L) f)
+  (baseChange G (L := L) f).descDescent K (pullback.fst _ _) (baseChange_act_fst f)
 
 @[reassoc (attr := simp)]
 lemma toDescent_descentToBaseChange :
@@ -1214,19 +895,28 @@ instance isIso_descentToBaseChange : IsIso (descentToBaseChange G K (L := L) f) 
       (by simp) (IsPullback.of_hasPullback _ _).flip
     rw [Category.id_comp, descentToBaseChange_comp]
     exact ((baseChange G (L := L) f).isPullback_toDescent K).flip
-  have hfst : (surjective ⊓ flat ⊓ quasiCompact)
-      (pullback.fst f (Spec.map (CommRingCat.ofHom (algebraMap K L)))) := by
-    have h' := (IsPullback.of_hasPullback f (Spec.map (CommRingCat.ofHom (algebraMap K L)))).flip
-    refine ⟨⟨?_, ?_⟩, ?_⟩
-    · exact MorphismProperty.of_isPullback (P := surjective) h'
-        (surjective_flat_quasiCompact_SpecMap_algebraMap K).1.1
-    · exact MorphismProperty.of_isPullback (P := flat) h'
-        (surjective_flat_quasiCompact_SpecMap_algebraMap K).1.2
-    · exact MorphismProperty.of_isPullback (P := quasiCompact) h'
-        (surjective_flat_quasiCompact_SpecMap_algebraMap K).2
   exact MorphismProperty.of_isPullback_of_descendsAlong
-    (P := MorphismProperty.isomorphisms Scheme) (Q := surjective ⊓ flat ⊓ quasiCompact) h hfst
+    (P := MorphismProperty.isomorphisms Scheme) (Q := surjective ⊓ flat ⊓ quasiCompact) h
+    (surjective_flat_quasiCompact_of_isPullback K (IsPullback.of_hasPullback _ _))
     (MorphismProperty.isomorphisms.infer_property _)
+
+/-- **Forms.** Two `K`-schemes whose base changes to `L` are isomorphic, compatibly with the
+actions of `G` on the second factors, are isomorphic over `Spec K`
+(`AlgebraicGeometry.Scheme.SemilinearAction.isoOfIsEquivariant_hom_comp`). -/
+noncomputable def isoOfIsEquivariant {Y' : Scheme.{u}} (f' : Y' ⟶ Spec (.of K))
+    {e : pullback f' (Spec.map (CommRingCat.ofHom (algebraMap K L))) ≅
+      pullback f (Spec.map (CommRingCat.ofHom (algebraMap K L)))}
+    (he : (baseChange G f).IsEquivariant (baseChange G f') e.hom) : Y' ≅ Y :=
+  (asIso (descentToBaseChange G K f')).symm ≪≫ he.descentIso K ≪≫
+    asIso (descentToBaseChange G K f)
+
+@[reassoc (attr := simp)]
+lemma isoOfIsEquivariant_hom_comp {Y' : Scheme.{u}} (f' : Y' ⟶ Spec (.of K))
+    {e : pullback f' (Spec.map (CommRingCat.ofHom (algebraMap K L))) ≅
+      pullback f (Spec.map (CommRingCat.ofHom (algebraMap K L)))}
+    (he : (baseChange G f).IsEquivariant (baseChange G f') e.hom) :
+    (isoOfIsEquivariant K f f' he).hom ≫ f = f' := by
+  simp [isoOfIsEquivariant]
 
 end BaseChange
 
