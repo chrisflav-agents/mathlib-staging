@@ -103,7 +103,6 @@ lemma Scheme.toSpecΓ_SpecMap_ΓSpecIso_inv_comp_appTop {X : Scheme.{u}} {R : Co
   rw [Spec.map_comp, ← Category.assoc, ← Scheme.toSpecΓ_naturality,
     Category.assoc, toSpecΓ_SpecMap_ΓSpecIso_inv, Category.comp_id]
 
-
 /-! ### Galois descent of affine schemes -/
 
 namespace Scheme.SemilinearAction
@@ -294,7 +293,6 @@ variable {J : Type*} [Category* J] (F : J ⥤ Scheme.{u})
   [hF : ∀ {i j} (f : i ⟶ j), IsOpenImmersion (F.map f)]
   [(F ⋙ Scheme.forget).IsLocallyDirected] [Quiver.IsThin J] [Small.{u} J]
 
-
 instance categoryOpenCoverI₀ : Category (openCover F).I₀ := inferInstanceAs (Category J)
 
 /-- The open cover of the colimit of a locally directed diagram of open immersions by the
@@ -467,7 +465,6 @@ lemma ι_toDescent_descentToSpec (U : ρ.StableAffineOpens) :
 lemma toDescent_descentToSpec :
     ρ.toDescent K ≫ ρ.descentToSpec K = p ≫ Spec.map (CommRingCat.ofHom (algebraMap K L)) :=
   ρ.stableAffineCover.hom_ext _ _ fun U ↦ ρ.ι_toDescent_descentToSpec K U
-
 
 /-! ### The descent of `X` is a descent: the base change of `ρ.descent K` is `X` -/
 

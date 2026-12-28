@@ -33,12 +33,12 @@ import MathlibStaging.AlgebraicGeometry.Group.Torsor
 import MathlibStaging.AlgebraicGeometry.IdealSheaf.Basic
 import MathlibStaging.AlgebraicGeometry.IdealSheaf.Subscheme
 import MathlibStaging.AlgebraicGeometry.Kaehler
-import MathlibStaging.AlgebraicGeometry.Morphisms.Affine
 import MathlibStaging.AlgebraicGeometry.Morphisms.ClosedImmersion
 import MathlibStaging.AlgebraicGeometry.Morphisms.Flat
 import MathlibStaging.AlgebraicGeometry.Morphisms.Proper
 import MathlibStaging.AlgebraicGeometry.Morphisms.QuasiCompact
 import MathlibStaging.AlgebraicGeometry.Morphisms.SchemeTheoreticallyDominant
+import MathlibStaging.AlgebraicGeometry.Morphisms.Separated
 import MathlibStaging.AlgebraicGeometry.ProjectiveSpectrum.Basic
 import MathlibStaging.AlgebraicGeometry.ProjectiveSpectrum.RegularForms
 import MathlibStaging.AlgebraicGeometry.Properties
