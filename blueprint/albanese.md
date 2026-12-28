@@ -1150,7 +1150,18 @@ mathlib; along route P considerably more. The largest missing foundations, in or
     isomorphic. New files `MathlibStaging/AlgebraicGeometry/EffectiveDescent/SemilinearAction.lean`
     (split off from `Galois.lean`), `MathlibStaging/RingTheory/Spectrum/Prime/Topology.lean`,
     `MathlibStaging/AlgebraicGeometry/AffineScheme.lean`,
-    `MathlibStaging/AlgebraicGeometry/Morphisms/Affine.lean`.
+    `MathlibStaging/AlgebraicGeometry/Morphisms/Separated.lean` (then `Morphisms/Affine.lean`).
+
+23. **Finite sets of points of smooth group schemes lie in an affine open (§8, D5) (done).**
+    Points with finite separable residue fields are dense in smooth schemes over any field, so
+    every nonempty open has a point over a finite Galois extension; translating by such a point
+    puts a finite set of points of a smooth, geometrically irreducible group scheme into an
+    affine open after base change, and Galois descent brings the affine open back. Hence every
+    semilinear action of a finite group on such a group scheme (e.g. a twisted action) has a
+    stable affine cover. New files `MathlibStaging/RingTheory/Smooth/SeparablePoints.lean`,
+    `MathlibStaging/AlgebraicGeometry/SeparablePoints.lean`,
+    `MathlibStaging/AlgebraicGeometry/Group/AffineOpen.lean`, `.../AffineOpenExamples.lean`;
+    the mirror `Morphisms/Affine.lean` became `Morphisms/Separated.lean`.
 
 Next: T for morphisms out of projective varieties in characteristic 0 is now proved. Remaining
 for T: rational maps and non-projective `X` (Weil's extension theorem L6, Chow's lemma or
@@ -1579,13 +1590,14 @@ possibly without a `k`-point.
     ~800–1500. Abelian varieties are not affine, so one descends a cover of `A_L` by affine
     opens stable under the twisted action and glues. Such a cover exists without line bundles:
     every finite set of points of a smooth group variety lies in an affine open (translate by
-    `kˢ`-points, which are dense; §8, D5), so every orbit of the twisted action lies in a stable
+    a point over a finite Galois extension; such points are dense; §8, D5), so every orbit of the twisted action lies in a stable
     affine. The detailed plan is §8: affine descent (D1) is **staging** (stage 19), Galois
     descent of modules and algebras (D3a) and of schemes with a stable affine cover, with
     descent of morphisms (D3b), and stable affine covers from finite sets of points (D2's
-    reduction) are **staging** (stages 20–22); what remains is §8.2 (D5, D4), ~1200–2000.
-    Projectivity of abelian varieties and homogeneous prime
-    avoidance are not needed.
+    reduction) are **staging** (stages 20–22), and stable affine covers for every semilinear
+    action on a smooth group variety (D5) are **staging** (stage 23); what remains is §8.2
+    (D4), ~400–700. Projectivity of abelian varieties and homogeneous prime avoidance are not
+    needed.
   - **C5. Existence of the torsor as a quotient.** `P = (X ⊗ A)/R` for the flat equivalence
     relation `(x, a) ∼ (y, a + δ(x, y))` (then `α x` is the class of `(x, 0)`), or `P` as an fppf
     sheaf, represented after the fact. mathlib has no quotients of schemes by flat equivalence
@@ -1613,10 +1625,12 @@ possibly without a `k`-point.
     None of these is in mathlib (no Weil restriction, no quotients of group schemes, no
     effective descent). — missing. By the first route, with the descent machinery of C4 (§8),
     ~500–1000 on top of C4: `Alb(X_L)` is a smooth group variety, so it has a stable affine
-    cover by §8, D5, exactly as `A_L` does.
+    cover by §8, D5 (`Over.hasStableAffineCover`, done), exactly as `A_L` does.
 
   Total for TB2 in full (characteristic 0, projective `X`): C4 + C6, ~4500–7500 on top of
-  stage 18, dominated by effective descent of objects (§8.2), which the two share. In
+  stage 18, dominated by effective descent of objects (§8.2), which the two share. After stage
+  23 the descent machinery is done; what remains is D4 (~400–700) and C6 (~500–1000), so
+  ~900–1700. In
   characteristic `p` the extension in C4 (and C6) must be the separable closure `kˢ`, not `k̄`:
   `k̄/k` is not Galois, and `X(kˢ) ≠ ∅` holds since `X` is geometrically reduced.
 
@@ -1631,8 +1645,8 @@ possibly without a `k`-point.
    with descent of morphisms only. Both remaining pieces, the torsor itself (C4) and the base-change comparison (C6), need
    effective descent of objects, which mathlib lacks entirely; they should be planned together,
    with C4 first since C6 can reuse its machinery. The order is §8.2: D3a, D3b and D2's
-   reduction (done), D5 (stable affine covers of smooth group varieties by translation by
-   `kˢ`-points), D4; no projectivity of abelian varieties is needed. Imperfect `k` comes last.
+   reduction and D5 (stable affine covers of smooth group varieties by translation by points
+   over finite Galois extensions; all done), then D4; no projectivity of abelian varieties is needed. Imperfect `k` comes last.
 
 ## 8. Effective descent of schemes
 
@@ -1837,54 +1851,71 @@ Sizes are lines of Lean for the missing part.
   (stage 22): `PrimeSpectrum.exists_subset_basicOpen_le`
   (`MathlibStaging/RingTheory/Spectrum/Prime/Topology.lean`),
   `IsAffineOpen.exists_subset_basicOpen_le` (`.../AlgebraicGeometry/AffineScheme.lean`),
-  `IsAffineOpen.inf_of_le`, `IsAffineOpen.iInf_of_le` (`.../Morphisms/Affine.lean`),
+  `IsAffineOpen.inf_of_le`, `IsAffineOpen.iInf_of_le` (`.../Morphisms/Separated.lean`, the
+  mathlib file where `IsAffineOpen` and separatedness meet; in `Morphisms/Affine.lean` they would
+  create an import cycle upstream),
   `SemilinearAction.isStable_iInf_preimage_act`, `exists_stableAffineOpens_subset_le`,
   `exists_stableAffineOpens_mem_le`, `exists_stableAffineOpens_le_inf`,
   `HasStableAffineCover.of_exists_isAffineOpen`, `HasStableAffineCover.of_finite_subset`. For
-  smooth group varieties with a twisted action the hypothesis (finite sets of points lie in an
-  affine open) is D5, and `exists_stableAffineOpens_subset_le` is also the stable-affine step of
-  D5 (step 4). *Optional, planned:* for quasi-projective `X` (a locally closed subscheme of some
+  smooth group varieties the hypothesis (finite sets of points lie in an affine open) is D5, and
+  `exists_stableAffineOpens_subset_le` is also the stable-affine step of D5 (step 4). *Optional, planned:* for quasi-projective `X` (a locally closed subscheme of some
   `Proj`), finite sets of points lie in an affine open by homogeneous prime avoidance: a
   homogeneous element of positive degree outside finitely many relevant primes (mathlib has
   `Ideal.subset_union_prime`, not the graded version; ~600–1000). With D3b and
   `HasStableAffineCover.of_finite_subset` this gives Galois descent of quasi-projective schemes.
 - **D5. Finite sets of points of smooth group varieties lie in an affine open.** Let `A` be a
-  smooth, geometrically irreducible group scheme of finite type over a field `k` (for example
-  an abelian variety, or `Alb(X_L)`; group schemes are separated over a field), `L/k` a finite Galois extension and `F ⊆ A_L` finite. Then `F` lies in an affine open
-  of `A_L` that is stable under any semilinear `Gal(L/k)`-action on `A_L` of the form
-  `ρ_σ = t_{c_σ} ∘ σ_A` with `c_σ ∈ A(L)`. Proof:
-  1. The preimage `Fˢ` of `F` in `A_{kˢ}` is finite: each `κ(x) ⊗_L kˢ` has finitely many primes.
-  2. Fix a nonempty affine open `U ⊆ A`. For `y ∈ Fˢ`, `{g | g + y ∈ U_{kˢ}}` is a nonempty open
-     of `A_{kˢ}` (nonempty since the translates of `U` cover). Their finite intersection is a
-     dense open, since `A_{kˢ}` is irreducible.
-  3. `A(kˢ)` is dense in `A_{kˢ}` since `A` is smooth (smooth schemes over a separably closed
-     field have dense rational points). So there is `g ∈ A(L'')` with `F'' ⊆ U_{L''} − g`, for a
-     finite Galois `L'' ⊇ L` containing the residue fields involved and the `c_σ`, where `F''` is
-     the preimage of `F` in `A_{L''}`.
-  4. `F''` is `Gal(L''/L)`-stable and lies in the affine `U_{L''} − g`, so D2
-     (`exists_stableAffineOpens_subset_le`, for `Gal(L''/L)` acting on `A_{L''} = A_L ⊗_L L''`
-     through the second factor) gives a stable affine open `W ⊇ F''`; no separatedness needed.
-  5. `W` descends to an open `W₀ ⊆ A_L` with `W₀ ⊗_L L'' = W` (images of stable opens under
-     the open, surjective `A_{L''} ⟶ A_L`), and `W₀` is affine: affineness of `W₀ ⟶ Spec L`
-     descends along `Spec L'' ⟶ Spec L` by D1d plus descent of morphisms. `W₀` contains `F`.
-     With D3b (for `L''/L`): `A_{L''}` with the action `baseChange` descends to `A_L`
-     (`isIso_descentToBaseChange`, unconditional since base changes have stable affine covers),
-     and the descent `Spec Γ(W)^G` of the stable affine `W` is an affine open of it (`descentι`).
-     So this step is bookkeeping (~100–150), not a separate descent of affineness.
-  Then `HasStableAffineCover.of_finite_subset` (D2) gives the stable affine cover of `A_L` for
-  the twisted action. Translating by `L`-points instead would need `A(L)` dense, which fails (over a number
-  field `A(k)` can be finite); `kˢ`-points are always dense, and the stable affine is produced
-  over `L` itself, so there is no field-growth circularity. *mathlib:* separatedness and
-  intersections of affines, Galois theory; missing: density of `A(kˢ)` for smooth `A`
-  (via smooth ⇒ étale-locally affine space, and dense points of `𝔸ⁿ` over an infinite field;
-  ~300–600) and descent of affineness along `Spec L'' ⟶ Spec L` (step 5, now from D3b). Mathlib's
-  `HasAffineProperty.descendsAlong_of_affineAnd` takes `DescendsAlong @IsAffineHom` as a
-  hypothesis, so descent of `IsAffineHom` along faithfully flat (or at least finite étale) maps
-  is still a natural upstream lemma on its own (~300–500, not on the critical path). Total
-  ~700–1200 (refreshed in stage 22: steps 4 and 5 are now short, by D2 and D3b; the bulk is the
-  density of `kˢ`-points, ~300–600, and the translation argument of steps 1–3, ~300–450). The group-variety part (steps 1–4)
-  is general (smooth group schemes over a field), hence upstreamable once mathlib has group
-  schemes over a field; the descent of affineness is upstreamable now, modulo D1d.
+  smooth, geometrically irreducible group scheme over a field `K` (for example an abelian
+  variety, or `Alb(X_L)`). Then every finite set `F` of points of `A` lies in an affine open.
+  Hence (D2) *every* semilinear action of a finite group on such a group scheme over a field `L`
+  has a stable affine cover, in particular the twisted actions `ρ_σ = t_{c_σ} ∘ σ_A` on `A_L`
+  (`c_σ ∈ A(L)`), and D3b descends them. No condition on the action is needed: the statement is
+  about `A_L` as an `L`-group scheme. Proof (as formalised):
+  1. *Closed points.* `A` is Jacobson, so each point of `F` specializes to a closed point; an
+     open containing the specializations contains `F`. So assume `F` consists of closed points.
+  2. *Bad translates.* Fix a nonempty affine open `U ⊆ A`. For a closed `y ∈ F`, let
+     `B_y ⊆ A` be the image under the projection `A ⊗ Spec κ(y) ⟶ A` of the closed set of
+     points `w` with `w · y ∉ U`. The projection is finite (`κ(y)` is finite over `K`), so `B_y`
+     is closed. The generic point `η` of `A` is not in `B_y`: `A ⊗ Spec κ(y)` is irreducible,
+     the only point over `η` is its generic point `ξ` (`ξ` specializes to every point over `η`,
+     and the fibres of a finite morphism are discrete), and right translation by `y` is a
+     homeomorphism, so it fixes `ξ` and `ξ · y ↦ η ∈ U`. So `O = A ∖ ⋃_y B_y` is a nonempty
+     open.
+  3. *Separable points.* `O` contains a point `g` with values in a finite Galois `L/K` (density
+     of points with finite separable residue fields in smooth schemes over any field: on an
+     affine open, a localization is étale over `K[X₁, …, Xₙ]`; for infinite `K` its image in
+     `𝔸ⁿ` contains a rational point and the residue fields above it are finite separable, for
+     finite `K` every closed point works since `K` is perfect). If `g ∉ B_y`, then `g · y'` lies
+     over `U` for every point `y'` of `A_L` over `y` (a point of `A ⊗ Spec κ(y)` over `(g, y)`
+     is built from the residue field of `y'`).
+  4. *Descent.* So the preimage `F_L` of `F` in `A_L` (finite, `A_L ⟶ A` is finite) lies in the
+     affine open `t_g⁻¹(U_L)`. `F_L` is `Gal(L/K)`-stable, so D2 gives a stable affine `W ⊇ F_L`,
+     and by D3b (uniqueness, `A_L` descends to `A`) the image in `A` of the descent
+     `Spec Γ(W)^G` of `W` (`descentι`) is an affine open containing `F`. No descent of
+     affineness along `Spec L ⟶ Spec K` and no separatedness are needed.
+  Translating by `K`-points instead would need `A(K)` dense, which fails (over a number field
+  `A(K)` can be finite). — **staging** (stage 23): density of separable points,
+  `Algebra.Smooth.exists_isMaximal_finite_isSeparable`,
+  `Algebra.Smooth.exists_isMaximal_notMem_finite_isSeparable` (dense in `Spec S`),
+  `Algebra.Smooth.exists_isPrime_finite_isSeparable`,
+  `Algebra.Etale.exists_isPrime_finite_isSeparable_of_mvPolynomial`, with
+  `Ideal.ResidueField.finite_isSeparable_of_formallyUnramified`,
+  `Ideal.ResidueField.finite_isSeparable_of_perfectField`, `Ideal.isMaximal_of_finite_residueField`,
+  `Ideal.ResidueField.algEquivOfSurjectiveOnStalks`, `Algebra.finite_isSeparable_of_surjective`,
+  `Localization.Away.nontrivial_of_notMem` (`MathlibStaging/RingTheory/Smooth/SeparablePoints.lean`,
+  only mathlib imports, ~220 lines); `AlgebraicGeometry.Smooth.exists_fromSpec_finite_isSeparable`
+  and `AlgebraicGeometry.Smooth.exists_fromSpec_isGalois`
+  (`MathlibStaging/AlgebraicGeometry/SeparablePoints.lean`, ~120 lines); the descent step
+  `Scheme.SemilinearAction.exists_isAffineOpen_subset_of_baseChange` (in `Galois.lean`); the
+  translation argument `Over.badTranslates`, `Over.mem_of_notMem_badTranslates`,
+  `Over.isClosed_badTranslates`, `Over.genericPoint_notMem_badTranslates`,
+  `Over.isIso_lift_mul_fst`, `Over.isIso_lift_fst_mul`, and the results
+  `Over.exists_isAffineOpen_subset_of_isClosed`, `Over.exists_isAffineOpen_subset`,
+  `Over.hasStableAffineCover` (`MathlibStaging/AlgebraicGeometry/Group/AffineOpen.lean`, ~230
+  lines; examples in `AffineOpenExamples.lean`). ~600 lines in total. The density of separable
+  points is **upstreamable now** (mathlib imports only); the group part needs D2 and D3b.
+  *Optional:* descent of `IsAffineHom` along faithfully flat (or finite étale) maps is still a
+  natural upstream lemma (mathlib's `HasAffineProperty.descendsAlong_of_affineAnd` takes it as a
+  hypothesis; ~300–500), but D5 no longer needs it.
 - **D4. Twisting by a cocycle; the torsor `P`.** For an abelian variety `A` over `k` and a cocycle
   `c ∈ Z¹(G, A(L))` (`c_{στ} = c_σ + σ(c_τ)`), the twisted action `ρ_σ = t_{c_σ} ∘ σ_A` on `A_L`
   satisfies the cocycle condition by the cocycle identity of `c` (~300–500 on top of the group
@@ -1893,8 +1924,11 @@ Sizes are lines of Lean for the missing part.
   `A_L ⊗ A_L ⟶ A_L` and `δ_L(-, x₀)` (descent of morphisms), `P` is a torsor (`IsIso` descends),
   and C3 gives TB2 (~500–800; `equivariantHomEquiv` and `isIso_descentMap` cover the descent of
   morphisms and isomorphisms). The input that `A_L` with the twisted action has a stable affine
-  cover is D5 (translation by `kˢ`-points) with D2 (`HasStableAffineCover.of_finite_subset`),
-  with no projectivity, no `Pic` and no homogeneous prime avoidance. In characteristic `p`, `x₀` must be a
+  cover is done: the instance `Over.hasStableAffineCover` (D5 with D2) applies to every
+  semilinear action on `A_L`, with no projectivity, no `Pic` and no homogeneous prime avoidance.
+  What remains is writing the twisted action as a `SemilinearAction` (the cocycle identity) and
+  the product action on `A_L ⊗ P_L` (stable affine covers of products: products of stable
+  affines; ~100), so ~400–700. In characteristic `p`, `x₀` must be a
   `kˢ`-point, so `L ⊆ kˢ`.
   - *Projectivity of abelian varieties* (theorem of the cube, a symmetric ample line bundle;
     then `A_L` is quasi-projective and the second half of D2 applies) would also work, but costs
@@ -1927,15 +1961,17 @@ Sizes are lines of Lean for the missing part.
 4. D2's reduction (stage 22, done, ~300 lines with the D3b revisions): stable affine opens
    through finite sets of points of an affine open, by prime avoidance and without
    separatedness; `HasStableAffineCover` from orbits or finite sets of points in affine opens.
-5. D5 (~700–1200): density of `kˢ`-points of smooth schemes, the translation argument, then
-   steps 4 and 5 via D2 and D3b.
-6. D4 (~500–800): the twisted action is a semilinear action (`SemilinearAction` with
+5. D5 (stage 23, done, ~600 lines): density of points with finite separable residue fields in
+   smooth schemes (upstreamable now), the translation argument by such points, and the descent
+   of the affine open via D2 and D3b.
+6. D4 (~400–700): the twisted action is a semilinear action (`SemilinearAction` with
    `ρ_σ = t_{c_σ} ∘ σ_A`), then `P`, the action `A ⊗ P ⟶ P` and `α` by `equivariantHomEquiv`
    (for the product action on `A_L ×_L P_L`, whose products of stable affines are stable
    affines), and the torsor property by `IsEquivariant.isIso_descentMap`.
 
-Total for C4 from here: D5 + D4, ~1200–2000 (the sum of the two remaining estimates). C6 then
-costs ~500–1000 on top. Every
+Total for C4 from here: D4, ~400–700. C6 then costs ~500–1000 on top (`Alb(X_L)` has a stable
+affine cover for every semilinear action by `Over.hasStableAffineCover`; what remains is the
+descent datum from the uniqueness of the Albanese variety and the comparison). Every
 node except D4 is independent of the Albanese project. Optional, not on the critical path:
 homogeneous prime avoidance and finite sets of points in affine opens of quasi-projective
 schemes (the second half of D2, ~600–1000, for Galois descent of general quasi-projective
