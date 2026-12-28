@@ -691,6 +691,120 @@ lemma toDescent_descentToSpec :
     ρ.toDescent K ≫ ρ.descentToSpec K = p ≫ Spec.map (CommRingCat.ofHom (algebraMap K L)) :=
   ρ.stableAffineCover.hom_ext _ _ fun U ↦ ρ.ι_toDescent_descentToSpec K U
 
+
+/-! ### The descent of `X` is a descent: the base change of `ρ.descent K` is `X` -/
+
+/-- The open cover of `ρ.descent K ×[Spec K] Spec L` by the base changes of the descents of the
+stable affine opens. -/
+noncomputable def pullbackCover :
+    (pullback (ρ.descentToSpec K) (Spec.map (CommRingCat.ofHom (algebraMap K L)))).OpenCover :=
+  (Scheme.IsLocallyDirected.openCover (ρ.descentFunctor K)).pullback₁ (pullback.fst _ _)
+
+noncomputable instance : Category (ρ.pullbackCover K).I₀ :=
+  inferInstanceAs (Category (Scheme.IsLocallyDirected.openCover (ρ.descentFunctor K)).I₀)
+
+noncomputable instance : Scheme.Cover.LocallyDirected (ρ.pullbackCover K) :=
+  inferInstanceAs (Scheme.Cover.LocallyDirected
+    ((Scheme.IsLocallyDirected.openCover (ρ.descentFunctor K)).pullback₁ (pullback.fst _ _)))
+
+lemma isPullback_pullback_descentι (U : ρ.StableAffineOpens) :
+    IsPullback (pullback.snd (pullback.fst (ρ.descentToSpec K)
+        (Spec.map (CommRingCat.ofHom (algebraMap K L)))) (ρ.descentι K U))
+      (pullback.fst (pullback.fst (ρ.descentToSpec K)
+        (Spec.map (CommRingCat.ofHom (algebraMap K L)))) (ρ.descentι K U) ≫ pullback.snd _ _)
+      ((ρ.restrict U.2.2).affineDescentToSpec K) (Spec.map (CommRingCat.ofHom (algebraMap K L))) := by
+  have := (IsPullback.of_hasPullback (pullback.fst (ρ.descentToSpec K)
+    (Spec.map (CommRingCat.ofHom (algebraMap K L)))) (ρ.descentι K U)).flip.paste_vert
+      (IsPullback.of_hasPullback (ρ.descentToSpec K) (Spec.map (CommRingCat.ofHom (algebraMap K L))))
+  rwa [descentι_descentToSpec] at this
+
+/-- A stable affine open `U` of `X` is the base change of its descent: the identification of `U`
+with the corresponding component of `ρ.pullbackCover K`. -/
+noncomputable def pullbackIso (U : ρ.StableAffineOpens) :
+    U.1.toScheme ≅ pullback (pullback.fst (ρ.descentToSpec K)
+      (Spec.map (CommRingCat.ofHom (algebraMap K L)))) (ρ.descentι K U) :=
+  have : IsAffine U.1 := U.2.1
+  ((ρ.restrict U.2.2).isPullback_toAffineDescent K).isoIsPullback _ _
+    (ρ.isPullback_pullback_descentι K U)
+
+@[reassoc (attr := simp)]
+lemma pullbackIso_hom_snd (U : ρ.StableAffineOpens) :
+    (ρ.pullbackIso K U).hom ≫ pullback.snd _ _ = (ρ.restrict U.2.2).toAffineDescent K :=
+  have : IsAffine U.1 := U.2.1
+  IsPullback.isoIsPullback_hom_fst _ _ _ _
+
+@[reassoc (attr := simp)]
+lemma pullbackIso_hom_fst_snd (U : ρ.StableAffineOpens) :
+    (ρ.pullbackIso K U).hom ≫ pullback.fst _ _ ≫ pullback.snd _ _ = U.1.ι ≫ p :=
+  have : IsAffine U.1 := U.2.1
+  IsPullback.isoIsPullback_hom_snd _ _ _ _
+
+@[reassoc]
+lemma pullbackIso_hom_fst (U : ρ.StableAffineOpens) :
+    (ρ.pullbackIso K U).hom ≫ pullback.fst _ _ =
+      U.1.ι ≫ pullback.lift (ρ.toDescent K) p (ρ.toDescent_descentToSpec K) := by
+  apply pullback.hom_ext
+  · rw [Category.assoc, pullback.condition, pullbackIso_hom_snd_assoc, Category.assoc,
+      pullback.lift_fst, ι_toDescent]
+  · rw [Category.assoc, pullbackIso_hom_fst_snd, Category.assoc, pullback.lift_snd]
+
+lemma pullbackCover_trans_fst {U V : ρ.StableAffineOpens} (h : U ⟶ V) :
+    Scheme.Cover.trans (ρ.pullbackCover K) h ≫
+        pullback.fst (pullback.fst (ρ.descentToSpec K)
+          (Spec.map (CommRingCat.ofHom (algebraMap K L)))) (ρ.descentι K V) =
+      pullback.fst _ (ρ.descentι K U) :=
+  (pullback.lift_fst _ _ _).trans (Category.comp_id _)
+
+lemma pullbackCover_trans_snd {U V : ρ.StableAffineOpens} (h : U ⟶ V) :
+    Scheme.Cover.trans (ρ.pullbackCover K) h ≫
+        pullback.snd (pullback.fst (ρ.descentToSpec K)
+          (Spec.map (CommRingCat.ofHom (algebraMap K L)))) (ρ.descentι K V) =
+      pullback.snd _ (ρ.descentι K U) ≫ (ρ.descentFunctor K).map h :=
+  pullback.lift_snd _ _ _
+
+lemma homOfLE_pullbackIso_hom {U V : ρ.StableAffineOpens} (h : U ⟶ V) :
+    X.homOfLE (leOfHom h : U.1 ≤ V.1) ≫ (ρ.pullbackIso K V).hom =
+      (ρ.pullbackIso K U).hom ≫ Scheme.Cover.trans (ρ.pullbackCover K) h := by
+  apply pullback.hom_ext
+  · have h₁ : X.homOfLE (leOfHom h : U.1 ≤ V.1) ≫ (ρ.pullbackIso K V).hom ≫ pullback.fst _ _ =
+        (ρ.pullbackIso K U).hom ≫ pullback.fst _ _ := by
+      rw [pullbackIso_hom_fst, pullbackIso_hom_fst, X.homOfLE_ι_assoc]
+    exact h₁.trans ((Category.assoc _ _ _).trans
+      (congrArg ((ρ.pullbackIso K U).hom ≫ ·) (ρ.pullbackCover_trans_fst K h))).symm
+  · have h₁ : X.homOfLE (leOfHom h : U.1 ≤ V.1) ≫ (ρ.pullbackIso K V).hom ≫ pullback.snd _ _ =
+        (ρ.pullbackIso K U).hom ≫ pullback.snd _ _ ≫ (ρ.descentFunctor K).map h := by
+      rw [pullbackIso_hom_snd, pullbackIso_hom_snd_assoc, (ρ.isPullback_descentFunctor_map K h).w]
+    exact h₁.trans ((Category.assoc _ _ _).trans
+      (congrArg ((ρ.pullbackIso K U).hom ≫ ·) (ρ.pullbackCover_trans_snd K h))).symm
+
+/-- The comparison map `X ⟶ ρ.descent K ×[Spec K] Spec L` is an isomorphism. -/
+instance isIso_lift_toDescent :
+    IsIso (pullback.lift (ρ.toDescent K) p (ρ.toDescent_descentToSpec K)) := by
+  let α : ρ.stableAffineCover.functorOfLocallyDirected ≅
+      (ρ.pullbackCover K).functorOfLocallyDirected :=
+    NatIso.ofComponents (fun U ↦ ρ.pullbackIso K U) fun h ↦ ρ.homOfLE_pullbackIso_hom K h
+  let h₁ := Scheme.OpenCover.isColimitCoconeOfLocallyDirected ρ.stableAffineCover
+  let h₂ := Scheme.OpenCover.isColimitCoconeOfLocallyDirected (ρ.pullbackCover K)
+  have : pullback.lift (ρ.toDescent K) p (ρ.toDescent_descentToSpec K) =
+      (h₁.coconePointsIsoOfNatIso h₂ α).hom :=
+    ρ.stableAffineCover.hom_ext _ _ fun U ↦
+      ((ρ.pullbackIso_hom_fst K U).symm.trans
+        (IsColimit.comp_coconePointsIsoOfNatIso_hom h₁ h₂ α U).symm)
+  rw [this]
+  exact (h₁.coconePointsIsoOfNatIso h₂ α).isIso_hom
+
+/-- **Galois descent of schemes.** Let `L/K` be a finite Galois extension with Galois group `G`
+and `X` a scheme over `Spec L` with a semilinear action of `G`, such that `X` is covered by stable
+affine opens and the intersection of two stable affine opens is affine (e.g. `X` separated). Then
+`X` is the base change of `ρ.descent K` along `Spec L ⟶ Spec K`, and the action of `g` on `X`
+is the base change of `Spec g` (`AlgebraicGeometry.Scheme.SemilinearAction.act_toDescent`). -/
+theorem isPullback_toDescent :
+    IsPullback (ρ.toDescent K) p (ρ.descentToSpec K)
+      (Spec.map (CommRingCat.ofHom (algebraMap K L))) :=
+  IsPullback.of_iso_pullback ⟨ρ.toDescent_descentToSpec K⟩
+    (asIso (pullback.lift (ρ.toDescent K) p (ρ.toDescent_descentToSpec K)))
+    (pullback.lift_fst _ _ _) (pullback.lift_snd _ _ _)
+
 end Scheme.SemilinearAction
 
 end AlgebraicGeometry
