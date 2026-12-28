@@ -6,7 +6,6 @@ Authors: Christian Merten
 module
 
 public import MathlibStaging.Init
-public import Mathlib.AlgebraicGeometry.Morphisms.Affine
 public import Mathlib.AlgebraicGeometry.Morphisms.Separated
 
 /-!

@@ -56,6 +56,9 @@ and the construction of stable affine covers are in
   descent of `Y ×[Spec K] Spec L`, with the action on the second factor, is `Y`. Hence two
   `K`-schemes with equivariantly isomorphic base changes are isomorphic over `Spec K`
   (`AlgebraicGeometry.Scheme.SemilinearAction.isoOfIsEquivariant`).
+* `AlgebraicGeometry.Scheme.SemilinearAction.exists_isAffineOpen_subset_of_baseChange`: a finite
+  set of points of `Y` whose preimage in `Y ×[Spec K] Spec L` lies in an affine open lies in an
+  affine open of `Y`.
 * `AlgebraicGeometry.Scheme.SemilinearAction.descentToSpec_of_descendsAlong`: properties of
   morphisms satisfying fpqc descent (smooth, étale, universally closed, ...) descend from
   `X ⟶ Spec L` to `ρ.descent K ⟶ Spec K`.
@@ -102,7 +105,6 @@ lemma Scheme.toSpecΓ_SpecMap_ΓSpecIso_inv_comp_appTop {X : Scheme.{u}} {R : Co
     (p : X ⟶ Spec R) : X.toSpecΓ ≫ Spec.map ((Scheme.ΓSpecIso R).inv ≫ p.appTop) = p := by
   rw [Spec.map_comp, ← Category.assoc, ← Scheme.toSpecΓ_naturality,
     Category.assoc, toSpecΓ_SpecMap_ΓSpecIso_inv, Category.comp_id]
-
 
 /-! ### Galois descent of affine schemes -/
 
@@ -294,7 +296,6 @@ variable {J : Type*} [Category* J] (F : J ⥤ Scheme.{u})
   [hF : ∀ {i j} (f : i ⟶ j), IsOpenImmersion (F.map f)]
   [(F ⋙ Scheme.forget).IsLocallyDirected] [Quiver.IsThin J] [Small.{u} J]
 
-
 instance categoryOpenCoverI₀ : Category (openCover F).I₀ := inferInstanceAs (Category J)
 
 /-- The open cover of the colimit of a locally directed diagram of open immersions by the
@@ -468,7 +469,6 @@ lemma toDescent_descentToSpec :
     ρ.toDescent K ≫ ρ.descentToSpec K = p ≫ Spec.map (CommRingCat.ofHom (algebraMap K L)) :=
   ρ.stableAffineCover.hom_ext _ _ fun U ↦ ρ.ι_toDescent_descentToSpec K U
 
-
 /-! ### The descent of `X` is a descent: the base change of `ρ.descent K` is `X` -/
 
 /-- The open cover of `ρ.descent K ×[Spec K] Spec L` by the base changes of the descents of the
@@ -579,9 +579,9 @@ instance isIso_lift_toDescent :
 
 /-- **Galois descent of schemes.** Let `L/K` be a finite Galois extension with Galois group `G`
 and `X` a scheme over `Spec L` with a semilinear action of `G`, such that `X` is covered by stable
-affine opens and the intersection of two stable affine opens is affine (e.g. `X` separated). Then
-`X` is the base change of `ρ.descent K` along `Spec L ⟶ Spec K`, and the action of `g` on `X`
-is the base change of `Spec g` (`AlgebraicGeometry.Scheme.SemilinearAction.act_toDescent`). -/
+affine opens (no separatedness is needed). Then `X` is the base change of `ρ.descent K` along
+`Spec L ⟶ Spec K`, and the action of `g` on `X` is the base change of `Spec g`
+(`AlgebraicGeometry.Scheme.SemilinearAction.act_toDescent`). -/
 theorem isPullback_toDescent :
     IsPullback (ρ.toDescent K) p (ρ.descentToSpec K)
       (Spec.map (CommRingCat.ofHom (algebraMap K L))) :=
@@ -917,6 +917,28 @@ lemma isoOfIsEquivariant_hom_comp {Y' : Scheme.{u}} (f' : Y' ⟶ Spec (.of K))
     (he : (baseChange G f).IsEquivariant (baseChange G f') e.hom) :
     (isoOfIsEquivariant K f f' he).hom ≫ f = f' := by
   simp [isoOfIsEquivariant]
+
+/-- **Descent of affine opens through finite sets of points.** If the preimage of a finite set
+`s` of points of `Y` in `Y ×[Spec K] Spec L` is finite and lies in an affine open, then `s` lies
+in an affine open of `Y`, for `L/K` finite Galois: the preimage lies in a `Gal(L/K)`-stable
+affine open `W` (by `AlgebraicGeometry.Scheme.SemilinearAction.exists_stableAffineOpens_subset_le`),
+and the image of the descent `Spec Γ(W, ⊤)^Gal(L/K)` of `W` in `Y` is an affine open containing
+`s`. -/
+theorem exists_isAffineOpen_subset_of_baseChange [FiniteDimensional K L] [IsGalois K L]
+    {s : Set Y}
+    {V : (pullback f (Spec.map (CommRingCat.ofHom (algebraMap K L)))).Opens} (hV : IsAffineOpen V)
+    (hsV : pullback.fst f (Spec.map (CommRingCat.ofHom (algebraMap K L))) ⁻¹' s ⊆ V)
+    (hs : (pullback.fst f (Spec.map (CommRingCat.ofHom (algebraMap K L))) ⁻¹' s).Finite) :
+    ∃ U : Y.Opens, IsAffineOpen U ∧ s ⊆ U := by
+  let ρ := baseChange Gal(L/K) (L := L) f
+  obtain ⟨W, hW, -⟩ := ρ.exists_stableAffineOpens_subset_le hV le_rfl hs fun σ x hx ↦ hsV (by
+    simpa [Set.mem_preimage, ← Scheme.Hom.comp_apply, ρ, baseChange_act_fst] using hx)
+  let φ := ρ.descentι K W ≫ descentToBaseChange Gal(L/K) K (L := L) f
+  refine ⟨φ.opensRange, isAffineOpen_opensRange φ, fun y hy ↦ ?_⟩
+  obtain ⟨x, rfl⟩ := (pullback.fst f (Spec.map (CommRingCat.ofHom (algebraMap K L)))).surjective y
+  have key : (ρ.restrict W.isStable).toAffineDescent K ≫ φ = W.val.ι ≫ pullback.fst _ _ := by
+    rw [← Category.assoc, ← ι_toDescent, Category.assoc, toDescent_descentToBaseChange]
+  exact ⟨(ρ.restrict W.isStable).toAffineDescent K ⟨x, hW hy⟩, congr($key ⟨x, hW hy⟩)⟩
 
 end BaseChange
 

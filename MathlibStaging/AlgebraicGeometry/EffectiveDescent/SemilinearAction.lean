@@ -6,7 +6,7 @@ Authors: Christian Merten
 module
 
 public import MathlibStaging.AlgebraicGeometry.AffineScheme
-public import MathlibStaging.AlgebraicGeometry.Morphisms.Affine
+public import MathlibStaging.AlgebraicGeometry.Morphisms.Separated
 public import Mathlib.AlgebraicGeometry.Pullbacks
 public import Mathlib.AlgebraicGeometry.Cover.Directed
 
@@ -251,7 +251,6 @@ lemma smul_algebraMap_sections (g : G) (x : L) :
 instance : SMulDistribClass G L ρ.Sections where
   smul_distrib_smul g x s := by
     rw [Algebra.smul_def, Algebra.smul_def, smul_mul', smul_algebraMap_sections]
-
 
 variable (K : Type*) [CommRing K] [Algebra K L]
 
