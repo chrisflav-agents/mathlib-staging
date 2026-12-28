@@ -8,6 +8,7 @@ module
 public import MathlibStaging.FieldTheory.Galois.Descent
 public import Mathlib.AlgebraicGeometry.Pullbacks
 public import Mathlib.AlgebraicGeometry.Morphisms.FlatDescent
+public import Mathlib.AlgebraicGeometry.Cover.Directed
 
 /-!
 # Galois descent of schemes
@@ -389,6 +390,18 @@ lemma affineDescentMap_comp {Z : Scheme.{u}} {p'' : Z ⟶ Spec (.of L)}
   rw [affineDescentMap, affineDescentMap, affineDescentMap, ← Spec.map_comp]
   congr 1
 
+lemma affineDescentMap_eq_id {f : X ⟶ X} (hf : ρ.IsEquivariant ρ f) (h : f = 𝟙 X) :
+    hf.affineDescentMap K = 𝟙 _ := by
+  subst h
+  exact affineDescentMap_id K
+
+lemma affineDescentMap_eq_comp {Z : Scheme.{u}} {p'' : Z ⟶ Spec (.of L)}
+    {ρ'' : Z.SemilinearAction G p''} {f' : Z ⟶ Y} {f'' : Z ⟶ X} (hf' : ρ'.IsEquivariant ρ'' f')
+    (hf'' : ρ.IsEquivariant ρ'' f'') (h : f'' = f' ≫ f) :
+    hf''.affineDescentMap K = hf'.affineDescentMap K ≫ hf.affineDescentMap K := by
+  subst h
+  exact affineDescentMap_comp K hf hf'
+
 variable [Finite G] [IsAffine X] [IsAffine Y]
 
 /-- For an equivariant morphism `f : Y ⟶ X` of affine schemes, the square formed by `f` and its
@@ -408,5 +421,276 @@ instance [IsOpenImmersion f] : IsOpenImmersion (hf.affineDescentMap K) :=
     (ρ.toAffineDescent_prop K) inferInstance
 
 end Scheme.SemilinearAction.IsEquivariant
+
+/-! ### The cover of a colimit of a locally directed diagram is locally directed -/
+
+namespace Scheme.IsLocallyDirected
+
+variable {J : Type*} [Category* J] (F : J ⥤ Scheme.{u})
+  [hF : ∀ {i j} (f : i ⟶ j), IsOpenImmersion (F.map f)]
+  [(F ⋙ Scheme.forget).IsLocallyDirected] [Quiver.IsThin J] [Small.{u} J]
+
+
+instance : Category (openCover F).I₀ := inferInstanceAs (Category J)
+
+/-- The open cover of the colimit of a locally directed diagram of open immersions by the
+components is locally directed, with the transition maps of the diagram. -/
+noncomputable instance : Scheme.Cover.LocallyDirected (openCover F) where
+  trans h := F.map h
+  trans_id := F.map_id
+  trans_comp := F.map_comp
+  w h := colimit.w F h
+  directed {i j} x := by
+    have hx := congr($(pullback.condition (f := (openCover F).f i) (g := (openCover F).f j)) x)
+    rw [Scheme.Hom.comp_apply, Scheme.Hom.comp_apply] at hx
+    obtain ⟨k, fi, fj, z, hi, -⟩ := (ι_eq_ι_iff F).1 hx
+    refine ⟨k, fi, fj, z, ?_⟩
+    apply (pullback.fst ((openCover F).f i) ((openCover F).f j)).isOpenEmbedding.injective
+    have w : F.map fi ≫ (openCover F).f i = F.map fj ≫ (openCover F).f j :=
+      (colimit.w F fi).trans (colimit.w F fj).symm
+    exact congr($(pullback.lift_fst _ _ w) z).trans hi
+  property_trans h := hF h
+
+lemma openCover_trans {i j : J} (h : i ⟶ j) : Scheme.Cover.trans (openCover F) h = F.map h :=
+  rfl
+
+end Scheme.IsLocallyDirected
+
+/-! ### Gluing the descents of stable affine opens -/
+
+namespace Scheme.SemilinearAction
+
+variable {G : Type*} [Group G] {L : Type u} [CommRing L] [MulSemiringAction G L]
+  {X : Scheme.{u}} {p : X ⟶ Spec (.of L)} (ρ : X.SemilinearAction G p)
+
+/-- The stable affine opens of `X`, ordered by inclusion. -/
+abbrev StableAffineOpens : Type u :=
+  {U : X.Opens // IsAffineOpen U ∧ ρ.IsStable U}
+
+/-- The hypothesis of Galois descent of schemes: `X` is covered by stable affine opens, and the
+intersection of two stable affine opens is affine (for example, if `X` is separated, see
+`AlgebraicGeometry.Scheme.SemilinearAction.HasStableAffineCover.of_isAffineHom_diagonal`). -/
+class HasStableAffineCover : Prop where
+  exists_mem (x : X) : ∃ U : ρ.StableAffineOpens, x ∈ U.1
+  isAffineOpen_inf (U V : ρ.StableAffineOpens) : IsAffineOpen (U.1 ⊓ V.1)
+
+lemma HasStableAffineCover.of_isAffineHom_diagonal [IsAffineHom (pullback.diagonal p)]
+    (h : ∀ x : X, ∃ U : ρ.StableAffineOpens, x ∈ U.1) : ρ.HasStableAffineCover where
+  exists_mem := h
+  isAffineOpen_inf U V := isAffineHom_diagonal_iff.mp ‹_› ⊤ (isAffineOpen_top _) U.1 (by simp)
+    V.1 (by simp) U.2.1 V.2.1
+
+variable [ρ.HasStableAffineCover]
+
+/-- The intersection of two stable affine opens. -/
+def stableAffineInf (U V : ρ.StableAffineOpens) : ρ.StableAffineOpens :=
+  ⟨U.1 ⊓ V.1, HasStableAffineCover.isAffineOpen_inf U V, U.2.2.inf V.2.2⟩
+
+lemma stableAffineInf_le_left (U V : ρ.StableAffineOpens) : ρ.stableAffineInf U V ≤ U :=
+  inf_le_left (a := U.1)
+
+lemma stableAffineInf_le_right (U V : ρ.StableAffineOpens) : ρ.stableAffineInf U V ≤ V :=
+  inf_le_right (a := U.1)
+
+lemma coe_stableAffineInf_le_left (U V : ρ.StableAffineOpens) :
+    (ρ.stableAffineInf U V).1 ≤ U.1 :=
+  inf_le_left (a := U.1)
+
+lemma coe_stableAffineInf_le_right (U V : ρ.StableAffineOpens) :
+    (ρ.stableAffineInf U V).1 ≤ V.1 :=
+  inf_le_right (a := U.1)
+
+/-- The open cover of `X` by its stable affine opens. -/
+@[simps I₀ X f]
+noncomputable def stableAffineCover : X.OpenCover where
+  I₀ := ρ.StableAffineOpens
+  X U := U.1
+  f U := U.1.ι
+  mem₀ := by
+    rw [presieve₀_mem_precoverage_iff]
+    refine ⟨fun x ↦ ?_, inferInstance⟩
+    obtain ⟨U, hx⟩ := HasStableAffineCover.exists_mem (ρ := ρ) x
+    exact ⟨U, by simpa using hx⟩
+
+
+instance : Preorder ρ.stableAffineCover.I₀ := inferInstanceAs (Preorder ρ.StableAffineOpens)
+
+noncomputable instance : Scheme.Cover.LocallyDirected ρ.stableAffineCover where
+  trans {U V} h := X.homOfLE (leOfHom h : U.1 ≤ V.1)
+  trans_id U := X.homOfLE_rfl U.1
+  trans_comp h h' := (X.homOfLE_homOfLE _ _).symm
+  w h := X.homOfLE_ι _
+  property_trans h := inferInstanceAs (IsOpenImmersion (X.homOfLE _))
+  directed {U V} x := by
+    have hx : (pullback.fst U.1.ι V.1.ι ≫ U.1.ι) x ∈ U.1 ⊓ V.1 := by
+      refine ⟨?_, ?_⟩
+      · exact (pullback.fst U.1.ι V.1.ι x).2
+      · rw [pullback.condition]
+        exact (pullback.snd U.1.ι V.1.ι x).2
+    refine ⟨ρ.stableAffineInf U V, homOfLE (ρ.stableAffineInf_le_left U V),
+      homOfLE (ρ.stableAffineInf_le_right U V), ⟨_, hx⟩, ?_⟩
+    apply (pullback.fst U.1.ι V.1.ι ≫ U.1.ι).isOpenEmbedding.injective
+    have w : X.homOfLE (ρ.coe_stableAffineInf_le_left U V) ≫ U.1.ι =
+        X.homOfLE (ρ.coe_stableAffineInf_le_right U V) ≫ V.1.ι := by
+      simp
+    have h := congr($(pullback.lift_fst_assoc _ _ w U.1.ι)
+      (⟨_, hx⟩ : (ρ.stableAffineInf U V).1.toScheme))
+    rw [X.homOfLE_ι] at h
+    exact h
+
+lemma stableAffineCover_trans {U V : ρ.StableAffineOpens} (h : U ⟶ V) :
+    Scheme.Cover.trans ρ.stableAffineCover h = X.homOfLE (leOfHom h : U.1 ≤ V.1) :=
+  rfl
+
+end Scheme.SemilinearAction
+
+namespace Scheme.SemilinearAction
+
+variable {G : Type*} [Group G] (K : Type u) {L : Type u} [Field K] [Field L] [Algebra K L]
+  [MulSemiringAction G L] [IsGaloisGroup G K L] [Finite G]
+  {X : Scheme.{u}} {p : X ⟶ Spec (.of L)} (ρ : X.SemilinearAction G p)
+
+/-- The diagram of the descents `Spec Γ(U, ⊤)^G` of the stable affine opens `U` of `X`. -/
+noncomputable abbrev descentFunctor : ρ.StableAffineOpens ⥤ Scheme.{u} where
+  obj U := (ρ.restrict U.2.2).affineDescent K
+  map {U V} h := (ρ.isEquivariant_homOfLE V.2.2 U.2.2 (leOfHom h)).affineDescentMap K
+  map_id U := IsEquivariant.affineDescentMap_eq_id K _ (X.homOfLE_rfl U.1)
+  map_comp _ _ := IsEquivariant.affineDescentMap_eq_comp K _ _ _
+    (X.homOfLE_homOfLE _ _).symm
+
+omit [Finite G] in
+lemma descentFunctor_map {U V : ρ.StableAffineOpens} (h : U ⟶ V) :
+    (ρ.descentFunctor K).map h =
+      (ρ.isEquivariant_homOfLE V.2.2 U.2.2 (leOfHom h)).affineDescentMap K :=
+  rfl
+
+/-- The square formed by the inclusion of stable affine opens `U ≤ V` and their descents is a
+pullback square. -/
+lemma isPullback_descentFunctor_map {U V : ρ.StableAffineOpens} (h : U ⟶ V) :
+    IsPullback ((ρ.restrict U.2.2).toAffineDescent K) (X.homOfLE (leOfHom h : U.1 ≤ V.1))
+      ((ρ.descentFunctor K).map h) ((ρ.restrict V.2.2).toAffineDescent K) :=
+  have : IsAffine U.1 := U.2.1
+  have : IsAffine V.1 := V.2.1
+  IsEquivariant.isPullback_affineDescentMap K _
+
+instance {U V : ρ.StableAffineOpens} (h : U ⟶ V) :
+    IsOpenImmersion ((ρ.descentFunctor K).map h) :=
+  have : IsAffine U.1 := U.2.1
+  have : IsAffine V.1 := V.2.1
+  inferInstanceAs (IsOpenImmersion (IsEquivariant.affineDescentMap K _))
+
+variable [ρ.HasStableAffineCover]
+
+instance : (ρ.descentFunctor K ⋙ Scheme.forget).IsLocallyDirected where
+  cond {U V W} fU fV xU xV hx := by
+    have : IsAffine U.1 := U.2.1
+    obtain ⟨u, rfl⟩ := ((ρ.restrict U.2.2).toAffineDescent K).surjective xU
+    have hx' : (ρ.descentFunctor K).map fU ((ρ.restrict U.2.2).toAffineDescent K u) =
+        (ρ.descentFunctor K).map fV xV := hx
+    -- the image of `u` in `W` lies in `V`, by the pullback square for `V ≤ W`
+    obtain ⟨z, hz₁, hz₂⟩ := Scheme.Pullback.exists_preimage_pullback
+      (f := (ρ.descentFunctor K).map fV) (g := (ρ.restrict W.2.2).toAffineDescent K) xV
+      (X.homOfLE (leOfHom fU : U.1 ≤ W.1) u) (by
+        rw [← Scheme.Hom.comp_apply, ← (ρ.isPullback_descentFunctor_map K fU).w,
+          Scheme.Hom.comp_apply]
+        exact hx'.symm)
+    let v := (ρ.isPullback_descentFunctor_map K fV).isoPullback.inv z
+    have hv₁ : X.homOfLE (leOfHom fV : V.1 ≤ W.1) v = X.homOfLE (leOfHom fU : U.1 ≤ W.1) u := by
+      rw [← hz₂, ← Scheme.Hom.comp_apply, IsPullback.isoPullback_inv_snd]
+    have hv₂ : (ρ.restrict V.2.2).toAffineDescent K v = xV := by
+      rw [← hz₁, ← Scheme.Hom.comp_apply, IsPullback.isoPullback_inv_fst]
+    have hvu : V.1.ι v = U.1.ι u := by
+      rw [← X.homOfLE_ι (leOfHom fV : V.1 ≤ W.1), Scheme.Hom.comp_apply, hv₁,
+        ← Scheme.Hom.comp_apply, X.homOfLE_ι]
+    have hx'' : u.1 ∈ (ρ.stableAffineInf U V).1 := ⟨u.2, by
+      have h := v.2
+      rwa [show v.1 = u.1 from hvu] at h⟩
+    let w : (ρ.stableAffineInf U V).1.toScheme := ⟨u.1, hx''⟩
+    have hwU : X.homOfLE (ρ.coe_stableAffineInf_le_left U V) w = u :=
+      U.1.ι.isOpenEmbedding.injective (by rw [← Scheme.Hom.comp_apply, X.homOfLE_ι]; rfl)
+    have hwV : X.homOfLE (ρ.coe_stableAffineInf_le_right U V) w = v :=
+      V.1.ι.isOpenEmbedding.injective (by
+        rw [← Scheme.Hom.comp_apply, X.homOfLE_ι, hvu]; rfl)
+    refine ⟨ρ.stableAffineInf U V, homOfLE (ρ.stableAffineInf_le_left U V),
+      homOfLE (ρ.stableAffineInf_le_right U V),
+      (ρ.restrict (ρ.stableAffineInf U V).2.2).toAffineDescent K w, ?_, ?_⟩
+    · have := congr($((ρ.isPullback_descentFunctor_map K
+        (homOfLE (ρ.stableAffineInf_le_left U V))).w) w)
+      rw [Scheme.Hom.comp_apply, Scheme.Hom.comp_apply, hwU] at this
+      exact this
+    · have := congr($((ρ.isPullback_descentFunctor_map K
+        (homOfLE (ρ.stableAffineInf_le_right U V))).w) w)
+      rw [Scheme.Hom.comp_apply, Scheme.Hom.comp_apply, hwV, hv₂] at this
+      exact this
+
+/-- **Galois descent of schemes.** The descent of `X`: the colimit of the affine schemes
+`Spec Γ(U, ⊤)^G` for the stable affine opens `U` of `X`. -/
+noncomputable def descent : Scheme.{u} :=
+  colimit (ρ.descentFunctor K)
+
+/-- The inclusion `Spec Γ(U, ⊤)^G ⟶ ρ.descent K` of the descent of a stable affine open. -/
+noncomputable def descentι (U : ρ.StableAffineOpens) :
+    (ρ.restrict U.2.2).affineDescent K ⟶ ρ.descent K :=
+  colimit.ι (ρ.descentFunctor K) U
+
+instance (U : ρ.StableAffineOpens) : IsOpenImmersion (ρ.descentι K U) :=
+  inferInstanceAs (IsOpenImmersion (colimit.ι (ρ.descentFunctor K) U))
+
+@[reassoc (attr := simp)]
+lemma descentFunctor_map_descentι {U V : ρ.StableAffineOpens} (h : U ⟶ V) :
+    (ρ.descentFunctor K).map h ≫ ρ.descentι K V = ρ.descentι K U :=
+  colimit.w (ρ.descentFunctor K) h
+
+/-- The structure morphism `ρ.descent K ⟶ Spec K`. -/
+noncomputable def descentToSpec : ρ.descent K ⟶ Spec (.of K) :=
+  colimit.desc (ρ.descentFunctor K)
+    { pt := Spec (.of K)
+      ι :=
+        { app U := (ρ.restrict U.2.2).affineDescentToSpec K
+          naturality {U V} h := by
+            simp } }
+
+@[reassoc (attr := simp)]
+lemma descentι_descentToSpec (U : ρ.StableAffineOpens) :
+    ρ.descentι K U ≫ ρ.descentToSpec K = (ρ.restrict U.2.2).affineDescentToSpec K :=
+  colimit.ι_desc _ _
+
+lemma homOfLE_toAffineDescent_descentι {U V : ρ.StableAffineOpens} (h : U ⟶ V) :
+    X.homOfLE (leOfHom h : U.1 ≤ V.1) ≫ (ρ.restrict V.2.2).toAffineDescent K ≫ ρ.descentι K V =
+      (ρ.restrict U.2.2).toAffineDescent K ≫ ρ.descentι K U := by
+  rw [← (ρ.isPullback_descentFunctor_map K h).w_assoc, descentFunctor_map_descentι]
+
+/-- The morphism `X ⟶ ρ.descent K`, glued from the `U ⟶ Spec Γ(U, ⊤)^G`. -/
+noncomputable def toDescent : X ⟶ ρ.descent K :=
+  ρ.stableAffineCover.glueMorphismsOfLocallyDirected
+    (fun U ↦ (ρ.restrict U.2.2).toAffineDescent K ≫ ρ.descentι K U)
+    fun h ↦ ρ.homOfLE_toAffineDescent_descentι K h
+
+@[reassoc (attr := simp)]
+lemma ι_toDescent (U : ρ.StableAffineOpens) :
+    U.1.ι ≫ ρ.toDescent K = (ρ.restrict U.2.2).toAffineDescent K ≫ ρ.descentι K U :=
+  ρ.stableAffineCover.map_glueMorphismsOfLocallyDirected _ _ U
+
+lemma ι_act_toDescent (g : G) (U : ρ.StableAffineOpens) :
+    U.1.ι ≫ ρ.act g ≫ ρ.toDescent K = U.1.ι ≫ ρ.toDescent K := by
+  rw [← restrictAct_ι_assoc ρ U.2.2, ι_toDescent, ← restrict_act, act_toAffineDescent_assoc]
+
+/-- The morphism `X ⟶ ρ.descent K` is invariant under the action. -/
+@[reassoc (attr := simp)]
+lemma act_toDescent (g : G) : ρ.act g ≫ ρ.toDescent K = ρ.toDescent K :=
+  ρ.stableAffineCover.hom_ext _ _ fun U ↦ ρ.ι_act_toDescent K g U
+
+lemma ι_toDescent_descentToSpec (U : ρ.StableAffineOpens) :
+    U.1.ι ≫ ρ.toDescent K ≫ ρ.descentToSpec K =
+      U.1.ι ≫ p ≫ Spec.map (CommRingCat.ofHom (algebraMap K L)) := by
+  rw [ι_toDescent_assoc, descentι_descentToSpec, toAffineDescent_affineDescentToSpec,
+    Category.assoc]
+
+@[reassoc (attr := simp)]
+lemma toDescent_descentToSpec :
+    ρ.toDescent K ≫ ρ.descentToSpec K = p ≫ Spec.map (CommRingCat.ofHom (algebraMap K L)) :=
+  ρ.stableAffineCover.hom_ext _ _ fun U ↦ ρ.ι_toDescent_descentToSpec K U
+
+end Scheme.SemilinearAction
 
 end AlgebraicGeometry
