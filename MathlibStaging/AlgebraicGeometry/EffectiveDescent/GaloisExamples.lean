@@ -61,6 +61,12 @@ example {X Y : Scheme.{u}} [IsAffine X] [IsAffine Y] {p : X ⟶ Spec (.of L)}
     IsPullback (ρ'.toAffineDescent K) f (hf.affineDescentMap K) (ρ.toAffineDescent K) :=
   hf.isPullback_affineDescentMap K
 
+/-- Descent is unique: the descent of `Y ×[Spec K] Spec L` is `Y`. -/
+example {Y : Scheme.{u}} (f : Y ⟶ Spec (.of K))
+    [(Scheme.SemilinearAction.baseChange Gal(L/K) (L := L) f).HasStableAffineCover] :
+    (Scheme.SemilinearAction.baseChange Gal(L/K) (L := L) f).descent K ≅ Y :=
+  asIso (Scheme.SemilinearAction.descentToBaseChange Gal(L/K) K f)
+
 /-- Smoothness and universal closedness descend. -/
 example {X : Scheme.{u}} {p : X ⟶ Spec (.of L)} (ρ : X.SemilinearAction Gal(L/K) p)
     [ρ.HasStableAffineCover] [Smooth p] [UniversallyClosed p] :

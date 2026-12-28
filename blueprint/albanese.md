@@ -1571,7 +1571,7 @@ possibly without a `k`-point.
     affine. The detailed plan is §8: affine descent (D1) is **staging** (stage 19), Galois
     descent of modules and algebras (D3a) and of schemes with a stable affine cover, with
     descent of morphisms (D3b), are **staging** (stages 20, 21); what remains is §8.2,
-    ~1700–2900. Projectivity of abelian varieties and homogeneous prime
+    ~1500–2500. Projectivity of abelian varieties and homogeneous prime
     avoidance are not needed.
   - **C5. Existence of the torsor as a quotient.** `P = (X ⊗ A)/R` for the flat equivalence
     relation `(x, a) ∼ (y, a + δ(x, y))` (then `α x` is the class of `(x, 0)`), or `P` as an fppf
@@ -1789,15 +1789,14 @@ Sizes are lines of Lean for the missing part.
   `descentFunctor`, `descent`, `descentToSpec`, `toDescent`, `isPullback_toDescent`,
   `act_toDescent`, `exists_openCover_eq_comp_act`, `descDescent`, `IsEquivariant.descentMap`,
   `IsEquivariant.isPullback_descentMap`, `isEquivariantEquiv`,
-  `descentToSpec_of_descendsAlong`, and the general instance
+  `descentToSpec_of_descendsAlong`, `descentToBaseChange` and `isIso_descentToBaseChange`
+  (uniqueness: the descent of `Y ×_k Spec L` with `baseChange` is `Y`), and the general instance
   `Scheme.IsLocallyDirected.locallyDirectedOpenCover` (the open cover of a locally directed colimit
   is locally directed), in `MathlibStaging/AlgebraicGeometry/EffectiveDescent/Galois.lean`
-  (examples in `GaloisExamples.lean`). ~1200 lines plus ~250 for the D3a additions. Descent of
+  (examples in `GaloisExamples.lean`). ~1250 lines plus ~250 for the D3a additions. Descent of
   morphisms takes `G` in the universe of the schemes (as `Gal(L/k)` is). *Remaining (optional,
-  ~200–400):* uniqueness of the descent, i.e. the descent of `Y ×_k Spec L` with `baseChange` is
-  `Y` (from `descDescent` and descent of isomorphisms), so that descent is an equivalence of
-  categories; the comparison with mathlib's `Pseudofunctor.DescentData`. **Upstreamable** after
-  D3a and D1d.
+  not on the critical path, ~200–400):* packaging as an equivalence of categories, and the
+  comparison with mathlib's `Pseudofunctor.DescentData`. **Upstreamable** after D3a and D1d.
 - **D2. Stable affine covers from finite sets of points.** If every finite set of points of the separated `L`-scheme `X`
   lies in an affine open, then every `G`-orbit `Gx` does, say in `U`, and `⋂_σ ρ_σ(U)` is a
   `G`-stable affine open containing `x`: so `X` has a `G`-stable affine cover and D3b applies
@@ -1826,11 +1825,10 @@ Sizes are lines of Lean for the missing part.
   5. `W` descends to an open `W₀ ⊆ A_L` with `W₀ ⊗_L L'' = W` (images of stable opens under
      the open, surjective `A_{L''} ⟶ A_L`), and `W₀` is affine: affineness of `W₀ ⟶ Spec L`
      descends along `Spec L'' ⟶ Spec L` by D1d plus descent of morphisms. `W₀` contains `F`.
-     With D3b (for `L''/L`): `A_{L''}` with the action `baseChange` descends to `A_L` (the
-     projection `A_{L''} ⟶ A_L` is invariant, so it factors through the descent by `descDescent`,
-     and the factorisation is an isomorphism since its base change is), and the descent
+     With D3b (for `L''/L`): `A_{L''}` with the action `baseChange` descends to `A_L`
+     (`isIso_descentToBaseChange`, once `A_{L''}` has a stable affine cover), and the descent
      `Spec Γ(W)^G` of the stable affine `W` is an affine open of it (`descentι`). So this step
-     needs only the uniqueness part of D3b (~200–400), not a separate descent of affineness.
+     is now bookkeeping (~100–200), not a separate descent of affineness.
   With D2's orbit trick applied to `F = Gx`, `⋂_σ ρ_σ(W₀)` is a stable affine open containing
   `x`. Translating by `L`-points instead would need `A(L)` dense, which fails (over a number
   field `A(k)` can be finite); `kˢ`-points are always dense, and the stable affine is produced
@@ -1874,8 +1872,8 @@ Sizes are lines of Lean for the missing part.
    descent of equivariant maps, the coaction formula), upstreamable on its own.
 3. D3b (stage 21, done, ~1200 lines): affine case, gluing of the descents of the stable affine
    opens, descent of equivariant morphisms (an equivalence with morphisms of the descents), descent
-   of the properties mathlib knows to satisfy fpqc descent. Remaining in D3b: the uniqueness of
-   the descent (descent of `Y ×_k L` is `Y`, ~200–400), wanted by D5 step 5 and by C4 for `P`.
+   of the properties mathlib knows to satisfy fpqc descent, uniqueness (the descent of `Y ×_k L`
+   is `Y`). Only the optional packaging as an equivalence of categories remains.
    With D3b, C6 needs Galois descent of `Alb(X_L)` with the descent datum from the uniqueness of
    the Albanese variety (L12) and the Galois action on `X_L`; `Alb(X_L)` satisfies the hypothesis
    of D2 by D5, as `A_L` does.
@@ -1887,8 +1885,8 @@ Sizes are lines of Lean for the missing part.
    `ρ_σ = t_{c_σ} ∘ σ_A`), then `P`, the action `A ⊗ P ⟶ P` and `α` by `isEquivariantEquiv` (for
    the product action on `A_L ×_L P_L`, whose products of stable affines are stable affines).
 
-Total for C4 from here: the rest of D3b + D2's reduction + D5 + D4, ~1700–2900 (the sum of the
-four remaining estimates). C6 then costs ~500–1000 on top. Every
+Total for C4 from here: D2's reduction + D5 + D4, ~1500–2500 (the sum of the three remaining
+estimates). C6 then costs ~500–1000 on top. Every
 node except D4 is independent of the Albanese project. Optional, not on the critical path:
 homogeneous prime avoidance and finite sets of points in affine opens of quasi-projective
 schemes (the second half of D2, ~600–1000, for Galois descent of general quasi-projective

@@ -47,6 +47,8 @@ acts on the base change `Y ×[Spec K] Spec L` of a `K`-scheme `Y` through the se
   `ρ'.descent K ⟶ ρ.descent K` over `Spec K`
   (`AlgebraicGeometry.Scheme.SemilinearAction.IsEquivariant.descentMap`, a pullback square by
   `AlgebraicGeometry.Scheme.SemilinearAction.IsEquivariant.isPullback_descentMap`).
+* `AlgebraicGeometry.Scheme.SemilinearAction.isIso_descentToBaseChange`: **uniqueness.** The
+  descent of `Y ×[Spec K] Spec L`, with the action on the second factor, is `Y`.
 * `AlgebraicGeometry.Scheme.SemilinearAction.descentToSpec_of_descendsAlong`: properties of
   morphisms satisfying fpqc descent (smooth, étale, universally closed, ...) descend from
   `X ⟶ Spec L` to `ρ.descent K ⟶ Spec K`.
@@ -69,9 +71,9 @@ uses the cover of `Spec (G → L)` by copies of `Spec L`.
 
 ## TODO
 
-* The descent of `Y ×[Spec K] Spec L` with the action
-  `AlgebraicGeometry.Scheme.SemilinearAction.baseChange` is `Y` (for `Y` with an affine cover
-  whose base change is a stable affine cover), so that descent is an equivalence of categories.
+* Package descent as an equivalence between `K`-schemes (whose base change has a stable affine
+  cover) and `L`-schemes with a semilinear action satisfying `HasStableAffineCover`, and compare
+  with mathlib's `CategoryTheory.Pseudofunctor.DescentData`.
 * Descent of properties that mathlib does not yet know to satisfy fpqc descent, e.g. separated
   and proper morphisms, and of group object structures (via descent of morphisms).
 -/
@@ -1170,6 +1172,63 @@ noncomputable def isEquivariantEquiv :
   right_inv f₀ := Subtype.ext
     ((ρ.isEquivariant_baseChangeMap K ρ' f₀.val f₀.property).eq_descentMap K
       (ρ.baseChangeMap_toDescent K ρ' f₀.val f₀.property).symm).symm
+
+section BaseChange
+
+variable {G : Type u} [Group G] (K : Type u) {L : Type u} [Field K] [Field L] [Algebra K L]
+  [MulSemiringAction G L] [IsGaloisGroup G K L] [Finite G]
+
+omit [Finite G] in
+variable (G) in
+lemma baseChange_act_fst {Y : Scheme.{u}} (f : Y ⟶ Spec (.of K)) (g : G) :
+    (baseChange G (L := L) f).act g ≫ pullback.fst _ _ = pullback.fst _ _ := by
+  simp
+
+variable {Y : Scheme.{u}} (f : Y ⟶ Spec (.of K)) [(baseChange G (L := L) f).HasStableAffineCover]
+
+variable (G) in
+/-- The morphism from the descent of `Y ×[Spec K] Spec L` to `Y`. It is an isomorphism
+(`AlgebraicGeometry.Scheme.SemilinearAction.isIso_descentToBaseChange`): descent is unique.
+-/
+noncomputable def descentToBaseChange : (baseChange G (L := L) f).descent K ⟶ Y :=
+  (baseChange G (L := L) f).descDescent K (pullback.fst _ _) (baseChange_act_fst G K (L := L) f)
+
+@[reassoc (attr := simp)]
+lemma toDescent_descentToBaseChange :
+    (baseChange G (L := L) f).toDescent K ≫ descentToBaseChange G K (L := L) f = pullback.fst _ _ :=
+  (baseChange G (L := L) f).toDescent_descDescent K _ _
+
+@[reassoc (attr := simp)]
+lemma descentToBaseChange_comp :
+    descentToBaseChange G K (L := L) f ≫ f = (baseChange G (L := L) f).descentToSpec K := by
+  rw [← cancel_epi ((baseChange G (L := L) f).toDescent K), toDescent_descentToBaseChange_assoc,
+    toDescent_descentToSpec, pullback.condition]
+
+/-- **Uniqueness of Galois descent.** The descent of `Y ×[Spec K] Spec L`, with the action of `G`
+on the second factor, is `Y`. -/
+instance isIso_descentToBaseChange : IsIso (descentToBaseChange G K (L := L) f) := by
+  have h : IsPullback (𝟙 _) ((baseChange G (L := L) f).toDescent K) (pullback.fst _ _)
+      (descentToBaseChange G K (L := L) f) := by
+    refine IsPullback.of_right (h₁₂ := pullback.snd f (Spec.map (CommRingCat.ofHom
+      (algebraMap K L)))) (v₁₃ := Spec.map (CommRingCat.ofHom (algebraMap K L))) (h₂₂ := f) ?_
+      (by simp) (IsPullback.of_hasPullback _ _).flip
+    rw [Category.id_comp, descentToBaseChange_comp]
+    exact ((baseChange G (L := L) f).isPullback_toDescent K).flip
+  have hfst : (surjective ⊓ flat ⊓ quasiCompact)
+      (pullback.fst f (Spec.map (CommRingCat.ofHom (algebraMap K L)))) := by
+    have h' := (IsPullback.of_hasPullback f (Spec.map (CommRingCat.ofHom (algebraMap K L)))).flip
+    refine ⟨⟨?_, ?_⟩, ?_⟩
+    · exact MorphismProperty.of_isPullback (P := surjective) h'
+        (surjective_flat_quasiCompact_SpecMap_algebraMap K).1.1
+    · exact MorphismProperty.of_isPullback (P := flat) h'
+        (surjective_flat_quasiCompact_SpecMap_algebraMap K).1.2
+    · exact MorphismProperty.of_isPullback (P := quasiCompact) h'
+        (surjective_flat_quasiCompact_SpecMap_algebraMap K).2
+  exact MorphismProperty.of_isPullback_of_descendsAlong
+    (P := MorphismProperty.isomorphisms Scheme) (Q := surjective ⊓ flat ⊓ quasiCompact) h hfst
+    (MorphismProperty.isomorphisms.infer_property _)
+
+end BaseChange
 
 end Scheme.SemilinearAction
 
