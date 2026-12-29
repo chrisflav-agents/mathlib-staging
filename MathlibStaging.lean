@@ -40,6 +40,7 @@ import MathlibStaging.AlgebraicGeometry.Group.GeneratedDifferential
 import MathlibStaging.AlgebraicGeometry.Group.Image
 import MathlibStaging.AlgebraicGeometry.Group.InvariantDifferential
 import MathlibStaging.AlgebraicGeometry.Group.InvariantDifferentialPullback
+import MathlibStaging.AlgebraicGeometry.Group.LimitDescent
 import MathlibStaging.AlgebraicGeometry.Group.Torsor
 import MathlibStaging.AlgebraicGeometry.Group.Twist
 import MathlibStaging.AlgebraicGeometry.Group.TwistExamples

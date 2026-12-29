@@ -118,8 +118,30 @@ theorem Over.exists_grpObj_of_isLimit (B : Over c.pt) [GrpObj B] [CompactSpace B
           Functor.Monoidal.μ_snd, ← Category.assoc]
         exact congrArg (· ≫ _) (Functor.OplaxMonoidal.δ_snd _ _ _).symm
     · rw [← cancel_mono (α.hom.app X), e₃]
-      simp only [Pⱼ, Qg, α, ι₀]
+      simp only [Pⱼ, α, ι₀]
       rw [hι, Category.assoc, Category.assoc, Iso.inv_hom_id_app, Category.comp_id]
-  sorry
+  -- The group axioms hold at a later stage.
+  have : QuasiCompact Y.hom := by dsimp [Y, Qg]; infer_instance
+  have : QuasiSeparated Y.hom := by dsimp [Y, Qg]; infer_instance
+  have : LocallyOfFinitePresentation Y.hom := by dsimp [Y, Qg]; infer_instance
+  obtain ⟨k, m, ⟨⟨⟨⟨h₁, h₂⟩, h₃⟩, h₄⟩, h₅⟩⟩ :=
+    (((((Over.exists_pullback_map_eq_of_isLimit c hc hY.map_one_mul).and
+      (Over.exists_pullback_map_eq_of_isLimit c hc hY.map_mul_one)).and
+      (Over.exists_pullback_map_eq_of_isLimit c hc hY.map_mul_assoc)).and
+      (Over.exists_pullback_map_eq_of_isLimit c hc hY.map_left_inv)).and
+      (Over.exists_pullback_map_eq_of_isLimit c hc hY.map_right_inv)).exists_of
+  let Qm := Over.pullback (D.map m)
+  let Pₖ := Over.pullback (X := c.pt) (c.π.app k)
+  let β := Over.pullbackπIso c m
+  let _ : GrpObj (Qm.obj Y) := Qm.grpObjOfMap η₀ μ₀ ι₀ h₁ h₂ h₃ h₄ h₅
+  have hm := (Qm.isGrpObjInduced_grpObjOfMap η₀ μ₀ ι₀ h₁ h₂ h₃ h₄ h₅).comp Pₖ
+  let _ : GrpObj ((Qm ⋙ Pₖ).obj Y) := Pₖ.grpObjObj (G := Qm.obj Y)
+  let _ : GrpObj ((Qg ⋙ Pⱼ).obj X) := ‹GrpObj (Pⱼ.obj Y)›
+  have : IsMonHom (β.hom.app Y) := Functor.IsGrpObjInduced.isMonHom_app β.hom hm hY
+  have : IsMonHom (α.hom.app X) := inferInstanceAs (IsMonHom (α.app X).symm.inv)
+  have : IsMonHom e₀.hom := inferInstanceAs (IsMonHom e₀.symm.inv)
+  refine ⟨k, Qm.obj Y, inferInstance, β.app Y ≪≫ α.app X ≪≫ e₀, ?_, ?_, ?_, ?_⟩
+  · exact inferInstanceAs (IsMonHom (β.hom.app Y ≫ α.hom.app X ≫ e₀.hom))
+  all_goals dsimp [Qm]; infer_instance
 
 end AlgebraicGeometry
