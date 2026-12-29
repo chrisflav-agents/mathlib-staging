@@ -6,6 +6,7 @@ Authors: Christian Merten
 module
 
 public import MathlibStaging.AlgebraicGeometry.Group.Twist
+public import MathlibStaging.AlgebraicGeometry.Morphisms.FlatDescent
 
 /-!
 # Galois descent of group schemes
@@ -32,6 +33,8 @@ of the descent is a presheaf of groups, and `GrpObj.ofRepresentableBy` applies.
   `AlgebraicGeometry.Scheme.SemilinearAction.coord_mul`.
 * `AlgebraicGeometry.Scheme.SemilinearAction.baseChangeIso`: the base change of the descent is
   `A`, by a homomorphism.
+* `AlgebraicGeometry.Scheme.SemilinearAction.instIsAbelianVarietyOverDescent`: the descent of an
+  abelian variety is an abelian variety.
 -/
 
 @[expose] public section
@@ -290,6 +293,20 @@ instance : IsMonHom (ρ.baseChangeIso K).hom where
     rw [coord_mul, comp_mul, comp_mul, ← pullback_map_comp_baseChangeIso_hom,
       ← pullback_map_comp_baseChangeIso_hom, Functor.Monoidal.μ_fst_assoc,
       Functor.Monoidal.μ_snd_assoc, tensorHom_fst, tensorHom_snd]
+
+/-- **Galois descent of abelian varieties.** The descent of an abelian variety with a
+semilinear action by homomorphisms is an abelian variety: properness and geometric integrality
+descend along `Spec L ⟶ Spec K`. -/
+instance [IsAbelianVariety A] : IsAbelianVariety (ρ.overDescent K) where
+  isProper :=
+    have : IsSeparated (ρ.descentToSpec K) :=
+      ρ.descentToSpec_of_descendsAlong K isSeparated (inferInstanceAs (IsSeparated A.hom))
+    have : UniversallyClosed (ρ.descentToSpec K) := ρ.descentToSpec_of_descendsAlong K
+      universallyClosed (inferInstanceAs (UniversallyClosed A.hom))
+    have : LocallyOfFiniteType (ρ.descentToSpec K) := ρ.descentToSpec_of_descendsAlong K
+      locallyOfFiniteType (inferInstanceAs (LocallyOfFiniteType A.hom))
+    (⟨⟩ : IsProper (ρ.descentToSpec K))
+  geometricallyIntegral := GeometricallyIntegral.of_isPullback_spec (ρ.isPullback_toDescent K)
 
 end group
 
