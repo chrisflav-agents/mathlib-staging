@@ -92,8 +92,6 @@ theorem Over.exists_isCocycle_of_isGalois (X : Over (Spec (.of K))) [QuasiCompac
           (Over.pullback (X := Spec (.of Ω)) ((specCone K Ω).π.app L)).map ε' ≫ e.hom =
           ((specPullbackIso L).hom.app X ⊗ₘ (specPullbackIso L).hom.app X) ≫ ε := by
   have hc := isLimitSpecCone K Ω
-  have : CompactSpace B.left := QuasiCompact.compactSpace_of_compactSpace B.hom
-  have : QuasiSeparatedSpace B.left := quasiSeparatedSpace_of_quasiSeparated B.hom
   obtain ⟨L₁, B₁, _, e₁, he₁, -, -, hB₁⟩ := Over.exists_grpObj_of_isLimit hc B
   -- Descend `ε` to a stage `L`.
   let P₁ := Over.pullback (X := (specCone K Ω).pt) ((specCone K Ω).π.app L₁)

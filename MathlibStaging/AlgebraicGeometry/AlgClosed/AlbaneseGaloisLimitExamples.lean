@@ -31,8 +31,6 @@ example (B : Over (Spec (.of Ω))) [GrpObj B] [IsAbelianVariety B] :
       (e : (Over.pullback (X := Spec (.of Ω)) ((specCone K Ω).π.app L)).obj B₀ ≅ B),
       IsMonHom e.hom ∧ QuasiCompact B₀.hom ∧ QuasiSeparated B₀.hom ∧
         LocallyOfFinitePresentation B₀.hom :=
-  have : CompactSpace B.left := QuasiCompact.compactSpace_of_compactSpace B.hom
-  have : QuasiSeparatedSpace B.left := quasiSeparatedSpace_of_quasiSeparated B.hom
   Over.exists_grpObj_of_isLimit (isLimitSpecCone K Ω) B
 
 /-- An abelian variety over `Ω` with a cocycle on `X_Ω` comes from an abelian variety with a

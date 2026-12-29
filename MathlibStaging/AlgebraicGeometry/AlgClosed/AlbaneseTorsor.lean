@@ -55,6 +55,14 @@ cocycle factors through the abelian subvariety it generates without any base poi
 * `AlgebraicGeometry.IsAlbaneseCocycle.exists_isAlbaneseTorsor`: with a point over a finite
   Galois extension, the Albanese torsor exists: it is the twist of `A` by the Galois cocycle of
   the point (`AlgebraicGeometry.Over.twist`), constructed by Galois descent.
+* `AlgebraicGeometry.IsAlbaneseCocycle.isAlbaneseHom_comp_torsorIsoOfPoint`: with a rational
+  point `x₀`, the Albanese torsor is `A`, by `p ↦ p - α x₀`, and `α` becomes the Albanese
+  morphism.
+* `AlgebraicGeometry.IsAlbaneseCocycle.isAlbaneseHom_pullback_map`,
+  `AlgebraicGeometry.IsAlbaneseCocycle.isAlbaneseTorsor_pullback_map`: if the base change of an
+  Albanese cocycle to a field `L` is an Albanese cocycle of `X_L`, then the base changes of the
+  Albanese morphism and of the Albanese torsor are the Albanese morphism and the Albanese torsor
+  of `X_L`.
 -/
 
 @[expose] public section
@@ -388,5 +396,58 @@ theorem IsAlbaneseCocycle.exists_isAlbaneseTorsor {L : Type u} [Field L] [Algebr
   exact ⟨_, inferInstance, inferInstance, _, hα, IsAlbaneseCocycle.isAlbaneseTorsor _ (by rwa [hα])⟩
 
 end existence
+
+section baseChange
+
+open Over Functor
+open scoped CategoryTheory.Obj
+
+variable {X A P : Over (Spec (.of K))} [GrpObj A] [ModObj A P] [IsTorsor A P]
+
+/-- **The Albanese torsor with a rational point.** Let `α : X ⟶ P` be a morphism to a torsor
+whose differences form an Albanese cocycle, and `x₀` a `K`-point of `X`. Then the isomorphism
+`P ≅ A`, `p ↦ p - α x₀`, turns `α` into the Albanese morphism `x ↦ α x - α x₀`. -/
+lemma IsAlbaneseCocycle.isAlbaneseHom_comp_torsorIsoOfPoint [GeometricallyIntegral X.hom]
+    [LocallyOfFiniteType X.hom] [QuasiCompact X.hom] {α : X ⟶ P}
+    (hα : IsAlbaneseCocycle (torsorDiffHom A α)) (x₀ : 𝟙_ (Over (Spec (.of K))) ⟶ X) :
+    IsAlbaneseHom (α ≫ (torsorIsoOfPoint A (x₀ ≫ α)).hom) := by
+  rw [comp_torsorIsoOfPoint_hom_eq]
+  exact hα.isAlbaneseHom x₀
+
+variable {L : Type u} [Field L] {f : Spec (.of L) ⟶ Spec (.of K)}
+
+/-- **Base change of the Albanese morphism.** Let `δ : X ⊗ X ⟶ A` be a cocycle whose base change
+`δ_L` to a field `L` is an Albanese cocycle of `X_L`, and `x₀` a `K`-point of `X`. Then the base
+change of `x ↦ δ(x, x₀)` is an Albanese morphism of `X_L`. -/
+theorem IsAlbaneseCocycle.isAlbaneseHom_pullback_map [GeometricallyIntegral X.hom]
+    [LocallyOfFiniteType X.hom] [QuasiCompact X.hom] {δ : X ⊗ X ⟶ A}
+    (hδ : IsAlbaneseCocycle (LaxMonoidal.μ (Over.pullback f) X X ≫ (Over.pullback f).map δ))
+    (x₀ : 𝟙_ (Over (Spec (.of K))) ⟶ X) :
+    IsAlbaneseHom ((Over.pullback f).map (lift (𝟙 X) (toUnit X ≫ x₀) ≫ δ)) := by
+  have : GeometricallyIntegral ((Over.pullback f).obj X).hom :=
+    inferInstanceAs (GeometricallyIntegral (pullback.snd X.hom f))
+  have : LocallyOfFiniteType ((Over.pullback f).obj X).hom :=
+    inferInstanceAs (LocallyOfFiniteType (pullback.snd X.hom f))
+  have : QuasiCompact ((Over.pullback f).obj X).hom :=
+    inferInstanceAs (QuasiCompact (pullback.snd X.hom f))
+  have h := hδ.isAlbaneseHom (LaxMonoidal.ε (Over.pullback f) ≫ (Over.pullback f).map x₀)
+  rw [Monoidal.toUnit_ε_assoc, ← Functor.map_comp] at h
+  rw [Functor.map_comp, ← Monoidal.lift_μ, CategoryTheory.Functor.map_id, Category.assoc]
+  exact h
+
+/-- **Base change of the Albanese torsor.** Let `α : X ⟶ P` be a morphism to a torsor under `A`
+such that the base change to a field `L` of its differences is an Albanese cocycle of `X_L`. Then
+`α_L : X_L ⟶ P_L` is an Albanese torsor of `X_L`. -/
+theorem IsAlbaneseCocycle.isAlbaneseTorsor_pullback_map [Nonempty X.left] [QuasiCompact X.hom]
+    {α : X ⟶ P}
+    (hα : IsAlbaneseCocycle
+      (LaxMonoidal.μ (Over.pullback f) X X ≫ (Over.pullback f).map (torsorDiffHom A α))) :
+    IsAlbaneseTorsor ((Over.pullback f).obj A) ((Over.pullback f).map α) := by
+  have : QuasiCompact ((Over.pullback f).obj X).hom :=
+    inferInstanceAs (QuasiCompact (pullback.snd X.hom f))
+  refine IsAlbaneseCocycle.isAlbaneseTorsor _ ?_
+  rwa [torsorDiffHom_pullback_map]
+
+end baseChange
 
 end AlgebraicGeometry

@@ -51,6 +51,7 @@ import MathlibStaging.AlgebraicGeometry.IdealSheaf.Basic
 import MathlibStaging.AlgebraicGeometry.IdealSheaf.Subscheme
 import MathlibStaging.AlgebraicGeometry.Kaehler
 import MathlibStaging.AlgebraicGeometry.Morphisms.ClosedImmersion
+import MathlibStaging.AlgebraicGeometry.Morphisms.FiniteType
 import MathlibStaging.AlgebraicGeometry.Morphisms.Flat
 import MathlibStaging.AlgebraicGeometry.Morphisms.FlatDescent
 import MathlibStaging.AlgebraicGeometry.Morphisms.Proper

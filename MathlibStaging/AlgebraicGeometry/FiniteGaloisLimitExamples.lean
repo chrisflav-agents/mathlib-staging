@@ -60,7 +60,7 @@ example {L : (FiniteGaloisIntermediateField K Ω)ᵒᵖ} {X X' : Scheme.{u}}
 
 /-- A qcqs scheme of finite presentation over `Ω` is the base change of a qcqs scheme of finite
 presentation over some finite Galois subextension `L`. -/
-example {Y : Scheme.{u}} [CompactSpace Y] [QuasiSeparatedSpace Y] (g : Y ⟶ Spec (.of Ω))
+example {Y : Scheme.{u}} (g : Y ⟶ Spec (.of Ω)) [QuasiCompact g] [QuasiSeparated g]
     [LocallyOfFinitePresentation g] :
     ∃ (L : (FiniteGaloisIntermediateField K Ω)ᵒᵖ) (X : Scheme.{u}) (f : X ⟶ Spec (.of L.unop))
       (h : Y ⟶ X), QuasiCompact f ∧ QuasiSeparated f ∧ LocallyOfFinitePresentation f ∧

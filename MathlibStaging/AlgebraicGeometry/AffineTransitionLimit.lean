@@ -736,7 +736,16 @@ end cofiltered
 end Scheme.LimitModel
 
 variable [IsCofiltered I] [∀ {i j} (f : i ⟶ j), IsAffineHom (D.map f)]
-  [∀ i, CompactSpace (D.obj i)] [∀ i, QuasiSeparatedSpace (D.obj i)]
+
+include hc in
+/-- A cofiltered limit of quasi-separated schemes with affine transition maps is quasi-separated. -/
+lemma Scheme.quasiSeparatedSpace_of_isLimit [∀ i, QuasiSeparatedSpace (D.obj i)] :
+    QuasiSeparatedSpace c.pt := by
+  obtain ⟨i⟩ := IsCofiltered.nonempty (C := I)
+  have := isAffineHom_π_app _ _ hc
+  exact quasiSeparatedSpace_of_quasiSeparated (c.π.app i)
+
+variable [∀ i, CompactSpace (D.obj i)] [∀ i, QuasiSeparatedSpace (D.obj i)]
 
 include hc in
 /-- **Schemes of finite presentation descend to a finite stage** (EGA IV, 8.8.2 (ii)). Let `{ Dᵢ }`
@@ -744,10 +753,14 @@ be a cofiltered diagram of qcqs schemes with affine transition maps. Then every 
 finite presentation over `lim Dᵢ` is the base change of a qcqs scheme `X` of finite presentation
 over some `Dᵢ`. The model is unique up to isomorphism at a finite stage, by
 `AlgebraicGeometry.Scheme.exists_iso_of_isLimit`. -/
-theorem Scheme.exists_isPullback_of_isLimit {Y : Scheme.{u}} [CompactSpace Y]
-    [QuasiSeparatedSpace Y] (g : Y ⟶ c.pt) [LocallyOfFinitePresentation g] :
+theorem Scheme.exists_isPullback_of_isLimit {Y : Scheme.{u}} (g : Y ⟶ c.pt) [QuasiCompact g]
+    [QuasiSeparated g] [LocallyOfFinitePresentation g] :
     ∃ (i : I) (X : Scheme.{u}) (f : X ⟶ D.obj i) (h : Y ⟶ X), QuasiCompact f ∧
       QuasiSeparated f ∧ LocallyOfFinitePresentation f ∧ IsPullback h g f (c.π.app i) := by
+  have := Scheme.compactSpace_of_isLimit D c hc
+  have := Scheme.quasiSeparatedSpace_of_isLimit c hc
+  have := QuasiCompact.compactSpace_of_compactSpace g
+  have := quasiSeparatedSpace_of_quasiSeparated g
   obtain ⟨i, ⟨M⟩⟩ := Scheme.LimitModel.exists_nonempty hc g
   exact ⟨i, M.X, M.f, M.h, inferInstance, inferInstance, inferInstance, M.isPullback⟩
 
