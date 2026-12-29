@@ -260,13 +260,15 @@ noncomputable def twistPullbackIso :
 variable {Z : Over (Spec (.of K))}
 
 omit [SMulCommClass G K L] [GrpObj A] [IsGaloisGroup G K L] [Finite G] in
+/-- A morphism into `X ⊗ Spec L` is determined by its first component, given the second. -/
 lemma lift_snd_inj {X : Over (Spec (.of K))} (u v : Z ⊗ specOver K L ⟶ X)
     (s : Z ⊗ specOver K L ⟶ specOver K L) :
     lift u s = lift v s ↔ u = v :=
   ⟨fun h ↦ by simpa using congr($h ≫ fst _ _), fun h ↦ h ▸ rfl⟩
 
-/-- The *coordinate* of a point `p : Z ⟶ twist hc`: the unique `b : Z ⊗ Spec L ⟶ A` such that
-`(b, s) ↦ (b, s)` lifts `p` to `A_L` (`AlgebraicGeometry.Over.eq_twistCoord_iff`). -/
+/-- The *coordinate* of a point `p : Z ⟶ twist hc`: the unique `b : Z ⊗ Spec L ⟶ A` with
+`π (b, s) = p` on `Z ⊗ Spec L`, i.e. such that `(b, s)` lifts `p` to `A_L`
+(`AlgebraicGeometry.Over.eq_twistCoord_iff`). -/
 noncomputable def twistCoord (p : Z ⟶ twist hc) : Z ⊗ specOver K L ⟶ A :=
   lift (fst _ _ ≫ p) (snd _ _) ≫ inv (lift (twistπ hc) (snd A (specOver K L))) ≫ fst _ _
 
