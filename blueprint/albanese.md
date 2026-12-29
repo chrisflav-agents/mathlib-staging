@@ -1653,7 +1653,7 @@ possibly without a `k`-point.
     C4. Effective descent of the trivial torsor `A_X` along `X ⟶ Spec k`, with the
     descent datum `δ`, is the most direct construction, but it is descent along a non-finite
     morphism and is strictly harder than C4. — not recommended.
-  - **C6. Base change of TB2-diff (= base-change compatibility of TB1).** `A_{k̄}` with the
+  - **C6. Base change of TB2-diff (= base-change compatibility of TB1).** (in progress) `A_{k̄}` with the
     base-changed cocycle is the Albanese of `X_{k̄}` (so after base change to a field with a
     point, `P_L ≅ A_L` compatibly with `α`). This has nothing to do with the missing rational
     point. By C2 over `k̄`, there is a comparison homomorphism `Alb(X_{k̄}) ⟶ A_{k̄}`, and it is
