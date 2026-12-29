@@ -10,6 +10,7 @@ public import Mathlib.AlgebraicGeometry.Geometrically.Reduced
 public import Mathlib.AlgebraicGeometry.Noetherian
 public import MathlibStaging.AlgebraicGeometry.Morphisms.Flat
 public import MathlibStaging.AlgebraicGeometry.Morphisms.SchemeTheoreticallyDominant
+public import Mathlib.RingTheory.Nilpotent.GeometricallyReduced
 
 /-!
 -/
@@ -48,7 +49,50 @@ lemma GeometricallyReduced.comp [GeometricallyReduced f] [GeometricallyReduced g
     GeometricallyReduced.isReduced_of_flat_of_isLocallyNoetherian (pullback.snd _ _)
   exact isReduced_of_isOpenImmersion (pullbackRightPullbackFstIso g x f).inv
 
+instance [IsOpenImmersion f] [GeometricallyReduced g] : GeometricallyReduced (f ≫ g) := by
+  refine ⟨geometrically_iff_of_isClosedUnderIsomorphisms.mpr fun K _ x ↦ ?_⟩
+  have : IsReduced (pullback g x) :=
+    GeometricallyReduced.geometrically_isReduced _ _ _ (.of_hasPullback _ _)
+  exact isReduced_of_isOpenImmersion
+    ((pullbackRightPullbackFstIso g x f).inv ≫ pullback.snd f (pullback.fst g x))
+
 end comp
+
+section Affine
+
+open TensorProduct
+
+/-- If `Spec A` is geometrically reduced over the spectrum of a field `K`, then `A` is a
+geometrically reduced `K`-algebra. -/
+lemma GeometricallyReduced.isGeometricallyReduced {K A : Type u} [Field K] [CommRing A]
+    [Algebra K A] [GeometricallyReduced (Spec.map (CommRingCat.ofHom (algebraMap K A)))] :
+    Algebra.IsGeometricallyReduced K A := by
+  rw [Algebra.isGeometricallyReduced_field_iff]
+  have : IsReduced (pullback (Spec.map (CommRingCat.ofHom (algebraMap K A)))
+      (Spec.map (CommRingCat.ofHom (algebraMap K (AlgebraicClosure K))))) :=
+    GeometricallyReduced.geometrically_isReduced _ _ _ (.of_hasPullback _ _)
+  have : IsReduced (Spec (.of (A ⊗[K] AlgebraicClosure K))) :=
+    isReduced_of_isOpenImmersion (pullbackSpecIso K A (AlgebraicClosure K)).inv
+  have := (affine_isReduced_iff _).mp this
+  exact isReduced_of_injective (Algebra.TensorProduct.comm K (AlgebraicClosure K) A).toRingHom
+    (Algebra.TensorProduct.comm K (AlgebraicClosure K) A).injective
+
+/-- Let `X` be geometrically reduced over a field `K`. Then the sections of `X` over an affine open
+form a geometrically reduced `K`-algebra. -/
+lemma IsAffineOpen.isGeometricallyReduced {K : Type u} [Field K] (f : X ⟶ Spec (.of K))
+    [GeometricallyReduced f] {V : X.Opens} (hV : IsAffineOpen V) :
+    letI := ((Scheme.ΓSpecIso (.of K)).inv ≫ f.appLE ⊤ V le_top).hom.toAlgebra
+    Algebra.IsGeometricallyReduced K Γ(X, V) := by
+  let := ((Scheme.ΓSpecIso (.of K)).inv ≫ f.appLE ⊤ V le_top).hom.toAlgebra
+  have : hV.fromSpec ≫ f = Spec.map (CommRingCat.ofHom (algebraMap K Γ(X, V))) := by
+    rw [← IsAffineOpen.SpecMap_appLE_fromSpec f (isAffineOpen_top _) hV le_top,
+      IsAffineOpen.fromSpec_top, Scheme.isoSpec_Spec_inv, ← Spec.map_comp]
+    rfl
+  have : GeometricallyReduced (Spec.map (CommRingCat.ofHom (algebraMap K Γ(X, V)))) :=
+    this ▸ inferInstance
+  exact GeometricallyReduced.isGeometricallyReduced
+
+end Affine
 
 section IsSchemeTheoreticallyDominant
 

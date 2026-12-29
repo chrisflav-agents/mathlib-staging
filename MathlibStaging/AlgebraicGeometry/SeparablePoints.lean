@@ -7,12 +7,10 @@ module
 
 public import MathlibStaging.RingTheory.Smooth.SeparablePoints
 public import Mathlib.AlgebraicGeometry.Morphisms.Finite
-public import Mathlib.AlgebraicGeometry.Morphisms.Smooth
+public import MathlibStaging.AlgebraicGeometry.Morphisms.Smooth
 public import Mathlib.FieldTheory.Galois.Basic
 public import Mathlib.FieldTheory.Normal.Closure
 public import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
-
-import Mathlib.AlgebraicGeometry.AffineSpace
 
 /-!
 # Separable points of smooth schemes over a field
@@ -24,7 +22,9 @@ residue field is a finite separable extension of `K`
 finite Galois extension `L` of `K` (`AlgebraicGeometry.Smooth.exists_fromSpec_isGalois`): over a
 separably closed field, rational points of smooth schemes are dense.
 
-The algebraic input is `Algebra.Smooth.exists_isMaximal_finite_isSeparable`.
+The algebraic input is `Algebra.Smooth.exists_isMaximal_finite_isSeparable`. The same holds for
+schemes that are only geometrically reduced and locally of finite type over `K`, since their
+smooth locus is dense (`AlgebraicGeometry.Scheme.Hom.dense_smoothLocus_of_geometricallyReduced`).
 
 ## Main results
 
@@ -32,6 +32,9 @@ The algebraic input is `Algebra.Smooth.exists_isMaximal_finite_isSeparable`.
   residue fields are dense in a smooth scheme over a field.
 * `AlgebraicGeometry.Smooth.exists_fromSpec_isGalois`: every nonempty open of a smooth scheme over
   `K` has a point with values in a finite Galois extension of `K`.
+* `AlgebraicGeometry.exists_fromSpec_finite_isSeparable_of_geometricallyReduced`,
+  `AlgebraicGeometry.exists_fromSpec_isGalois_of_geometricallyReduced`: the same for geometrically
+  reduced schemes locally of finite type over `K`.
 * `AlgebraicGeometry.exists_fromSpec_isGalois_of_perfectField`: over a perfect field, every
   nonempty scheme locally of finite type has a point with values in a finite Galois extension.
 -/
@@ -107,6 +110,42 @@ theorem Smooth.exists_fromSpec_isGalois [Smooth f] {U : X.Opens} (hU : (U : Set 
   obtain ⟨L, _, _, _, _, g', hg', hg'U⟩ := exists_fromSpec_isGalois_of_finite_isSeparable f g hg
   exact ⟨L, _, _, inferInstance, inferInstance, g', hg', hg'U.trans hgU⟩
 
+/-- **Separable points of geometrically reduced schemes.** Let `X` be geometrically reduced and
+locally of finite type over a field `K`. Every nonempty open `U` of `X` contains a point whose
+residue field is a finite separable extension of `K`: the smooth locus of `X` is dense
+(`AlgebraicGeometry.Scheme.Hom.dense_smoothLocus_of_geometricallyReduced`), and
+`AlgebraicGeometry.Smooth.exists_fromSpec_finite_isSeparable` applies to it. -/
+theorem exists_fromSpec_finite_isSeparable_of_geometricallyReduced [GeometricallyReduced f]
+    [LocallyOfFiniteType f] {U : X.Opens} (hU : (U : Set X).Nonempty) :
+    ∃ (κ : Type u) (_ : Field κ) (_ : Algebra K κ), Module.Finite K κ ∧
+      Algebra.IsSeparable K κ ∧ ∃ g : Spec (.of κ) ⟶ X,
+        g ≫ f = Spec.map (CommRingCat.ofHom (algebraMap K κ)) ∧ Set.range g ⊆ U := by
+  obtain ⟨x, hxU, hx⟩ :=
+    f.dense_smoothLocus_of_geometricallyReduced.inter_open_nonempty U U.isOpen hU
+  let W := U ⊓ f.smoothLocus
+  have : Smooth (W.ι ≫ f) := by
+    rw [← Scheme.Hom.smoothLocus_eq_top_iff, ← Scheme.Hom.preimage_smoothLocus_eq, eq_top_iff]
+    rintro ⟨y, hy⟩ -
+    exact hy.2
+  obtain ⟨κ, _, _, _, _, g, hg, -⟩ := Smooth.exists_fromSpec_finite_isSeparable (W.ι ≫ f)
+    (U := ⊤) ⟨⟨x, hxU, hx⟩, trivial⟩
+  refine ⟨κ, _, _, inferInstance, inferInstance, g ≫ W.ι, by rwa [Category.assoc], ?_⟩
+  rintro _ ⟨y, rfl⟩
+  exact (g y).property.1
+
+/-- Let `X` be geometrically reduced and locally of finite type over a field `K`. Every nonempty
+open `U` of `X` has a point with values in a finite Galois extension `L` of `K`. Over a separably
+closed field, rational points of geometrically reduced schemes of finite type are dense. -/
+theorem exists_fromSpec_isGalois_of_geometricallyReduced [GeometricallyReduced f]
+    [LocallyOfFiniteType f] {U : X.Opens} (hU : (U : Set X).Nonempty) :
+    ∃ (L : Type u) (_ : Field L) (_ : Algebra K L), FiniteDimensional K L ∧ IsGalois K L ∧
+      ∃ g : Spec (.of L) ⟶ X, g ≫ f = Spec.map (CommRingCat.ofHom (algebraMap K L)) ∧
+        Set.range g ⊆ U := by
+  obtain ⟨κ, _, _, _, _, g, hg, hgU⟩ :=
+    exists_fromSpec_finite_isSeparable_of_geometricallyReduced f hU
+  obtain ⟨L, _, _, _, _, g', hg', hg'U⟩ := exists_fromSpec_isGalois_of_finite_isSeparable f g hg
+  exact ⟨L, _, _, inferInstance, inferInstance, g', hg', hg'U.trans hgU⟩
+
 /-- Over a perfect field `K`, a nonempty scheme locally of finite type over `K` has a point with
 values in a finite Galois extension of `K`: the residue field of a closed point is finite over `K`
 (`X` is Jacobson) and separable since `K` is perfect. -/
@@ -131,28 +170,3 @@ theorem exists_fromSpec_isGalois_of_perfectField [PerfectField K] [LocallyOfFini
   exact ⟨L, _, _, inferInstance, inferInstance, g, hg⟩
 
 end AlgebraicGeometry
-
-/-! ### Examples -/
-
-section Examples
-
-open AlgebraicGeometry
-
-/-- Every nonempty open of affine `n`-space over a field has a point over a finite Galois
-extension. -/
-example {K : Type u} [Field K] (n : Type u) [Finite n] {U : (𝔸(n; Spec (.of K))).Opens}
-    (hU : (U : Set (𝔸(n; Spec (.of K)))).Nonempty) :
-    ∃ (L : Type u) (_ : Field L) (_ : Algebra K L), FiniteDimensional K L ∧ IsGalois K L ∧
-      ∃ g : Spec (.of L) ⟶ 𝔸(n; Spec (.of K)),
-        g ≫ 𝔸(n; Spec (.of K)) ↘ Spec (.of K) = Spec.map (CommRingCat.ofHom (algebraMap K L)) ∧
-        Set.range g ⊆ U :=
-  Smooth.exists_fromSpec_isGalois _ hU
-
-/-- A nonzero smooth algebra over a field has a closed point with finite separable residue
-field. -/
-example {K S : Type*} [Field K] [CommRing S] [Algebra K S] [Algebra.Smooth K S] [Nontrivial S] :
-    ∃ (m : Ideal S) (_ : m.IsMaximal), Module.Finite K m.ResidueField ∧
-      Algebra.IsSeparable K m.ResidueField :=
-  Algebra.Smooth.exists_isMaximal_finite_isSeparable
-
-end Examples

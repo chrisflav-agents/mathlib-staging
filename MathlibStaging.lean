@@ -9,6 +9,7 @@ import MathlibStaging.AlgebraicGeometry.AlgClosed.AlbaneseGaloisExamples
 import MathlibStaging.AlgebraicGeometry.AlgClosed.AlbaneseGaloisLimit
 import MathlibStaging.AlgebraicGeometry.AlgClosed.AlbaneseGaloisLimitExamples
 import MathlibStaging.AlgebraicGeometry.AlgClosed.AlbaneseTorsor
+import MathlibStaging.AlgebraicGeometry.AlgClosed.AlbaneseTorsorExamples
 import MathlibStaging.AlgebraicGeometry.AlgClosed.BaseChange
 import MathlibStaging.AlgebraicGeometry.AlgClosed.Basic
 import MathlibStaging.AlgebraicGeometry.AlgClosed.Isogeny
@@ -59,6 +60,7 @@ import MathlibStaging.AlgebraicGeometry.Morphisms.QuasiCompact
 import MathlibStaging.AlgebraicGeometry.Morphisms.QuasiSeparated
 import MathlibStaging.AlgebraicGeometry.Morphisms.SchemeTheoreticallyDominant
 import MathlibStaging.AlgebraicGeometry.Morphisms.Separated
+import MathlibStaging.AlgebraicGeometry.Morphisms.Smooth
 import MathlibStaging.AlgebraicGeometry.ProjectiveSpectrum.Basic
 import MathlibStaging.AlgebraicGeometry.ProjectiveSpectrum.RegularForms
 import MathlibStaging.AlgebraicGeometry.ProjectiveSpectrum.RegularFormsExamples
@@ -66,6 +68,7 @@ import MathlibStaging.AlgebraicGeometry.Properties
 import MathlibStaging.AlgebraicGeometry.PullbackCarrier
 import MathlibStaging.AlgebraicGeometry.Restrict
 import MathlibStaging.AlgebraicGeometry.SeparablePoints
+import MathlibStaging.AlgebraicGeometry.SeparablePointsExamples
 import MathlibStaging.AlgebraicGeometry.SpreadingOut
 import MathlibStaging.CategoryTheory.Comma.Over.Pullback
 import MathlibStaging.CategoryTheory.Filtered.Basic
@@ -78,6 +81,7 @@ import MathlibStaging.FieldTheory.FinTrdeg
 import MathlibStaging.FieldTheory.Galois.Descent
 import MathlibStaging.FieldTheory.Galois.DescentExamples
 import MathlibStaging.FieldTheory.Galois.Profinite
+import MathlibStaging.FieldTheory.SeparablyGenerated
 import MathlibStaging.Init
 import MathlibStaging.LinearAlgebra.Basis.Basic
 import MathlibStaging.Linter.Staging
@@ -94,6 +98,7 @@ import MathlibStaging.RingTheory.Kaehler.JacobiZariski
 import MathlibStaging.RingTheory.Kaehler.ProjectiveCharts
 import MathlibStaging.RingTheory.KrullDimension.FiniteType
 import MathlibStaging.RingTheory.KrullDimension.Integral
+import MathlibStaging.RingTheory.Nilpotent.GeometricallyReduced
 import MathlibStaging.RingTheory.Smooth.Field
 import MathlibStaging.RingTheory.Smooth.SeparablePoints
 import MathlibStaging.RingTheory.Spectrum.Prime.Topology
