@@ -33,6 +33,7 @@ import MathlibStaging.AlgebraicGeometry.Group.AffineOpen
 import MathlibStaging.AlgebraicGeometry.Group.AffineOpenExamples
 import MathlibStaging.AlgebraicGeometry.Group.BaseChange
 import MathlibStaging.AlgebraicGeometry.Group.Cocycle
+import MathlibStaging.AlgebraicGeometry.Group.FiniteGaloisLimit
 import MathlibStaging.AlgebraicGeometry.Group.GaloisDescent
 import MathlibStaging.AlgebraicGeometry.Group.GaloisDescentExamples
 import MathlibStaging.AlgebraicGeometry.Group.Generated

@@ -75,7 +75,7 @@ end
 /-- A natural transformation between monoidal functors is a homomorphism between induced group
 structures. -/
 lemma isMonHom_app {F F' : C ⥤ D} [F.Monoidal] [F'.Monoidal] (τ : F ⟶ F') {X : C}
-    {η₀ : 𝟙_ C ⟶ X} {μ₀ : X ⊗ X ⟶ X} {ι₀ : X ⟶ X} [GrpObj (F.obj X)] [GrpObj (F'.obj X)]
+    {η₀ : 𝟙_ C ⟶ X} {μ₀ : X ⊗ X ⟶ X} {ι₀ : X ⟶ X} {_ : GrpObj (F.obj X)} {_ : GrpObj (F'.obj X)}
     (h : F.IsGrpObjInduced η₀ μ₀ ι₀) (h' : F'.IsGrpObjInduced η₀ μ₀ ι₀) :
     IsMonHom (τ.app X) where
   one_hom := by
@@ -90,6 +90,17 @@ lemma isMonHom_app {F F' : C ⥤ D} [F.Monoidal] [F'.Monoidal] (τ : F ⟶ F') {
       NatTrans.IsMonoidal.tensor (τ := τ), Category.assoc]
 
 end IsGrpObjInduced
+
+/-- The image of a group object under a monoidal functor has the induced group structure. -/
+lemma isGrpObjInduced_grpObjObj (F : C ⥤ D) [F.Monoidal] (X : C) [GrpObj X] :
+    letI := F.grpObjObj (G := X)
+    F.IsGrpObjInduced η[X] μ[X] ι[X] := by
+  let := F.grpObjObj (G := X)
+  refine ⟨?_, ?_, rfl⟩
+  · have e : η[F.obj X] = ε F ≫ F.map η[X] := rfl
+    rw [e, ← Category.assoc, Monoidal.η_ε, Category.id_comp]
+  · have e : μ[F.obj X] = LaxMonoidal.μ F X X ≫ F.map μ[X] := rfl
+    rw [e, ← Category.assoc, Monoidal.δ_μ, Category.id_comp]
 
 variable (G : C ⥤ D) [G.Monoidal] {X : C} (η₀ : 𝟙_ C ⟶ X) (μ₀ : X ⊗ X ⟶ X) (ι₀ : X ⟶ X)
 
