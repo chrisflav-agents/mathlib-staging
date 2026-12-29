@@ -7,6 +7,7 @@ module
 
 public import MathlibStaging.AlgebraicGeometry.AlgClosed.Albanese
 public import MathlibStaging.AlgebraicGeometry.Group.Torsor
+public import MathlibStaging.AlgebraicGeometry.Group.Twist
 
 /-!
 # The Albanese variety without a rational point
@@ -14,11 +15,12 @@ public import MathlibStaging.AlgebraicGeometry.Group.Torsor
 Let `X` be a geometrically integral scheme of finite type over a field `K`. If `X` has no
 `K`-point, the universal morphism from `X` is not a morphism to an abelian variety but to a torsor
 under one, e.g. a curve of genus one without rational points is a torsor under its Jacobian.
-The torsor itself is not constructed here, since that needs effective descent or quotients of
-schemes. Its *linear part* is: the abelian variety `A = Alb⁰(X)`, with the universal difference
-morphism `δ : X ⊗ X ⟶ A`, `(x, y) ↦ α x - α y`, where `α` is the morphism to the torsor. And any
-torsor `P` with a morphism `α : X ⟶ P` whose differences are `δ` is universal
-(`AlgebraicGeometry.IsAlbaneseTorsor`), by descent of morphisms only.
+Its *linear part* is constructed first: the abelian variety `A = Alb⁰(X)`, with the universal
+difference morphism `δ : X ⊗ X ⟶ A`, `(x, y) ↦ α x - α y`, where `α` is the morphism to the
+torsor. Any torsor `P` with a morphism `α : X ⟶ P` whose differences are `δ` is universal
+(`AlgebraicGeometry.IsAlbaneseTorsor`), by descent of morphisms only. If `X` has a point over a
+finite Galois extension, such a torsor exists: it is the twist of `A` by the Galois cocycle of
+the point, constructed by Galois descent (`AlgebraicGeometry.Over.twist`).
 
 A cocycle `δ : X ⊗ X ⟶ A` (`AlgebraicGeometry.Over.IsCocycle`) is an *Albanese cocycle*
 (`AlgebraicGeometry.IsAlbaneseCocycle`) if `A` is an abelian variety and every cocycle
@@ -50,6 +52,9 @@ cocycle factors through the abelian subvariety it generates without any base poi
   abelian varieties.
 * `AlgebraicGeometry.IsAlbaneseCocycle.isAlbaneseTorsor_regular`: with a rational point, the
   Albanese morphism to `A`, acting on itself, is such a universal morphism.
+* `AlgebraicGeometry.IsAlbaneseCocycle.exists_isAlbaneseTorsor`: with a point over a finite
+  Galois extension, the Albanese torsor exists: it is the twist of `A` by the Galois cocycle of
+  the point (`AlgebraicGeometry.Over.twist`), constructed by Galois descent.
 -/
 
 @[expose] public section
@@ -359,5 +364,29 @@ lemma IsAlbaneseCocycle.isAlbaneseTorsor_regular {δ : X ⊗ X ⟶ A} (hδ : IsA
   rwa [torsorDiffHom_regular, ← hδ.isCocycle.eq_diffHom]
 
 end torsor
+
+section existence
+
+open Over
+
+variable {X A : Over (Spec (.of K))} [GrpObj A] [QuasiCompact X.hom] {δ : X ⊗ X ⟶ A}
+
+/-- **Existence of the Albanese torsor, given a Galois point.** Let `δ : X ⊗ X ⟶ A` be an Albanese
+cocycle and `x₀` a point of `X` with values in a finite Galois extension `L` of `K`. Then the
+twist `P` of `A` by the Galois cocycle `σ ↦ δ(x₀, σ x₀)` is a torsor under `A`, the morphism
+`α : X ⟶ P` descended from `(x, s) ↦ (δ(x, x₀ s), s)` has differences `δ`, and `α` is an
+Albanese torsor of `X` (`AlgebraicGeometry.IsAlbaneseCocycle.isAlbaneseTorsor`). -/
+theorem IsAlbaneseCocycle.exists_isAlbaneseTorsor {L : Type u} [Field L] [Algebra K L]
+    [FiniteDimensional K L] [IsGalois K L] (hδ : IsAlbaneseCocycle δ) (x₀ : specOver K L ⟶ X) :
+    ∃ (P : Over (Spec (.of K))) (_ : ModObj A P) (_ : IsTorsor A P) (α : X ⟶ P),
+      torsorDiffHom A α = δ ∧ IsAlbaneseTorsor A α := by
+  have := hδ.isAbelianVariety
+  have : GrpObj (Over.mk A.hom) := ‹GrpObj A›
+  have : Smooth A.hom := smooth_of_grpObj A.hom
+  have : Nonempty X.left := ⟨x₀.left (Classical.arbitrary _)⟩
+  have hα := hδ.isCocycle.torsorDiffHom_torsorMap (G := Gal(L/K)) x₀
+  exact ⟨_, inferInstance, inferInstance, _, hα, IsAlbaneseCocycle.isAlbaneseTorsor _ (by rwa [hα])⟩
+
+end existence
 
 end AlgebraicGeometry

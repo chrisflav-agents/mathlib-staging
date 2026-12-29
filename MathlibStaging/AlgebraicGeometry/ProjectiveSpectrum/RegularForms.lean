@@ -61,6 +61,11 @@ data works over `L` without a base change of `Proj` or of homogeneous localizati
   that is isomorphic to such a `Proj S` has an Albanese morphism with `x₀ ↦ 0`.
 * `AlgebraicGeometry.Over.exists_isAlbaneseCocycle_of_iso_proj`: over any field of characteristic
   zero, such an `X` has an Albanese cocycle `X ⊗ X ⟶ A`, without a rational point.
+* `AlgebraicGeometry.Over.exists_isAlbaneseTorsor_of_iso_proj`: over any field of characteristic
+  zero, such an `X` has an Albanese torsor `X ⟶ P`, without a rational point.
+* `AlgebraicGeometry.Over.exists_isAlbaneseTorsor_of_pullback_iso_proj`: the same over any field
+  of characteristic zero, when only the base change of `X` to an algebraically closed extension is
+  such a `Proj S`.
 -/
 
 @[expose] public section
@@ -516,5 +521,54 @@ theorem Over.exists_isAlbaneseCocycle_of_iso_proj [CharZero k] (X : Over (Spec (
     GeometricallyIntegral.isIntegral_of_subsingleton ((Over.pullback f).obj X).hom
   exact exists_isAlbaneseCocycle_of_pullback f X (nonempty_point _).some
     (exists_isAlbaneseHom_of_finiteDimensional_regularForms _)
+
+open MonoidalCategory in
+/-- **The Albanese torsor of a projective variety without a rational point.** Let `k` be a field
+of characteristic zero and `X` a geometrically integral scheme of finite type over `k`, isomorphic
+over `k` to `Proj S` for a graded domain `S` of finite type over `k` generated in degree `1`. Then
+`X` has an Albanese torsor: a torsor `P` under an abelian variety `A` with a morphism
+`α : X ⟶ P` such that every morphism `β : X ⟶ T` to a torsor under an abelian variety `B` is
+`α ≫ u` for a unique `u : P ⟶ T` equivariant along a homomorphism `A ⟶ B`. `X` need not have a
+`k`-point.
+
+`A` and the difference cocycle `δ` are those of
+`AlgebraicGeometry.Over.exists_isAlbaneseCocycle_of_iso_proj`. A closed point of `X` gives a
+point `x₀` over a finite Galois extension `L` (`k` is perfect), and `P` is the twist of `A` by
+the Galois cocycle `σ ↦ δ(x₀, σ x₀)`, constructed by Galois descent
+(`AlgebraicGeometry.IsAlbaneseCocycle.exists_isAlbaneseTorsor`). -/
+theorem Over.exists_isAlbaneseTorsor_of_iso_proj [CharZero k] (X : Over (Spec (.of k)))
+    [GeometricallyIntegral X.hom] [LocallyOfFiniteType X.hom] [QuasiCompact X.hom]
+    [IsDomain S] [Algebra.FiniteType k S] (h𝒜 : Algebra.adjoin k (𝒜 1 : Set S) = ⊤)
+    (e : X ≅ Proj.over 𝒜) :
+    ∃ (A P : Over (Spec (.of k))) (_ : GrpObj A) (_ : ModObj A P) (α : X ⟶ P),
+      IsAlbaneseTorsor A α := by
+  obtain ⟨A, _, δ, hδ⟩ := exists_isAlbaneseCocycle_of_iso_proj 𝒜 X h𝒜 e
+  have : Nonempty X.left := ⟨(X.hom.surjective (Classical.arbitrary _)).choose⟩
+  obtain ⟨L, _, _, _, _, g, hg⟩ := exists_fromSpec_isGalois_of_perfectField X.hom
+  obtain ⟨P, _, _, α, -, hα⟩ := hδ.exists_isAlbaneseTorsor (Over.homMk g hg : specOver k L ⟶ X)
+  exact ⟨A, P, _, _, α, hα⟩
+
+open MonoidalCategory in
+/-- **The Albanese torsor of a variety that becomes projective over an algebraically closed
+field.** Let `K` be a field of characteristic zero and `X` a geometrically integral scheme of
+finite type over `K` whose base change to an algebraically closed extension `k` of `K` is
+isomorphic over `k` to `Proj S`, for a graded domain `S` of finite type over `k` generated in
+degree `1`. Then `X` has an Albanese torsor `α : X ⟶ P`. `X` need not have a `K`-point.
+
+`A` and the difference cocycle `δ` are those of
+`AlgebraicGeometry.Over.exists_isAlbaneseCocycle_of_pullback_iso_proj`, and `P` is constructed by
+Galois descent as in `AlgebraicGeometry.Over.exists_isAlbaneseTorsor_of_iso_proj`. -/
+theorem Over.exists_isAlbaneseTorsor_of_pullback_iso_proj {K : Type u} [Field K] [CharZero K]
+    [IsAlgClosed k] (f : Spec (.of k) ⟶ Spec (.of K)) (X : Over (Spec (.of K)))
+    [GeometricallyIntegral X.hom] [LocallyOfFiniteType X.hom] [QuasiCompact X.hom]
+    [IsDomain S] [Algebra.FiniteType k S] (h𝒜 : Algebra.adjoin k (𝒜 1 : Set S) = ⊤)
+    (e : (Over.pullback f).obj X ≅ Proj.over 𝒜) :
+    ∃ (A P : Over (Spec (.of K))) (_ : GrpObj A) (_ : ModObj A P) (α : X ⟶ P),
+      IsAlbaneseTorsor A α := by
+  obtain ⟨A, _, δ, hδ⟩ := exists_isAlbaneseCocycle_of_pullback_iso_proj 𝒜 f X h𝒜 e
+  have : Nonempty X.left := ⟨(X.hom.surjective (Classical.arbitrary _)).choose⟩
+  obtain ⟨L, _, _, _, _, g, hg⟩ := exists_fromSpec_isGalois_of_perfectField X.hom
+  obtain ⟨P, _, _, α, -, hα⟩ := hδ.exists_isAlbaneseTorsor (Over.homMk g hg : specOver K L ⟶ X)
+  exact ⟨A, P, _, _, α, hα⟩
 
 end AlgebraicGeometry

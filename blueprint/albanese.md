@@ -1114,7 +1114,7 @@ mathlib; along route P considerably more. The largest missing foundations, in or
     rational point `x₀`, `x ↦ δ(x, x₀)` is an Albanese morphism. A torsor `P` with `α : X ⟶ P`
     whose differences are an Albanese cocycle is universal among morphisms to torsors
     (`IsAlbaneseTorsor`), by descent of morphisms along the fpqc covering `P ⊗ X ⟶ P`; the
-    existence of such `P` is not proved. New files
+    existence of such `P` is not proved in this stage (see stage 24). New files
     `MathlibStaging/AlgebraicGeometry/Group/Cocycle.lean`, `Group/Torsor.lean`,
     `AlgClosed/AlbaneseTorsor.lean`; additions to `ProjectiveSpectrum/RegularForms.lean`.
 
@@ -1163,6 +1163,21 @@ mathlib; along route P considerably more. The largest missing foundations, in or
     `MathlibStaging/AlgebraicGeometry/Group/AffineOpen.lean`, `.../AffineOpenExamples.lean`;
     the mirror `Morphisms/Affine.lean` became `Morphisms/Separated.lean`.
 
+24. **The Albanese torsor without a rational point (§7B, C4; §8, D4) (done).** Twists of a
+    smooth, geometrically irreducible group scheme `A` by Galois cocycles `c : Gal(L/k) → A(L)`:
+    the twisted action `(a, s) ↦ (a · c_σ(s), σ s)` on `A_L` is semilinear, its descent is a
+    torsor under `A` with an `L`-point and base change `A_L`; every cocycle `X ⊗ X ⟶ A` with a
+    point over a finite Galois extension is the difference cocycle of a morphism to a twist.
+    Hence TB2: projective `X` over a field of characteristic 0 has an Albanese torsor,
+    `Over.exists_isAlbaneseTorsor_of_iso_proj` and, for `X` whose base change to `k̄` is projective,
+    `Over.exists_isAlbaneseTorsor_of_pullback_iso_proj` (over any field given an Albanese cocycle and a
+    point over a finite Galois extension: `IsAlbaneseCocycle.exists_isAlbaneseTorsor`). Points
+    over finite Galois extensions exist over perfect fields
+    (`exists_fromSpec_isGalois_of_perfectField`). New files
+    `MathlibStaging/AlgebraicGeometry/Group/Twist.lean`, `.../TwistExamples.lean`; additions to
+    `AlgebraicGeometry/SeparablePoints.lean`, `AlgClosed/AlbaneseTorsor.lean` and
+    `ProjectiveSpectrum/RegularForms.lean`.
+
 Next: T for morphisms out of projective varieties in characteristic 0 is now proved. Remaining
 for T: rational maps and non-projective `X` (Weil's extension theorem L6, Chow's lemma or
 differentials of the first kind on a normal compactification), positive characteristic (§7A:
@@ -1170,8 +1185,10 @@ Serre's Th. 3, A4, and a separable Noether normalization, A5; the isogeny bound 
 characteristic-free), and general base fields (§7B: TB1 in characteristic 0 is proved for
 projective `X` over `k` and for `X` whose base change to `k̄` is projective; TB2-diff, the
 Albanese variety and the universal difference morphism without a rational point, is proved for the
-same `X`, and a torsor realising it is universal; the existence of the torsor `Alb¹(X)` needs
-descent of objects, see C4–C6 in §7B).
+same `X` (`Over.exists_isAlbaneseCocycle_of_iso_proj`, `..._of_pullback_iso_proj`), and so is TB2,
+the Albanese torsor `Alb¹(X)` with its universal property, by Galois descent (C4)
+(`Over.exists_isAlbaneseTorsor_of_iso_proj`, `..._of_pullback_iso_proj`); what remains for general base fields is C6, the base change of TB2-diff, and
+imperfect `k`, see §7B).
 
 ## 6. Open points to settle with the original text
 
@@ -1393,7 +1410,30 @@ Total for (A): ~7000–12000 lines, dominated by A4c; the low end is unlikely.
   principal homogeneous space structure of `A` matters). `IsAlbaneseHom` into abelian varieties
   is the wrong notion here: for a genus one curve `X` without rational points, `Alb¹(X) = X` is a
   torsor under `Jac(X)` that is not an abelian variety. The docstring of `IsAlbaneseHom` already
-  says so.
+  says so. — **staging** (stage 24) for projective `X` in characteristic 0, by C2, C3 and C4
+  (Galois descent of the twist of `A` by the cocycle of a point over a finite Galois extension):
+
+  ```lean
+  theorem AlgebraicGeometry.Over.exists_isAlbaneseTorsor_of_iso_proj [CharZero k]
+      (X : Over (Spec (.of k))) [GeometricallyIntegral X.hom] [LocallyOfFiniteType X.hom]
+      [QuasiCompact X.hom] [IsDomain S] [Algebra.FiniteType k S]
+      (h𝒜 : Algebra.adjoin k (𝒜 1 : Set S) = ⊤) (e : X ≅ Proj.over 𝒜) :
+      ∃ (A P : Over (Spec (.of k))) (_ : GrpObj A) (_ : ModObj A P) (α : X ⟶ P),
+        IsAlbaneseTorsor A α
+  ```
+
+  `IsAlbaneseTorsor A α` contains that `A` is an abelian variety, that `P` is a torsor under `A`
+  (`Over.IsTorsor`: nonempty, `(a, p) ↦ (a • p, p)` an isomorphism) and the universal property.
+  Over any field, the torsor step needs only an Albanese cocycle and a point over a finite Galois
+  extension:
+
+  ```lean
+  theorem AlgebraicGeometry.IsAlbaneseCocycle.exists_isAlbaneseTorsor {L : Type u} [Field L]
+      [Algebra K L] [FiniteDimensional K L] [IsGalois K L] [QuasiCompact X.hom]
+      (hδ : IsAlbaneseCocycle δ) (x₀ : Over.specOver K L ⟶ X) :
+      ∃ (P : Over (Spec (.of K))) (_ : ModObj A P) (_ : Over.IsTorsor A P) (α : X ⟶ P),
+        Over.torsorDiffHom A α = δ ∧ IsAlbaneseTorsor A α
+  ```
 - **TB2-diff (the linear part of TB2, without a rational point).** There is an abelian variety
   `A` over `k` and a cocycle `δ : X ⊗ X ⟶ A` such that every cocycle `ε : X ⊗ X ⟶ B` to an
   abelian variety is `δ ≫ φ` for a unique homomorphism `φ : A ⟶ B`
@@ -1417,11 +1457,12 @@ possibly without a `k`-point.
   `β x - β y = φ (δ(x, y))` (`IsAlbaneseCocycle.existsUnique_torsor`). For genus 1, `Jac(C)` is
   the elliptic curve `E` of which `C` is a torsor. With a rational point it gives TB1
   (`IsAlbaneseCocycle.isAlbaneseHom`).
-- It does *not* give the torsor `Alb¹(C) = Pic¹(C)`, the morphism `C ⟶ Pic¹(C)`, or the class
+- On its own it does *not* give the torsor `Alb¹(C) = Pic¹(C)`, the morphism `C ⟶ Pic¹(C)`, or the class
   of `Pic¹(C)` in `H¹(k, Jac(C))` (period, index). No information is lost, though: `(A, δ)` determines `P` up to unique isomorphism (C3), and its class is `σ ↦ δ(σx, x)` for any `x ∈ X(kˢ)`, so period and index are determined by `δ`; what is missing is the construction of `P`. For genus 1 it does not identify `C` with
   `Alb¹(C)`. *Given* a torsor `P` with `α : C ⟶ P` whose differences are `δ`, the factorisation
   `u : P ⟶ T` of `β` follows (C3, staging), so the only missing piece is the existence of `P`.
-- *TB2 in full* gives all of this. It needs the torsor `P` as a scheme (C4 or C5).
+- *TB2 in full* gives all of this. It needs the torsor `P` as a scheme: **staging** (stage 24) by
+  C4, `IsAlbaneseCocycle.exists_isAlbaneseTorsor` and `Over.exists_isAlbaneseTorsor_of_iso_proj`.
 - *Base change.* TB2-diff over `k` is not yet compared with TB1 over `k̄`: that `A_{k̄}` with
   `δ_{k̄}` is the Albanese of `X_{k̄}` is C6, which needs descent of objects (see C6).
 
@@ -1579,10 +1620,11 @@ possibly without a `k`-point.
     `IsAlbaneseCocycle.isAlbaneseTorsor`, with the descent lemma `Over.exists_fst_comp_eq`
     (mathlib's `EffectiveEpi` instance for quasi-compact, surjective, flat morphisms), and
     `IsAlbaneseCocycle.isAlbaneseTorsor_regular` (with a rational point, `P = A`), ~150 lines.
-  - **C4. Existence of the torsor by Galois descent.** In characteristic 0, smooth `X` has a
-    point over a finite Galois `L/k`. Over `L`, `P_L = A_L` with `α_L = δ_L(-, x₀)`. For
+  - **C4. Existence of the torsor by Galois descent.** Over a perfect field, `X` has a point
+    over a finite Galois `L/k` (the residue field of a closed point is finite and separable;
+    `exists_fromSpec_isGalois_of_perfectField`). Over `L`, `P_L = A_L` with `α_L = δ_L(-, x₀)`. For
     `σ ∈ Gal(L/k)`, the descent datum is `σ^*`-twisting composed with translation by
-    `δ_L(x₀^σ, x₀)`; the cocycle condition is the cocycle identity of `δ`. Then `P` is the descent
+    `δ_L(x₀, x₀^σ)`; the cocycle condition is the cocycle identity of `δ`. Then `P` is the descent
     of `A_L` with this datum. *mathlib:* descent data in the abstract
     (`CategoryTheory/Sites/Descent/`), Galois theory, but no effective descent for schemes, not
     even for affine schemes along `Spec L ⟶ Spec k`. Effective descent of affine schemes along a
@@ -1595,9 +1637,15 @@ possibly without a `k`-point.
     descent of modules and algebras (D3a) and of schemes with a stable affine cover, with
     descent of morphisms (D3b), and stable affine covers from finite sets of points (D2's
     reduction) are **staging** (stages 20–22), and stable affine covers for every semilinear
-    action on a smooth group variety (D5) are **staging** (stage 23); what remains is §8.2
-    (D4), ~400–700. Projectivity of abelian varieties and homogeneous prime avoidance are not
-    needed.
+    action on a smooth group variety (D5) are **staging** (stage 23), and the twist and the
+    torsor (D4) are **staging** (stage 24). Projectivity of abelian varieties and homogeneous
+    prime avoidance are not needed. — **staging** (stage 24):
+    `IsAlbaneseCocycle.exists_isAlbaneseTorsor` (any field, given a point over a finite Galois
+    extension), `Over.exists_isAlbaneseTorsor_of_iso_proj` (projective `X`, characteristic 0),
+    `Over.exists_isAlbaneseTorsor_of_pullback_iso_proj` (`X_{k̄}` projective, characteristic 0),
+    with `Over.IsCocycle.torsorMap`, `Over.IsCocycle.torsorDiffHom_torsorMap` (every cocycle
+    `X ⊗ X ⟶ A` with such a point is the difference cocycle of a morphism to a torsor) and
+    `exists_fromSpec_isGalois_of_perfectField`, ~130 lines on top of D4.
   - **C5. Existence of the torsor as a quotient.** `P = (X ⊗ A)/R` for the flat equivalence
     relation `(x, a) ∼ (y, a + δ(x, y))` (then `α x` is the class of `(x, 0)`), or `P` as an fppf
     sheaf, represented after the fact. mathlib has no quotients of schemes by flat equivalence
@@ -1627,12 +1675,21 @@ possibly without a `k`-point.
     ~500–1000 on top of C4: `Alb(X_L)` is a smooth group variety, so it has a stable affine
     cover by §8, D5 (`Over.hasStableAffineCover`, done), exactly as `A_L` does.
 
-  Total for TB2 in full (characteristic 0, projective `X`): C4 + C6, ~4500–7500 on top of
-  stage 18, dominated by effective descent of objects (§8.2), which the two share. After stage
-  23 the descent machinery is done; what remains is D4 (~400–700) and C6 (~500–1000), so
-  ~900–1700. In
-  characteristic `p` the extension in C4 (and C6) must be the separable closure `kˢ`, not `k̄`:
-  `k̄/k` is not Galois, and `X(kˢ) ≠ ∅` holds since `X` is geometrically reduced.
+  TB2 in full (characteristic 0, `X` or `X_{k̄}` projective) is done (stage 24); C4 took the effective
+  descent of §8 (stages 19–24), shared with C6. What remains on this branch is C6, the base
+  change of TB2-diff (~500–1000: the descent datum on `Alb(X_L)` from the uniqueness L12 and the
+  Galois action on `X_L`, then the comparison with `A_L`; descent of `Alb(X_L)` and its stable
+  affine cover are available). In characteristic `p` or over imperfect `k`, the torsor step is
+  already characteristic-free (`IsAlbaneseCocycle.exists_isAlbaneseTorsor` takes any field and a
+  point over a finite Galois extension); the extension must be inside the separable closure
+  `kˢ`, not `k̄` (`k̄/k` is not Galois). What is missing there: (i) only for imperfect `k` (over
+  perfect `k`, also of characteristic `p`, `exists_fromSpec_isGalois_of_perfectField` gives it), a
+  point of `X` over a finite separable extension, which holds since `X` is geometrically reduced (its smooth locus is a
+  dense open, then D5's `Smooth.exists_fromSpec_isGalois` applies; mathlib has the
+  density of the smooth locus only over perfect fields, `Scheme.Hom.dense_smoothLocus_of_perfectField`;
+  for geometrically reduced schemes over any field ~400–800), and
+  (ii) for every `k` of characteristic `p`, the Albanese cocycle itself, i.e. TB2-diff in
+  characteristic `p`, which needs the dimension bound of §7A (A4–A7).
 
 **Recommendation.**
 1. TB1 for characteristic 0 by B-direct (B1–B6, with B5c for projective `X`; done). `α` is
@@ -1641,12 +1698,11 @@ possibly without a `k`-point.
    morphisms and of isomorphisms, and needs no effective descent.
 2. (A): A5 and A6 (small, also make the projective finiteness characteristic-free for perfect
    `k`), then A7, then A4 (the main new mathematics, Serre's Th. 3 with exposé 6).
-3. TB2: TB2-diff and the universality of a torsor realising it are done (stage 18, C1–C3),
-   with descent of morphisms only. Both remaining pieces, the torsor itself (C4) and the base-change comparison (C6), need
-   effective descent of objects, which mathlib lacks entirely; they should be planned together,
-   with C4 first since C6 can reuse its machinery. The order is §8.2: D3a, D3b and D2's
-   reduction and D5 (stable affine covers of smooth group varieties by translation by points
-   over finite Galois extensions; all done), then D4; no projectivity of abelian varieties is needed. Imperfect `k` comes last.
+3. TB2: TB2-diff and the universality of a torsor realising it (stage 18, C1–C3) and the
+   torsor itself (C4, stage 24, by the Galois descent of §8: D1–D5 and D4) are done, for
+   projective `X` in characteristic 0. Next is the base-change comparison C6 (~500–1000), which
+   reuses the descent machinery: `Alb(X_L)` has a stable affine cover for every semilinear
+   action (`Over.hasStableAffineCover`). Imperfect `k` comes last (see the total above).
 
 ## 8. Effective descent of schemes
 
@@ -1916,20 +1972,45 @@ Sizes are lines of Lean for the missing part.
   *Optional:* descent of `IsAffineHom` along faithfully flat (or finite étale) maps is still a
   natural upstream lemma (mathlib's `HasAffineProperty.descendsAlong_of_affineAnd` takes it as a
   hypothesis; ~300–500), but D5 no longer needs it.
-- **D4. Twisting by a cocycle; the torsor `P`.** For an abelian variety `A` over `k` and a cocycle
-  `c ∈ Z¹(G, A(L))` (`c_{στ} = c_σ + σ(c_τ)`), the twisted action `ρ_σ = t_{c_σ} ∘ σ_A` on `A_L`
-  satisfies the cocycle condition by the cocycle identity of `c` (~300–500 on top of the group
-  scheme API). For C4: `c_σ = δ_L(σ x₀, x₀)` for `x₀ ∈ X(L)`, the cocycle identity of `δ`. Then
-  `P` is the descent of `A_L` (D3b, with the stable affine cover from D5 and D2), the action `A ⊗ P ⟶ P` and `α : X ⟶ P` descend from
-  `A_L ⊗ A_L ⟶ A_L` and `δ_L(-, x₀)` (descent of morphisms), `P` is a torsor (`IsIso` descends),
-  and C3 gives TB2 (~500–800; `equivariantHomEquiv` and `isIso_descentMap` cover the descent of
-  morphisms and isomorphisms). The input that `A_L` with the twisted action has a stable affine
-  cover is done: the instance `Over.hasStableAffineCover` (D5 with D2) applies to every
-  semilinear action on `A_L`, with no projectivity, no `Pic` and no homogeneous prime avoidance.
-  What remains is writing the twisted action as a `SemilinearAction` (the cocycle identity) and
-  the product action on `A_L ⊗ P_L` (stable affine covers of products: products of stable
-  affines; ~100), so ~400–700. In characteristic `p`, `x₀` must be a
-  `kˢ`-point, so `L ⊆ kˢ`.
+- **D4. Twisting by a cocycle; the torsor `P`.** For a group scheme `A` over `k` (e.g. an
+  abelian variety), a finite Galois `L/k` with group `G`, and a cocycle `c : G → A(L)`
+  (`c_{στ} = c_σ · σ(c_τ)`, written multiplicatively; `G` acts on `A(L) = Hom_k(Spec L, A)`
+  through `Spec L`), the twisted action `ρ_σ(a, s) = (a · c_σ(s), σ s)` on `A_L = A ⊗ Spec L`
+  (right translation by `c_σ` composed with the base change of `σ`) is a semilinear action; the
+  cocycle identity is exactly `ρ_{στ} = ρ_σ ≫ ρ_τ`. Right translations commute with left
+  multiplication, so no commutativity of `A` is needed. If `A` is smooth and geometrically
+  irreducible, the action has a stable affine cover (D5), and its descent `P_c` is the *twist*.
+  Everything else is descent of morphisms along `Y ⊗ Spec L ⟶ Y` (the fpqc covering whose
+  descent datum is the action of `G` on `Spec L`; D3b's `comp_eq_of_comp_toDescent_eq` for
+  `Y ×_k L`, with uniqueness `isIso_descentToBaseChange`), plus the isomorphism
+  `ψ : A_L ≅ P_c ⊗ Spec L`, `x ↦ (π x, s(x))`, from D3b (`isIso_lift_toDescent`):
+  1. A point `p : Z ⟶ P_c` has a unique *coordinate* `b : Z ⊗ Spec L ⟶ A` with `π(b, s) = p`
+     (`ψ⁻¹`), and the coordinate changes by `c` under `G`: `b(σ s) = b(s) · c_σ(s)`.
+  2. The action `A ⊗ P_c ⟶ P_c` descends from `((a, p), s) ↦ π(a · b_p(s), s)` (invariant
+     since left multiplication commutes with right translation); the coordinate of `a • p` is
+     `a · b_p`, so the action axioms and the torsor property hold on coordinates: for points
+     `p, q`, `b_p b_q⁻¹` is `G`-invariant and descends to the unique `a` with `a • q = p`. No
+     products of stable affine covers and no `isIso_descentMap` are needed.
+  3. `P_c` has the `L`-point `π(1, -)` and `(P_c)_L ≅ A_L` (`ψ`), equivariantly for the action
+     on `Spec L` and the twisted action.
+  4. For C4: for `δ : X ⊗ X ⟶ A` a cocycle and `x₀ ∈ X(L)`, `c_σ = δ(x₀, σ x₀)` is a Galois
+     cocycle (cocycle identity of `δ`), `(x, s) ↦ (δ(x, x₀ s), s)` is equivariant, and its
+     descent `α : X ⟶ P_c` has coordinates `b_{α x}(s) = δ(x, x₀ s)`, so `α x - α y = δ(x, y)`.
+     With C3 this gives TB2. Since `α x₀` is the point `π(1, -)` (its coordinate is
+     `δ(x₀, x₀) = 1`), `P_c` represents, with the convention `[P] = [σ ↦ σp - p]`, the class of
+     `σ ↦ δ(σx₀, x₀) = -c_σ`, i.e. `-[c]`, the class `σ ↦ δ(σx, x)` of §7B.
+  — **staging** (stage 24), in `MathlibStaging/AlgebraicGeometry/Group/Twist.lean`:
+  `Over.specOver`, `Over.galoisAct`, `Over.galoisDesc`, `Over.fst_galoisDesc` (descent along
+  `Y ⊗ Spec L ⟶ Y`), `Over.IsGaloisCocycle`, `Over.twistHom`, `Over.twistAction`, its
+  `HasStableAffineCover` instance (via `Over.hasStableAffineCover`), `Over.twist`, `Over.twistπ`,
+  `Over.whiskerLeft_galoisAct_inv`, `Over.twistPullbackIso`, `Over.twistCoord`,
+  `Over.eq_twistCoord_iff`, `Over.twistCoord_injective`, `Over.whiskerLeft_galoisAct_twistCoord`,
+  `Over.twistSMul`, `Over.twist.instModObj`, `Over.twistCoord_smul`, `Over.twist.isTorsor`,
+  `Over.twistPoint`, `Over.twistLift`, and for cocycles `Over.pointCocycle`,
+  `Over.IsCocycle.isGaloisCocycle_pointCocycle`, `Over.IsCocycle.torsorMap`,
+  `Over.IsCocycle.torsorDiffHom_torsorMap`; examples in `TwistExamples.lean` (coboundaries are
+  cocycles, the twist is smooth). ~480 lines. Independent of the Albanese project except for
+  the last four declarations, which only use `Over.IsCocycle` and torsors (C1).
   - *Projectivity of abelian varieties* (theorem of the cube, a symmetric ample line bundle;
     then `A_L` is quasi-projective and the second half of D2 applies) would also work, but costs
     ~3000–6000 (mathlib has no line bundles on schemes, no `Pic`, no ampleness) and is not needed.
@@ -1964,15 +2045,16 @@ Sizes are lines of Lean for the missing part.
 5. D5 (stage 23, done, ~600 lines): density of points with finite separable residue fields in
    smooth schemes (upstreamable now), the translation argument by such points, and the descent
    of the affine open via D2 and D3b.
-6. D4 (~400–700): the twisted action is a semilinear action (`SemilinearAction` with
-   `ρ_σ = t_{c_σ} ∘ σ_A`), then `P`, the action `A ⊗ P ⟶ P` and `α` by `equivariantHomEquiv`
-   (for the product action on `A_L ×_L P_L`, whose products of stable affines are stable
-   affines), and the torsor property by `IsEquivariant.isIso_descentMap`.
+6. D4 (stage 24, done, ~480 lines): the twisted action is a semilinear action, its descent is
+   the twist `P`, and the action `A ⊗ P ⟶ P`, the torsor property and `α : X ⟶ P` all come from
+   descent of morphisms along `Y ⊗ Spec L ⟶ Y` together with the coordinates of points of `P`
+   over `L`. This replaced the planned route through products of stable affine covers and
+   `IsEquivariant.isIso_descentMap`, which is not needed.
 
-Total for C4 from here: D4, ~400–700. C6 then costs ~500–1000 on top (`Alb(X_L)` has a stable
-affine cover for every semilinear action by `Over.hasStableAffineCover`; what remains is the
-descent datum from the uniqueness of the Albanese variety and the comparison). Every
-node except D4 is independent of the Albanese project. Optional, not on the critical path:
+C4 is done. C6 costs ~500–1000 on top (`Alb(X_L)` has a stable affine cover for every
+semilinear action by `Over.hasStableAffineCover`; what remains is the descent datum from the
+uniqueness of the Albanese variety and the comparison). Every node except the cocycle part of D4
+is independent of the Albanese project. Optional, not on the critical path:
 homogeneous prime avoidance and finite sets of points in affine opens of quasi-projective
 schemes (the second half of D2, ~600–1000, for Galois descent of general quasi-projective
 schemes), and projectivity of abelian varieties (~3000–6000).
