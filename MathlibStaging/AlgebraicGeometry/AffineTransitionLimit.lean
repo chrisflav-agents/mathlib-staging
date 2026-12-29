@@ -787,7 +787,8 @@ variable {D} {i j : I}
 /-- The base change from `Dᵢ` to `lim Dₖ` is the base change from `Dᵢ` to `Dⱼ` followed by the
 one from `Dⱼ` to `lim Dₖ`, for `j ⟶ i`. -/
 noncomputable abbrev Over.pullbackπIso (g : j ⟶ i) :
-    Over.pullback (D.map g) ⋙ Over.pullback (X := c.pt) (c.π.app j) ≅ Over.pullback (X := c.pt) (c.π.app i) :=
+    Over.pullback (D.map g) ⋙ Over.pullback (X := c.pt) (c.π.app j) ≅
+      Over.pullback (X := c.pt) (c.π.app i) :=
   Over.pullbackCompIso _ _ _ (c.w g)
 
 variable [IsCofiltered I] [∀ {i j} (f : i ⟶ j), IsAffineHom (D.map f)]
@@ -800,7 +801,8 @@ include hc in
 change to `lim Dₖ` agree after base change to every `Dₖ` from some stage on. -/
 lemma Over.exists_pullback_map_eq_of_isLimit {X Y : Over (D.obj i)} [QuasiCompact X.hom]
     [LocallyOfFiniteType Y.hom] {φ ψ : X ⟶ Y}
-    (h : (Over.pullback (X := c.pt) (c.π.app i)).map φ = (Over.pullback (X := c.pt) (c.π.app i)).map ψ) :
+    (h : (Over.pullback (X := c.pt) (c.π.app i)).map φ =
+      (Over.pullback (X := c.pt) (c.π.app i)).map ψ) :
     EventuallyAt i fun _ g ↦ (Over.pullback (D.map g)).map φ = (Over.pullback (D.map g)).map ψ := by
   have h' : pullback.fst X.hom (c.π.app i) ≫ φ.left = pullback.fst X.hom (c.π.app i) ≫ ψ.left := by
     simpa using congr(($h).left ≫ pullback.fst Y.hom (c.π.app i))
@@ -825,7 +827,8 @@ presentation, is the base change of a morphism between the base changes to `Dₖ
 on. -/
 lemma Over.exists_pullback_map_comp_eq_of_isLimit {X Y : Over (D.obj i)} [QuasiCompact X.hom]
     [QuasiSeparated X.hom] [LocallyOfFinitePresentation Y.hom]
-    (φ : (Over.pullback (X := c.pt) (c.π.app i)).obj X ⟶ (Over.pullback (X := c.pt) (c.π.app i)).obj Y) :
+    (φ : (Over.pullback (X := c.pt) (c.π.app i)).obj X ⟶
+      (Over.pullback (X := c.pt) (c.π.app i)).obj Y) :
     EventuallyAt i fun k g ↦
       ∃ ψ : (Over.pullback (D.map g)).obj X ⟶ (Over.pullback (D.map g)).obj Y,
         (Over.pullback (X := c.pt) (c.π.app k)).map ψ ≫ (Over.pullbackπIso c g).hom.app Y =
