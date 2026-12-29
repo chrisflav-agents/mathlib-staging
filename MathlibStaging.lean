@@ -2,6 +2,7 @@ import MathlibStaging.Algebra.Category.ModuleCat.Sheaf.Annihilator
 import MathlibStaging.AlgebraicGeometry.AffineScheme
 import MathlibStaging.AlgebraicGeometry.AlgClosed.AbelianVariety
 import MathlibStaging.AlgebraicGeometry.AlgClosed.Albanese
+import MathlibStaging.AlgebraicGeometry.AlgClosed.AlbaneseGalois
 import MathlibStaging.AlgebraicGeometry.AlgClosed.AlbaneseTorsor
 import MathlibStaging.AlgebraicGeometry.AlgClosed.BaseChange
 import MathlibStaging.AlgebraicGeometry.AlgClosed.Basic
