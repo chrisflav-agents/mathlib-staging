@@ -94,6 +94,7 @@ import MathlibStaging.RingTheory.Kaehler.JacobiZariski
 import MathlibStaging.RingTheory.Kaehler.ProjectiveCharts
 import MathlibStaging.RingTheory.KrullDimension.FiniteType
 import MathlibStaging.RingTheory.KrullDimension.Integral
+import MathlibStaging.RingTheory.Nilpotent.GeometricallyReduced
 import MathlibStaging.RingTheory.Smooth.Field
 import MathlibStaging.RingTheory.Smooth.SeparablePoints
 import MathlibStaging.RingTheory.Spectrum.Prime.Topology
