@@ -9,6 +9,7 @@ import MathlibStaging.AlgebraicGeometry.AlgClosed.AlbaneseGaloisExamples
 import MathlibStaging.AlgebraicGeometry.AlgClosed.AlbaneseGaloisLimit
 import MathlibStaging.AlgebraicGeometry.AlgClosed.AlbaneseGaloisLimitExamples
 import MathlibStaging.AlgebraicGeometry.AlgClosed.AlbaneseTorsor
+import MathlibStaging.AlgebraicGeometry.AlgClosed.AlbaneseTorsorExamples
 import MathlibStaging.AlgebraicGeometry.AlgClosed.BaseChange
 import MathlibStaging.AlgebraicGeometry.AlgClosed.Basic
 import MathlibStaging.AlgebraicGeometry.AlgClosed.Isogeny
