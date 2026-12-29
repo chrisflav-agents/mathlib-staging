@@ -1841,7 +1841,7 @@ possibly without a `k`-point.
         `CommRingCat.exists_subset_range_ι_app_of_isColimit`,
         `Scheme.exists_isPullback_of_isAffine_of_isLimit`.
       - (P1c) *The limit `Spec k̄ = lim Spec L`.* — **staging** (stage 26):
-        `FiniteGaloisIntermediateField.isColimitCocone`, `.specDiagram`, `.specCone`,
+        `FiniteGaloisIntermediateField.isColimitRingCocone`, `.specDiagram`, `.specCone`,
         `.isLimitSpecCone` (any Galois `Ω/K`; examples in `FiniteGaloisLimitExamples.lean`).
       - (P1d) *Non-affine objects* (EGA IV 8.8.2 (ii)). A qcqs `Y` of finite presentation over
         `lim Dⱼ` (all `Dⱼ` qcqs, affine transition maps) has a qcqs finitely presented model, by
