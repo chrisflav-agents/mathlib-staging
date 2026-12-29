@@ -52,13 +52,14 @@ lemma pullbackCompIso_hom_app_left_snd (T : Over Z) :
 
 @[reassoc (attr := simp)]
 lemma pullbackCompIso_inv_app_left_fst_fst (T : Over Z) :
-    ((pullbackCompIso f g h w).inv.app T).left ≫ pullback.fst _ _ ≫ pullback.fst _ _ =
-      pullback.fst T.hom h := by
+    ((pullbackCompIso f g h w).inv.app T).left ≫ pullback.fst (pullback.snd T.hom g) f ≫
+      pullback.fst T.hom g = pullback.fst T.hom h := by
   simp [pullbackCompIso]
 
 @[reassoc (attr := simp)]
 lemma pullbackCompIso_inv_app_left_snd (T : Over Z) :
-    ((pullbackCompIso f g h w).inv.app T).left ≫ pullback.snd _ _ = pullback.snd T.hom h := by
+    ((pullbackCompIso f g h w).inv.app T).left ≫ pullback.snd (pullback.snd T.hom g) f =
+      pullback.snd T.hom h := by
   simp [pullbackCompIso]
 
 /-- Compatibility of the isomorphisms `pullbackCompIso` for three composable morphisms. -/

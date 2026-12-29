@@ -49,6 +49,7 @@ lemma baseChangeDiagram_map_fst {j k : Over i} (g : j ⟶ k) :
     (baseChangeDiagram D f).map g ≫ pullback.fst f (D.map k.hom) = pullback.fst _ _ :=
   pullback.lift_fst _ _ _ |>.trans (Category.comp_id _)
 
+set_option backward.isDefEq.respectTransparency false in
 @[reassoc (attr := simp)]
 lemma baseChangeDiagram_map_snd {j k : Over i} (g : j ⟶ k) :
     (baseChangeDiagram D f).map g ≫ pullback.snd f (D.map k.hom) =
@@ -83,6 +84,7 @@ lemma baseChangeCone_π_app_fst (j : Over i) :
     (baseChangeCone D c f).π.app j ≫ pullback.fst f (D.map j.hom) = pullback.fst _ _ :=
   pullback.lift_fst _ _ _ |>.trans (Category.comp_id _)
 
+set_option backward.isDefEq.respectTransparency false in
 @[reassoc (attr := simp)]
 lemma baseChangeCone_π_app_snd (j : Over i) :
     (baseChangeCone D c f).π.app j ≫ pullback.snd f (D.map j.hom) =
@@ -139,29 +141,29 @@ lemma baseChangeDiagramLift_snd {X' : Scheme.{u}} (f' : X' ⟶ D.obj i) {j : Ove
     baseChangeDiagramLift D f f' b hb ≫ pullback.snd f' (D.map j.hom) = pullback.snd _ _ :=
   pullback.lift_snd _ _ _
 
-@[reassoc (attr := simp)]
+@[reassoc]
 lemma baseChangeDiagram_map_fst_mk {j : Over i} {k : I} {g : k ⟶ i} (n : j ⟶ Over.mk g) :
     (baseChangeDiagram D f).map n ≫ pullback.fst f (D.map g) = pullback.fst _ _ :=
   baseChangeDiagram_map_fst D f n
 
-@[reassoc (attr := simp)]
+@[reassoc]
 lemma baseChangeCone_π_app_mk_fst {j : I} (g : j ⟶ i) :
     (baseChangeCone D c f).π.app (Over.mk g) ≫ pullback.fst f (D.map g) = pullback.fst _ _ :=
   baseChangeCone_π_app_fst D c f (Over.mk g)
 
-@[reassoc (attr := simp)]
+@[reassoc]
 lemma baseChangeCone_π_app_mk_snd {j : I} (g : j ⟶ i) :
     (baseChangeCone D c f).π.app (Over.mk g) ≫ pullback.snd f (D.map g) =
       pullback.snd _ _ ≫ c.π.app j :=
   baseChangeCone_π_app_snd D c f (Over.mk g)
 
-@[reassoc (attr := simp)]
+@[reassoc]
 lemma baseChangeDiagramLift_fst_mk {X' : Scheme.{u}} (f' : X' ⟶ D.obj i) {j : I} {g : j ⟶ i}
     (b : (baseChangeDiagram D f).obj (Over.mk g) ⟶ X') (hb : b ≫ f' = pullback.fst _ _ ≫ f) :
     baseChangeDiagramLift D f f' b hb ≫ pullback.fst f' (D.map g) = b :=
   baseChangeDiagramLift_fst D f f' b hb
 
-@[reassoc (attr := simp)]
+@[reassoc]
 lemma baseChangeDiagramLift_snd_mk {X' : Scheme.{u}} (f' : X' ⟶ D.obj i) {j : I} {g : j ⟶ i}
     (b : (baseChangeDiagram D f).obj (Over.mk g) ⟶ X') (hb : b ≫ f' = pullback.fst _ _ ≫ f) :
     baseChangeDiagramLift D f f' b hb ≫ pullback.snd f' (D.map g) = pullback.snd _ _ :=
@@ -372,7 +374,8 @@ lemma map_h_snd {j : I} (g : j ⟶ i) : (M.map g).h ≫ pullback.snd _ _ = a ≫
 set_option backward.isDefEq.respectTransparency false in
 lemma map_h_eq {j : I} (g : j ⟶ i) :
     (M.map g).h = M.isPullback.isoPullback.hom ≫ (baseChangeCone D c M.f).π.app (Over.mk g) :=
-  pullback.hom_ext (by simp) (by simp)
+  pullback.hom_ext (by simp [baseChangeCone_π_app_mk_fst])
+    (by simp [baseChangeCone_π_app_mk_snd])
 
 set_option backward.isDefEq.respectTransparency false in
 lemma map_h_preimage {j : I} (g : j ⟶ i) (V : M.X.Opens) :
@@ -845,7 +848,8 @@ lemma Over.exists_pullback_map_comp_eq_of_isLimit {X Y : Over (D.obj i)} [QuasiC
   have e : pullback.fst ((Over.pullback (D.map (m ≫ k.hom))).obj X).hom (c.π.app l) =
       ((Over.pullbackπIso c (m ≫ k.hom)).hom.app X).left ≫
         (baseChangeCone D c X.hom).π.app (Over.mk (m ≫ k.hom)) :=
-    pullback.hom_ext (by simp) (by simp [pullback.condition])
+    pullback.hom_ext (by simp [baseChangeCone_π_app_mk_fst])
+      (by simp [baseChangeCone_π_app_mk_snd, pullback.condition])
   refine Over.OverMorphism.ext (pullback.hom_ext ?_ (by simp [hφ]))
   have := (baseChangeCone D c X.hom).w n
   simp only [Over.comp_left, Category.assoc, Over.pullbackCompIso_hom_app_left_fst,
