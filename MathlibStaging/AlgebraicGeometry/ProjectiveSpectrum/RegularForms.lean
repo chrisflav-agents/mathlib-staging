@@ -7,7 +7,7 @@ module
 
 public import MathlibStaging.AlgebraicGeometry.ProjectiveSpectrum.Basic
 public import MathlibStaging.AlgebraicGeometry.ChartBaseChange
-public import MathlibStaging.AlgebraicGeometry.AlgClosed.AlbaneseTorsor
+public import MathlibStaging.AlgebraicGeometry.AlgClosed.AlbaneseGalois
 public import MathlibStaging.AlgebraicGeometry.Group.GeneratedDifferential
 public import MathlibStaging.RingTheory.GradedAlgebra.HomogeneousLocalization
 public import MathlibStaging.RingTheory.IntegralClosure.Algebra.Basic
@@ -570,5 +570,35 @@ theorem Over.exists_isAlbaneseTorsor_of_pullback_iso_proj {K : Type u} [Field K]
   obtain ⟨L, _, _, _, _, g, hg⟩ := exists_fromSpec_isGalois_of_perfectField X.hom
   obtain ⟨P, _, _, α, -, hα⟩ := hδ.exists_isAlbaneseTorsor (Over.homMk g hg : specOver K L ⟶ X)
   exact ⟨A, P, _, _, α, hα⟩
+
+open MonoidalCategory Limits in
+open scoped CategoryTheory.Obj in
+/-- **Base change of the Albanese cocycle of a projective variety.** Let `K` be a field of
+characteristic zero, `L/K` a finite Galois extension and `X` a geometrically integral scheme of
+finite type over `K` whose base change to an algebraically closed extension `k` of `L` is
+projective. Then the base change `δ_L` of an Albanese cocycle `δ : X ⊗ X ⟶ A` of `X` (e.g. the one
+of `AlgebraicGeometry.Over.exists_isAlbaneseCocycle_of_pullback_iso_proj`) is an Albanese cocycle
+of `X_L`: the Albanese variety of `X_L` is `A_L`. -/
+theorem Over.isAlbaneseCocycle_pullback_of_pullback_iso_proj {K L : Type u} [Field K] [Field L]
+    [Algebra K L] [FiniteDimensional K L] [IsGalois K L] [CharZero K] [IsAlgClosed k]
+    (f : Spec (.of k) ⟶ Spec (.of L)) (X : Over (Spec (.of K))) [GeometricallyIntegral X.hom]
+    [LocallyOfFiniteType X.hom] [QuasiCompact X.hom] [IsDomain S] [Algebra.FiniteType k S]
+    (h𝒜 : Algebra.adjoin k (𝒜 1 : Set S) = ⊤)
+    (e : (Over.pullback (f ≫ (specOver K L).hom)).obj X ≅ Proj.over 𝒜)
+    {A : Over (Spec (.of K))} [GrpObj A] {δ : X ⊗ X ⟶ A} (hδ : IsAlbaneseCocycle δ) :
+    IsAlbaneseCocycle (Functor.LaxMonoidal.μ (Over.pullback (specOver K L).hom) X X ≫
+      (Over.pullback (specOver K L).hom).map δ) := by
+  have : CharZero L := charZero_of_injective_algebraMap (algebraMap K L).injective
+  have : GeometricallyIntegral ((Over.pullback (specOver K L).hom).obj X).hom :=
+    inferInstanceAs (GeometricallyIntegral (pullback.snd X.hom _))
+  have : LocallyOfFiniteType ((Over.pullback (specOver K L).hom).obj X).hom :=
+    inferInstanceAs (LocallyOfFiniteType (pullback.snd X.hom _))
+  have : QuasiCompact ((Over.pullback (specOver K L).hom).obj X).hom :=
+    inferInstanceAs (QuasiCompact (pullback.snd X.hom _))
+  obtain ⟨A', _, δ', hδ'⟩ := exists_isAlbaneseCocycle_of_pullback_iso_proj 𝒜 f
+    ((Over.pullback (specOver K L).hom).obj X) h𝒜
+    (((Over.pullbackComp f (specOver K L).hom).app X).symm ≪≫ e)
+  have : Nonempty X.left := ⟨(X.hom.surjective (Classical.arbitrary _)).choose⟩
+  exact hδ.pullback_of_isGalois hδ'
 
 end AlgebraicGeometry
