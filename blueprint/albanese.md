@@ -1163,6 +1163,20 @@ mathlib; along route P considerably more. The largest missing foundations, in or
     `MathlibStaging/AlgebraicGeometry/Group/AffineOpen.lean`, `.../AffineOpenExamples.lean`;
     the mirror `Morphisms/Affine.lean` became `Morphisms/Separated.lean`.
 
+24. **The Albanese torsor without a rational point (§7B, C4; §8, D4) (done).** Twists of a
+    smooth, geometrically irreducible group scheme `A` by Galois cocycles `c : Gal(L/k) → A(L)`:
+    the twisted action `(a, s) ↦ (a · c_σ(s), σ s)` on `A_L` is semilinear, its descent is a
+    torsor under `A` with an `L`-point and base change `A_L`; every cocycle `X ⊗ X ⟶ A` with a
+    point over a finite Galois extension is the difference cocycle of a morphism to a twist.
+    Hence TB2: projective `X` over a field of characteristic 0 has an Albanese torsor,
+    `Over.exists_isAlbaneseTorsor_of_iso_proj` (over any field given an Albanese cocycle and a
+    point over a finite Galois extension: `IsAlbaneseCocycle.exists_isAlbaneseTorsor`). Points
+    over finite Galois extensions exist over perfect fields
+    (`exists_fromSpec_isGalois_of_perfectField`). New files
+    `MathlibStaging/AlgebraicGeometry/Group/Twist.lean`, `.../TwistExamples.lean`; additions to
+    `AlgebraicGeometry/SeparablePoints.lean`, `AlgClosed/AlbaneseTorsor.lean` and
+    `ProjectiveSpectrum/RegularForms.lean`.
+
 Next: T for morphisms out of projective varieties in characteristic 0 is now proved. Remaining
 for T: rational maps and non-projective `X` (Weil's extension theorem L6, Chow's lemma or
 differentials of the first kind on a normal compactification), positive characteristic (§7A:
@@ -1170,8 +1184,9 @@ Serre's Th. 3, A4, and a separable Noether normalization, A5; the isogeny bound 
 characteristic-free), and general base fields (§7B: TB1 in characteristic 0 is proved for
 projective `X` over `k` and for `X` whose base change to `k̄` is projective; TB2-diff, the
 Albanese variety and the universal difference morphism without a rational point, is proved for the
-same `X`, and a torsor realising it is universal; the existence of the torsor `Alb¹(X)` needs
-descent of objects, see C4–C6 in §7B).
+same `X`, and so is TB2, the Albanese torsor `Alb¹(X)` with its universal property, by Galois
+descent (C4); what remains for general base fields is C6, the base change of TB2-diff, and
+imperfect `k`, see §7B).
 
 ## 6. Open points to settle with the original text
 
@@ -1607,7 +1622,7 @@ possibly without a `k`-point.
     over a finite Galois `L/k` (the residue field of a closed point is finite and separable;
     `exists_fromSpec_isGalois_of_perfectField`). Over `L`, `P_L = A_L` with `α_L = δ_L(-, x₀)`. For
     `σ ∈ Gal(L/k)`, the descent datum is `σ^*`-twisting composed with translation by
-    `δ_L(x₀^σ, x₀)`; the cocycle condition is the cocycle identity of `δ`. Then `P` is the descent
+    `δ_L(x₀, x₀^σ)`; the cocycle condition is the cocycle identity of `δ`. Then `P` is the descent
     of `A_L` with this datum. *mathlib:* descent data in the abstract
     (`CategoryTheory/Sites/Descent/`), Galois theory, but no effective descent for schemes, not
     even for affine schemes along `Spec L ⟶ Spec k`. Effective descent of affine schemes along a
