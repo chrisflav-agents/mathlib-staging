@@ -128,7 +128,9 @@ Each entry: statement — reference — dependencies — status — size of the 
 
 **L0. Smooth locus is dense.** `X` a variety over a perfect field: the smooth locus is a
 dense open. — classical — — **mathlib**:
-`AlgebraicGeometry.Scheme.Hom.dense_smoothLocus_of_perfectField`. Lets us replace `X` by a
+`AlgebraicGeometry.Scheme.Hom.dense_smoothLocus_of_perfectField`; for `X` geometrically reduced
+over any field **staging** (stage 29):
+`AlgebraicGeometry.Scheme.Hom.dense_smoothLocus_of_geometricallyReduced`. Lets us replace `X` by a
 smooth dense open `U`, since rational maps out of `X` and out of `U` are the same
 (`Scheme.Opens.birational_of_dense` and the `PartialIso` API in
 `Mathlib/AlgebraicGeometry/Birational/`). Glue lemma "rational maps from `X` = rational maps from
@@ -1286,6 +1288,43 @@ mathlib; along route P considerably more. The largest missing foundations, in or
     `IsOpenImmersion ((span f g).map φ)` of the mirror `Gluing.lean` was dropped (mathlib has it in
     `AlgebraicGeometry/Limits.lean`).
 
+29. **Separable points of geometrically reduced schemes; the torsor step over any field (§7B,
+    imperfect `k` (i)) (done, ~320 lines, estimate was 400–800).** A nonempty scheme `X`
+    geometrically reduced and locally of finite type over any field `k` has a point over a finite
+    separable extension of `k` in every nonempty open
+    (`exists_fromSpec_finite_isSeparable_of_geometricallyReduced`), hence over a finite Galois
+    extension (`exists_fromSpec_isGalois_of_geometricallyReduced`, by normal closure). Route: the
+    smooth locus is dense (`Scheme.Hom.dense_smoothLocus_of_geometricallyReduced`, the proof of
+    mathlib's `dense_smoothLocus_of_perfectField` with the generic point of each irreducible
+    component), since the generic point of an integral `X` is smooth
+    (`Scheme.Hom.genericPoint_mem_smoothLocus_of_geometricallyReduced`): the sections over an
+    affine open form a geometrically reduced `k`-algebra (`IsAffineOpen.isGeometricallyReduced`,
+    from `GeometricallyReduced.isGeometricallyReduced` for `Spec A ⟶ Spec k`), so does its
+    fraction field (`Algebra.IsGeometricallyReduced.of_isLocalization`), and a finitely generated
+    geometrically reduced field extension is separably generated, hence formally smooth
+    (`exists_isTranscendenceBasis_and_isSeparable_of_isGeometricallyReduced`,
+    `Algebra.FormallySmooth.of_isGeometricallyReduced`). The input to mathlib's MacLane criterion
+    (`exists_isTranscendenceBasis_and_isSeparable_of_linearIndepOn_pow_of_essFiniteType`) is that
+    `p`-th powers of a `k`-linearly independent family stay independent
+    (`Algebra.IsGeometricallyReduced.linearIndependent_pow`: take `p`-th roots of the coefficients
+    in `k̄` and use that `k̄ ⊗[k] A` is reduced). Then D5's `Smooth.exists_fromSpec_isGalois`
+    applies to the smooth locus. Wired in: the torsor step needs no perfectness
+    (`IsAlbaneseCocycle.exists_isAlbaneseTorsor_of_geometricallyReduced`), so over any field an
+    Albanese morphism of `X_L` for an extension `L` with an `L`-point of `X_L` gives an Albanese
+    torsor of `X` (`Over.exists_isAlbaneseTorsor_of_pullback`, characteristic-free); the
+    characteristic 0 theorems `Over.exists_isAlbaneseTorsor_of_iso_proj` and
+    `Over.exists_isAlbaneseTorsor_of_pullback_iso_proj` use it instead of
+    `exists_fromSpec_isGalois_of_perfectField`. New mirrors
+    `MathlibStaging/RingTheory/Nilpotent/GeometricallyReduced.lean`,
+    `MathlibStaging/FieldTheory/SeparablyGenerated.lean` and
+    `MathlibStaging/AlgebraicGeometry/Morphisms/Smooth.lean`; additions to the mirrors
+    `RingTheory/Smooth/Field.lean` and `AlgebraicGeometry/Geometrically/Reduced.lean` (also the
+    instance `GeometricallyReduced (f ≫ g)` for an open immersion `f`); the examples of
+    `SeparablePoints.lean` moved to `SeparablePointsExamples.lean`, and
+    `AlgClosed/AlbaneseTorsorExamples.lean`. The mirrors `Nilpotent/GeometricallyReduced.lean`,
+    `FieldTheory/SeparablyGenerated.lean` and `Smooth/Field.lean` are upstreamable now (mathlib
+    imports and each other only).
+
 Next: T for morphisms out of projective varieties in characteristic 0 is now proved. Remaining for
 T: rational maps and non-projective `X` (Weil's extension theorem L6, Chow's lemma or differentials
 of the first kind on a normal compactification), positive characteristic (§7A: Serre's Th. 3, A4,
@@ -1294,9 +1333,11 @@ general base fields (§7B). Over a field `k` of characteristic 0, for `X` projec
 with `X_{k̄}` projective, TB1, TB2-diff (the Albanese variety and the universal difference
 morphism without a rational point), TB2 (the Albanese torsor `Alb¹(X)` with its universal
 property, by Galois descent, C4) and their compatibility with base change to finite Galois
-extensions and to `k̄` (C6) are proved. What is left is characteristic `p` (the dimension bound of
-§7A) and, for imperfect `k`, a point over a finite separable extension and the purely inseparable
-base change `k̄/kˢ` (§7B, status of TB1, TB2 and C6).
+extensions and to `k̄` (C6) are proved. The torsor step works over any field (stage 29): in every
+characteristic, an Albanese morphism of `X_{k̄}` gives TB2-diff and TB2 for `X`
+(`Over.exists_isAlbaneseTorsor_of_pullback`). What is left is characteristic `p` (the dimension
+bound of §7A, which gives the Albanese morphism over `k̄`) and, for imperfect `k`, the purely
+inseparable base change `k̄/kˢ` (§7B, status of TB1, TB2 and C6).
 
 ## 6. Open points to settle with the original text
 
@@ -1739,7 +1780,9 @@ possibly without a `k`-point.
     `IsAlbaneseCocycle.isAlbaneseTorsor_regular` (with a rational point, `P = A`), ~150 lines.
   - **C4. Existence of the torsor by Galois descent.** Over a perfect field, `X` has a point over a
     finite Galois `L/k` (the residue field of a closed point is finite and separable;
-    `exists_fromSpec_isGalois_of_perfectField`). Over `L`, `P_L = A_L` with `α_L = δ_L(-, x₀)`. For
+    `exists_fromSpec_isGalois_of_perfectField`); over any field, so does every nonempty
+    geometrically reduced `X` locally of finite type (stage 29,
+    `exists_fromSpec_isGalois_of_geometricallyReduced`: its smooth locus is dense). Over `L`, `P_L = A_L` with `α_L = δ_L(-, x₀)`. For
     `σ ∈ Gal(L/k)`, the descent datum is `σ^*`-twisting composed with translation by
     `δ_L(x₀, x₀^σ)`; the cocycle condition is the cocycle identity of `δ`. Then `P` is the descent
     of `A_L` with this datum. *mathlib:* descent data in the abstract
@@ -1761,7 +1804,10 @@ possibly without a `k`-point.
     characteristic 0), `Over.exists_isAlbaneseTorsor_of_pullback_iso_proj` (`X_{k̄}` projective,
     characteristic 0), with `Over.IsCocycle.torsorMap`, `Over.IsCocycle.torsorDiffHom_torsorMap`
     (every cocycle `X ⊗ X ⟶ A` with such a point is the difference cocycle of a morphism to a
-    torsor) and `exists_fromSpec_isGalois_of_perfectField`, ~130 lines on top of D4.
+    torsor) and `exists_fromSpec_isGalois_of_perfectField`, ~130 lines on top of D4. Over any
+    field, for `X` geometrically reduced (stage 29):
+    `IsAlbaneseCocycle.exists_isAlbaneseTorsor_of_geometricallyReduced`,
+    `Over.exists_isAlbaneseTorsor_of_pullback`.
   - **C5. Existence of the torsor as a quotient.** `P = (X ⊗ A)/R` for the flat equivalence
     relation `(x, a) ∼ (y, a + δ(x, y))` (then `α x` is the class of `(x, 0)`), or `P` as an fppf
     sheaf, represented after the fact. mathlib has no quotients of schemes by flat equivalence
@@ -1924,23 +1970,30 @@ possibly without a `k`-point.
   the Albanese morphism and the Albanese torsor with base change to finite Galois extensions
   (stage 25) and to `k̄` (stages 26–28). The finite Galois part of C6 and the formal base change
   (P3) hold over any field; (P1) and (P2) work for any Galois `Ω/k`, e.g. `Ω = kˢ`, as soon as
-  every `X_L` has an Albanese cocycle.
+  every `X_L` has an Albanese cocycle. TB2 from TB2-diff (the torsor step) holds over any field,
+  for `X` geometrically reduced (stage 29).
 
   **What is left for the whole Albanese project** (beyond T for rational maps and non-projective
   `X`, §5):
   - *Characteristic `p`* (any `k`): the Albanese cocycle itself, i.e. TB2-diff in characteristic
     `p`. Everything after it is characteristic-free: the torsor step
-    (`IsAlbaneseCocycle.exists_isAlbaneseTorsor`, any field, given a point over a finite Galois
-    extension) and C6 up to `kˢ` (given Albanese cocycles of the `X_L`). What is missing is the
-    dimension bound of §7A (A4–A7, Serre's Th. 3 and a separable Noether normalization),
-    ~7000–12000. Over perfect `k` of characteristic `p`, a point over a finite Galois extension
-    exists (`exists_fromSpec_isGalois_of_perfectField`) and `k̄ = kˢ`, so nothing else is missing.
+    (`IsAlbaneseCocycle.exists_isAlbaneseTorsor_of_geometricallyReduced`, any field, stage 29)
+    and C6 up to `kˢ` (given Albanese cocycles of the `X_L`). TB2-diff itself reduces to `k̄`
+    in every characteristic: an Albanese morphism of `X_{k̄}` (which has a `k̄`-point) gives the
+    Albanese cocycle (`Over.exists_isAlbaneseCocycle_of_pullback`) and the Albanese torsor
+    (`Over.exists_isAlbaneseTorsor_of_pullback`) of `X`. So the one missing input is precisely
+    the hypothesis `h` of `Over.exists_isAlbaneseTorsor_of_pullback` for `L = k̄` of
+    characteristic `p`: an Albanese morphism of `X_{k̄}`, i.e. TB1 over `k̄`
+    (`Over.exists_isAlbaneseHom_of_iso_proj` in characteristic `p`). By T₀ this is the dimension
+    bound of §7A (A4–A7, Serre's Th. 3 and a separable Noether normalization), ~7000–12000;
+    nothing about `k` (perfect or not) is needed beyond it for TB2-diff and TB2.
   - *Imperfect `k`*: (i) a point of `X` over a finite separable extension, for the torsor step
-    (the extension must lie in `kˢ`, since `k̄/k` is not Galois). It exists since `X` is
-    geometrically reduced: its smooth locus is a dense open, then D5's
-    `Smooth.exists_fromSpec_isGalois` applies. Mathlib has the density of the smooth locus only
-    over perfect fields (`Scheme.Hom.dense_smoothLocus_of_perfectField`); for geometrically
-    reduced schemes over any field ~400–800. (ii) For base change to `k̄` rather than `kˢ`: the
+    (the extension must lie in `kˢ`, since `k̄/k` is not Galois). — **staging** (stage 29):
+    `exists_fromSpec_finite_isSeparable_of_geometricallyReduced`,
+    `exists_fromSpec_isGalois_of_geometricallyReduced`, via the density of the smooth locus of a
+    geometrically reduced scheme over any field
+    (`Scheme.Hom.dense_smoothLocus_of_geometricallyReduced`), ~320 lines (estimate was 400–800).
+    (ii) For base change to `k̄` rather than `kˢ`: the
     Albanese variety commutes with the purely inseparable extension `k̄/kˢ` (Grothendieck, FGA,
     for proper `X`; Schröer, arXiv:2204.02613), which is not on this route (~2000–4000, not
     planned in detail). Base change to `kˢ` is (P1)–(P3) with `Ω = kˢ`
@@ -1959,7 +2012,8 @@ possibly without a `k`-point.
    projective `X` in characteristic 0. The base-change comparison C6 is done for finite Galois
    extensions (stage 25, by Galois descent of `Alb(X_L)`) and to `k̄` for perfect `k` (stages
    26–27, by spreading out along `Spec k̄ = lim Spec L`), with the base change of TB1 and of the
-   torsor TB2 (stage 28). Imperfect `k` comes last (see the list of what is left above).
+   torsor TB2 (stage 28). The torsor step holds over any field (stage 29). Of imperfect `k`, only
+   the base change along `k̄/kˢ` is left (see the list of what is left above).
 
 ## 8. Effective descent of schemes
 

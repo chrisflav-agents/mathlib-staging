@@ -10,7 +10,6 @@ public import Mathlib.RingTheory.Nilpotent.GeometricallyReduced
 public import Mathlib.RingTheory.Localization.BaseChange
 public import Mathlib.FieldTheory.Perfect
 
-import Mathlib.RingTheory.LocalProperties.Reduced
 import Mathlib.RingTheory.Flat.Basic
 import Mathlib.Algebra.CharP.Algebra
 
@@ -39,9 +38,18 @@ lemma IsGeometricallyReduced.of_isLocalization [IsGeometricallyReduced k A] (M :
     .of_algebraMap_eq fun _ ↦ by simp [RingHom.algebraMap_toAlgebra]
   have := IsLocalization.tensorProduct_tensorProduct_right k (AlgebraicClosure k) M B
     (by ext; simp [RingHom.algebraMap_toAlgebra])
-  exact isReduced_localizationPreserves (R := AlgebraicClosure k ⊗[k] A)
-    (M.map (Algebra.TensorProduct.includeRight (R := k) (A := AlgebraicClosure k)))
-    (AlgebraicClosure k ⊗[k] B) inferInstance
+  set M' := M.map (Algebra.TensorProduct.includeRight (R := k) (A := AlgebraicClosure k))
+  refine ⟨fun x ⟨n, e⟩ ↦ ?_⟩
+  obtain ⟨⟨y, m⟩, hx⟩ := IsLocalization.surj M' x
+  have : algebraMap _ (AlgebraicClosure k ⊗[k] B) (y ^ n) = 0 := by
+    rw [map_pow, ← hx, mul_pow, e, zero_mul]
+  obtain ⟨m', hm'⟩ := (IsLocalization.map_eq_zero_iff M' _ _).mp this
+  have hm'y : (m' * y : AlgebraicClosure k ⊗[k] A) = 0 := IsReduced.eq_zero _ ⟨n + 1, by
+    rw [show ((m' : AlgebraicClosure k ⊗[k] A) * y) ^ (n + 1) = (m' * y ^ n) * (m' ^ n * y) by
+      ring, hm', zero_mul]⟩
+  rw [← (IsLocalization.map_units _ m).mul_left_inj, hx, zero_mul,
+    IsLocalization.map_eq_zero_iff M']
+  exact ⟨m', hm'y⟩
 
 /-- Let `A` be a geometrically reduced algebra over a field `k` of exponential characteristic `p`.
 Then the `p`-th powers of a `k`-linearly independent family in `A` are `k`-linearly independent.
