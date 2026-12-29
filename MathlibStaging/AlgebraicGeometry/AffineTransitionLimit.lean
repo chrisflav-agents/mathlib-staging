@@ -7,6 +7,7 @@ module
 
 public import MathlibStaging.Init
 public import Mathlib.AlgebraicGeometry.AffineTransitionLimit
+public import MathlibStaging.Algebra.Category.Ring.FinitePresentation
 
 /-!
 -/
@@ -251,5 +252,40 @@ lemma Scheme.exists_iso_of_isLimit [QuasiCompact f] [QuasiSeparated f]
   · simp [φ', reassoc_of% he]
 
 end pullback
+
+/-!
+### Models of affine schemes of finite presentation
+-/
+
+section affine
+
+variable [IsCofiltered I] [∀ i, IsAffine (D.obj i)]
+
+include hc in
+/-- **Affine schemes of finite presentation descend to a finite stage** (EGA IV, 8.8.2 (ii), affine
+case). Let `{ Dᵢ }` be a cofiltered diagram of affine schemes. Then every affine scheme `Y` of finite
+presentation over `lim Dᵢ` is the base change of an affine scheme `X` of finite presentation over
+some `Dᵢ`. For the uniqueness of the model, see `AlgebraicGeometry.Scheme.exists_iso_of_isLimit`.
+-/
+lemma Scheme.exists_isPullback_of_isAffine_of_isLimit {Y : Scheme.{u}} [IsAffine Y] (g : Y ⟶ c.pt)
+    [LocallyOfFinitePresentation g] :
+    ∃ (i : I) (X : Scheme.{u}) (f : X ⟶ D.obj i) (h : Y ⟶ X),
+      IsAffine X ∧ LocallyOfFinitePresentation f ∧ IsPullback h g f (c.π.app i) := by
+  have : IsAffine c.pt := isAffine_of_isLimit _ hc
+  obtain ⟨hΓ⟩ := nonempty_isColimit_Γ_mapCocone D c hc
+  have hg : g.appTop.hom.FinitePresentation :=
+    (HasRingHomProperty.iff_of_isAffine (P := @LocallyOfFinitePresentation)).mp ‹_›
+  obtain ⟨⟨i⟩, S, fᵢ, gS, hfᵢ, hpush⟩ :=
+    CommRingCat.exists_isPushout_of_isColimit_of_finitePresentation hΓ g.appTop hg
+  obtain ⟨fᵢ, rfl⟩ : ∃ f' : Γ(D.obj i, ⊤) ⟶ S, f' = fᵢ := ⟨fᵢ, rfl⟩
+  have : LocallyOfFinitePresentation (Spec.map fᵢ) := HasRingHomProperty.Spec_iff.mpr hfᵢ
+  refine ⟨i, Spec S, Spec.map fᵢ ≫ (D.obj i).isoSpec.inv, Y.isoSpec.hom ≫ Spec.map gS,
+    inferInstance, inferInstance, ?_⟩
+  refine (isPullback_SpecMap_of_isPushout _ _ _ _ hpush).of_iso Y.isoSpec.symm (Iso.refl _)
+    c.pt.isoSpec.symm (D.obj i).isoSpec.symm (by simp) ?_ (by simp) ?_
+  · simp [Scheme.isoSpec_inv_naturality]
+  · simp [Scheme.isoSpec_inv_naturality]
+
+end affine
 
 end AlgebraicGeometry

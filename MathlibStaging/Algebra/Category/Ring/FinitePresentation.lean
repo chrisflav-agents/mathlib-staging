@@ -71,4 +71,5 @@ lemma CommRingCat.exists_isPushout_of_isColimit_of_finitePresentation {S : CommR
       (Iso.refl _) (Iso.refl _) (Iso.refl _) e.toRingEquiv.toCommRingCatIso
       (by simp) rfl rfl ?_
     ext x
-    exact (P.tensorModelOfHasCoeffsEquiv_tmul (F.obj i) x 1).trans (by simp [RingHom.algebraMap_toAlgebra])
+    exact (P.tensorModelOfHasCoeffsEquiv_tmul (F.obj i) x 1).trans
+      (by simp [RingHom.algebraMap_toAlgebra])
