@@ -53,6 +53,7 @@ example {L : (FiniteGaloisIntermediateField K Ω)ᵒᵖ} {X X' : Scheme.{u}}
       pullback f' (Spec.map (CommRingCat.ofHom (algebraMap L.unop Ω))))
     (he : e.hom ≫ pullback.snd _ _ = pullback.snd _ _) :
     ∃ (L' : Over L) (e' : (pullbackDiagram (specDiagram K Ω) f).obj L' ≅
-      (pullbackDiagram (specDiagram K Ω) f').obj L'), e'.hom ≫ pullback.snd _ _ = pullback.snd _ _ :=
+      (pullbackDiagram (specDiagram K Ω) f').obj L'),
+        e'.hom ≫ pullback.snd _ _ = pullback.snd _ _ :=
   have ⟨L', e', he', _⟩ := Scheme.exists_iso_of_isLimit _ _ (isLimitSpecCone K Ω) f f' e he
   ⟨L', e', he'⟩

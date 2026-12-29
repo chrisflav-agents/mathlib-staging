@@ -22,13 +22,9 @@ namespace AlgebraicGeometry
 
 variable {I : Type u} [Category.{u} I] (D : I ⥤ Scheme.{u}) (c : Cone D) (hc : IsLimit c)
 
-/-!
-### Base change of a cofiltered limit
-
-For `f : X ⟶ Dᵢ`, the base change `X ×_{Dᵢ} lim Dⱼ` is the limit of the `X ×_{Dᵢ} Dⱼ` for `j ≤ i`
-(`AlgebraicGeometry.isLimitPullbackCone`). Schemes over `lim Dⱼ` of this form are said to have the
-*model* `X` at the stage `i`.
--/
+-- Base change of a cofiltered limit: for `f : X ⟶ Dᵢ`, the base change `X ×_{Dᵢ} lim Dⱼ` is the
+-- limit of the `X ×_{Dᵢ} Dⱼ` for `j ≤ i` (`AlgebraicGeometry.isLimitPullbackCone`); `X` is a
+-- *model* of `X ×_{Dᵢ} lim Dⱼ` at the stage `i`.
 
 section pullback
 
@@ -253,9 +249,7 @@ lemma Scheme.exists_iso_of_isLimit [QuasiCompact f] [QuasiSeparated f]
 
 end pullback
 
-/-!
-### Models of affine schemes of finite presentation
--/
+-- Models of affine schemes of finite presentation.
 
 section affine
 
