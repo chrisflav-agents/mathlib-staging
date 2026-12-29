@@ -5,7 +5,7 @@ Authors: Christian Merten
 -/
 module
 
-public import Mathlib.CategoryTheory.Monoidal.Cartesian.Mod
+public import MathlibStaging.CategoryTheory.Monoidal.Cartesian.Mod
 public import MathlibStaging.AlgebraicGeometry.Group.Cocycle
 
 /-!
@@ -34,6 +34,10 @@ The inverse of `(a, p) ↦ (a • p, p)` gives the *difference* `p - q : A` of t
 * `AlgebraicGeometry.Over.IsEquivariant`: morphisms of torsors equivariant along a homomorphism.
 * `AlgebraicGeometry.Over.exists_fst_comp_eq`: descent of morphisms along the fpqc covering
   `P ⊗ X ⟶ P`, for `X` nonempty and quasi-compact over `K`.
+* `AlgebraicGeometry.Over.IsTorsor.pullback`, `AlgebraicGeometry.Over.torsorDiffHom_pullback_map`:
+  torsors and their differences are stable under base change to a field extension.
+* `AlgebraicGeometry.Over.torsorIsoOfPoint`: a torsor with a point `p₀` is isomorphic to `A`, by
+  `p ↦ p - p₀`.
 -/
 
 @[expose] public section
@@ -183,6 +187,72 @@ lemma exists_fst_comp_eq {T : Over (Spec (.of K))} (u : P ⊗ X ⟶ T)
 
 end descent
 
+section pullback
+
+open Functor
+open scoped CategoryTheory.Obj
+
+variable {L : Type u} [Field L] (f : Spec (.of L) ⟶ Spec (.of K))
+
+/-- Base change to a field preserves nonemptiness. -/
+instance nonempty_pullback_obj_left (X : Over (Spec (.of K))) [Nonempty X.left] :
+    Nonempty ((Over.pullback f).obj X).left := by
+  have : Surjective X.hom := ⟨fun _ ↦ ⟨Classical.arbitrary X.left, Subsingleton.elim _ _⟩⟩
+  obtain ⟨x, -⟩ := (pullback.snd X.hom f).surjective (Classical.arbitrary _)
+  exact ⟨x⟩
+
+/-- **Torsors are stable under base change.** -/
+instance IsTorsor.pullback : IsTorsor ((Over.pullback f).obj A) ((Over.pullback f).obj P) where
+  isIso_leftSMul := inferInstance
+  nonempty := have := IsTorsor.nonempty (A := A) (P := P); inferInstance
+
+/-- The base change of the difference of two points is the difference of their base changes. -/
+lemma torsorDiv_pullback_map (p q : T ⟶ P) :
+    torsorDiv (A := (Over.pullback f).obj A) ((Over.pullback f).map p) ((Over.pullback f).map q) =
+      (Over.pullback f).map (torsorDiv p q) := by
+  rw [eq_comm, eq_torsorDiv_iff, ← Functor.map_smul', torsorDiv_smul]
+
+variable {X : Over (Spec (.of K))}
+
+/-- The differences of the base change of `β : X ⟶ P` are the base change of its differences. -/
+lemma torsorDiffHom_pullback_map (β : X ⟶ P) :
+    torsorDiffHom ((Over.pullback f).obj A) ((Over.pullback f).map β) =
+      LaxMonoidal.μ (Over.pullback f) X X ≫ (Over.pullback f).map (torsorDiffHom A β) := by
+  rw [torsorDiffHom, torsorDiffHom, ← torsorDiv_pullback_map, comp_torsorDiv, ← Monoidal.μ_fst,
+    ← Monoidal.μ_snd, Category.assoc, Category.assoc, ← Functor.map_comp, ← Functor.map_comp]
+
+end pullback
+
+section trivialization
+
+variable (A) in
+/-- A torsor `P` under `A` with a point `p₀` is isomorphic to `A`, by `p ↦ p - p₀`, with inverse
+`a ↦ a • p₀`. -/
+noncomputable def torsorIsoOfPoint (p₀ : 𝟙_ (Over (Spec (.of K))) ⟶ P) : P ≅ A where
+  hom := torsorDiv (𝟙 P) (toUnit P ≫ p₀)
+  inv := 𝟙 A • (toUnit A ≫ p₀)
+  hom_inv_id := by
+    rw [ModObj.comp_smul, Category.comp_id, ← Category.assoc,
+      toUnit_unique (torsorDiv (𝟙 P) (toUnit P ≫ p₀) ≫ toUnit A) (toUnit P), torsorDiv_smul]
+  inv_hom_id := by
+    rw [comp_torsorDiv, Category.comp_id, ← Category.assoc,
+      toUnit_unique ((𝟙 A • (toUnit A ≫ p₀)) ≫ toUnit P) (toUnit A), eq_comm, eq_torsorDiv_iff]
+
+@[reassoc]
+lemma comp_torsorIsoOfPoint_hom (p₀ : 𝟙_ (Over (Spec (.of K))) ⟶ P) (p : T ⟶ P) :
+    p ≫ (torsorIsoOfPoint A p₀).hom = torsorDiv p (toUnit T ≫ p₀) := by
+  rw [torsorIsoOfPoint, comp_torsorDiv, Category.comp_id, ← Category.assoc,
+    toUnit_unique (p ≫ toUnit P)]
+
+variable {X : Over (Spec (.of K))} in
+/-- For `β : X ⟶ P` and a point `x₀` of `X`, the composition of `β` with the isomorphism
+`P ≅ A` given by `β x₀` is `x ↦ β x - β x₀`. -/
+lemma comp_torsorIsoOfPoint_hom_eq (β : X ⟶ P) (x₀ : 𝟙_ (Over (Spec (.of K))) ⟶ X) :
+    β ≫ (torsorIsoOfPoint A (x₀ ≫ β)).hom = lift (𝟙 X) (toUnit X ≫ x₀) ≫ torsorDiffHom A β := by
+  rw [comp_torsorIsoOfPoint_hom, lift_torsorDiffHom, Category.id_comp, Category.assoc]
+
+end trivialization
+
 section regular
 
 /-- A monoid object over a field has a point, namely its unit. -/
@@ -217,6 +287,16 @@ lemma torsorDiffHom_regular (g : X ⟶ A) :
     torsorDiffHom A g = diffHom g := by
   have := IsTorsor.regular A
   rw [torsorDiffHom, torsorDiv_regular, diffHom]
+
+/-- The isomorphism `P ≅ A` given by a point `p₀` is equivariant for the action of `A` on
+itself. -/
+lemma isEquivariant_torsorIsoOfPoint (p₀ : 𝟙_ (Over (Spec (.of K))) ⟶ P) :
+    haveI := IsTorsor.regular A
+    IsEquivariant (𝟙 A) (torsorIsoOfPoint A p₀).hom := by
+  have := IsTorsor.regular A
+  intro T a p
+  rw [comp_torsorIsoOfPoint_hom, comp_torsorIsoOfPoint_hom, torsorDiv_smul_left,
+    Category.comp_id, Hom.smul_def, ModObj.smul_eq_mul, ← Hom.mul_def]
 
 end regular
 

@@ -15,7 +15,7 @@ public import MathlibStaging.AlgebraicGeometry.ProjectiveSpectrum.RegularForms
 Let `Ω/K` be a Galois extension, for example `k̄/k` for a perfect field `k`. If `X_L` has an
 Albanese cocycle for every finite Galois subextension `L`, then the base change to `Ω` of an
 Albanese cocycle of `X` is an Albanese cocycle of `X_Ω`
-(`AlgebraicGeometry.IsAlbaneseCocycle.pullback_of_isGalois_of_forall`).
+(`AlgebraicGeometry.IsAlbaneseCocycle.pullback_of_forall_finiteGaloisIntermediateField`).
 
 A cocycle `ε : X_Ω ⊗ X_Ω ⟶ B` into an abelian variety comes from a cocycle `ε_L` over a finite
 Galois subextension `L` (`AlgebraicGeometry.Over.exists_isCocycle_of_isGalois`), which factors
@@ -42,7 +42,7 @@ variable {K Ω : Type u} [Field K] [Field Ω] [Algebra K Ω] [IsGalois K Ω] {X 
 extension such that `X_L` has an Albanese cocycle for every finite Galois subextension `L`. Then
 the base change `δ_Ω` of an Albanese cocycle `δ : X ⊗ X ⟶ A` of `X` is an Albanese cocycle of
 `X_Ω`. -/
-theorem IsAlbaneseCocycle.pullback_of_isGalois_of_forall [Nonempty X.left]
+theorem IsAlbaneseCocycle.pullback_of_forall_finiteGaloisIntermediateField [Nonempty X.left]
     [GeometricallyIntegral X.hom] [LocallyOfFiniteType X.hom] [QuasiCompact X.hom]
     [QuasiSeparated X.hom] {A : Over (Spec (.of K))} [GrpObj A] {δ : X ⊗ X ⟶ A}
     (hδ : IsAlbaneseCocycle δ)
@@ -94,7 +94,7 @@ theorem IsAlbaneseCocycle.pullback_of_isGalois_of_forall [Nonempty X.left]
 algebraic closure), and `X` geometrically integral of finite type over `K` such that `X_Ω` is
 isomorphic to `Proj S` for a graded domain `S` of finite type over `Ω` generated in degree `1`.
 Then the base change `δ_Ω` of an Albanese cocycle `δ` of `X` is an Albanese cocycle of `X_Ω`. -/
-theorem IsAlbaneseCocycle.pullback_of_pullback_iso_proj [CharZero K] [IsAlgClosed Ω]
+theorem IsAlbaneseCocycle.pullback_of_isAlgClosed_of_pullback_iso_proj [CharZero K] [IsAlgClosed Ω]
     [Nonempty X.left] [GeometricallyIntegral X.hom] [LocallyOfFiniteType X.hom]
     [QuasiCompact X.hom] [QuasiSeparated X.hom] {S : Type u} [CommRing S] [Algebra Ω S]
     {𝒜 : ℕ → Submodule Ω S} [GradedAlgebra 𝒜] [IsDomain S] [Algebra.FiniteType Ω S]
@@ -104,7 +104,7 @@ theorem IsAlbaneseCocycle.pullback_of_pullback_iso_proj [CharZero K] [IsAlgClose
     IsAlbaneseCocycle
       (Functor.LaxMonoidal.μ (Over.pullback (Spec.map (CommRingCat.ofHom (algebraMap K Ω)))) X X ≫
         (Over.pullback (Spec.map (CommRingCat.ofHom (algebraMap K Ω)))).map δ) := by
-  refine hδ.pullback_of_isGalois_of_forall fun L ↦ ?_
+  refine hδ.pullback_of_forall_finiteGaloisIntermediateField fun L ↦ ?_
   have : CharZero L := charZero_of_injective_algebraMap (algebraMap K L).injective
   have : GeometricallyIntegral ((Over.pullback (specToBase L)).obj X).hom :=
     inferInstanceAs (GeometricallyIntegral (pullback.snd X.hom _))

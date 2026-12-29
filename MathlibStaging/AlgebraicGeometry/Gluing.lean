@@ -7,6 +7,7 @@ module
 
 public import MathlibStaging.Init
 public import Mathlib.AlgebraicGeometry.Gluing
+public import Mathlib.AlgebraicGeometry.Limits
 
 /-!
 -/
@@ -22,12 +23,6 @@ namespace AlgebraicGeometry.Scheme
 -- Pushouts of two open immersions.
 
 variable {X Y Z : Scheme.{u}} (f : X ⟶ Y) (g : X ⟶ Z) [IsOpenImmersion f] [IsOpenImmersion g]
-
-instance {i j : WalkingSpan} (φ : i ⟶ j) : IsOpenImmersion ((span f g).map φ) := by
-  rcases φ with (_ | (_ | _))
-  · exact inferInstanceAs (IsOpenImmersion (𝟙 _))
-  · exact inferInstanceAs (IsOpenImmersion f)
-  · exact inferInstanceAs (IsOpenImmersion g)
 
 /-- Two points of `Y` and `Z` with the same image in the pushout of two open immersions
 `Y ← X → Z` come from a point of `X`. -/

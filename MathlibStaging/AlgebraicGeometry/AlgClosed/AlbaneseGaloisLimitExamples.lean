@@ -60,4 +60,4 @@ example [CharZero K] [IsAlgClosed Ω] (X : Over (Spec (.of K))) [Nonempty X.left
     IsAlbaneseCocycle
       (Functor.LaxMonoidal.μ (Over.pullback (Spec.map (CommRingCat.ofHom (algebraMap K Ω)))) X X ≫
         (Over.pullback (Spec.map (CommRingCat.ofHom (algebraMap K Ω)))).map δ) :=
-  hδ.pullback_of_pullback_iso_proj h𝒜 e
+  hδ.pullback_of_isAlgClosed_of_pullback_iso_proj h𝒜 e

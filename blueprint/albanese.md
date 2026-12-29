@@ -1241,8 +1241,8 @@ mathlib; along route P considerably more. The largest missing foundations, in or
     (`Over.exists_isCocycle_of_isGalois`; cocycle identity, properness and geometric integrality
     descend along the faithfully flat `Spec Ω ⟶ Spec L`), and the base change of an Albanese
     cocycle of `X` to `Ω` is an Albanese cocycle of `X_Ω` once every `X_L` has one
-    (`IsAlbaneseCocycle.pullback_of_isGalois_of_forall`), in particular in characteristic 0 for
-    `X_{k̄}` projective (`IsAlbaneseCocycle.pullback_of_pullback_iso_proj`). New files: the
+    (`IsAlbaneseCocycle.pullback_of_forall_finiteGaloisIntermediateField`), in particular in characteristic 0 for
+    `X_{k̄}` projective (`IsAlbaneseCocycle.pullback_of_isAlgClosed_of_pullback_iso_proj`). New files: the
     mirrors `MathlibStaging/AlgebraicGeometry/Gluing.lean` (pushouts of two open immersions),
     `Morphisms/QuasiSeparated.lean`, `MathlibStaging/CategoryTheory/Comma/Over/Pullback.lean`
     (`Over.pullbackCompIso`), `MathlibStaging/CategoryTheory/Monoidal/Grp.lean` (induced group
@@ -1269,8 +1269,8 @@ the Albanese torsor `Alb¹(X)` with its universal property, by Galois descent (C
 (`Over.exists_isAlbaneseTorsor_of_iso_proj`, `..._of_pullback_iso_proj`); the Albanese variety
 commutes with base change to finite Galois extensions (C6,
 `IsAlbaneseCocycle.pullback_of_isGalois`) and, for perfect `k`, to `k̄` (C6,
-`IsAlbaneseCocycle.pullback_of_isGalois_of_forall`; in characteristic 0 for `X_{k̄}` projective
-`IsAlbaneseCocycle.pullback_of_pullback_iso_proj`); what remains for general base fields is the
+`IsAlbaneseCocycle.pullback_of_forall_finiteGaloisIntermediateField`; in characteristic 0 for `X_{k̄}` projective
+`IsAlbaneseCocycle.pullback_of_isAlgClosed_of_pullback_iso_proj`); what remains for general base fields is the
 base change of TB1 and TB2 to `k̄` (C6, see there) and imperfect `k`, see §7B).
 
 ## 6. Open points to settle with the original text
@@ -1871,8 +1871,8 @@ possibly without a `k`-point.
         (`Over.exists_isCocycle_of_isGalois`, in `Group/FiniteGaloisLimit.lean`). — **staging**
         (stage 27), ~600 lines (estimate was 300–500).
     - (P2) *Assembly* — **staging** (stage 27, ~120 lines):
-      `IsAlbaneseCocycle.pullback_of_isGalois_of_forall` (any Galois `Ω/K` such that every `X_L`
-      has an Albanese cocycle) and `IsAlbaneseCocycle.pullback_of_pullback_iso_proj`
+      `IsAlbaneseCocycle.pullback_of_forall_finiteGaloisIntermediateField` (any Galois `Ω/K` such that every `X_L`
+      has an Albanese cocycle) and `IsAlbaneseCocycle.pullback_of_isAlgClosed_of_pullback_iso_proj`
       (characteristic 0, `Ω` algebraically closed, `X_Ω` projective), in
       `AlgClosed/AlbaneseGaloisLimit.lean`. Uniqueness needs no descent of homomorphisms: the
       base change of an Albanese cocycle is generating (`Over.isGenerating_μ_pullback_map`). The
@@ -1918,7 +1918,7 @@ possibly without a `k`-point.
   route (~2000–4000, not planned in detail). *Refreshed estimate* of what remains beyond
   characteristic 0 over perfect `k`: (i) ~400–800, (ii) ~7000–12000 (§7A), passage to `kˢ`
   reduced to Albanese cocycles of the `X_L` (stage 27,
-  `IsAlbaneseCocycle.pullback_of_isGalois_of_forall` with `Ω = kˢ`), purely
+  `IsAlbaneseCocycle.pullback_of_forall_finiteGaloisIntermediateField` with `Ω = kˢ`), purely
   inseparable base change
   ~2000–4000.
 
