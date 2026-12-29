@@ -105,8 +105,7 @@ section galois
 
 variable {G : Type*} [Group G] [MulSemiringAction G L] (ρ : Y.left.SemilinearAction G Y.hom)
 
-set_option quotPrecheck false in
-local notation "σ[" g "]" => (Scheme.SemilinearAction.spec G L).act g
+local notation3 "σ[" g "]" => (Scheme.SemilinearAction.spec G L).act g
 
 omit [GrpObj A] in
 variable (G) in
@@ -290,8 +289,9 @@ lemma isEquivariant_galoisAction_μ :
 end galois
 
 omit [GrpObj A] in
-variable {G : Type*} [Group G] [MulSemiringAction G L] [Finite G] in
-instance [Nonempty Y.left] [QuasiCompact Y.hom] (ρ : Y.left.SemilinearAction G Y.hom) :
+variable {G : Type*} [Group G] [MulSemiringAction G L] in
+instance isHomAction_galoisAction [Nonempty Y.left] [QuasiCompact Y.hom]
+    (ρ : Y.left.SemilinearAction G Y.hom) :
     Over.IsHomAction (hδ.galoisAction ρ) :=
   ⟨hδ.isEquivariant_galoisAction_μ ρ⟩
 
@@ -315,23 +315,17 @@ lemma comp_iso {A' : Over (Spec (.of L))} [GrpObj A'] (e : A ≅ A') [IsMonHom e
 
 end IsAlbaneseCocycle
 
-end AlgebraicGeometry
-
 /-! ### Galois descent of the Albanese variety and base change -/
 
-namespace AlgebraicGeometry
+section galoisDescent
 
-open Over Scheme.SemilinearAction
-
-universe u
+open Scheme.SemilinearAction
 
 variable {K L : Type u} [Field K] [Field L] [Algebra K L] {G : Type u} [Group G]
   [MulSemiringAction G L] [IsGaloisGroup G K L] [Finite G]
 
-set_option quotPrecheck false in
 /-- Base change from `K` to `L`. -/
-local notation "𝔅" => Over.pullback (specOver K L).hom
-
+local notation3 "𝔅" => Over.pullback (specOver K L).hom
 
 variable {X : Over (Spec (.of K))}
 
@@ -425,7 +419,7 @@ variable [IsHomAction ρ]
 lemma isCocycle_descentCocycle (hδ' : IsCocycle δ') : IsCocycle (descentCocycle ρ hρ) :=
   fun _ x y z ↦ ρ.coord_injective (by
     rw [coord_mul, coord_lift_comp_descentCocycle, coord_lift_comp_descentCocycle,
-      coord_lift_comp_descentCocycle, hδ']) 
+      coord_lift_comp_descentCocycle, hδ'])
 
 variable [Nonempty X.left] [QuasiCompact X.hom]
 
@@ -544,23 +538,18 @@ theorem isAlbaneseCocycle_descentCocycle (hδ' : IsAlbaneseCocycle δ') :
 
 end albanese
 
-
-
-end AlgebraicGeometry
+end galoisDescent
 
 /-! ### Base change of the Albanese variety -/
 
-namespace AlgebraicGeometry
+section baseChangeAlbanese
 
-open Over Scheme.SemilinearAction
-
-universe u
+open Scheme.SemilinearAction
 
 variable {K L : Type u} [Field K] [Field L] [Algebra K L] {X : Over (Spec (.of K))}
 
-set_option quotPrecheck false in
 /-- Base change from `K` to `L`. -/
-local notation "𝔅" => Over.pullback (specOver K L).hom
+local notation3 "𝔅" => Over.pullback (specOver K L).hom
 
 section baseChange
 
@@ -639,5 +628,7 @@ theorem IsAlbaneseCocycle.isAlbaneseHom_pullback_of_isGalois [FiniteDimensional 
   exact h
 
 end baseChange
+
+end baseChangeAlbanese
 
 end AlgebraicGeometry
