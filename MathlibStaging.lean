@@ -1,5 +1,7 @@
 import MathlibStaging.Algebra.Category.ModuleCat.Sheaf.Annihilator
+import MathlibStaging.Algebra.Category.Ring.FinitePresentation
 import MathlibStaging.AlgebraicGeometry.AffineScheme
+import MathlibStaging.AlgebraicGeometry.AffineTransitionLimit
 import MathlibStaging.AlgebraicGeometry.AlgClosed.AbelianVariety
 import MathlibStaging.AlgebraicGeometry.AlgClosed.Albanese
 import MathlibStaging.AlgebraicGeometry.AlgClosed.AlbaneseGalois
@@ -18,6 +20,8 @@ import MathlibStaging.AlgebraicGeometry.EffectiveDescent.Affine
 import MathlibStaging.AlgebraicGeometry.EffectiveDescent.Galois
 import MathlibStaging.AlgebraicGeometry.EffectiveDescent.GaloisExamples
 import MathlibStaging.AlgebraicGeometry.EffectiveDescent.SemilinearAction
+import MathlibStaging.AlgebraicGeometry.FiniteGaloisLimit
+import MathlibStaging.AlgebraicGeometry.FiniteGaloisLimitExamples
 import MathlibStaging.AlgebraicGeometry.FunctionField
 import MathlibStaging.AlgebraicGeometry.Geometrically.Integral
 import MathlibStaging.AlgebraicGeometry.Geometrically.Irreducible

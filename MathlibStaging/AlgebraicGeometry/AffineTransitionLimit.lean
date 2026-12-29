@@ -263,10 +263,10 @@ variable [IsCofiltered I] [∀ i, IsAffine (D.obj i)]
 
 include hc in
 /-- **Affine schemes of finite presentation descend to a finite stage** (EGA IV, 8.8.2 (ii), affine
-case). Let `{ Dᵢ }` be a cofiltered diagram of affine schemes. Then every affine scheme `Y` of finite
-presentation over `lim Dᵢ` is the base change of an affine scheme `X` of finite presentation over
-some `Dᵢ`. For the uniqueness of the model, see `AlgebraicGeometry.Scheme.exists_iso_of_isLimit`.
--/
+case). Let `{ Dᵢ }` be a cofiltered diagram of affine schemes. Then every affine scheme `Y` of
+finite presentation over `lim Dᵢ` is the base change of an affine scheme `X` of finite
+presentation over some `Dᵢ`. For the uniqueness of the model, see
+`AlgebraicGeometry.Scheme.exists_iso_of_isLimit`. -/
 lemma Scheme.exists_isPullback_of_isAffine_of_isLimit {Y : Scheme.{u}} [IsAffine Y] (g : Y ⟶ c.pt)
     [LocallyOfFinitePresentation g] :
     ∃ (i : I) (X : Scheme.{u}) (f : X ⟶ D.obj i) (h : Y ⟶ X),
