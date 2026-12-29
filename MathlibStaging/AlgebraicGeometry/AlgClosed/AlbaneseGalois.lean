@@ -90,7 +90,7 @@ omit [GrpObj A] in
 variable (G) in
 /-- The base change of `u : Z ⟶ Z'` along `Spec g`, composed with `Z ⟶ Z^g`: on points,
 `(u ⊗ v)` followed by the comparison `Z^g ⊗ W^g ≅ (Z ⊗ W)^g`. -/
-@[reassoc (attr := simp)]
+@[reassoc]
 lemma tensorHom_μ_pullback_left_fst_fst (g : G) {Z W Z' W' : Over (Spec (.of L))}
     (u : Z ⟶ (Over.pullback σ[g]).obj Z') (v : W ⟶ (Over.pullback σ[g]).obj W') :
     (u ⊗ₘ v).left ≫ (Functor.LaxMonoidal.μ (Over.pullback σ[g]) Z' W').left ≫
@@ -100,7 +100,7 @@ lemma tensorHom_μ_pullback_left_fst_fst (g : G) {Z W Z' W' : Over (Spec (.of L)
 
 omit [GrpObj A] in
 variable (G) in
-@[reassoc (attr := simp)]
+@[reassoc]
 lemma tensorHom_μ_pullback_left_fst_snd (g : G) {Z W Z' W' : Over (Spec (.of L))}
     (u : Z ⟶ (Over.pullback σ[g]).obj Z') (v : W ⟶ (Over.pullback σ[g]).obj W') :
     (u ⊗ₘ v).left ≫ (Functor.LaxMonoidal.μ (Over.pullback σ[g]) Z' W').left ≫
@@ -386,7 +386,8 @@ lemma coord_descentCocycle :
     ρ.coord (descentCocycle ρ hρ) = (Functor.Monoidal.μIso 𝔅 X X).inv ≫ δ' :=
   ρ.coord_ofCoord _ _
 
-lemma μ_comp_pullback_map_descentCocycle [IsHomAction ρ] :
+omit [GrpObj A'] in
+lemma μ_comp_pullback_map_descentCocycle :
     Functor.LaxMonoidal.μ 𝔅 X X ≫ (𝔅).map (descentCocycle ρ hρ) ≫ (ρ.baseChangeIso K).hom = δ' := by
   rw [pullback_map_comp_baseChangeIso_hom, coord_descentCocycle, ← Functor.Monoidal.μIso_hom,
     Iso.hom_inv_id_assoc]
