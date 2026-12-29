@@ -1333,23 +1333,12 @@ checked line by line.
 
 *Characteristic 0* (`CharZero k`) enters in exactly four places:
 
-| use | declaration | why char 0 | in char `p` | |---|---|---|---| | pullback of function-field
-differentials along dominant maps is injective | `Scheme.Hom.functionField_kaehlerMap_injective`
-(`AlgebraicGeometry/Kaehler.lean`) | `k(X)/k(Y)` is finitely generated, hence separably generated,
-hence formally smooth | false: Frobenius `X ⟶ X⁽ᵖ⁾` kills `Ω` | | generating morphisms pull back
-invariant differentials injectively, so `dim B = dim_k V(g)` (stage 12) |
-`InvariantDifferential.injective_pullbackAt_of_isGenerating`,
-`finrank_pullbackSpan_of_isGenerating`, `topologicalKrullDim_le_finrank_regularForms` | the item
-above, applied along the dominant `sumDiffHom g N` | false: Frobenius `F : A ⟶ A⁽ᵖ⁾` and
-Verschiebung (on a supersingular elliptic curve) generate but pull back every invariant form to `0`.
-Replacement: A1–A4 | | `k(X)` separable over `k(u)` for the graded Noether normalization `u` (stages
-13, 14) | `Proj.finiteDimensional_regularForms` (`Algebra.IsSeparable.of_integral`), hence
-`Over.exists_isAlbaneseHom_of_charts`, `Over.exists_isAlbaneseHom_of_iso_proj` | every algebraic
-extension is separable | fails for some choices of `u`: needs a *separable* Noether normalization
-(A5). The algebraic core (`RingTheory/Kaehler/ProjectiveCharts.lean`) already takes
-`[Algebra.IsSeparable F L]` as a hypothesis | | `Ω[K⁄k] = 0` for `K` finite over `k` (the case
-`dim X = 0` of the same proof) | `Proj.finiteDimensional_regularForms` | `K/k` separable | holds for
-perfect `k`, so for algebraically closed `k` (A6) |
+| use | declaration | why char 0 | in char `p` |
+|---|---|---|---|
+| pullback of function-field differentials along dominant maps is injective | `Scheme.Hom.functionField_kaehlerMap_injective` (`AlgebraicGeometry/Kaehler.lean`) | `k(X)/k(Y)` is finitely generated, hence separably generated, hence formally smooth | false: Frobenius `X ⟶ X⁽ᵖ⁾` kills `Ω` |
+| generating morphisms pull back invariant differentials injectively, so `dim B = dim_k V(g)` (stage 12) | `InvariantDifferential.injective_pullbackAt_of_isGenerating`, `finrank_pullbackSpan_of_isGenerating`, `topologicalKrullDim_le_finrank_regularForms` | the item above, applied along the dominant `sumDiffHom g N` | false: Frobenius `F : A ⟶ A⁽ᵖ⁾` and Verschiebung (on a supersingular elliptic curve) generate but pull back every invariant form to `0`. Replacement: A1–A4 |
+| `k(X)` separable over `k(u)` for the graded Noether normalization `u` (stages 13, 14) | `Proj.finiteDimensional_regularForms` (`Algebra.IsSeparable.of_integral`), hence `Over.exists_isAlbaneseHom_of_charts`, `Over.exists_isAlbaneseHom_of_iso_proj` | every algebraic extension is separable | fails for some choices of `u`: needs a *separable* Noether normalization (A5). The algebraic core (`RingTheory/Kaehler/ProjectiveCharts.lean`) already takes `[Algebra.IsSeparable F L]` as a hypothesis |
+| `Ω[K⁄k] = 0` for `K` finite over `k` (the case `dim X = 0` of the same proof) | `Proj.finiteDimensional_regularForms` | `K/k` separable | holds for perfect `k`, so for algebraically closed `k` (A6) |
 
 The dimension bound of L8 *itself* is not where characteristic `p` fails: the bound
 `dim B ≤ dim_k Ω¹_reg(X)` still holds for normal `X` (Serre, Cor. to Th. 3). Only its proof via
@@ -1782,9 +1771,9 @@ possibly without a `k`-point.
     morphism and is strictly harder than C4. — not recommended.
   - **C6. Base change of TB2-diff (= base-change compatibility of TB1).** `A_{k̄}` with the
     base-changed cocycle is the Albanese of `X_{k̄}` (so after base change to a field with a
-    point, `P_L ≅ A_L` compatibly with `α`; (P3) below). This has nothing to do with the missing rational
-    point. By C2 over `k̄`, there is a comparison homomorphism `Alb(X_{k̄}) ⟶ A_{k̄}`, and it is
-    an isomorphism if and only if `dim A = dim Alb(X_{k̄})` and the degree is 1. The tempting
+    point, `P_L ≅ A_L` compatibly with `α`; (P3) below). This has nothing to do with the missing
+    rational point. By C2 over `k̄`, there is a comparison homomorphism `Alb(X_{k̄}) ⟶ A_{k̄}`, and
+    it is an isomorphism if and only if `dim A = dim Alb(X_{k̄})` and the degree is 1. The tempting
     argument "the generated abelian subvariety of maximal dimension is defined over `k`, so
     descend it" does *not* work: that subvariety is a closed subscheme of `Alb(X_{k̄})`, an
     abelian variety over `k̄`, and there is no ambient variety over `k` to descend it into.
