@@ -1114,7 +1114,7 @@ mathlib; along route P considerably more. The largest missing foundations, in or
     rational point `x₀`, `x ↦ δ(x, x₀)` is an Albanese morphism. A torsor `P` with `α : X ⟶ P`
     whose differences are an Albanese cocycle is universal among morphisms to torsors
     (`IsAlbaneseTorsor`), by descent of morphisms along the fpqc covering `P ⊗ X ⟶ P`; the
-    existence of such `P` is not proved. New files
+    existence of such `P` is not proved in this stage (see stage 24). New files
     `MathlibStaging/AlgebraicGeometry/Group/Cocycle.lean`, `Group/Torsor.lean`,
     `AlgClosed/AlbaneseTorsor.lean`; additions to `ProjectiveSpectrum/RegularForms.lean`.
 
@@ -1169,7 +1169,8 @@ mathlib; along route P considerably more. The largest missing foundations, in or
     torsor under `A` with an `L`-point and base change `A_L`; every cocycle `X ⊗ X ⟶ A` with a
     point over a finite Galois extension is the difference cocycle of a morphism to a twist.
     Hence TB2: projective `X` over a field of characteristic 0 has an Albanese torsor,
-    `Over.exists_isAlbaneseTorsor_of_iso_proj` (over any field given an Albanese cocycle and a
+    `Over.exists_isAlbaneseTorsor_of_iso_proj` and, for `X` whose base change to `k̄` is projective,
+    `Over.exists_isAlbaneseTorsor_of_pullback_iso_proj` (over any field given an Albanese cocycle and a
     point over a finite Galois extension: `IsAlbaneseCocycle.exists_isAlbaneseTorsor`). Points
     over finite Galois extensions exist over perfect fields
     (`exists_fromSpec_isGalois_of_perfectField`). New files
@@ -1184,8 +1185,9 @@ Serre's Th. 3, A4, and a separable Noether normalization, A5; the isogeny bound 
 characteristic-free), and general base fields (§7B: TB1 in characteristic 0 is proved for
 projective `X` over `k` and for `X` whose base change to `k̄` is projective; TB2-diff, the
 Albanese variety and the universal difference morphism without a rational point, is proved for the
-same `X`, and so is TB2, the Albanese torsor `Alb¹(X)` with its universal property, by Galois
-descent (C4); what remains for general base fields is C6, the base change of TB2-diff, and
+same `X` (`Over.exists_isAlbaneseCocycle_of_iso_proj`, `..._of_pullback_iso_proj`), and so is TB2,
+the Albanese torsor `Alb¹(X)` with its universal property, by Galois descent (C4)
+(`Over.exists_isAlbaneseTorsor_of_iso_proj`, `..._of_pullback_iso_proj`); what remains for general base fields is C6, the base change of TB2-diff, and
 imperfect `k`, see §7B).
 
 ## 6. Open points to settle with the original text
@@ -1640,6 +1642,7 @@ possibly without a `k`-point.
     prime avoidance are not needed. — **staging** (stage 24):
     `IsAlbaneseCocycle.exists_isAlbaneseTorsor` (any field, given a point over a finite Galois
     extension), `Over.exists_isAlbaneseTorsor_of_iso_proj` (projective `X`, characteristic 0),
+    `Over.exists_isAlbaneseTorsor_of_pullback_iso_proj` (`X_{k̄}` projective, characteristic 0),
     with `Over.IsCocycle.torsorMap`, `Over.IsCocycle.torsorDiffHom_torsorMap` (every cocycle
     `X ⊗ X ⟶ A` with such a point is the difference cocycle of a morphism to a torsor) and
     `exists_fromSpec_isGalois_of_perfectField`, ~130 lines on top of D4.
@@ -1672,20 +1675,21 @@ possibly without a `k`-point.
     ~500–1000 on top of C4: `Alb(X_L)` is a smooth group variety, so it has a stable affine
     cover by §8, D5 (`Over.hasStableAffineCover`, done), exactly as `A_L` does.
 
-  TB2 in full (characteristic 0, projective `X`) is done (stage 24); C4 took the effective
+  TB2 in full (characteristic 0, `X` or `X_{k̄}` projective) is done (stage 24); C4 took the effective
   descent of §8 (stages 19–24), shared with C6. What remains on this branch is C6, the base
   change of TB2-diff (~500–1000: the descent datum on `Alb(X_L)` from the uniqueness L12 and the
   Galois action on `X_L`, then the comparison with `A_L`; descent of `Alb(X_L)` and its stable
   affine cover are available). In characteristic `p` or over imperfect `k`, the torsor step is
   already characteristic-free (`IsAlbaneseCocycle.exists_isAlbaneseTorsor` takes any field and a
   point over a finite Galois extension); the extension must be inside the separable closure
-  `kˢ`, not `k̄` (`k̄/k` is not Galois). What is missing there: (i) a point of `X` over a finite
-  separable extension, which holds since `X` is geometrically reduced (its smooth locus is a
+  `kˢ`, not `k̄` (`k̄/k` is not Galois). What is missing there: (i) only for imperfect `k` (over
+  perfect `k`, also of characteristic `p`, `exists_fromSpec_isGalois_of_perfectField` gives it), a
+  point of `X` over a finite separable extension, which holds since `X` is geometrically reduced (its smooth locus is a
   dense open, then D5's `Smooth.exists_fromSpec_isGalois` applies; mathlib has the
   density of the smooth locus only over perfect fields, `Scheme.Hom.dense_smoothLocus_of_perfectField`;
   for geometrically reduced schemes over any field ~400–800), and
-  (ii) the Albanese cocycle itself, i.e. TB2-diff in characteristic `p`, which needs the
-  dimension bound of §7A (A4–A7).
+  (ii) for every `k` of characteristic `p`, the Albanese cocycle itself, i.e. TB2-diff in
+  characteristic `p`, which needs the dimension bound of §7A (A4–A7).
 
 **Recommendation.**
 1. TB1 for characteristic 0 by B-direct (B1–B6, with B5c for projective `X`; done). `α` is
@@ -1992,7 +1996,9 @@ Sizes are lines of Lean for the missing part.
   4. For C4: for `δ : X ⊗ X ⟶ A` a cocycle and `x₀ ∈ X(L)`, `c_σ = δ(x₀, σ x₀)` is a Galois
      cocycle (cocycle identity of `δ`), `(x, s) ↦ (δ(x, x₀ s), s)` is equivariant, and its
      descent `α : X ⟶ P_c` has coordinates `b_{α x}(s) = δ(x, x₀ s)`, so `α x - α y = δ(x, y)`.
-     With C3 this gives TB2.
+     With C3 this gives TB2. Since `α x₀` is the point `π(1, -)` (its coordinate is
+     `δ(x₀, x₀) = 1`), `P_c` represents, with the convention `[P] = [σ ↦ σp - p]`, the class of
+     `σ ↦ δ(σx₀, x₀) = -c_σ`, i.e. `-[c]`, the class `σ ↦ δ(σx, x)` of §7B.
   — **staging** (stage 24), in `MathlibStaging/AlgebraicGeometry/Group/Twist.lean`:
   `Over.specOver`, `Over.galoisAct`, `Over.galoisDesc`, `Over.fst_galoisDesc` (descent along
   `Y ⊗ Spec L ⟶ Y`), `Over.IsGaloisCocycle`, `Over.twistHom`, `Over.twistAction`, its
