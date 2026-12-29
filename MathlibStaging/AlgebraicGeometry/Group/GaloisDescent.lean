@@ -220,7 +220,7 @@ omit [Finite G] [ρ.HasStableAffineCover] in
 lemma mem_equivariantPoints_iff (c : ⟦Z⟧ᴸ ⟶ A) :
     c ∈ ρ.equivariantPoints Z ↔ ρ.IsEquivariantPoint c := by
   rw [isEquivariantPoint_iff]
-  simp [equivariantPoints, MonoidHom.eqLocus]
+  exact Subgroup.mem_iInf.trans (forall_congr' fun _ ↦ Iff.rfl)
 
 variable (K) in
 /-- The presheaf of groups of equivariant points of `A`, on schemes over `K`. -/

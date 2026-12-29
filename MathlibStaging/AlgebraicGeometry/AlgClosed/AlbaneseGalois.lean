@@ -6,6 +6,7 @@ Authors: Christian Merten
 module
 
 public import MathlibStaging.AlgebraicGeometry.AlgClosed.AlbaneseTorsor
+public import MathlibStaging.AlgebraicGeometry.Group.GaloisDescent
 
 /-!
 # Galois actions on Albanese varieties
@@ -263,6 +264,256 @@ lemma isEquivariant_galoisAction_μ :
 
 end galois
 
+omit [GrpObj A] in
+variable {G : Type*} [Group G] [MulSemiringAction G L] [Finite G] in
+instance [Nonempty Y.left] [QuasiCompact Y.hom] (ρ : Y.left.SemilinearAction G Y.hom) :
+    Over.IsHomAction (hδ.galoisAction ρ) :=
+  ⟨hδ.isEquivariant_galoisAction_μ ρ⟩
+
+/-- `Alb(Y)` has a stable affine cover for the Galois action. -/
+lemma hasStableAffineCover_galoisAction {G : Type*} [Group G] [MulSemiringAction G L] [Finite G]
+    [Nonempty Y.left] [QuasiCompact Y.hom] (ρ : Y.left.SemilinearAction G Y.hom) :
+    (hδ.galoisAction ρ).HasStableAffineCover :=
+  have := hδ.isAbelianVariety
+  Over.hasStableAffineCover _
+
+include hδ in
+/-- Albanese cocycles can be composed with isomorphisms of abelian varieties. -/
+lemma comp_iso {A' : Over (Spec (.of L))} [GrpObj A'] (e : A ≅ A') [IsMonHom e.hom] :
+    IsAlbaneseCocycle (δ ≫ e.hom) where
+  isAbelianVariety := have := hδ.isAbelianVariety; .of_iso A e
+  isCocycle := hδ.isCocycle.comp e.hom
+  existsUnique B _ _ ε hε := by
+    obtain ⟨φ, ⟨_, hφ⟩, huniq⟩ := hδ.existsUnique B ε hε
+    refine ⟨e.inv ≫ φ, ⟨inferInstance, by simp [hφ]⟩, fun ψ ⟨_, hψ⟩ ↦ ?_⟩
+    rw [← huniq (e.hom ≫ ψ) ⟨inferInstance, by rw [← Category.assoc, hψ]⟩, Iso.inv_hom_id_assoc]
+
 end IsAlbaneseCocycle
+
+end AlgebraicGeometry
+
+/-! ### Galois descent of the Albanese variety and base change -/
+
+namespace AlgebraicGeometry
+
+open Over Scheme.SemilinearAction
+
+universe u
+
+variable {K L : Type u} [Field K] [Field L] [Algebra K L] {G : Type u} [Group G]
+  [MulSemiringAction G L] [IsGaloisGroup G K L] [Finite G]
+
+set_option quotPrecheck false in
+/-- Base change from `K` to `L`. -/
+local notation "𝔅" => Over.pullback (specOver K L).hom
+
+
+variable {X : Over (Spec (.of K))}
+
+variable (G) in
+/-- The Galois action on `X_L`, through `L`. -/
+noncomputable abbrev Over.galoisBaseChange (X : Over (Spec (.of K))) :
+    ((Over.pullback (specOver K L).hom).obj X).left.SemilinearAction G
+      ((Over.pullback (specOver K L).hom).obj X).hom :=
+  baseChange G (L := L) X.hom
+
+omit [Finite G] in
+/-- Base change of morphisms is equivariant for the Galois actions through `L`. -/
+@[reassoc]
+lemma Over.galoisBaseChange_act_pullback_map_left {X' : Over (Spec (.of K))} (h : X ⟶ X')
+    (g : G) : (galoisBaseChange G X).act g ≫ ((Over.pullback (specOver K L).hom).map h).left =
+      ((Over.pullback (specOver K L).hom).map h).left ≫ (galoisBaseChange G X').act g := by
+  apply pullback.hom_ext <;> simp [Over.pullback_map_left]
+
+omit [Finite G] in
+/-- The comparison `(X ⊗ X)_L ≅ X_L ⊗ X_L` is equivariant. -/
+@[reassoc]
+lemma Over.galoisBaseChange_act_μIso_inv_left (g : G) :
+    (galoisBaseChange G (X ⊗ X)).act g ≫ (Functor.Monoidal.μIso 𝔅 X X).inv.left =
+      (Functor.Monoidal.μIso 𝔅 X X).inv.left ≫
+        ((galoisBaseChange G X).prod (galoisBaseChange G X)).act g := by
+  have h₁ : (Functor.Monoidal.μIso 𝔅 X X).inv.left ≫ pullback.fst _ _ = ((𝔅).map (fst X X)).left := by
+    rw [← Over.fst_left, ← Over.comp_left]
+    exact congr(($((Iso.inv_comp_eq _).mpr (Functor.Monoidal.μ_fst 𝔅 X X).symm)).left)
+  have h₂ : (Functor.Monoidal.μIso 𝔅 X X).inv.left ≫ pullback.snd _ _ = ((𝔅).map (snd X X)).left := by
+    rw [← Over.snd_left, ← Over.comp_left]
+    exact congr(($((Iso.inv_comp_eq _).mpr (Functor.Monoidal.μ_snd 𝔅 X X).symm)).left)
+  apply pullback.hom_ext
+  · rw [Category.assoc, Category.assoc, prod_act_fst, h₁, reassoc_of% h₁]
+    exact galoisBaseChange_act_pullback_map_left _ g
+  · rw [Category.assoc, Category.assoc, prod_act_snd, h₂, reassoc_of% h₂]
+    exact galoisBaseChange_act_pullback_map_left _ g
+
+omit [Finite G] in
+@[reassoc]
+lemma Over.galoisBaseChange_prod_act_μ_left (g : G) :
+    ((galoisBaseChange G X).prod (galoisBaseChange G X)).act g ≫
+      (Functor.LaxMonoidal.μ 𝔅 X X).left =
+      (Functor.LaxMonoidal.μ 𝔅 X X).left ≫ (galoisBaseChange G (X ⊗ X)).act g := by
+  have h := galoisBaseChange_act_μIso_inv_left (K := K) (L := L) (X := X) g
+  rw [← Functor.Monoidal.μIso_hom, ← cancel_epi (Functor.Monoidal.μIso 𝔅 X X).inv.left,
+    ← reassoc_of% h, ← Over.comp_left, Iso.inv_hom_id, Over.id_left, Category.comp_id,
+    ← Category.assoc, ← Over.comp_left, Iso.inv_hom_id, Over.id_left, Category.id_comp]
+
+instance Over.nonempty_pullback_left [Nonempty X.left] : Nonempty ((𝔅).obj X).left := by
+  obtain ⟨x, -⟩ := (pullback.snd X.hom (specOver K L).hom).surjective (Classical.arbitrary _)
+  exact ⟨x⟩
+
+section descent
+
+variable {A' : Over (Spec (.of L))} [GrpObj A']
+  {δ' : (Over.pullback (specOver K L).hom).obj X ⊗ (Over.pullback (specOver K L).hom).obj X ⟶ A'}
+  (ρ : A'.left.SemilinearAction G A'.hom) [ρ.HasStableAffineCover]
+  (hρ : ρ.IsEquivariant ((galoisBaseChange G X).prod (galoisBaseChange G X)) δ'.left)
+
+omit [Finite G] [GrpObj A'] [ρ.HasStableAffineCover] in
+include hρ in
+lemma isEquivariantPoint_μIso_inv_comp :
+    ρ.IsEquivariantPoint ((Functor.Monoidal.μIso 𝔅 X X).inv ≫ δ') := fun g ↦ by
+  rw [Over.comp_left, galoisBaseChange_act_μIso_inv_left_assoc, hρ.act_comp g, Category.assoc]
+
+/-- The descent `X ⊗ X ⟶ A'₀` of an equivariant `δ' : X_L ⊗ X_L ⟶ A'`. -/
+noncomputable def descentCocycle : X ⊗ X ⟶ ρ.overDescent K :=
+  ρ.ofCoord _ (isEquivariantPoint_μIso_inv_comp ρ hρ)
+
+omit [GrpObj A'] in
+lemma coord_descentCocycle :
+    ρ.coord (descentCocycle ρ hρ) = (Functor.Monoidal.μIso 𝔅 X X).inv ≫ δ' :=
+  ρ.coord_ofCoord _ _
+
+lemma μ_comp_pullback_map_descentCocycle [IsHomAction ρ] :
+    Functor.LaxMonoidal.μ 𝔅 X X ≫ (𝔅).map (descentCocycle ρ hρ) ≫ (ρ.baseChangeIso K).hom = δ' := by
+  rw [pullback_map_comp_baseChangeIso_hom, coord_descentCocycle, ← Functor.Monoidal.μIso_hom,
+    Iso.hom_inv_id_assoc]
+
+omit [GrpObj A'] in
+lemma coord_lift_comp_descentCocycle {T : Over (Spec (.of K))} (x y : T ⟶ X) :
+    ρ.coord (lift x y ≫ descentCocycle ρ hρ) = lift ((𝔅).map x) ((𝔅).map y) ≫ δ' := by
+  rw [coord_comp, coord_descentCocycle, ← Functor.Monoidal.lift_μ_assoc,
+    ← Functor.Monoidal.μIso_hom, Iso.hom_inv_id_assoc]
+
+variable [IsHomAction ρ]
+
+lemma isCocycle_descentCocycle (hδ' : IsCocycle δ') : IsCocycle (descentCocycle ρ hρ) :=
+  fun _ x y z ↦ ρ.coord_injective (by
+    rw [coord_mul, coord_lift_comp_descentCocycle, coord_lift_comp_descentCocycle,
+      coord_lift_comp_descentCocycle, hδ']) 
+
+variable [Nonempty X.left] [QuasiCompact X.hom]
+
+omit [Finite G] [ρ.HasStableAffineCover] [IsHomAction ρ] in
+include hρ in
+/-- The comparison morphism from `Alb(X_L)` to the base change of an abelian variety over `K` is
+equivariant. -/
+lemma act_comp_left_eq_of_isAlbaneseCocycle (hδ' : IsAlbaneseCocycle δ')
+    {B : Over (Spec (.of K))} [GrpObj B] [IsAbelianVariety B] {ε : X ⊗ X ⟶ B} (hε : IsCocycle ε)
+    {φ : A' ⟶ (𝔅).obj B} (hφ : δ' ≫ φ = Functor.LaxMonoidal.μ 𝔅 X X ≫ (𝔅).map ε) (g : G) :
+    ρ.act g ≫ φ.left = φ.left ≫ (galoisBaseChange G B).act g := by
+  have := IsAbelianVariety.pullback B (specOver K L).hom
+  let u : A' ⟶ (𝔅).obj B := Over.homMk (ρ.act g ≫ φ.left ≫ (galoisBaseChange G B).act g⁻¹) (by
+    rw [Category.assoc, Category.assoc]
+    refine (congrArg (ρ.act g ≫ φ.left ≫ ·) ((galoisBaseChange G B).act_comp g⁻¹)).trans ?_
+    rw [← Category.assoc φ.left, Over.w φ, ρ.act_comp_assoc]
+    exact (congrArg (A'.hom ≫ ·) ((spec G L).act_hom_inv g)).trans (Category.comp_id _))
+  have hu : δ' ≫ u = δ' ≫ φ := by
+    refine Over.OverMorphism.ext ?_
+    have h := congr(($hφ).left)
+    rw [Over.comp_left, Over.comp_left] at h
+    simp only [u, Over.comp_left, Over.homMk_left]
+    rw [← Category.assoc, ← hρ.act_comp g, Category.assoc, reassoc_of% h,
+      galoisBaseChange_prod_act_μ_left_assoc, galoisBaseChange_act_pullback_map_left_assoc,
+      act_hom_inv, Category.comp_id]
+    exact h.symm
+  have hc : IsCocycle (δ' ≫ u) := by rw [hu, hφ]; exact hε.pullback _
+  have h := congr(($(hδ'.eq_of_comp_eq hc (hu.trans rfl))).left ≫ (galoisBaseChange G B).act g)
+  simpa only [u, Over.homMk_left, Category.assoc, act_inv_hom, Category.comp_id] using h
+
+end descent
+
+section descendMap
+
+omit [Finite G] in
+/-- The morphism `Z ⊗ Spec L ⟶ W` attached to a morphism `Z_L ⟶ W_L`. -/
+noncomputable def Over.galoisDescMapAux {Z W : Over (Spec (.of K))}
+    (c : (𝔅).obj Z ⟶ (𝔅).obj W) : Z ⊗ specOver K L ⟶ W :=
+  Over.homMk (c.left ≫ pullback.fst _ _) (by
+    rw [Category.assoc, pullback.condition, ← Category.assoc]
+    exact (congrArg (· ≫ _) (Over.w c)).trans pullback.condition.symm)
+
+omit [Finite G] in
+lemma Over.galoisDescMapAux_invariant {Z W : Over (Spec (.of K))} (c : (𝔅).obj Z ⟶ (𝔅).obj W)
+    (hc : ∀ g, (galoisBaseChange G Z).act g ≫ c.left = c.left ≫ (galoisBaseChange G W).act g)
+    (g : G) : (Z ◁ galoisAct K (L := L) g) ≫ galoisDescMapAux c = galoisDescMapAux c := by
+  refine Over.OverMorphism.ext ?_
+  rw [Over.comp_left, whiskerLeft_galoisAct_left]
+  exact (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ pullback.fst _ _) (hc g)).trans
+    ((Category.assoc _ _ _).trans (congrArg (c.left ≫ ·) (baseChange_act_fst W.hom g))))
+
+/-- An equivariant morphism `Z_L ⟶ W_L` descends to a morphism `Z ⟶ W` over `K`
+(`AlgebraicGeometry.Over.pullback_map_galoisDescMap`). -/
+noncomputable def Over.galoisDescMap {Z W : Over (Spec (.of K))} (c : (𝔅).obj Z ⟶ (𝔅).obj W)
+    (hc : ∀ g, (galoisBaseChange G Z).act g ≫ c.left = c.left ≫ (galoisBaseChange G W).act g) :
+    Z ⟶ W :=
+  galoisDesc G (galoisDescMapAux c) (galoisDescMapAux_invariant c hc)
+
+lemma Over.pullback_map_galoisDescMap {Z W : Over (Spec (.of K))}
+    (c : (𝔅).obj Z ⟶ (𝔅).obj W)
+    (hc : ∀ g, (galoisBaseChange G Z).act g ≫ c.left = c.left ≫ (galoisBaseChange G W).act g) :
+    (𝔅).map (galoisDescMap c hc) = c := by
+  refine Over.OverMorphism.ext (pullback.hom_ext ?_ ?_)
+  · simp only [Over.pullback_map_left, pullback.lift_fst]
+    exact congr(($(fst_galoisDesc (G := G) (galoisDescMapAux c)
+      (galoisDescMapAux_invariant c hc))).left)
+  · simp only [Over.pullback_map_left, pullback.lift_snd]
+    exact (Over.w c).symm
+
+end descendMap
+
+section albanese
+
+variable [Nonempty X.left] [QuasiCompact X.hom] {A' : Over (Spec (.of L))} [GrpObj A']
+  {δ' : (Over.pullback (specOver K L).hom).obj X ⊗ (Over.pullback (specOver K L).hom).obj X ⟶ A'}
+  (ρ : A'.left.SemilinearAction G A'.hom) [ρ.HasStableAffineCover] [IsHomAction ρ]
+  (hρ : ρ.IsEquivariant ((galoisBaseChange G X).prod (galoisBaseChange G X)) δ'.left)
+
+/-- **Galois descent of the Albanese variety.** Let `δ' : X_L ⊗ X_L ⟶ A'` be an Albanese cocycle,
+equivariant for a semilinear action of `G` on `A'` by homomorphisms. Then its descent
+`X ⊗ X ⟶ A'₀` is an Albanese cocycle of `X`: a cocycle `ε : X ⊗ X ⟶ B` gives a homomorphism
+`A' ⟶ B_L`, which is equivariant by the uniqueness in the universal property of `δ'`, and so
+descends to `A'₀ ⟶ B`. -/
+theorem isAlbaneseCocycle_descentCocycle (hδ' : IsAlbaneseCocycle δ') :
+    IsAlbaneseCocycle (descentCocycle ρ hρ) where
+  isAbelianVariety := have := hδ'.isAbelianVariety; inferInstance
+  isCocycle := isCocycle_descentCocycle ρ hρ hδ'.isCocycle
+  existsUnique B _ _ ε hε := by
+    have := IsAbelianVariety.pullback B (specOver K L).hom
+    have hεL := hε.pullback (specOver K L).hom
+    obtain ⟨φ, ⟨_, hφ⟩, -⟩ := hδ'.existsUnique _ _ hεL
+    have hc (g : G) : (galoisBaseChange G (ρ.overDescent K)).act g ≫
+        ((ρ.baseChangeIso K).hom ≫ φ).left =
+        ((ρ.baseChangeIso K).hom ≫ φ).left ≫ (galoisBaseChange G B).act g := by
+      rw [Over.comp_left, baseChangeIso_hom, ← Category.assoc, ρ.isEquivariantPoint_coord, Category.assoc,
+        act_comp_left_eq_of_isAlbaneseCocycle ρ hρ hδ' hε hφ, Category.assoc]
+    have hφ₀ := pullback_map_galoisDescMap _ hc
+    have hδφ₀ : descentCocycle ρ hρ ≫ galoisDescMap _ hc = ε := by
+      refine (𝔅).map_injective ?_
+      rw [Functor.map_comp, hφ₀, ← Category.assoc, pullback_map_comp_baseChangeIso_hom,
+        coord_descentCocycle, Category.assoc, hφ, ← Functor.Monoidal.μIso_hom,
+        Iso.inv_hom_id_assoc]
+    have : IsMonHom ((𝔅).map (galoisDescMap _ hc)) := by rw [hφ₀]; infer_instance
+    have : IsMonHom (galoisDescMap _ hc) :=
+      IsAbelianVariety.isMonHom_of_isMonHom_pullback_map (specOver K L).hom _
+    refine ⟨galoisDescMap _ hc, ⟨inferInstance, hδφ₀⟩, fun ψ ⟨_, hψ⟩ ↦ (𝔅).map_injective ?_⟩
+    have key (χ : ρ.overDescent K ⟶ B) (hχ : descentCocycle ρ hρ ≫ χ = ε) :
+        δ' ≫ (ρ.baseChangeIso K).inv ≫ (𝔅).map χ =
+          Functor.LaxMonoidal.μ 𝔅 X X ≫ (𝔅).map ε := by
+      rw [← μ_comp_pullback_map_descentCocycle ρ hρ, Category.assoc, Category.assoc,
+        Iso.hom_inv_id_assoc, ← Functor.map_comp, hχ]
+    have hu := hδ'.eq_of_comp_eq (u := (ρ.baseChangeIso K).inv ≫ (𝔅).map ψ)
+      (v := (ρ.baseChangeIso K).inv ≫ (𝔅).map (galoisDescMap _ hc))
+      (by rw [key ψ hψ]; exact hεL) ((key ψ hψ).trans (key _ hδφ₀).symm)
+    exact (cancel_epi _).mp hu
+
+end albanese
 
 end AlgebraicGeometry
