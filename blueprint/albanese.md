@@ -424,7 +424,8 @@ exactly the finiteness `dim_k Ω¹_reg(X) < ∞`, i.e. a bound on `V(g)` indepen
   finite-dimensional `k`-space depending only on `k(X)`; its dimension bounds `dim A`. In
   characteristic `p` an extra separability reduction is needed (e.g. Verschiebung on a
   supersingular elliptic curve is purely inseparable and kills the invariant differential),
-  which Serre handles by passing to a maximal factor (exposé 10, Th. 1 and Th. 3; see §7A). The bound itself, `dim Alb(X) ≤ h⁰(Ω¹)`, holds in every
+  which Serre handles by passing to a maximal factor (exposé 10, Th. 1 and Th. 3; see §7A). The
+  bound itself, `dim Alb(X) ≤ h⁰(Ω¹)`, holds in every
   characteristic (Igusa, *A fundamental inequality in the theory of Picard varieties*,
   Proc. Nat. Acad. Sci. USA 41 (1955), 317–320; TODO: check the precise reference), so route D
   is not limited to characteristic 0; only the separability step of the proof needs care.
@@ -578,7 +579,8 @@ the missing part:
     algebraically independent `y₀, …, y_d ∈ S₁` with `S` integral over `k[y]`. By induction on
     the number of degree-`1` generators: a nonzero homogeneous relation `F` with `F(a) ≠ 0`,
     `a_j = 1`, makes `x_j` integral over `k[xᵢ - aᵢ x_j]`, since `F(x - a x_j + a T)` has
-    leading coefficient `F(a)`. — **staging**: `GradedAlgebra.exists_algebraicIndependent_isIntegral`
+    leading coefficient `F(a)`. — **staging**:
+    `GradedAlgebra.exists_algebraicIndependent_isIntegral`
     (`RingTheory/GradedAlgebra/NoetherNormalization.lean`), with
     `MvPolynomial.decompose_aeval` (homogeneous components of `P(y)`) and
     `GradedAlgebra.exists_aeval_isHomogeneous_eq_zero` (homogeneous integral equations).
@@ -624,7 +626,8 @@ the missing part:
   values are a `k(G)`-basis of `Ω[k(G)⁄k]`; via the shear isomorphism `(x, y) ↦ (x, xy)`,
   `Ω_{G/k} ≅ 𝒪_G ⊗ e^*Ω_{G/k}`. *mathlib:* nothing (Lie theory exists only for manifolds).
   *Staging (stage 11), for an abelian variety `G` over an algebraically closed field, with
-  translation invariance by `k`-points* (new file `AlgebraicGeometry/Group/InvariantDifferential.lean`):
+  translation invariance by `k`-points* (new file
+  `AlgebraicGeometry/Group/InvariantDifferential.lean`):
   the differentials `ω ∈ Ω[k(G)⁄k]` with `τ_g^*ω = ω` for every translation `τ_g : x ↦ x * g`
   (`InvariantDifferential.invariant`) form a `k`-space of dimension `dim G`
   (`InvariantDifferential.finrank_invariant`) containing a `k(G)`-basis of `Ω[k(G)⁄k]`
@@ -704,7 +707,8 @@ type over `k` (algebraically closed of characteristic 0), with
 `InvariantDifferential.topologicalKrullDim_le_finrank_pullbackSpan`). The vanishing of
 `s^*ω` for `s = sumDiffHom g n` uses additivity (D6 (b)) at the generic point of
 `(X × X)ⁿ⁺¹` and that projections of products with a `k`-point map generic points to generic
-points (`Over.fst_genericPoint`, `Over.snd_genericPoint`); no smoothness of `X` is needed. (iii) *(ii) plus D4 gives L8 for proper `X`.* For `X` proper,
+points (`Over.fst_genericPoint`, `Over.snd_genericPoint`); no smoothness of `X` is needed. (iii)
+*(ii) plus D4 gives L8 for proper `X`.* For `X` proper,
 each `g^*ω` is the generic value of the global form `g^*ω ∈ Ω¹(X)`, so `V_X` lies in the image
 of `Ω¹(X) → Ω[k(X)⁄k]`, which is finite-dimensional by D4. Hence `dim B ≤ dim_k Ω¹(X)` for every
 generating `g`, which is L8 for morphisms. `Over.exists_isAlbaneseHom_iff` (**staging**) then
@@ -721,7 +725,8 @@ together with L6a (step 4).
 - *Proper `X`.* For `X` smooth and proper, `Ω¹_reg(X) = Γ(X, Ω¹_{X/k})`; its finiteness is D4 for
   `F = Ω¹_{X/k}`. A direct route avoiding the sheaf: choose a finite affine cover `Uᵢ = Spec Aᵢ`
   of `X`; `Ω¹_reg(X)` embeds into `∏ Ω[Aᵢ⁄k]` (forms regular on `Uᵢ` come from `Ω[Aᵢ⁄k]`, the
-  stalk-to-ring step of D1(b), **staging** as D4a for any integral `X`), and one still needs that the compatible
+  stalk-to-ring step of D1(b), **staging** as D4a for any integral `X`), and one still needs that
+  the compatible
   families form a finite-dimensional space, which is the actual content of D4 (it fails for
   affine `X`). The staged statement does not assume `X` smooth: for any integral `X`,
   `Ω¹_reg(X) = Γ(X, F)` for the coherent sheaf `F`, the image of `Ω¹_{X/k}` in the constant sheaf
@@ -1125,7 +1130,8 @@ mathlib; along route P considerably more. The largest missing foundations, in or
     is exact, so `R`-modules are equivalent to `S`-modules with descent data; the same for
     algebras; affine schemes with descent data are base changes. New files
     `MathlibStaging/RingTheory/Flat/FaithfullyFlat/EffectiveDescent.lean`,
-    `.../EffectiveDescentExamples.lean`, `MathlibStaging/AlgebraicGeometry/EffectiveDescent/Affine.lean`.
+    `.../EffectiveDescentExamples.lean`,
+    `MathlibStaging/AlgebraicGeometry/EffectiveDescent/Affine.lean`.
 
 20. **Galois descent of vector spaces and algebras (§8, D3a) (done).** `L ⊗_K L ≅ ∏_G L`,
     Speiser's lemma `L ⊗_K V^G ≅ V`, descent of equivariant maps, of algebras, and the comodule
@@ -1170,7 +1176,8 @@ mathlib; along route P considerably more. The largest missing foundations, in or
     point over a finite Galois extension is the difference cocycle of a morphism to a twist.
     Hence TB2: projective `X` over a field of characteristic 0 has an Albanese torsor,
     `Over.exists_isAlbaneseTorsor_of_iso_proj` and, for `X` whose base change to `k̄` is projective,
-    `Over.exists_isAlbaneseTorsor_of_pullback_iso_proj` (over any field given an Albanese cocycle and a
+    `Over.exists_isAlbaneseTorsor_of_pullback_iso_proj` (over any field given an Albanese cocycle
+    and a
     point over a finite Galois extension: `IsAlbaneseCocycle.exists_isAlbaneseTorsor`). Points
     over finite Galois extensions exist over perfect fields
     (`exists_fromSpec_isGalois_of_perfectField`). New files
@@ -1200,9 +1207,10 @@ mathlib; along route P considerably more. The largest missing foundations, in or
 26. **Spreading out along cofiltered limits, affine case and morphisms (§7B, C6 (P1); EGA IV
     8.8.2) (done, ~450 lines).** For a cofiltered diagram `{ Dⱼ }` of schemes with affine
     transition maps and `f : X ⟶ Dᵢ`, the base change `X ×_{Dᵢ} lim Dⱼ` is the limit of the
-    `X ×_{Dᵢ} Dⱼ` (`isLimitPullbackCone`). For qcqs `Dⱼ`: morphisms from (`exists_hom_of_isLimit`)
-    and equalities between morphisms out of (`exists_map_comp_eq_of_isLimit`) such base changes
-    descend to a finite stage, and so do isomorphisms between base changes of finitely presented
+    `X ×_{Dᵢ} Dⱼ` (`isLimitBaseChangeCone`). Equalities between morphisms out of such base
+    changes descend to a finite stage for quasi-compact `Dⱼ` (`exists_map_comp_eq_of_isLimit`),
+    morphisms from them for qcqs `Dⱼ` (`exists_hom_of_isLimit`), and so do isomorphisms between base
+    changes of finitely presented
     models (`exists_iso_of_isLimit`: two models become isomorphic at a finite stage). Finitely
     presented algebras over a filtered colimit of rings descend
     (`CommRingCat.exists_isPushout_of_isColimit_of_finitePresentation`), hence so do affine schemes
@@ -1342,7 +1350,8 @@ generating morphisms" is exactly Serre's route.
   of `f` vanishes and `f` factors through `V ⟶ V⁽ᵖ⁾`. It does not handle a partial kernel `n`;
   that needs the height-one quotient `A ⟶ B`. So it does not avoid A4c.
 - *Tangent space of `Pic⁰`, or `H¹(X, 𝒪_X)`* (route P, as in treatments via the dual abelian
-  variety; not checked against Lang or Milne). This needs the Picard scheme and coherent cohomology. Mathlib has
+  variety; not checked against Lang or Milne). This needs the Picard scheme and coherent cohomology.
+  Mathlib has
   neither (§1, D7). It is much larger.
 - *`ℓ`-adic `H¹`.* This needs étale cohomology of varieties. Not available.
 
@@ -1354,7 +1363,8 @@ Nodes (statement — reference — dependencies — status — size of the missi
 - **A1. Isogeny-maximal morphisms.** `γ : X ⟶ C` is generating, and every `γ = γ' ≫ q` with `γ'`
   generating, `q` a dominant homomorphism and `dim C' ≤ dim C` has `q` an isomorphism. — Déf. 2
   ("maximal"). — D6, L7c. — **staging** (stage 15): `Over.IsIsogenyMaximal`, over any field.
-  Serre's definition uses affine homomorphisms (translated homomorphisms) `q`; `Over.IsIsogenyMaximal`
+  Serre's definition uses affine homomorphisms (translated homomorphisms) `q`;
+  `Over.IsIsogenyMaximal`
   uses homomorphisms. Over an algebraically closed field the two agree, because a translation by
   `t ∈ C(k)` lifts along the surjective `q` to some `t' ∈ C'(k)`. Over a non-closed field `t` need
   not lift, so there the definition is the pointed one; for TB1, where everything is pointed at
@@ -1374,14 +1384,16 @@ Nodes (statement — reference — dependencies — status — size of the missi
   `InvariantDifferential.topologicalKrullDim_le_finrank_regularForms_of_injective`.
 - **A4. Th. 3, b-2.** `X` normal (or Rem. 1), `γ` radiciellement maximal (isogeny-maximal
   suffices, since maximal implies radiciellement maximal): then `γ^*` is injective on invariant
-  forms. This discharges the hypothesis `hinj` of A3 directly. — Th. 3, exposé 6. — A4a–A4d. — **missing**,
+  forms. This discharges the hypothesis `hinj` of A3 directly. — Th. 3, exposé 6. — A4a–A4d. —
+  **missing**,
   ~6000–10000 in total:
   - **A4a. Lie algebra and `p`-operation.** `t_A` = translation-invariant derivations of `k(A)`
     (dual to `s_A`, D6), commutative (Lemme 2), stable under `X ↦ X^p`, which is semilinear.
     *mathlib:* `Derivation` with its Lie bracket; no restricted (`p`-)Lie algebras, nothing for
     group schemes. ~500–800.
   - **A4b. Kernel stable under the Cartier operator.** `n* = ker(γ^* : s_A → Ω[k(X)⁄k])` gives a
-    `p`-Lie subalgebra `n = (n*)^⊥ ⊆ t_A`. Avoid the de Rham complex (mathlib has no `Ω²` with `d` on schemes):
+    `p`-Lie subalgebra `n = (n*)^⊥ ⊆ t_A`. Avoid the de Rham complex (mathlib has no `Ω²` with `d`
+    on schemes):
     for fields, `ker(Ω[F⁄k] ⊗ K → Ω[K⁄k])` is spanned by `d(F ∩ K^p)` (`p`-basis theory).
     Translate the statement into "`n` is closed under `X ↦ X^p`" directly. *mathlib:* no
     `p`-bases. ~800–1200.
@@ -1406,7 +1418,8 @@ Nodes (statement — reference — dependencies — status — size of the missi
   `k[y]` and `Frac S_(y₀)` separable over `k(y₁/y₀, …, y_d/y₀)`. Classical: a generic linear
   projection is separable. Proof: `d(xᵢ/x₀)` span `Ω[K⁄k]` (`K` is separably generated over
   perfect `k`), so the `d(yᵢ/y₀)` form a basis for `y` outside the zero set of a nonzero
-  polynomial (a determinant), and the inductive choice in `GradedAlgebra.exists_algebraicIndependent_isIntegral`
+  polynomial (a determinant), and the inductive choice in
+  `GradedAlgebra.exists_algebraicIndependent_isIntegral`
   must be made generic too. — `RingTheory/GradedAlgebra/NoetherNormalization.lean`. — **missing**,
   ~600–1200. Then `Proj.finiteDimensional_regularForms` holds with `[PerfectField k] [Infinite k]`
   in place of `[CharZero k]`.
@@ -1492,14 +1505,19 @@ Total for (A): ~7000–12000 lines, dominated by A4c; the low end is unlikely.
 
 **What each formulation gives.** Let `C` be a smooth projective curve of genus `g` over `k`,
 possibly without a `k`-point.
-- *TB2-diff* (staging) gives `A = Alb⁰(C)` over `k` (classically `Jac(C)`; neither mathlib nor staging has a Jacobian, so this identification is not formalised), with the universal difference
+- *TB2-diff* (staging) gives `A = Alb⁰(C)` over `k` (classically `Jac(C)`; neither mathlib nor
+  staging has a Jacobian, so this identification is not formalised), with the universal difference
   morphism `δ : C ⊗ C ⟶ Jac(C)`, `(x, y) ↦ [x - y]`. Every morphism `β` from `C` to a torsor `T`
   under an abelian variety `B` gives a unique homomorphism `φ : Jac(C) ⟶ B` with
   `β x - β y = φ (δ(x, y))` (`IsAlbaneseCocycle.existsUnique_torsor`). For genus 1, `Jac(C)` is
   the elliptic curve `E` of which `C` is a torsor. With a rational point it gives TB1
   (`IsAlbaneseCocycle.isAlbaneseHom`).
-- On its own it does *not* give the torsor `Alb¹(C) = Pic¹(C)`, the morphism `C ⟶ Pic¹(C)`, or the class
-  of `Pic¹(C)` in `H¹(k, Jac(C))` (period, index). No information is lost, though: `(A, δ)` determines `P` up to unique isomorphism (C3), and its class is `σ ↦ δ(σx, x)` for any `x ∈ X(kˢ)`, so period and index are determined by `δ`; what is missing is the construction of `P`. For genus 1 it does not identify `C` with
+- On its own it does *not* give the torsor `Alb¹(C) = Pic¹(C)`, the morphism `C ⟶ Pic¹(C)`, or the
+  class
+  of `Pic¹(C)` in `H¹(k, Jac(C))` (period, index). No information is lost, though: `(A, δ)`
+  determines `P` up to unique isomorphism (C3), and its class is `σ ↦ δ(σx, x)` for any `x ∈ X(kˢ)`,
+  so period and index are determined by `δ`; what is missing is the construction of `P`. For genus 1
+  it does not identify `C` with
   `Alb¹(C)`. *Given* a torsor `P` with `α : C ⟶ P` whose differences are `δ`, the factorisation
   `u : P ⟶ T` of `β` follows (C3, staging), so the only missing piece is the existence of `P`.
 - *TB2 in full* gives all of this. It needs the torsor `P` as a scheme: **staging** (stage 24) by
@@ -1568,10 +1586,12 @@ possibly without a `k`-point.
       `Scheme.Hom.ker_pullbackSnd_of_flat`, `Scheme.Hom.imagePullbackSndIso`,
       `Scheme.Hom.closure_range_pullbackSnd_of_flat`, for any quasi-compact morphism and any
       flat base change, not only for field extensions;
-    - dimension is invariant under field extension: `Algebra.FiniteType.ringKrullDim_tensorProduct_field`
+    - dimension is invariant under field extension:
+      `Algebra.FiniteType.ringKrullDim_tensorProduct_field`
       (`dim (K ⊗_k A) = dim A`, by Noether normalization) and `topologicalKrullDim_pullback_field`
       (`dim X_K = dim X` for `X` locally of finite type over `k`);
-    - generated abelian subvarieties commute with base change: `Over.diffSourceComparison_sumDiffHom`,
+    - generated abelian subvarieties commute with base change:
+      `Over.diffSourceComparison_sumDiffHom`,
       `Over.range_generatedι_pullback_map` (the generated subvariety of `g_L` is the preimage of
       that of `g`) and `Over.isGenerating_pullback_map_iff`.
 
@@ -1608,13 +1628,15 @@ possibly without a `k`-point.
       next to `GradedAlgebra.baseChange`, ~400–800.
     - **B5c (projective `X`, by base change of the charts).** Instead of base-changing `Proj`,
       base-change the chart data of stage 14. The preimage in `X_{k̄}` of an affine open `U` of
-      `X` is affine with sections `k̄ ⊗_k Γ(X, U)` (mathlib's `isIso_pushoutSection_of_isAffineOpen`;
+      `X` is affine with sections `k̄ ⊗_k Γ(X, U)` (mathlib's
+      `isIso_pushoutSection_of_isAffineOpen`;
       `exists_algEquiv_tensorProduct_appLE_pullback_fst`). Integrality of `Γ(U)` over `k[u]` gives
       integrality of `k̄ ⊗ Γ(U)` over `k̄[u]` (`isIntegral_germToFunctionField_pullbackFst`);
       algebraic independence of `u` survives by flatness (`AlgebraicIndependent.one_tmul`,
       `algebraicIndependent_functionFieldMap_pullbackFst`); `k̄(X_{k̄})` is finite over `k̄(u)`
       because `X_{k̄}` is integral and of finite type
-      (`Scheme.Hom.finiteDimensional_functionField_of_isIntegral_germ`); separability is automatic in
+      (`Scheme.Hom.finiteDimensional_functionField_of_isIntegral_germ`); separability is automatic
+      in
       characteristic 0. Then the two-chart criterion applies to `X_{k̄}`
       (`Over.finiteDimensional_regularForms_pullback_of_charts`, and
       `Over.finiteDimensional_regularForms_pullback_of_isEmpty` in dimension 0). — **staging**
@@ -1623,7 +1645,8 @@ possibly without a `k`-point.
     hypothesis instead of the Nullstellensatz; the rest of the proof is the argument above, formal
     given B2, B3, B5 and the generated abelian subvarieties of stages 6–8, which are already
     constructed over any field. — **staging** (stage 16): `Over.exists_isAlbaneseHom_of_point`
-    (both boundedness hypotheses), `Over.exists_isAlbaneseHom_of_point_of_forall_topologicalKrullDim_le`
+    (both boundedness hypotheses),
+    `Over.exists_isAlbaneseHom_of_point_of_forall_topologicalKrullDim_le`
     (dimension bound only), and `Over.exists_isAlbaneseHom_of_pullback` (`X` has an Albanese
     morphism with `x₀ ↦ 0` if `X_L` has one for some field `L ⊇ k`). The
     algebraically closed `Over.exists_isAlbaneseHom` is now a corollary.
@@ -1676,7 +1699,8 @@ possibly without a `k`-point.
     ~800–1500. Abelian varieties are not affine, so one descends a cover of `A_L` by affine
     opens stable under the twisted action and glues. Such a cover exists without line bundles:
     every finite set of points of a smooth group variety lies in an affine open (translate by
-    a point over a finite Galois extension; such points are dense; §8, D5), so every orbit of the twisted action lies in a stable
+    a point over a finite Galois extension; such points are dense; §8, D5), so every orbit of the
+    twisted action lies in a stable
     affine. The detailed plan is §8: affine descent (D1) is **staging** (stage 19), Galois
     descent of modules and algebras (D3a) and of schemes with a stable affine cover, with
     descent of morphisms (D3b), and stable affine covers from finite sets of points (D2's
@@ -1745,7 +1769,8 @@ possibly without a `k`-point.
     cocycle, so has `X`, and its base change is the one of `X_L`),
     `IsAlbaneseCocycle.pullback_of_isGaloisGroup`, `IsAlbaneseCocycle.pullback_of_isGalois`
     (`δ_L` is an Albanese cocycle of `X_L`), `IsAlbaneseCocycle.isAlbaneseHom_pullback_of_isGalois`
-    (with a rational point, the Albanese morphism base-changes); in characteristic 0 for `X` whose base change to an
+    (with a rational point, the Albanese morphism base-changes); in characteristic 0 for `X` whose
+    base change to an
     algebraically closed extension of `L` is projective,
     `Over.isAlbaneseCocycle_pullback_of_pullback_iso_proj` (in `RegularForms.lean`). Examples in
     `AlbaneseGaloisExamples.lean`. ~600 lines, plus ~400 for D6.
@@ -1766,18 +1791,20 @@ possibly without a `k`-point.
       group axioms and the cocycle identity hold after the faithful base change, hence over `L`.
       Split into:
       - (P1a) *Morphisms* (EGA IV 8.8.2 (i)). Mathlib has the descent of morphisms into a scheme
-        locally of finite presentation (`Scheme.exists_π_app_comp_eq_of_locallyOfFinitePresentation`,
+        locally of finite presentation
+        (`Scheme.exists_π_app_comp_eq_of_locallyOfFinitePresentation`,
         `Scheme.exists_hom_hom_comp_eq_comp_of_locallyOfFiniteType`,
         `Scheme.preservesColimit_yoneda`). — **staging** (stage 26), in the form needed for
         models, in the mirror `MathlibStaging/AlgebraicGeometry/AffineTransitionLimit.lean`:
-        `pullbackDiagram`, `pullbackCone`, `isLimitPullbackCone` (base change commutes with
+        `baseChangeDiagram`, `baseChangeCone`, `isLimitBaseChangeCone` (base change commutes with
         cofiltered limits), `Scheme.exists_hom_of_isLimit`, `Scheme.exists_map_comp_eq_of_isLimit`,
-        `pullbackDiagramLift`, `Scheme.exists_iso_of_isLimit` (isomorphic base changes of
+        `baseChangeDiagramLift`, `Scheme.exists_iso_of_isLimit` (isomorphic base changes of
         finitely presented models are isomorphic at a finite stage).
       - (P1b) *Affine objects* (EGA IV 8.8.2 (ii), affine case). — **staging** (stage 26):
         `CommRingCat.exists_isPushout_of_isColimit_of_finitePresentation` (mirror
         `Algebra/Category/Ring/FinitePresentation.lean`, via
-        `Algebra.Presentation.ModelOfHasCoeffs`), `CommRingCat.exists_subset_range_ι_app_of_isColimit`,
+        `Algebra.Presentation.ModelOfHasCoeffs`),
+        `CommRingCat.exists_subset_range_ι_app_of_isColimit`,
         `Scheme.exists_isPullback_of_isAffine_of_isLimit`.
       - (P1c) *The limit `Spec k̄ = lim Spec L`.* — **staging** (stage 26):
         `FiniteGaloisIntermediateField.isColimitCocone`, `.specDiagram`, `.specCone`,
@@ -1787,7 +1814,7 @@ possibly without a `k`-point.
         `compact_open_induction_on` over the quasi-compact opens `W ⊆ Y`, adding one affine
         open `U` at a time: (1) a model at `i` gives one at every `j ≤ i` (pasting of pullbacks,
         ~40); (2) the quasi-compact open `W ∩ U` descends to quasi-compact opens of the models of
-        `W` and `U` at some stage (`exists_preimage_eq` applied to `pullbackCone`, ~80); (3) the
+        `W` and `U` at some stage (`exists_preimage_eq` applied to `baseChangeCone`, ~80); (3) the
         two descended opens are models of `W ∩ U`, hence isomorphic at a finite stage
         (`Scheme.exists_iso_of_isLimit`; they are qcqs as quasi-compact opens of qcqs schemes,
         ~120 with the transport along the pullback isomorphisms); (4) glue the models of `W`
@@ -1803,12 +1830,13 @@ possibly without a `k`-point.
         `η`, `ι`, the group axioms and the cocycle identity at a finite stage by
         `Scheme.exists_map_comp_eq_of_isLimit` (they are equalities of morphisms out of base
         changes of finitely presented models, of `B × B × B`, `X × X × X` etc., which need the
-        comparison of `Over.pullback` with `pullbackDiagram`, ~200); properness and geometric
+        comparison of `Over.pullback` with `baseChangeDiagram`, ~200); properness and geometric
         integrality of `B_L` by fpqc descent (done, see above); homomorphisms `A_{k̄} ⟶ B` from
         (P1a) with the homomorphism property at a finite stage (~100). ~300–500.
       Remaining for (P1): ~900–1400.
     - (P2) *Assembly.* For `ε` over `k̄`, take `L` as in (P1) with `X_L` admitting an Albanese
-      cocycle (in characteristic 0 for `X_{k̄}` projective: `exists_isAlbaneseCocycle_of_pullback_iso_proj`
+      cocycle (in characteristic 0 for `X_{k̄}` projective:
+      `exists_isAlbaneseCocycle_of_pullback_iso_proj`
       over `L`), so `ε_L` factors through `δ_L` (`pullback_of_isGalois`), and base change to
       `k̄` along `L ⊆ k̄` (base change of Albanese factorisations along `Over.pullbackComp`);
       uniqueness by (P1) for homomorphisms and uniqueness over `L`. ~200–400.
@@ -1818,19 +1846,24 @@ possibly without a `k`-point.
       `α : X ⟶ P`, `α_L : X_L ⟶ P_L` is the Albanese torsor of `X_L` by C3 over `L` once
       `ModObj` and `IsTorsor` are transported along `Over.pullback` (not formalised, ~150–300).
 
-  TB2 in full (characteristic 0, `X` or `X_{k̄}` projective) is done (stage 24); C4 took the effective
+  TB2 in full (characteristic 0, `X` or `X_{k̄}` projective) is done (stage 24); C4 took the
+  effective
   descent of §8 (stages 19–24), shared with C6. C6 is done for finite Galois extensions (stage
   25, with the base change of the Albanese morphism TB1); what remains on this branch is the
   passage to `k̄` (C6 (P1)–(P2): spreading out along `Spec k̄ = lim Spec L` is done for morphisms,
   isomorphisms of models and affine schemes (stage 26); the rest, models of non-affine schemes and
-  of group schemes with cocycles, and the assembly (P2), is ~1100–1800) and the formal base change of the torsor TB2 (~150–300). The finite Galois part of C6 is characteristic-free. In characteristic `p` or over imperfect `k`, the torsor step is
+  of group schemes with cocycles, and the assembly (P2), is ~1100–1800) and the formal base change
+  of the torsor TB2 (~150–300). The finite Galois part of C6 is characteristic-free. In
+  characteristic `p` or over imperfect `k`, the torsor step is
   already characteristic-free (`IsAlbaneseCocycle.exists_isAlbaneseTorsor` takes any field and a
   point over a finite Galois extension); the extension must be inside the separable closure
   `kˢ`, not `k̄` (`k̄/k` is not Galois). What is missing there: (i) only for imperfect `k` (over
   perfect `k`, also of characteristic `p`, `exists_fromSpec_isGalois_of_perfectField` gives it), a
-  point of `X` over a finite separable extension, which holds since `X` is geometrically reduced (its smooth locus is a
+  point of `X` over a finite separable extension, which holds since `X` is geometrically reduced
+  (its smooth locus is a
   dense open, then D5's `Smooth.exists_fromSpec_isGalois` applies; mathlib has the
-  density of the smooth locus only over perfect fields, `Scheme.Hom.dense_smoothLocus_of_perfectField`;
+  density of the smooth locus only over perfect fields,
+  `Scheme.Hom.dense_smoothLocus_of_perfectField`;
   for geometrically reduced schemes over any field ~400–800), and
   (ii) for every `k` of characteristic `p`, the Albanese cocycle itself, i.e. TB2-diff in
   characteristic `p`, which needs the dimension bound of §7A (A4–A7). For the base change in
@@ -1841,12 +1874,14 @@ possibly without a `k`-point.
   `k̄/kˢ` (Grothendieck, FGA, for proper `X`; Schröer, arXiv:2204.02613), which is not on this
   route (~2000–4000, not planned in detail). *Refreshed estimate* of what remains beyond
   characteristic 0 over perfect `k`: (i) ~400–800, (ii) ~7000–12000 (§7A), passage to `kˢ`
-  ~1100–1800 (shared with characteristic 0, after stage 26), purely inseparable base change ~2000–4000.
+  ~1100–1800 (shared with characteristic 0, after stage 26), purely inseparable base change
+  ~2000–4000.
 
 **Recommendation.**
 1. TB1 for characteristic 0 by B-direct (B1–B6, with B5c for projective `X`; done). `α` is
    constructed over `k` by the T₀ argument; base change to `k̄` only checks equalities of
-   morphisms, `IsIso` and the dimension bound. It reuses the stage 9–14 machinery and mathlib's fpqc descent of equalities of
+   morphisms, `IsIso` and the dimension bound. It reuses the stage 9–14 machinery and mathlib's fpqc
+   descent of equalities of
    morphisms and of isomorphisms, and needs no effective descent.
 2. (A): A5 and A6 (small, also make the projective finiteness characteristic-free for perfect
    `k`), then A7, then A4 (the main new mathematics, Serre's Th. 3 with exposé 6).
@@ -1878,10 +1913,12 @@ project, independent of the Albanese variety; most nodes are natural mathlib con
   algebras.
 - Base change along flat modules preserves equalizers (`Module.Flat.eqLocus_lTensor_eq`,
   `LinearMap.tensorEqLocusEquiv`, `AlgHom.tensorEqualizerEquiv`, `RingTheory/Flat/Equalizer.lean`).
-- Faithful flatness reflects exactness and bijectivity (`Module.FaithfullyFlat.lTensor_exact_iff_exact`,
+- Faithful flatness reflects exactness and bijectivity
+  (`Module.FaithfullyFlat.lTensor_exact_iff_exact`,
   `lTensor_bijective_iff_bijective`).
 - `CategoryTheory.Pseudofunctor.DescentData`, `IsStackFor`, `DescentDataAsCoalgebra` and the
-  comparison of the latter with comonad coalgebras (`isEquivalence_toDescentDataAsCoalgebra_iff_isEquivalence_comonadComparison`).
+  comparison of the latter with comonad coalgebras
+  (`isEquivalence_toDescentDataAsCoalgebra_iff_isEquivalence_comonadComparison`).
   The comparison of `DescentData` with `DescentDataAsCoalgebra` is a TODO there.
 - Gluing of schemes (`Scheme.GlueData`), colimits of locally directed diagrams of open
   immersions (`Scheme.IsLocallyDirected.openCover`, used by D3b instead of explicit glue data),
@@ -2007,7 +2044,8 @@ Sizes are lines of Lean for the missing part.
      (mathlib's fpqc descent of open immersions).
   2. *Gluing.* The `Spec Γ(U)^G`, for `U` running over the stable affine opens, form a locally
      directed diagram of open immersions (points: the pullback squares of 1. and, for
-     `x ∈ U ∩ V`, a stable affine `x ∈ W ⊆ U ∩ V` from D2's orbit argument), so mathlib's colimit of locally directed diagrams glues them to a
+     `x ∈ U ∩ V`, a stable affine `x ∈ W ⊆ U ∩ V` from D2's orbit argument), so mathlib's colimit of
+     locally directed diagrams glues them to a
      `k`-scheme `X₀` (no explicit `Scheme.GlueData`). `X ≅ X₀ ×_k Spec L`: both sides are
      colimits of the same diagram (`X` of its stable affine opens, `X₀ ×_k L` of the base changes
      of the pieces, which are the stable affine opens by 1.), and the isomorphism is equivariant
@@ -2025,7 +2063,8 @@ Sizes are lines of Lean for the missing part.
      isomorphisms, open immersions, surjective (`Morphisms/FlatDescent.lean`), locally of finite
      type or presentation, smooth, formally unramified, étale (`Morphisms/LocalFlatDescent.lean`).
      Not in mathlib: descent of separated and proper morphisms, and of geometric integrality;
-     **staging** (stage 25): separatedness (`descendsAlong_isSeparated_surjective_inf_flat_inf_quasicompact`,
+     **staging** (stage 25): separatedness
+     (`descendsAlong_isSeparated_surjective_inf_flat_inf_quasicompact`,
      via `isSeparated_eq_diagonal_universallyClosed`), hence properness, and geometric
      integrality along field extensions (`GeometricallyIntegral.of_isPullback_spec`).
      Descent of closed immersions in general is still missing.
@@ -2075,7 +2114,8 @@ Sizes are lines of Lean for the missing part.
   `exists_stableAffineOpens_mem_le`, `exists_stableAffineOpens_le_inf`,
   `HasStableAffineCover.of_exists_isAffineOpen`, `HasStableAffineCover.of_finite_subset`. For
   smooth group varieties the hypothesis (finite sets of points lie in an affine open) is D5, and
-  `exists_stableAffineOpens_subset_le` is also the stable-affine step of D5 (step 4). *Optional, planned:* for quasi-projective `X` (a locally closed subscheme of some
+  `exists_stableAffineOpens_subset_le` is also the stable-affine step of D5 (step 4). *Optional,
+  planned:* for quasi-projective `X` (a locally closed subscheme of some
   `Proj`), finite sets of points lie in an affine open by homogeneous prime avoidance: a
   homogeneous element of positive degree outside finitely many relevant primes (mathlib has
   `Ideal.subset_union_prime`, not the graded version; ~600–1000). With D3b and
@@ -2215,7 +2255,10 @@ Sizes are lines of Lean for the missing part.
   `Morphisms/FlatDescent.lean`); `Flat.injective_stalkMap`, `isReduced_of_flat_of_surjective`,
   `isIntegral_of_flat_of_surjective` (mirror `Morphisms/Flat.lean`);
   `GeometricallyIntegral.of_isPullback_spec` (mirror `Geometrically/Integral.lean`). ~400 lines.
-  The morphism-property results are **upstreamable now** (mathlib imports only).
+  The morphism-property results in `Morphisms/Flat.lean` and `Morphisms/FlatDescent.lean` are
+  **upstreamable now** (mathlib imports only); `GeometricallyIntegral.of_isPullback_spec` is not
+  yet, since the mirror `Geometrically/Integral.lean` imports the staging mirrors
+  `Geometrically/Irreducible.lean` and `Geometrically/Reduced.lean`, which go first.
 
 ### 8.2 Order and upstreaming
 
@@ -2249,7 +2292,8 @@ Sizes are lines of Lean for the missing part.
 7. D6 (stage 25, done, ~400 lines): Galois descent of group schemes and abelian varieties.
 
 C4 is done, and so is C6 for finite Galois extensions (stage 25, ~600 lines on top of D6). Every
-node except the cocycle part of D4 is independent of the Albanese project. Optional, not on the critical path:
+node except the cocycle part of D4 is independent of the Albanese project. Optional, not on the
+critical path:
 homogeneous prime avoidance and finite sets of points in affine opens of quasi-projective
 schemes (the second half of D2, ~600–1000, for Galois descent of general quasi-projective
 schemes), and projectivity of abelian varieties (~3000–6000).

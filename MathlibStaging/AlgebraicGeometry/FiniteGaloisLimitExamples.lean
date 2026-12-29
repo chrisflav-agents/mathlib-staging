@@ -39,8 +39,8 @@ example {L : (FiniteGaloisIntermediateField K Ω)ᵒᵖ} {X Y : Scheme.{u}} (f :
     [LocallyOfFinitePresentation g]
     (a : pullback f (Spec.map (CommRingCat.ofHom (algebraMap L.unop Ω))) ⟶ Y)
     (ha : a ≫ g = pullback.fst _ _ ≫ f) :
-    ∃ (L' : Over L) (b : (pullbackDiagram (specDiagram K Ω) f).obj L' ⟶ Y),
-      b ≫ g = pullback.fst _ _ ≫ f ∧ (pullbackCone _ (specCone K Ω) f).π.app L' ≫ b = a :=
+    ∃ (L' : Over L) (b : (baseChangeDiagram (specDiagram K Ω) f).obj L' ⟶ Y),
+      b ≫ g = pullback.fst _ _ ≫ f ∧ (baseChangeCone _ (specCone K Ω) f).π.app L' ≫ b = a :=
   Scheme.exists_hom_of_isLimit _ _ (isLimitSpecCone K Ω) f g a ha
 
 /-- Two schemes of finite presentation over a finite Galois `L` whose base changes to `Ω` are
@@ -52,8 +52,8 @@ example {L : (FiniteGaloisIntermediateField K Ω)ᵒᵖ} {X X' : Scheme.{u}}
     (e : pullback f (Spec.map (CommRingCat.ofHom (algebraMap L.unop Ω))) ≅
       pullback f' (Spec.map (CommRingCat.ofHom (algebraMap L.unop Ω))))
     (he : e.hom ≫ pullback.snd _ _ = pullback.snd _ _) :
-    ∃ (L' : Over L) (e' : (pullbackDiagram (specDiagram K Ω) f).obj L' ≅
-      (pullbackDiagram (specDiagram K Ω) f').obj L'),
+    ∃ (L' : Over L) (e' : (baseChangeDiagram (specDiagram K Ω) f).obj L' ≅
+      (baseChangeDiagram (specDiagram K Ω) f').obj L'),
         e'.hom ≫ pullback.snd _ _ = pullback.snd _ _ :=
   have ⟨L', e', he', _⟩ := Scheme.exists_iso_of_isLimit _ _ (isLimitSpecCone K Ω) f f' e he
   ⟨L', e', he'⟩

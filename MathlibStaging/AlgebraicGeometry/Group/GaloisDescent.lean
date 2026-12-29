@@ -172,13 +172,6 @@ section group
 
 variable [GrpObj A] [IsHomAction ρ]
 
-omit [IsGaloisGroup G K L] [Finite G] [ρ.HasStableAffineCover] [GrpObj A] [IsHomAction ρ] in
-@[reassoc]
-lemma spec_act_inv_hom (g : G) :
-    Spec.map (CommRingCat.ofHom (MulSemiringAction.toRingHom G L g⁻¹)) ≫
-      Spec.map (CommRingCat.ofHom (MulSemiringAction.toRingHom G L g)) = 𝟙 _ :=
-  (spec G L).act_inv_hom g
-
 variable (Z) in
 /-- Conjugation `c ↦ g ∘ c ∘ g⁻¹` of points of `A` over `Z_L`, a group endomorphism since `G`
 acts by homomorphisms. Its fixed points are the equivariant points. -/
@@ -189,7 +182,7 @@ noncomputable def conj (g : G) : (⟦Z⟧ᴸ ⟶ A) →* (⟦Z⟧ᴸ ⟶ A) :=
       exact ((Category.assoc _ _ _).symm.trans
         (congrArg (· ≫ _) ((baseChange G (L := L) Z.hom).act_comp g⁻¹))).trans
         ((Category.assoc _ _ _).trans ((congrArg (pullback.snd _ _ ≫ ·)
-          (spec_act_inv_hom g)).trans (Category.comp_id _)))))
+          ((spec G L).act_inv_hom g)).trans (Category.comp_id _)))))
     fun c d ↦ by
       refine Over.OverMorphism.ext ?_
       simp only [Hom.mul_def, Over.comp_left, Over.homMk_left, Over.lift_left, Category.assoc,

@@ -6,14 +6,15 @@ Authors: Christian Merten
 module
 
 public import MathlibStaging.AlgebraicGeometry.AffineTransitionLimit
-public import Mathlib.FieldTheory.Galois.GaloisClosure
+public import MathlibStaging.FieldTheory.Galois.Profinite
 
 /-!
 # A Galois extension as the limit of its finite Galois subextensions
 
 Let `Ω/K` be a Galois extension (for example an algebraic closure of a perfect field `K`). Then `Ω`
 is the filtered colimit of its finite Galois subextensions `L`
-(`FiniteGaloisIntermediateField.isColimitCocone`), and `Spec Ω` is the cofiltered limit of the
+(`FiniteGaloisIntermediateField.isColimitCocone`, in the mirror
+`MathlibStaging.FieldTheory.Galois.Profinite`), and `Spec Ω` is the cofiltered limit of the
 `Spec L`, with affine transition maps (`FiniteGaloisIntermediateField.isLimitSpecCone`).
 
 The results of `MathlibStaging.AlgebraicGeometry.AffineTransitionLimit` (EGA IV, 8.8.2) therefore
@@ -24,10 +25,9 @@ affine schemes of finite presentation over `Ω` are base changes of affine schem
 
 ## Main definitions
 
-* `FiniteGaloisIntermediateField.diagram`: the diagram `L ↦ L` of finite Galois subextensions.
-* `FiniteGaloisIntermediateField.cocone`: the cocone of the inclusions `L ⟶ Ω`.
 * `FiniteGaloisIntermediateField.specDiagram`, `FiniteGaloisIntermediateField.specCone`: the
-  corresponding diagram of the `Spec L` and its cone with point `Spec Ω`.
+  diagram of the `Spec L` for the finite Galois subextensions `L ⊆ Ω` and its cone with point
+  `Spec Ω`.
 -/
 
 @[expose] public section
@@ -39,27 +39,6 @@ open CategoryTheory Limits AlgebraicGeometry
 namespace FiniteGaloisIntermediateField
 
 variable (K Ω : Type u) [Field K] [Field Ω] [Algebra K Ω]
-
-/-- The diagram of finite Galois subextensions `L` of `Ω/K`, as commutative rings. -/
-@[simps] noncomputable
-def diagram : FiniteGaloisIntermediateField K Ω ⥤ CommRingCat.{u} where
-  obj L := .of L
-  map {L L'} h := CommRingCat.ofHom (IntermediateField.inclusion (leOfHom h)).toRingHom
-
-/-- The cocone of the inclusions `L ⟶ Ω` of the finite Galois subextensions. -/
-@[simps] noncomputable
-def cocone : Cocone (diagram K Ω) where
-  pt := .of Ω
-  ι.app L := CommRingCat.ofHom (algebraMap L Ω)
-
-variable [IsGalois K Ω]
-
-/-- A Galois extension `Ω/K` is the filtered colimit of its finite Galois subextensions. -/
-noncomputable
-def isColimitCocone : IsColimit (cocone K Ω) :=
-  isColimitOfReflects (forget CommRingCat) <| Types.FilteredColimit.isColimitOf' _ _
-    (fun (x : Ω) ↦ ⟨adjoin K {x}, ⟨x, subset_adjoin K {x} rfl⟩, rfl⟩)
-    (fun L _ _ e ↦ ⟨L, 𝟙 L, Subtype.ext e⟩)
 
 /-- The diagram of the `Spec L` for the finite Galois subextensions `L` of `Ω/K`. -/
 @[simps] noncomputable
@@ -93,6 +72,8 @@ abbrev specCone : Cone (specDiagram K Ω) where
       rw [← Spec.map_comp]
       rfl
     exact (Category.id_comp _).trans this
+
+variable [IsGalois K Ω]
 
 /-- For a Galois extension `Ω/K`, `Spec Ω` is the cofiltered limit of the `Spec L` for the finite
 Galois subextensions `L`. -/
