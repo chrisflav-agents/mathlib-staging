@@ -3,6 +3,7 @@ import MathlibStaging.AlgebraicGeometry.AffineScheme
 import MathlibStaging.AlgebraicGeometry.AlgClosed.AbelianVariety
 import MathlibStaging.AlgebraicGeometry.AlgClosed.Albanese
 import MathlibStaging.AlgebraicGeometry.AlgClosed.AlbaneseGalois
+import MathlibStaging.AlgebraicGeometry.AlgClosed.AlbaneseGaloisExamples
 import MathlibStaging.AlgebraicGeometry.AlgClosed.AlbaneseTorsor
 import MathlibStaging.AlgebraicGeometry.AlgClosed.BaseChange
 import MathlibStaging.AlgebraicGeometry.AlgClosed.Basic
@@ -28,6 +29,7 @@ import MathlibStaging.AlgebraicGeometry.Group.AffineOpenExamples
 import MathlibStaging.AlgebraicGeometry.Group.BaseChange
 import MathlibStaging.AlgebraicGeometry.Group.Cocycle
 import MathlibStaging.AlgebraicGeometry.Group.GaloisDescent
+import MathlibStaging.AlgebraicGeometry.Group.GaloisDescentExamples
 import MathlibStaging.AlgebraicGeometry.Group.Generated
 import MathlibStaging.AlgebraicGeometry.Group.GeneratedDifferential
 import MathlibStaging.AlgebraicGeometry.Group.Image

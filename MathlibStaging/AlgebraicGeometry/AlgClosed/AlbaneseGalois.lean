@@ -33,7 +33,9 @@ open Over
 /-- The composite of a cocycle with `r ⊗ r` is a cocycle. -/
 lemma Over.IsCocycle.tensorHom_comp {K : Type u} [Field K] {X Y B : Over (Spec (.of K))}
     [GrpObj B] {ε : X ⊗ X ⟶ B} (hε : IsCocycle ε) (r : Y ⟶ X) : IsCocycle ((r ⊗ₘ r) ≫ ε) :=
-  fun _ x y z ↦ by simpa only [Category.assoc, CartesianMonoidalCategory.lift_map_assoc] using hε (x ≫ r) (y ≫ r) (z ≫ r)
+  fun _ x y z ↦ by
+    simpa only [Category.assoc, CartesianMonoidalCategory.lift_map_assoc] using
+      hε (x ≫ r) (y ≫ r) (z ≫ r)
 
 namespace IsAlbaneseCocycle
 
@@ -185,7 +187,8 @@ lemma IsGaloisCompatible.comp {g h : G} {u v : A.left ⟶ A.left}
     (hu : IsGaloisCompatible δ ρ g u) (hv : IsGaloisCompatible δ ρ h v) :
     IsGaloisCompatible δ ρ (g * h) (u ≫ v) where
   comp_hom := by
-    rw [Category.assoc, hv.comp_hom, reassoc_of% hu.comp_hom, (Scheme.SemilinearAction.spec G L).act_mul]
+    rw [Category.assoc, hv.comp_hom, reassoc_of% hu.comp_hom,
+      (Scheme.SemilinearAction.spec G L).act_mul]
   comp_eq := by
     rw [reassoc_of% hu.comp_eq, hv.comp_eq, (ρ.prod ρ).act_mul, Category.assoc]
 
@@ -332,10 +335,12 @@ lemma Over.galoisBaseChange_act_μIso_inv_left (g : G) :
     (galoisBaseChange G (X ⊗ X)).act g ≫ (Functor.Monoidal.μIso 𝔅 X X).inv.left =
       (Functor.Monoidal.μIso 𝔅 X X).inv.left ≫
         ((galoisBaseChange G X).prod (galoisBaseChange G X)).act g := by
-  have h₁ : (Functor.Monoidal.μIso 𝔅 X X).inv.left ≫ pullback.fst _ _ = ((𝔅).map (fst X X)).left := by
+  have h₁ : (Functor.Monoidal.μIso 𝔅 X X).inv.left ≫ pullback.fst _ _ =
+      ((𝔅).map (fst X X)).left := by
     rw [← Over.fst_left, ← Over.comp_left]
     exact congr(($((Iso.inv_comp_eq _).mpr (Functor.Monoidal.μ_fst 𝔅 X X).symm)).left)
-  have h₂ : (Functor.Monoidal.μIso 𝔅 X X).inv.left ≫ pullback.snd _ _ = ((𝔅).map (snd X X)).left := by
+  have h₂ : (Functor.Monoidal.μIso 𝔅 X X).inv.left ≫ pullback.snd _ _ =
+      ((𝔅).map (snd X X)).left := by
     rw [← Over.snd_left, ← Over.comp_left]
     exact congr(($((Iso.inv_comp_eq _).mpr (Functor.Monoidal.μ_snd 𝔅 X X).symm)).left)
   apply pullback.hom_ext
@@ -492,8 +497,8 @@ theorem isAlbaneseCocycle_descentCocycle (hδ' : IsAlbaneseCocycle δ') :
     have hc (g : G) : (galoisBaseChange G (ρ.overDescent K)).act g ≫
         ((ρ.baseChangeIso K).hom ≫ φ).left =
         ((ρ.baseChangeIso K).hom ≫ φ).left ≫ (galoisBaseChange G B).act g := by
-      rw [Over.comp_left, baseChangeIso_hom, ← Category.assoc, ρ.isEquivariantPoint_coord, Category.assoc,
-        act_comp_left_eq_of_isAlbaneseCocycle ρ hρ hδ' hε hφ, Category.assoc]
+      rw [Over.comp_left, baseChangeIso_hom, ← Category.assoc, ρ.isEquivariantPoint_coord,
+        Category.assoc, act_comp_left_eq_of_isAlbaneseCocycle ρ hρ hδ' hε hφ, Category.assoc]
     have hφ₀ := pullback_map_galoisDescMap _ hc
     have hδφ₀ : descentCocycle ρ hρ ≫ galoisDescMap _ hc = ε := by
       refine (𝔅).map_injective ?_
@@ -559,7 +564,8 @@ theorem IsAlbaneseCocycle.exists_isAlbaneseCocycle_of_isGaloisGroup (G : Type u)
 /-- **Base change of Albanese cocycles along finite Galois extensions.** If `X_L` has an Albanese
 cocycle for a finite Galois extension `L/K` with group `G`, then the base change `δ_L` of an
 Albanese cocycle `δ` of `X` is an Albanese cocycle of `X_L`: by uniqueness, `δ` is the descent of
-the Albanese cocycle of `X_L` (`AlgebraicGeometry.IsAlbaneseCocycle.exists_isAlbaneseCocycle_of_isGaloisGroup`). -/
+the Albanese cocycle of `X_L`
+(`AlgebraicGeometry.IsAlbaneseCocycle.exists_isAlbaneseCocycle_of_isGaloisGroup`). -/
 theorem IsAlbaneseCocycle.pullback_of_isGaloisGroup (G : Type u) [Group G]
     [MulSemiringAction G L] [IsGaloisGroup G K L] [Finite G] {A : Over (Spec (.of K))} [GrpObj A]
     {δ : X ⊗ X ⟶ A} (hδ : IsAlbaneseCocycle δ) (hδ' : IsAlbaneseCocycle δ') :

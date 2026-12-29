@@ -146,7 +146,8 @@ noncomputable def ofCoord (c : ⟦Z⟧ᴸ ⟶ A) (hc : ρ.IsEquivariantPoint c) 
 lemma coord_ofCoord (c : ⟦Z⟧ᴸ ⟶ A) (hc : ρ.IsEquivariantPoint c) :
     ρ.coord (ρ.ofCoord c hc) = c := by
   refine ((ρ.eq_coord_iff _ _).mpr ?_).symm
-  exact (congr(($(fst_galoisDesc (G := G) (ρ.ofCoordAux c) (ρ.ofCoordAux_invariant c hc))).left)).symm
+  exact (congr(($(fst_galoisDesc (G := G) (ρ.ofCoordAux c)
+    (ρ.ofCoordAux_invariant c hc))).left)).symm
 
 omit [Finite G] [ρ.HasStableAffineCover] in
 lemma isEquivariantPoint_pullback_map_comp {Z' : Over (Spec (.of K))} (h : Z' ⟶ Z)
