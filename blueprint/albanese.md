@@ -1123,12 +1123,12 @@ mathlib; along route P considerably more. The largest missing foundations, in or
     `MathlibStaging/AlgebraicGeometry/Group/Cocycle.lean`, `Group/Torsor.lean`,
     `AlgClosed/AlbaneseTorsor.lean`; additions to `ProjectiveSpectrum/RegularForms.lean`.
 
-19. **Effective descent of affine schemes along flat morphisms (§8, D1a–D1d) (done).** Descent
-    data on modules in comodule form (a counital, coassociative coaction `M → S ⊗_R M`); every
-    descent datum along a flat `R → S` is effective, with descended module the equalizer
-    `{m | c m = 1 ⊗ m}`; compatible maps descend; along faithfully flat maps the Amitsur complex
-    is exact, so `R`-modules are equivalent to `S`-modules with descent data; the same for
-    algebras; affine schemes with descent data are base changes. New files
+19. **Effective descent of affine schemes along flat morphisms (§8, D1a–D1d) (done).** Descent data
+    on modules in comodule form (a counital, coassociative coaction `M → S ⊗_R M`); every descent
+    datum along a flat `R → S` is effective, with descended module the equalizer
+    `{m | c m = 1 ⊗ m}`; compatible maps descend; along faithfully flat maps the Amitsur complex is
+    exact, so `R`-modules are equivalent to `S`-modules with descent data; the same for algebras;
+    affine schemes with descent data are base changes. New files
     `MathlibStaging/RingTheory/Flat/FaithfullyFlat/EffectiveDescent.lean`,
     `.../EffectiveDescentExamples.lean`,
     `MathlibStaging/AlgebraicGeometry/EffectiveDescent/Affine.lean`.
@@ -1169,85 +1169,80 @@ mathlib; along route P considerably more. The largest missing foundations, in or
     `MathlibStaging/AlgebraicGeometry/Group/AffineOpen.lean`, `.../AffineOpenExamples.lean`;
     the mirror `Morphisms/Affine.lean` became `Morphisms/Separated.lean`.
 
-24. **The Albanese torsor without a rational point (§7B, C4; §8, D4) (done).** Twists of a
-    smooth, geometrically irreducible group scheme `A` by Galois cocycles `c : Gal(L/k) → A(L)`:
-    the twisted action `(a, s) ↦ (a · c_σ(s), σ s)` on `A_L` is semilinear, its descent is a
-    torsor under `A` with an `L`-point and base change `A_L`; every cocycle `X ⊗ X ⟶ A` with a
-    point over a finite Galois extension is the difference cocycle of a morphism to a twist.
-    Hence TB2: projective `X` over a field of characteristic 0 has an Albanese torsor,
+24. **The Albanese torsor without a rational point (§7B, C4; §8, D4) (done).** Twists of a smooth,
+    geometrically irreducible group scheme `A` by Galois cocycles `c : Gal(L/k) → A(L)`: the twisted
+    action `(a, s) ↦ (a · c_σ(s), σ s)` on `A_L` is semilinear, its descent is a torsor under `A`
+    with an `L`-point and base change `A_L`; every cocycle `X ⊗ X ⟶ A` with a point over a finite
+    Galois extension is the difference cocycle of a morphism to a twist. Hence TB2: projective `X`
+    over a field of characteristic 0 has an Albanese torsor,
     `Over.exists_isAlbaneseTorsor_of_iso_proj` and, for `X` whose base change to `k̄` is projective,
     `Over.exists_isAlbaneseTorsor_of_pullback_iso_proj` (over any field given an Albanese cocycle
-    and a
-    point over a finite Galois extension: `IsAlbaneseCocycle.exists_isAlbaneseTorsor`). Points
+    and a point over a finite Galois extension: `IsAlbaneseCocycle.exists_isAlbaneseTorsor`). Points
     over finite Galois extensions exist over perfect fields
     (`exists_fromSpec_isGalois_of_perfectField`). New files
     `MathlibStaging/AlgebraicGeometry/Group/Twist.lean`, `.../TwistExamples.lean`; additions to
     `AlgebraicGeometry/SeparablePoints.lean`, `AlgClosed/AlbaneseTorsor.lean` and
     `ProjectiveSpectrum/RegularForms.lean`.
 
-25. **Base change of the Albanese variety along finite Galois extensions (§7B, C6; §8, D6)
-    (done).** A semilinear action of a group on a scheme `Y` over `L` induces one on the target
-    of an Albanese cocycle of `Y`, by homomorphisms, the unique one making the cocycle
-    equivariant (uniqueness of the Albanese variety, L12). The Galois descent of a group scheme
-    with such an action is a group scheme (its points are the equivariant points over `L`), the
-    descent of an abelian variety is an abelian variety (separatedness satisfies fpqc descent,
-    geometric integrality descends along field extensions), and the Albanese cocycle of `X_L`
-    descends to an Albanese cocycle of `X`. Hence, for `L/k` finite Galois, the base change of
-    the Albanese cocycle of `X` is the Albanese cocycle of `X_L` whenever `X_L` has one
-    (`IsAlbaneseCocycle.pullback_of_isGalois`; with a rational point, the Albanese morphism
-    base-changes too: `IsAlbaneseCocycle.isAlbaneseHom_pullback_of_isGalois`), in particular in
-    characteristic 0 for `X` with
-    `X_{k̄}` projective (`Over.isAlbaneseCocycle_pullback_of_pullback_iso_proj`). New files
+25. **Base change of the Albanese variety along finite Galois extensions (§7B, C6; §8, D6) (done).**
+    A semilinear action of a group on a scheme `Y` over `L` induces one on the target of an Albanese
+    cocycle of `Y`, by homomorphisms, the unique one making the cocycle equivariant (uniqueness of
+    the Albanese variety, L12). The Galois descent of a group scheme with such an action is a group
+    scheme (its points are the equivariant points over `L`), the descent of an abelian variety is an
+    abelian variety (separatedness satisfies fpqc descent, geometric integrality descends along
+    field extensions), and the Albanese cocycle of `X_L` descends to an Albanese cocycle of `X`.
+    Hence, for `L/k` finite Galois, the base change of the Albanese cocycle of `X` is the Albanese
+    cocycle of `X_L` whenever `X_L` has one (`IsAlbaneseCocycle.pullback_of_isGalois`; with a
+    rational point, the Albanese morphism base-changes too:
+    `IsAlbaneseCocycle.isAlbaneseHom_pullback_of_isGalois`), in particular in characteristic 0 for
+    `X` with `X_{k̄}` projective (`Over.isAlbaneseCocycle_pullback_of_pullback_iso_proj`). New files
     `MathlibStaging/AlgebraicGeometry/AlgClosed/AlbaneseGalois.lean`,
     `.../AlbaneseGaloisExamples.lean`, `MathlibStaging/AlgebraicGeometry/Group/GaloisDescent.lean`,
     `.../GaloisDescentExamples.lean`, the mirror `Morphisms/FlatDescent.lean`; additions to the
     mirrors `Morphisms/Flat.lean` and `Geometrically/Integral.lean`, to
     `EffectiveDescent/SemilinearAction.lean` and to `ProjectiveSpectrum/RegularForms.lean`.
 
-26. **Spreading out along cofiltered limits, affine case and morphisms (§7B, C6 (P1); EGA IV
-    8.8.2) (done, ~450 lines).** For a cofiltered diagram `{ Dⱼ }` of schemes with affine
-    transition maps and `f : X ⟶ Dᵢ`, the base change `X ×_{Dᵢ} lim Dⱼ` is the limit of the
-    `X ×_{Dᵢ} Dⱼ` (`isLimitBaseChangeCone`). Equalities between morphisms out of such base
-    changes descend to a finite stage for quasi-compact `Dⱼ` (`exists_map_comp_eq_of_isLimit`),
-    morphisms from them for qcqs `Dⱼ` (`exists_hom_of_isLimit`), and so do isomorphisms between base
-    changes of finitely presented
-    models (`exists_iso_of_isLimit`: two models become isomorphic at a finite stage). Finitely
-    presented algebras over a filtered colimit of rings descend
+26. **Spreading out along cofiltered limits, affine case and morphisms (§7B, C6 (P1); EGA IV 8.8.2)
+    (done, ~450 lines).** For a cofiltered diagram `{ Dⱼ }` of schemes with affine transition maps
+    and `f : X ⟶ Dᵢ`, the base change `X ×_{Dᵢ} lim Dⱼ` is the limit of the `X ×_{Dᵢ} Dⱼ`
+    (`isLimitBaseChangeCone`). Equalities between morphisms out of such base changes descend to a
+    finite stage for quasi-compact `Dⱼ` (`exists_map_comp_eq_of_isLimit`), morphisms from them for
+    qcqs `Dⱼ` (`exists_hom_of_isLimit`), and so do isomorphisms between base changes of finitely
+    presented models (`exists_iso_of_isLimit`: two models become isomorphic at a finite stage).
+    Finitely presented algebras over a filtered colimit of rings descend
     (`CommRingCat.exists_isPushout_of_isColimit_of_finitePresentation`), hence so do affine schemes
     of finite presentation over a cofiltered limit of affine schemes
-    (`Scheme.exists_isPullback_of_isAffine_of_isLimit`). For a Galois extension `Ω/K` (e.g.
-    `k̄/k`, `k` perfect), `Spec Ω` is the limit of the `Spec L` over the finite Galois
-    subextensions (`FiniteGaloisIntermediateField.isLimitSpecCone`), so all of this applies to
+    (`Scheme.exists_isPullback_of_isAffine_of_isLimit`). For a Galois extension `Ω/K` (e.g. `k̄/k`,
+    `k` perfect), `Spec Ω` is the limit of the `Spec L` over the finite Galois subextensions
+    (`FiniteGaloisIntermediateField.isLimitSpecCone`), so all of this applies to
     `Spec k̄ = lim Spec L`. New files: the mirrors
     `MathlibStaging/Algebra/Category/Ring/FinitePresentation.lean` and
-    `MathlibStaging/AlgebraicGeometry/AffineTransitionLimit.lean` (upstreamable now: mathlib
-    imports only), `MathlibStaging/AlgebraicGeometry/FiniteGaloisLimit.lean` and
-    `.../FiniteGaloisLimitExamples.lean`. Models of non-affine schemes
-    followed in stage 27.
+    `MathlibStaging/AlgebraicGeometry/AffineTransitionLimit.lean` (upstreamable now: mathlib imports
+    only), `MathlibStaging/AlgebraicGeometry/FiniteGaloisLimit.lean` and
+    `.../FiniteGaloisLimitExamples.lean`. Models of non-affine schemes followed in stage 27.
 
-27. **Spreading out of schemes, group schemes and cocycles; base change of the Albanese variety
-    to `k̄` (§7B, C6 (P1d), (P1e), (P2); EGA IV 8.8.2 (ii)) (done, ~1500 lines).** For a cofiltered
+27. **Spreading out of schemes, group schemes and cocycles; base change of the Albanese variety to
+    `k̄` (§7B, C6 (P1d), (P1e), (P2); EGA IV 8.8.2 (ii)) (done, ~1500 lines).** For a cofiltered
     diagram `{ Dⱼ }` of qcqs schemes with affine transition maps, every qcqs scheme of finite
     presentation over `lim Dⱼ` has a qcqs model of finite presentation at a finite stage
     (`Scheme.exists_isPullback_of_isLimit`): models (`Scheme.LimitModel`) of two opens with
-    quasi-compact intersection are glued along descended models of the intersection, made
-    isomorphic at a later stage, as a pushout of open immersions (`LimitModel.exists_sup`). Group
-    schemes descend as group schemes (`Over.exists_grpObj_of_isLimit`): unit, multiplication and
-    inverse descend as morphisms, the group axioms hold after base change
-    (`Functor.IsGrpObjInduced`) and hence at a later stage
-    (`Over.exists_pullback_map_eq_of_isLimit`).
-    For a Galois extension `Ω/K`, an abelian variety `B` over `Ω` with a cocycle on `X_Ω` comes
-    from an abelian variety with a cocycle on `X_L` for a finite Galois `L`
-    (`Over.exists_isCocycle_of_isGalois`; cocycle identity, properness and geometric integrality
-    descend along the faithfully flat `Spec Ω ⟶ Spec L`), and the base change of an Albanese
-    cocycle of `X` to `Ω` is an Albanese cocycle of `X_Ω` once every `X_L` has one
-    (`IsAlbaneseCocycle.pullback_of_forall_finiteGaloisIntermediateField`), in particular in characteristic 0 for
-    `X_{k̄}` projective (`IsAlbaneseCocycle.pullback_of_isAlgClosed_of_pullback_iso_proj`). New files: the
-    mirrors `MathlibStaging/AlgebraicGeometry/Gluing.lean` (pushouts of two open immersions),
+    quasi-compact intersection are glued along descended models of the intersection, made isomorphic
+    at a later stage, as a pushout of open immersions (`LimitModel.exists_sup`). Group schemes
+    descend as group schemes (`Over.exists_grpObj_of_isLimit`): unit, multiplication and inverse
+    descend as morphisms, the group axioms hold after base change (`Functor.IsGrpObjInduced`) and
+    hence at a later stage (`Over.exists_pullback_map_eq_of_isLimit`). For a Galois extension `Ω/K`,
+    an abelian variety `B` over `Ω` with a cocycle on `X_Ω` comes from an abelian variety with a
+    cocycle on `X_L` for a finite Galois `L` (`Over.exists_isCocycle_of_isGalois`; cocycle identity,
+    properness and geometric integrality descend along the faithfully flat `Spec Ω ⟶ Spec L`), and
+    the base change of an Albanese cocycle of `X` to `Ω` is an Albanese cocycle of `X_Ω` once every
+    `X_L` has one (`IsAlbaneseCocycle.pullback_of_forall_finiteGaloisIntermediateField`), in
+    particular in characteristic 0 for `X_{k̄}` projective
+    (`IsAlbaneseCocycle.pullback_of_isAlgClosed_of_pullback_iso_proj`). New files: the mirrors
+    `MathlibStaging/AlgebraicGeometry/Gluing.lean` (pushouts of two open immersions),
     `Morphisms/QuasiSeparated.lean`, `MathlibStaging/CategoryTheory/Comma/Over/Pullback.lean`
     (`Over.pullbackCompIso`), `MathlibStaging/CategoryTheory/Monoidal/Grp.lean` (induced group
-    structures, `Functor.grpObjOfMap`) and `MathlibStaging/FieldTheory/Galois/Profinite.lean`
-    (the colimit of finite Galois subextensions, moved from `FiniteGaloisLimit.lean`);
+    structures, `Functor.grpObjOfMap`) and `MathlibStaging/FieldTheory/Galois/Profinite.lean` (the
+    colimit of finite Galois subextensions, moved from `FiniteGaloisLimit.lean`);
     `MathlibStaging/AlgebraicGeometry/Group/LimitDescent.lean`, `.../Group/FiniteGaloisLimit.lean`,
     `.../AlgClosed/AlbaneseGaloisLimit.lean` and `.../AlbaneseGaloisLimitExamples.lean`; additions
     to the mirror `AffineTransitionLimit.lean` (models, descent in terms of `Over.pullback`,
@@ -1257,21 +1252,51 @@ mathlib; along route P considerably more. The largest missing foundations, in or
     `Comma/Over/Pullback.lean`, `Monoidal/Grp.lean` and `FieldTheory/Galois/Profinite.lean` are
     upstreamable now (mathlib imports and each other only).
 
-Next: T for morphisms out of projective varieties in characteristic 0 is now proved. Remaining
-for T: rational maps and non-projective `X` (Weil's extension theorem L6, Chow's lemma or
-differentials of the first kind on a normal compactification), positive characteristic (§7A:
-Serre's Th. 3, A4, and a separable Noether normalization, A5; the isogeny bound L10 is
-characteristic-free), and general base fields (§7B: TB1 in characteristic 0 is proved for
-projective `X` over `k` and for `X` whose base change to `k̄` is projective; TB2-diff, the
-Albanese variety and the universal difference morphism without a rational point, is proved for the
-same `X` (`Over.exists_isAlbaneseCocycle_of_iso_proj`, `..._of_pullback_iso_proj`), and so is TB2,
-the Albanese torsor `Alb¹(X)` with its universal property, by Galois descent (C4)
-(`Over.exists_isAlbaneseTorsor_of_iso_proj`, `..._of_pullback_iso_proj`); the Albanese variety
-commutes with base change to finite Galois extensions (C6,
-`IsAlbaneseCocycle.pullback_of_isGalois`) and, for perfect `k`, to `k̄` (C6,
-`IsAlbaneseCocycle.pullback_of_forall_finiteGaloisIntermediateField`; in characteristic 0 for `X_{k̄}` projective
-`IsAlbaneseCocycle.pullback_of_isAlgClosed_of_pullback_iso_proj`); what remains for general base fields is the
-base change of TB1 and TB2 to `k̄` (C6, see there) and imperfect `k`, see §7B).
+28. **Base change of the Albanese morphism and of the Albanese torsor (§7B, C6 (P3)) (done, ~250
+    lines).** Module objects are transported along lax monoidal functors (`Functor.modObjObj`), and
+    along monoidal functors between cartesian monoidal categories so is the condition that
+    `(a, p) ↦ (a • p, p)` is an isomorphism (`Functor.isIso_leftSMul_obj`); hence torsors and their
+    differences are stable under base change to a field (`Over.IsTorsor.pullback`,
+    `Over.torsorDiffHom_pullback_map`), and a torsor with a point is isomorphic to the group
+    (`Over.torsorIsoOfPoint`). If the base change `δ_L` of an Albanese cocycle is one of `X_L`, the
+    base changes of the Albanese morphism and of the Albanese torsor are those of `X_L`
+    (`IsAlbaneseCocycle.isAlbaneseHom_pullback_map`,
+    `IsAlbaneseCocycle.isAlbaneseTorsor_pullback_map`); for finite Galois `L`
+    (`IsAlbaneseCocycle.isAlbaneseTorsor_pullback_of_isGalois`) and for `k̄` in characteristic 0
+    with `X_{k̄}` projective
+    (`IsAlbaneseCocycle.isAlbaneseHom_pullback_of_isAlgClosed_of_pullback_iso_proj`,
+    `IsAlbaneseCocycle.isAlbaneseTorsor_pullback_of_isAlgClosed_of_pullback_iso_proj`: also
+    `P_{k̄} ≅ A_{k̄}` as torsors, turning `α_{k̄}` into the Albanese morphism of `X_{k̄}`). The
+    theorems of stage 27 no longer assume `[Nonempty X]` (it follows from geometric integrality) and
+    `[QuasiSeparated X.hom]` (`X` is Noetherian); spreading out of schemes and group schemes
+    (`Scheme.exists_isPullback_of_isLimit`, `Over.exists_grpObj_of_isLimit`) takes relative
+    quasi-compactness and quasi-separatedness. Renamed: `pullback_of_isGalois_of_forall` to
+    `pullback_of_forall_finiteGaloisIntermediateField`,
+    `IsAlbaneseCocycle.pullback_of_pullback_iso_proj` to
+    `IsAlbaneseCocycle.pullback_of_isAlgClosed_of_pullback_iso_proj`,
+    `FiniteGaloisIntermediateField.diagram`/`cocone`/`isColimitCocone` to
+    `ringDiagram`/`ringCocone`/`isColimitRingCocone`. New mirrors
+    `MathlibStaging/CategoryTheory/Monoidal/Mod.lean`, `.../Monoidal/Cartesian/Mod.lean`,
+    `MathlibStaging/CategoryTheory/Filtered/Basic.lean` (`EventuallyAt`, moved from
+    `AffineTransitionLimit.lean`) and `MathlibStaging/AlgebraicGeometry/Morphisms/FiniteType.lean`
+    (with `Morphisms/QuasiCompact.lean` and `Morphisms/QuasiSeparated.lean`, the instances for
+    `𝟙_ (Over S)` and `T ⊗ U` moved from `Group/LimitDescent.lean`);
+    `Over.pullbackCompIso_eq_pullbackComp_symm` in the mirror `Comma/Over/Pullback.lean`;
+    `Scheme.quasiSeparatedSpace_of_isLimit` in the mirror `AffineTransitionLimit.lean`; the instance
+    `IsOpenImmersion ((span f g).map φ)` of the mirror `Gluing.lean` was dropped (mathlib has it in
+    `AlgebraicGeometry/Limits.lean`).
+
+Next: T for morphisms out of projective varieties in characteristic 0 is now proved. Remaining for
+T: rational maps and non-projective `X` (Weil's extension theorem L6, Chow's lemma or differentials
+of the first kind on a normal compactification), positive characteristic (§7A: Serre's Th. 3, A4,
+and a separable Noether normalization, A5; the isogeny bound L10 is characteristic-free), and
+general base fields (§7B). Over a field `k` of characteristic 0, for `X` projective over `k` or
+with `X_{k̄}` projective, TB1, TB2-diff (the Albanese variety and the universal difference
+morphism without a rational point), TB2 (the Albanese torsor `Alb¹(X)` with its universal
+property, by Galois descent, C4) and their compatibility with base change to finite Galois
+extensions and to `k̄` (C6) are proved. What is left is characteristic `p` (the dimension bound of
+§7A) and, for imperfect `k`, a point over a finite separable extension and the purely inseparable
+base change `k̄/kˢ` (§7B, status of TB1, TB2 and C6).
 
 ## 6. Open points to settle with the original text
 
@@ -1308,12 +1333,23 @@ checked line by line.
 
 *Characteristic 0* (`CharZero k`) enters in exactly four places:
 
-| use | declaration | why char 0 | in char `p` |
-|---|---|---|---|
-| pullback of function-field differentials along dominant maps is injective | `Scheme.Hom.functionField_kaehlerMap_injective` (`AlgebraicGeometry/Kaehler.lean`) | `k(X)/k(Y)` is finitely generated, hence separably generated, hence formally smooth | false: Frobenius `X ⟶ X⁽ᵖ⁾` kills `Ω` |
-| generating morphisms pull back invariant differentials injectively, so `dim B = dim_k V(g)` (stage 12) | `InvariantDifferential.injective_pullbackAt_of_isGenerating`, `finrank_pullbackSpan_of_isGenerating`, `topologicalKrullDim_le_finrank_regularForms` | the item above, applied along the dominant `sumDiffHom g N` | false: Frobenius `F : A ⟶ A⁽ᵖ⁾` and Verschiebung (on a supersingular elliptic curve) generate but pull back every invariant form to `0`. Replacement: A1–A4 |
-| `k(X)` separable over `k(u)` for the graded Noether normalization `u` (stages 13, 14) | `Proj.finiteDimensional_regularForms` (`Algebra.IsSeparable.of_integral`), hence `Over.exists_isAlbaneseHom_of_charts`, `Over.exists_isAlbaneseHom_of_iso_proj` | every algebraic extension is separable | fails for some choices of `u`: needs a *separable* Noether normalization (A5). The algebraic core (`RingTheory/Kaehler/ProjectiveCharts.lean`) already takes `[Algebra.IsSeparable F L]` as a hypothesis |
-| `Ω[K⁄k] = 0` for `K` finite over `k` (the case `dim X = 0` of the same proof) | `Proj.finiteDimensional_regularForms` | `K/k` separable | holds for perfect `k`, so for algebraically closed `k` (A6) |
+| use | declaration | why char 0 | in char `p` | |---|---|---|---| | pullback of function-field
+differentials along dominant maps is injective | `Scheme.Hom.functionField_kaehlerMap_injective`
+(`AlgebraicGeometry/Kaehler.lean`) | `k(X)/k(Y)` is finitely generated, hence separably generated,
+hence formally smooth | false: Frobenius `X ⟶ X⁽ᵖ⁾` kills `Ω` | | generating morphisms pull back
+invariant differentials injectively, so `dim B = dim_k V(g)` (stage 12) |
+`InvariantDifferential.injective_pullbackAt_of_isGenerating`,
+`finrank_pullbackSpan_of_isGenerating`, `topologicalKrullDim_le_finrank_regularForms` | the item
+above, applied along the dominant `sumDiffHom g N` | false: Frobenius `F : A ⟶ A⁽ᵖ⁾` and
+Verschiebung (on a supersingular elliptic curve) generate but pull back every invariant form to `0`.
+Replacement: A1–A4 | | `k(X)` separable over `k(u)` for the graded Noether normalization `u` (stages
+13, 14) | `Proj.finiteDimensional_regularForms` (`Algebra.IsSeparable.of_integral`), hence
+`Over.exists_isAlbaneseHom_of_charts`, `Over.exists_isAlbaneseHom_of_iso_proj` | every algebraic
+extension is separable | fails for some choices of `u`: needs a *separable* Noether normalization
+(A5). The algebraic core (`RingTheory/Kaehler/ProjectiveCharts.lean`) already takes
+`[Algebra.IsSeparable F L]` as a hypothesis | | `Ω[K⁄k] = 0` for `K` finite over `k` (the case
+`dim X = 0` of the same proof) | `Proj.finiteDimensional_regularForms` | `K/k` separable | holds for
+perfect `k`, so for algebraically closed `k` (A6) |
 
 The dimension bound of L8 *itself* is not where characteristic `p` fails: the bound
 `dim B ≤ dim_k Ω¹_reg(X)` still holds for normal `X` (Serre, Cor. to Th. 3). Only its proof via
@@ -1323,8 +1359,8 @@ The dimension bound of L8 *itself* is not where characteristic `p` fails: the bo
 characteristic. Graded Noether normalization needs `Infinite k` only
 (`GradedAlgebra.exists_algebraicIndependent_isIntegral` has no `IsAlgClosed`);
 `Proj.exists_chartData` takes `Infinite k`, which `Proj.finiteDimensional_regularForms` currently
-supplies by `CharZero k`
-(the file imports `Algebra.CharZero.Infinite`), which matters for (B) and for A5.
+supplies by `CharZero k` (the file imports `Algebra.CharZero.Infinite`), which matters for (B) and
+for A5.
 
 *Algebraic closedness* (`IsAlgClosed k`) is used for the items below. Since stage 16, L5, I4 and
 T₀ also hold over any field (with an explicit rational point for T₀), by base change to `k̄`
@@ -1385,8 +1421,7 @@ generating morphisms" is exactly Serre's route.
   that needs the height-one quotient `A ⟶ B`. So it does not avoid A4c.
 - *Tangent space of `Pic⁰`, or `H¹(X, 𝒪_X)`* (route P, as in treatments via the dual abelian
   variety; not checked against Lang or Milne). This needs the Picard scheme and coherent cohomology.
-  Mathlib has
-  neither (§1, D7). It is much larger.
+  Mathlib has neither (§1, D7). It is much larger.
 - *`ℓ`-adic `H¹`.* This needs étale cohomology of varieties. Not available.
 
 **Decision.** Follow Serre. The isogeny-maximal factorisation and the assembly (A1–A3) are formal
@@ -1396,30 +1431,28 @@ Nodes (statement — reference — dependencies — status — size of the missi
 
 - **A1. Isogeny-maximal morphisms.** `γ : X ⟶ C` is generating, and every `γ = γ' ≫ q` with `γ'`
   generating, `q` a dominant homomorphism and `dim C' ≤ dim C` has `q` an isomorphism. — Déf. 2
-  ("maximal"). — D6, L7c. — **staging** (stage 15): `Over.IsIsogenyMaximal`, over any field.
-  Serre's definition uses affine homomorphisms (translated homomorphisms) `q`;
-  `Over.IsIsogenyMaximal`
-  uses homomorphisms. Over an algebraically closed field the two agree, because a translation by
+  ("maximal"). — D6, L7c. — **staging** (stage 15): `Over.IsIsogenyMaximal`, over any field. Serre's
+  definition uses affine homomorphisms (translated homomorphisms) `q`; `Over.IsIsogenyMaximal` uses
+  homomorphisms. Over an algebraically closed field the two agree, because a translation by
   `t ∈ C(k)` lifts along the surjective `q` to some `t' ∈ C'(k)`. Over a non-closed field `t` need
   not lift, so there the definition is the pointed one; for TB1, where everything is pointed at
   `x₀`, this is the right notion. Requiring `γ'` to be generating adds nothing: the abelian variety
   generated by `γ'` maps onto `C`, so its dimension is at least `dim C ≥ dim C'`.
 - **A2. Maximal factorisation.** Every generating `α : X ⟶ A` is `γ ≫ q` with `γ` isogeny-maximal
   and `q` an isogeny (`dim C = dim A`). The degrees of such `q` are bounded *without* a dimension
-  bound (generated index `≤ dim C ≤ dim A`), so take `deg q` maximal and use
-  multiplicativity and I4. — Th. 1. — L10, I4. — **staging** (stage 15):
-  `Over.exists_degree_le_of_isGenerating` (any field),
-  `Over.IsGenerating.exists_isIsogenyMaximal` (algebraically closed field, any characteristic).
+  bound (generated index `≤ dim C ≤ dim A`), so take `deg q` maximal and use multiplicativity and
+  I4. — Th. 1. — L10, I4. — **staging** (stage 15): `Over.exists_degree_le_of_isGenerating` (any
+  field), `Over.IsGenerating.exists_isIsogenyMaximal` (algebraically closed field, any
+  characteristic).
 - **A3. Assembly modulo Th. 3.** If `Ω¹_reg(X)` is finite-dimensional and isogeny-maximal
   generating morphisms pull back invariant forms injectively, then `X` has an Albanese morphism,
   in every characteristic. — Cor. to Th. 3. — A2, D8. — **staging** (stage 15):
   `Over.exists_isAlbaneseHom_of_finiteDimensional_regularForms_of_injective`, with the
   characteristic-free `InvariantDifferential.finrank_pullbackSpan_of_injective` and
   `InvariantDifferential.topologicalKrullDim_le_finrank_regularForms_of_injective`.
-- **A4. Th. 3, b-2.** `X` normal (or Rem. 1), `γ` radiciellement maximal (isogeny-maximal
-  suffices, since maximal implies radiciellement maximal): then `γ^*` is injective on invariant
-  forms. This discharges the hypothesis `hinj` of A3 directly. — Th. 3, exposé 6. — A4a–A4d. —
-  **missing**,
+- **A4. Th. 3, b-2.** `X` normal (or Rem. 1), `γ` radiciellement maximal (isogeny-maximal suffices,
+  since maximal implies radiciellement maximal): then `γ^*` is injective on invariant forms. This
+  discharges the hypothesis `hinj` of A3 directly. — Th. 3, exposé 6. — A4a–A4d. — **missing**,
   ~6000–10000 in total:
   - **A4a. Lie algebra and `p`-operation.** `t_A` = translation-invariant derivations of `k(A)`
     (dual to `s_A`, D6), commutative (Lemme 2), stable under `X ↦ X^p`, which is semilinear.
@@ -1427,9 +1460,8 @@ Nodes (statement — reference — dependencies — status — size of the missi
     group schemes. ~500–800.
   - **A4b. Kernel stable under the Cartier operator.** `n* = ker(γ^* : s_A → Ω[k(X)⁄k])` gives a
     `p`-Lie subalgebra `n = (n*)^⊥ ⊆ t_A`. Avoid the de Rham complex (mathlib has no `Ω²` with `d`
-    on schemes):
-    for fields, `ker(Ω[F⁄k] ⊗ K → Ω[K⁄k])` is spanned by `d(F ∩ K^p)` (`p`-basis theory).
-    Translate the statement into "`n` is closed under `X ↦ X^p`" directly. *mathlib:* no
+    on schemes): for fields, `ker(Ω[F⁄k] ⊗ K → Ω[K⁄k])` is spanned by `d(F ∩ K^p)` (`p`-basis
+    theory). Translate the statement into "`n` is closed under `X ↦ X^p`" directly. *mathlib:* no
     `p`-bases. ~800–1200.
   - **A4c. Height-one isogenies from `p`-Lie subalgebras.** Jacobson's correspondence between
     intermediate fields `K^p k ⊆ E ⊆ K` and restricted Lie subalgebras of `Der_k(K)` that are
@@ -1547,20 +1579,21 @@ possibly without a `k`-point.
   the elliptic curve `E` of which `C` is a torsor. With a rational point it gives TB1
   (`IsAlbaneseCocycle.isAlbaneseHom`).
 - On its own it does *not* give the torsor `Alb¹(C) = Pic¹(C)`, the morphism `C ⟶ Pic¹(C)`, or the
-  class
-  of `Pic¹(C)` in `H¹(k, Jac(C))` (period, index). No information is lost, though: `(A, δ)`
+  class of `Pic¹(C)` in `H¹(k, Jac(C))` (period, index). No information is lost, though: `(A, δ)`
   determines `P` up to unique isomorphism (C3), and its class is `σ ↦ δ(σx, x)` for any `x ∈ X(kˢ)`,
   so period and index are determined by `δ`; what is missing is the construction of `P`. For genus 1
-  it does not identify `C` with
-  `Alb¹(C)`. *Given* a torsor `P` with `α : C ⟶ P` whose differences are `δ`, the factorisation
-  `u : P ⟶ T` of `β` follows (C3, staging), so the only missing piece is the existence of `P`.
+  it does not identify `C` with `Alb¹(C)`. *Given* a torsor `P` with `α : C ⟶ P` whose differences
+  are `δ`, the factorisation `u : P ⟶ T` of `β` follows (C3, staging), so the only missing piece is
+  the existence of `P`.
 - *TB2 in full* gives all of this. It needs the torsor `P` as a scheme: **staging** (stage 24) by
   C4, `IsAlbaneseCocycle.exists_isAlbaneseTorsor` and `Over.exists_isAlbaneseTorsor_of_iso_proj`.
 - *Base change.* For a finite Galois extension `L/k` such that `X_L` has an Albanese cocycle
   (e.g. in characteristic 0 if `X_{k̄}` is projective), `A_L` with `δ_L` is the Albanese variety
-  of `X_L` (C6, **staging**: `IsAlbaneseCocycle.pullback_of_isGalois`). The comparison with TB1
-  over `k̄` itself needs one more step (C6, passage to `k̄`; spreading out of morphisms and of
-  affine schemes along `Spec k̄ = lim Spec L` is **staging**, stage 26).
+  of `X_L` (C6, **staging**: `IsAlbaneseCocycle.pullback_of_isGalois`), and so is `A_{k̄}` with
+  `δ_{k̄}` for perfect `k` (C6, **staging**, stage 27). Hence the Albanese morphism (with a rational
+  point) and the Albanese torsor `P` base-change to those of `X_L` and of `X_{k̄}`, and
+  `P_{k̄} ≅ A_{k̄}` turns `α_{k̄}` into the Albanese morphism of `X_{k̄}` (C6, **staging**,
+  stage 28).
 
 **What mathlib has.**
 - Base change: `Over.pullback` with its (oplax/lax) monoidal structure
@@ -1621,29 +1654,26 @@ possibly without a `k`-point.
       `Scheme.Hom.closure_range_pullbackSnd_of_flat`, for any quasi-compact morphism and any
       flat base change, not only for field extensions;
     - dimension is invariant under field extension:
-      `Algebra.FiniteType.ringKrullDim_tensorProduct_field`
-      (`dim (K ⊗_k A) = dim A`, by Noether normalization) and `topologicalKrullDim_pullback_field`
-      (`dim X_K = dim X` for `X` locally of finite type over `k`);
+      `Algebra.FiniteType.ringKrullDim_tensorProduct_field` (`dim (K ⊗_k A) = dim A`, by Noether
+      normalization) and `topologicalKrullDim_pullback_field` (`dim X_K = dim X` for `X` locally of
+      finite type over `k`);
     - generated abelian subvarieties commute with base change:
-      `Over.diffSourceComparison_sumDiffHom`,
-      `Over.range_generatedι_pullback_map` (the generated subvariety of `g_L` is the preimage of
-      that of `g`) and `Over.isGenerating_pullback_map_iff`.
+      `Over.diffSourceComparison_sumDiffHom`, `Over.range_generatedι_pullback_map` (the generated
+      subvariety of `g_L` is the preimage of that of `g`) and `Over.isGenerating_pullback_map_iff`.
 
     The function field of `C_{k̄}` (`k(C) ⊗_k k̄` a domain with fraction field `k̄(C_{k̄})`) was
     planned for B3; it is not needed, see B3.
   - **B2. L5 over `k`.** `h : A ⟶ B` with `h(0) = 0` is a homomorphism: the two morphisms
-    `A ⊗ A ⟶ B` agree after base change to `k̄` (L5 there), hence agree. — **staging**
-    (stage 16): `IsAbelianVariety.isMonHom_of_one_comp_of_field`,
-    `IsAbelianVariety.isTranslatedHom_of_field`, via
-    `IsAbelianVariety.isMonHom_of_isMonHom_pullback_map`.
-  - **B3. I4 over `k`.** A dominant homomorphism `q : C ⟶ A` of abelian varieties of degree one
-    is an isomorphism. — **staging** (stage 16): `IsAbelianVariety.isIso_of_degree_eq_one_of_field`.
-    The proof avoids the base change of degrees: `q` is an isomorphism over a nonempty open
-    `U ⊆ A` (spreading out), hence `q_{k̄}` is one over the preimage of `U`
+    `A ⊗ A ⟶ B` agree after base change to `k̄` (L5 there), hence agree. — **staging** (stage 16):
+    `IsAbelianVariety.isMonHom_of_one_comp_of_field`, `IsAbelianVariety.isTranslatedHom_of_field`,
+    via `IsAbelianVariety.isMonHom_of_isMonHom_pullback_map`.
+  - **B3. I4 over `k`.** A dominant homomorphism `q : C ⟶ A` of abelian varieties of degree one is
+    an isomorphism. — **staging** (stage 16): `IsAbelianVariety.isIso_of_degree_eq_one_of_field`.
+    The proof avoids the base change of degrees: `q` is an isomorphism over a nonempty open `U ⊆ A`
+    (spreading out), hence `q_{k̄}` is one over the preimage of `U`
     (`isIso_morphismRestrict_of_isPullback`), hence `q_{k̄}` is an isomorphism (the translation
-    argument over `k̄`, `IsAbelianVariety.isIso_of_isIso_morphismRestrict`), and `IsIso`
-    descends along `Spec k̄ ⟶ Spec k`
-    (`descendsAlong_isomorphisms_surjective_inf_flat_inf_quasicompact`).
+    argument over `k̄`, `IsAbelianVariety.isIso_of_isIso_morphismRestrict`), and `IsIso` descends
+    along `Spec k̄ ⟶ Spec k` (`descendsAlong_isomorphisms_surjective_inf_flat_inf_quasicompact`).
   - **B4. L3 over `k`.** `Γ(X, 𝒪_X) = k` for `X` proper and geometrically integral, needed only
     if rigidity is redone over `k`. B2 avoids it. — not needed.
   - **B5. Dimension bound over `k`, by base change.**
@@ -1661,29 +1691,26 @@ possibly without a `k`-point.
       `X_{k̄}`. — **not needed** for TB1 (B5c avoids it); still a natural statement to upstream
       next to `GradedAlgebra.baseChange`, ~400–800.
     - **B5c (projective `X`, by base change of the charts).** Instead of base-changing `Proj`,
-      base-change the chart data of stage 14. The preimage in `X_{k̄}` of an affine open `U` of
-      `X` is affine with sections `k̄ ⊗_k Γ(X, U)` (mathlib's
-      `isIso_pushoutSection_of_isAffineOpen`;
+      base-change the chart data of stage 14. The preimage in `X_{k̄}` of an affine open `U` of `X`
+      is affine with sections `k̄ ⊗_k Γ(X, U)` (mathlib's `isIso_pushoutSection_of_isAffineOpen`;
       `exists_algEquiv_tensorProduct_appLE_pullback_fst`). Integrality of `Γ(U)` over `k[u]` gives
       integrality of `k̄ ⊗ Γ(U)` over `k̄[u]` (`isIntegral_germToFunctionField_pullbackFst`);
       algebraic independence of `u` survives by flatness (`AlgebraicIndependent.one_tmul`,
       `algebraicIndependent_functionFieldMap_pullbackFst`); `k̄(X_{k̄})` is finite over `k̄(u)`
       because `X_{k̄}` is integral and of finite type
       (`Scheme.Hom.finiteDimensional_functionField_of_isIntegral_germ`); separability is automatic
-      in
-      characteristic 0. Then the two-chart criterion applies to `X_{k̄}`
+      in characteristic 0. Then the two-chart criterion applies to `X_{k̄}`
       (`Over.finiteDimensional_regularForms_pullback_of_charts`, and
       `Over.finiteDimensional_regularForms_pullback_of_isEmpty` in dimension 0). — **staging**
       (stage 17): `Proj.finiteDimensional_regularForms_pullback`, ~580 lines.
-  - **B6. T₀ and T over `k`.** `Over.exists_isAlbaneseHom` with `x₀ : X(k)` an explicit
-    hypothesis instead of the Nullstellensatz; the rest of the proof is the argument above, formal
-    given B2, B3, B5 and the generated abelian subvarieties of stages 6–8, which are already
-    constructed over any field. — **staging** (stage 16): `Over.exists_isAlbaneseHom_of_point`
-    (both boundedness hypotheses),
-    `Over.exists_isAlbaneseHom_of_point_of_forall_topologicalKrullDim_le`
-    (dimension bound only), and `Over.exists_isAlbaneseHom_of_pullback` (`X` has an Albanese
-    morphism with `x₀ ↦ 0` if `X_L` has one for some field `L ⊇ k`). The
-    algebraically closed `Over.exists_isAlbaneseHom` is now a corollary.
+  - **B6. T₀ and T over `k`.** `Over.exists_isAlbaneseHom` with `x₀ : X(k)` an explicit hypothesis
+    instead of the Nullstellensatz; the rest of the proof is the argument above, formal given B2,
+    B3, B5 and the generated abelian subvarieties of stages 6–8, which are already constructed over
+    any field. — **staging** (stage 16): `Over.exists_isAlbaneseHom_of_point` (both boundedness
+    hypotheses), `Over.exists_isAlbaneseHom_of_point_of_forall_topologicalKrullDim_le` (dimension
+    bound only), and `Over.exists_isAlbaneseHom_of_pullback` (`X` has an Albanese morphism with
+    `x₀ ↦ 0` if `X_L` has one for some field `L ⊇ k`). The algebraically closed
+    `Over.exists_isAlbaneseHom` is now a corollary.
   - **TB1 in characteristic 0.** — **staging** for projective `X`: for `X ≅ Proj S` over `k`
     (stage 17, by B5c): `Over.exists_isAlbaneseHom_of_point_of_iso_proj`; for `X` whose base
     change to an algebraically closed extension is projective (stage 16):
@@ -1721,33 +1748,31 @@ possibly without a `k`-point.
     `IsAlbaneseCocycle.isAlbaneseTorsor`, with the descent lemma `Over.exists_fst_comp_eq`
     (mathlib's `EffectiveEpi` instance for quasi-compact, surjective, flat morphisms), and
     `IsAlbaneseCocycle.isAlbaneseTorsor_regular` (with a rational point, `P = A`), ~150 lines.
-  - **C4. Existence of the torsor by Galois descent.** Over a perfect field, `X` has a point
-    over a finite Galois `L/k` (the residue field of a closed point is finite and separable;
+  - **C4. Existence of the torsor by Galois descent.** Over a perfect field, `X` has a point over a
+    finite Galois `L/k` (the residue field of a closed point is finite and separable;
     `exists_fromSpec_isGalois_of_perfectField`). Over `L`, `P_L = A_L` with `α_L = δ_L(-, x₀)`. For
     `σ ∈ Gal(L/k)`, the descent datum is `σ^*`-twisting composed with translation by
     `δ_L(x₀, x₀^σ)`; the cocycle condition is the cocycle identity of `δ`. Then `P` is the descent
     of `A_L` with this datum. *mathlib:* descent data in the abstract
-    (`CategoryTheory/Sites/Descent/`), Galois theory, but no effective descent for schemes, not
-    even for affine schemes along `Spec L ⟶ Spec k`. Effective descent of affine schemes along a
-    finite Galois extension (Galois-invariants of algebras, Speiser's lemma for modules):
-    ~800–1500. Abelian varieties are not affine, so one descends a cover of `A_L` by affine
-    opens stable under the twisted action and glues. Such a cover exists without line bundles:
-    every finite set of points of a smooth group variety lies in an affine open (translate by
-    a point over a finite Galois extension; such points are dense; §8, D5), so every orbit of the
-    twisted action lies in a stable
-    affine. The detailed plan is §8: affine descent (D1) is **staging** (stage 19), Galois
-    descent of modules and algebras (D3a) and of schemes with a stable affine cover, with
-    descent of morphisms (D3b), and stable affine covers from finite sets of points (D2's
-    reduction) are **staging** (stages 20–22), and stable affine covers for every semilinear
-    action on a smooth group variety (D5) are **staging** (stage 23), and the twist and the
-    torsor (D4) are **staging** (stage 24). Projectivity of abelian varieties and homogeneous
-    prime avoidance are not needed. — **staging** (stage 24):
-    `IsAlbaneseCocycle.exists_isAlbaneseTorsor` (any field, given a point over a finite Galois
-    extension), `Over.exists_isAlbaneseTorsor_of_iso_proj` (projective `X`, characteristic 0),
-    `Over.exists_isAlbaneseTorsor_of_pullback_iso_proj` (`X_{k̄}` projective, characteristic 0),
-    with `Over.IsCocycle.torsorMap`, `Over.IsCocycle.torsorDiffHom_torsorMap` (every cocycle
-    `X ⊗ X ⟶ A` with such a point is the difference cocycle of a morphism to a torsor) and
-    `exists_fromSpec_isGalois_of_perfectField`, ~130 lines on top of D4.
+    (`CategoryTheory/Sites/Descent/`), Galois theory, but no effective descent for schemes, not even
+    for affine schemes along `Spec L ⟶ Spec k`. Effective descent of affine schemes along a finite
+    Galois extension (Galois-invariants of algebras, Speiser's lemma for modules): ~800–1500.
+    Abelian varieties are not affine, so one descends a cover of `A_L` by affine opens stable under
+    the twisted action and glues. Such a cover exists without line bundles: every finite set of
+    points of a smooth group variety lies in an affine open (translate by a point over a finite
+    Galois extension; such points are dense; §8, D5), so every orbit of the twisted action lies in a
+    stable affine. The detailed plan is §8: affine descent (D1) is **staging** (stage 19), Galois
+    descent of modules and algebras (D3a) and of schemes with a stable affine cover, with descent of
+    morphisms (D3b), and stable affine covers from finite sets of points (D2's reduction) are
+    **staging** (stages 20–22), and stable affine covers for every semilinear action on a smooth
+    group variety (D5) are **staging** (stage 23), and the twist and the torsor (D4) are **staging**
+    (stage 24). Projectivity of abelian varieties and homogeneous prime avoidance are not needed. —
+    **staging** (stage 24): `IsAlbaneseCocycle.exists_isAlbaneseTorsor` (any field, given a point
+    over a finite Galois extension), `Over.exists_isAlbaneseTorsor_of_iso_proj` (projective `X`,
+    characteristic 0), `Over.exists_isAlbaneseTorsor_of_pullback_iso_proj` (`X_{k̄}` projective,
+    characteristic 0), with `Over.IsCocycle.torsorMap`, `Over.IsCocycle.torsorDiffHom_torsorMap`
+    (every cocycle `X ⊗ X ⟶ A` with such a point is the difference cocycle of a morphism to a
+    torsor) and `exists_fromSpec_isGalois_of_perfectField`, ~130 lines on top of D4.
   - **C5. Existence of the torsor as a quotient.** `P = (X ⊗ A)/R` for the flat equivalence
     relation `(x, a) ∼ (y, a + δ(x, y))` (then `α x` is the class of `(x, 0)`), or `P` as an fppf
     sheaf, represented after the fact. mathlib has no quotients of schemes by flat equivalence
@@ -1757,7 +1782,7 @@ possibly without a `k`-point.
     morphism and is strictly harder than C4. — not recommended.
   - **C6. Base change of TB2-diff (= base-change compatibility of TB1).** `A_{k̄}` with the
     base-changed cocycle is the Albanese of `X_{k̄}` (so after base change to a field with a
-    point, `P_L ≅ A_L` compatibly with `α`). This has nothing to do with the missing rational
+    point, `P_L ≅ A_L` compatibly with `α`; (P3) below). This has nothing to do with the missing rational
     point. By C2 over `k̄`, there is a comparison homomorphism `Alb(X_{k̄}) ⟶ A_{k̄}`, and it is
     an isomorphism if and only if `dim A = dim Alb(X_{k̄})` and the degree is 1. The tempting
     argument "the generated abelian subvariety of maximal dimension is defined over `k`, so
@@ -1789,8 +1814,8 @@ possibly without a `k`-point.
     4. *Comparison.* By uniqueness of Albanese cocycles over `k`, `(A, δ) ≅ (A'₀, δ₀)`, so
        `δ_L ≅ δ'` is an Albanese cocycle of `X_L`.
 
-    — **staging** (stage 25) for finite Galois `L/k`, over any field (no characteristic
-    assumption), given an Albanese cocycle of `X_L`: in
+    — **staging** (stage 25) for finite Galois `L/k`, over any field (no characteristic assumption),
+    given an Albanese cocycle of `X_L`: in
     `MathlibStaging/AlgebraicGeometry/AlgClosed/AlbaneseGalois.lean`,
     `IsAlbaneseCocycle.galoisAction`, `IsAlbaneseCocycle.isEquivariant_galoisAction`,
     `IsAlbaneseCocycle.isEquivariant_galoisAction_μ`, `IsAlbaneseCocycle.galoisAction_unique`,
@@ -1799,17 +1824,16 @@ possibly without a `k`-point.
     `IsAlbaneseCocycle.eq_id_of_comp_eq`, `IsAlbaneseCocycle.comp_iso`, the descent
     `descentCocycle`, `isAlbaneseCocycle_descentCocycle`, `Over.galoisDescMap` (equivariant
     morphisms `Z_L ⟶ W_L` descend), and the results
-    `IsAlbaneseCocycle.exists_isAlbaneseCocycle_of_isGaloisGroup` (if `X_L` has an Albanese
-    cocycle, so has `X`, and its base change is the one of `X_L`),
-    `IsAlbaneseCocycle.pullback_of_isGaloisGroup`, `IsAlbaneseCocycle.pullback_of_isGalois`
-    (`δ_L` is an Albanese cocycle of `X_L`), `IsAlbaneseCocycle.isAlbaneseHom_pullback_of_isGalois`
-    (with a rational point, the Albanese morphism base-changes); in characteristic 0 for `X` whose
-    base change to an
-    algebraically closed extension of `L` is projective,
+    `IsAlbaneseCocycle.exists_isAlbaneseCocycle_of_isGaloisGroup` (if `X_L` has an Albanese cocycle,
+    so has `X`, and its base change is the one of `X_L`),
+    `IsAlbaneseCocycle.pullback_of_isGaloisGroup`, `IsAlbaneseCocycle.pullback_of_isGalois` (`δ_L`
+    is an Albanese cocycle of `X_L`), `IsAlbaneseCocycle.isAlbaneseHom_pullback_of_isGalois` (with a
+    rational point, the Albanese morphism base-changes); in characteristic 0 for `X` whose base
+    change to an algebraically closed extension of `L` is projective,
     `Over.isAlbaneseCocycle_pullback_of_pullback_iso_proj` (in `RegularForms.lean`). Examples in
     `AlbaneseGaloisExamples.lean`. ~600 lines, plus ~400 for D6.
 
-    *The passage from finite Galois `L` to `k̄`* (done in stage 27, for perfect `k`, so
+    *The passage from finite Galois `L` to `k̄`* (done in stages 26–28, for perfect `k`, so
     that `k̄ = kˢ` is the filtered union of the finite Galois `L`, and `Spec k̄` is the limit of
     the `Spec L` with affine, finite étale transition maps):
     - (P1) *Spreading out.* An abelian variety `B` over `k̄` with a cocycle
@@ -1828,12 +1852,12 @@ possibly without a `k`-point.
         locally of finite presentation
         (`Scheme.exists_π_app_comp_eq_of_locallyOfFinitePresentation`,
         `Scheme.exists_hom_hom_comp_eq_comp_of_locallyOfFiniteType`,
-        `Scheme.preservesColimit_yoneda`). — **staging** (stage 26), in the form needed for
-        models, in the mirror `MathlibStaging/AlgebraicGeometry/AffineTransitionLimit.lean`:
+        `Scheme.preservesColimit_yoneda`). — **staging** (stage 26), in the form needed for models,
+        in the mirror `MathlibStaging/AlgebraicGeometry/AffineTransitionLimit.lean`:
         `baseChangeDiagram`, `baseChangeCone`, `isLimitBaseChangeCone` (base change commutes with
         cofiltered limits), `Scheme.exists_hom_of_isLimit`, `Scheme.exists_map_comp_eq_of_isLimit`,
-        `baseChangeDiagramLift`, `Scheme.exists_iso_of_isLimit` (isomorphic base changes of
-        finitely presented models are isomorphic at a finite stage).
+        `baseChangeDiagramLift`, `Scheme.exists_iso_of_isLimit` (isomorphic base changes of finitely
+        presented models are isomorphic at a finite stage).
       - (P1b) *Affine objects* (EGA IV 8.8.2 (ii), affine case). — **staging** (stage 26):
         `CommRingCat.exists_isPushout_of_isColimit_of_finitePresentation` (mirror
         `Algebra/Category/Ring/FinitePresentation.lean`, via
@@ -1871,71 +1895,82 @@ possibly without a `k`-point.
         (`Over.exists_isCocycle_of_isGalois`, in `Group/FiniteGaloisLimit.lean`). — **staging**
         (stage 27), ~600 lines (estimate was 300–500).
     - (P2) *Assembly* — **staging** (stage 27, ~120 lines):
-      `IsAlbaneseCocycle.pullback_of_forall_finiteGaloisIntermediateField` (any Galois `Ω/K` such that every `X_L`
-      has an Albanese cocycle) and `IsAlbaneseCocycle.pullback_of_isAlgClosed_of_pullback_iso_proj`
-      (characteristic 0, `Ω` algebraically closed, `X_Ω` projective), in
-      `AlgClosed/AlbaneseGaloisLimit.lean`. Uniqueness needs no descent of homomorphisms: the
-      base change of an Albanese cocycle is generating (`Over.isGenerating_μ_pullback_map`). The
-      plan was: for `ε` over `k̄`, take `L` as in (P1) with `X_L` admitting an Albanese
-      cocycle (in characteristic 0 for `X_{k̄}` projective:
-      `exists_isAlbaneseCocycle_of_pullback_iso_proj`
-      over `L`), so `ε_L` factors through `δ_L` (`pullback_of_isGalois`), and base change to
-      `k̄` along `L ⊆ k̄` (base change of Albanese factorisations along `Over.pullbackComp`);
-      uniqueness by (P1) for homomorphisms and uniqueness over `L`. ~200–400.
-    - TB1 and TB2 under base change follow formally. With a rational point `x₀`, the base change
-      of the Albanese morphism `x ↦ δ(x, x₀)` is the Albanese morphism of `X_L` — **staging**:
-      `IsAlbaneseCocycle.isAlbaneseHom_pullback_of_isGalois`. For an Albanese torsor
-      `α : X ⟶ P`, `α_L : X_L ⟶ P_L` is the Albanese torsor of `X_L` by C3 over `L` once
-      `ModObj` and `IsTorsor` are transported along `Over.pullback` (not formalised, ~150–300).
-      For `k̄` itself, the base change of the Albanese morphism follows from (P2) as in
-      `isAlbaneseHom_pullback_of_isGalois` (not formalised, ~50–100).
+      `IsAlbaneseCocycle.pullback_of_forall_finiteGaloisIntermediateField` (any Galois `Ω/K` such
+      that every `X_L` has an Albanese cocycle) and
+      `IsAlbaneseCocycle.pullback_of_isAlgClosed_of_pullback_iso_proj` (characteristic 0, `Ω`
+      algebraically closed, `X_Ω` projective), in `AlgClosed/AlbaneseGaloisLimit.lean`. Uniqueness
+      needs no descent of homomorphisms: the base change of an Albanese cocycle is generating
+      (`Over.isGenerating_μ_pullback_map`). Existence: for `ε` over `k̄`, take `L` as in (P1) (in
+      characteristic 0 for `X_{k̄}` projective, `X_L` has an Albanese cocycle by
+      `exists_isAlbaneseCocycle_of_pullback_iso_proj` over `L`), so `ε_L` factors through `δ_L`
+      (`pullback_of_isGalois`), and the factorisation base-changes along `L ⊆ k̄`
+      (`specPullbackIso`, i.e. `Over.pullbackCompIso`, which is mathlib's `Over.pullbackComp` by
+      `Over.pullbackCompIso_eq_pullbackComp_symm`). The estimate was ~200–400.
+    - (P3) *TB1 and TB2 under base change* follow formally, for any field extension `L/K` such
+      that the base change `δ_L` of the Albanese cocycle is an Albanese cocycle of `X_L`. With a
+      rational point `x₀`, the base change of the Albanese morphism `x ↦ δ(x, x₀)` is the
+      Albanese morphism of `X_L` (`IsAlbaneseCocycle.isAlbaneseHom_pullback_map`). The module
+      structure and the torsor condition are transported along `Over.pullback`
+      (`Functor.modObjObj` for lax monoidal functors, in the mirror
+      `CategoryTheory/Monoidal/Mod.lean`; `Functor.isIso_leftSMul_obj` in the mirror
+      `CategoryTheory/Monoidal/Cartesian/Mod.lean`; `Over.IsTorsor.pullback`), and so are the
+      differences (`Over.torsorDiffHom_pullback_map`), so for `α : X ⟶ P` with differences `δ`,
+      `α_L : X_L ⟶ P_L` is an Albanese torsor of `X_L` by C3 over `L`
+      (`IsAlbaneseCocycle.isAlbaneseTorsor_pullback_map`). A torsor with a point `p₀` is
+      isomorphic to `A` by `p ↦ p - p₀` (`Over.torsorIsoOfPoint`, equivariant for the action of
+      `A` on itself), and for `p₀ = α x₀` this turns `α` into the Albanese morphism
+      (`IsAlbaneseCocycle.isAlbaneseHom_comp_torsorIsoOfPoint`). For finite Galois `L`:
+      `IsAlbaneseCocycle.isAlbaneseHom_pullback_of_isGalois`,
+      `IsAlbaneseCocycle.isAlbaneseTorsor_pullback_of_isGalois`; for `L = k̄` in characteristic 0
+      with `X_{k̄}` projective:
+      `IsAlbaneseCocycle.isAlbaneseHom_pullback_of_isAlgClosed_of_pullback_iso_proj` and
+      `IsAlbaneseCocycle.isAlbaneseTorsor_pullback_of_isAlgClosed_of_pullback_iso_proj` (`α_{k̄}`
+      is the Albanese torsor of `X_{k̄}`, and `P_{k̄} ≅ A_{k̄}` as torsors, turning `α_{k̄}` into
+      the Albanese morphism of `X_{k̄}` for a `k̄`-point of `X_{k̄}`). — **staging** (stage 28),
+      ~250 lines (estimate was 200–400).
 
-  TB2 in full (characteristic 0, `X` or `X_{k̄}` projective) is done (stage 24); C4 took the
-  effective
-  descent of §8 (stages 19–24), shared with C6. C6 is done for finite Galois extensions (stage
-  25, with the base change of the Albanese morphism TB1); what remains on this branch is the
-  passage to `k̄` is done as well (C6 (P1)–(P2), stages 26–27, for TB2-diff); what remains on
-  this branch is the base change of the Albanese morphism to `k̄` (~50–100) and the formal base
-  change of the torsor TB2 (~150–300). The finite Galois part of C6 is characteristic-free. In
-  characteristic `p` or over imperfect `k`, the torsor step is
-  already characteristic-free (`IsAlbaneseCocycle.exists_isAlbaneseTorsor` takes any field and a
-  point over a finite Galois extension); the extension must be inside the separable closure
-  `kˢ`, not `k̄` (`k̄/k` is not Galois). What is missing there: (i) only for imperfect `k` (over
-  perfect `k`, also of characteristic `p`, `exists_fromSpec_isGalois_of_perfectField` gives it), a
-  point of `X` over a finite separable extension, which holds since `X` is geometrically reduced
-  (its smooth locus is a
-  dense open, then D5's `Smooth.exists_fromSpec_isGalois` applies; mathlib has the
-  density of the smooth locus only over perfect fields,
-  `Scheme.Hom.dense_smoothLocus_of_perfectField`;
-  for geometrically reduced schemes over any field ~400–800), and
-  (ii) for every `k` of characteristic `p`, the Albanese cocycle itself, i.e. TB2-diff in
-  characteristic `p`, which needs the dimension bound of §7A (A4–A7). For the base change in
-  characteristic `p` or over imperfect `k`: the finite Galois part of C6 needs only an Albanese
-  cocycle of `X_L` and holds over any field; the passage to the separable closure `kˢ` is (P1)
-  and (P2) with `kˢ` in place of `k̄`; the comparison with `X_{k̄}` over imperfect `k` needs
-  in addition that the Albanese variety commutes with the purely inseparable extension
-  `k̄/kˢ` (Grothendieck, FGA, for proper `X`; Schröer, arXiv:2204.02613), which is not on this
-  route (~2000–4000, not planned in detail). *Refreshed estimate* of what remains beyond
-  characteristic 0 over perfect `k`: (i) ~400–800, (ii) ~7000–12000 (§7A), passage to `kˢ`
-  reduced to Albanese cocycles of the `X_L` (stage 27,
-  `IsAlbaneseCocycle.pullback_of_forall_finiteGaloisIntermediateField` with `Ω = kˢ`), purely
-  inseparable base change
-  ~2000–4000.
+  **Status of TB1, TB2 and C6.** In characteristic 0, for `X` projective over `k` or with `X_{k̄}`
+  projective, all three are done: TB1 (stages 16–17), TB2-diff and TB2 (stages 18 and 24, C4 by
+  the effective descent of §8, stages 19–24), and C6, the compatibility of the Albanese variety,
+  the Albanese morphism and the Albanese torsor with base change to finite Galois extensions
+  (stage 25) and to `k̄` (stages 26–28). The finite Galois part of C6 and the formal base change
+  (P3) hold over any field; (P1) and (P2) work for any Galois `Ω/k`, e.g. `Ω = kˢ`, as soon as
+  every `X_L` has an Albanese cocycle.
+
+  **What is left for the whole Albanese project** (beyond T for rational maps and non-projective
+  `X`, §5):
+  - *Characteristic `p`* (any `k`): the Albanese cocycle itself, i.e. TB2-diff in characteristic
+    `p`. Everything after it is characteristic-free: the torsor step
+    (`IsAlbaneseCocycle.exists_isAlbaneseTorsor`, any field, given a point over a finite Galois
+    extension) and C6 up to `kˢ` (given Albanese cocycles of the `X_L`). What is missing is the
+    dimension bound of §7A (A4–A7, Serre's Th. 3 and a separable Noether normalization),
+    ~7000–12000. Over perfect `k` of characteristic `p`, a point over a finite Galois extension
+    exists (`exists_fromSpec_isGalois_of_perfectField`) and `k̄ = kˢ`, so nothing else is missing.
+  - *Imperfect `k`*: (i) a point of `X` over a finite separable extension, for the torsor step
+    (the extension must lie in `kˢ`, since `k̄/k` is not Galois). It exists since `X` is
+    geometrically reduced: its smooth locus is a dense open, then D5's
+    `Smooth.exists_fromSpec_isGalois` applies. Mathlib has the density of the smooth locus only
+    over perfect fields (`Scheme.Hom.dense_smoothLocus_of_perfectField`); for geometrically
+    reduced schemes over any field ~400–800. (ii) For base change to `k̄` rather than `kˢ`: the
+    Albanese variety commutes with the purely inseparable extension `k̄/kˢ` (Grothendieck, FGA,
+    for proper `X`; Schröer, arXiv:2204.02613), which is not on this route (~2000–4000, not
+    planned in detail). Base change to `kˢ` is (P1)–(P3) with `Ω = kˢ`
+    (`IsAlbaneseCocycle.pullback_of_forall_finiteGaloisIntermediateField`), given Albanese
+    cocycles of the `X_L`.
 
 **Recommendation.**
 1. TB1 for characteristic 0 by B-direct (B1–B6, with B5c for projective `X`; done). `α` is
-   constructed over `k` by the T₀ argument; base change to `k̄` only checks equalities of
-   morphisms, `IsIso` and the dimension bound. It reuses the stage 9–14 machinery and mathlib's fpqc
-   descent of equalities of
-   morphisms and of isomorphisms, and needs no effective descent.
+   constructed over `k` by the T₀ argument; base change to `k̄` only checks equalities of morphisms,
+   `IsIso` and the dimension bound. It reuses the stage 9–14 machinery and mathlib's fpqc descent of
+   equalities of morphisms and of isomorphisms, and needs no effective descent.
 2. (A): A5 and A6 (small, also make the projective finiteness characteristic-free for perfect
    `k`), then A7, then A4 (the main new mathematics, Serre's Th. 3 with exposé 6).
 3. TB2: TB2-diff and the universality of a torsor realising it (stage 18, C1–C3) and the
    torsor itself (C4, stage 24, by the Galois descent of §8: D1–D5 and D4) are done, for
    projective `X` in characteristic 0. The base-change comparison C6 is done for finite Galois
    extensions (stage 25, by Galois descent of `Alb(X_L)`) and to `k̄` for perfect `k` (stages
-   26–27, by spreading out along `Spec k̄ = lim Spec L`); next are the base change of TB1 and of
-   the torsor TB2 to `k̄` (~200–400). Imperfect `k` comes last (see the total above).
+   26–27, by spreading out along `Spec k̄ = lim Spec L`), with the base change of TB1 and of the
+   torsor TB2 (stage 28). Imperfect `k` comes last (see the list of what is left above).
 
 ## 8. Effective descent of schemes
 

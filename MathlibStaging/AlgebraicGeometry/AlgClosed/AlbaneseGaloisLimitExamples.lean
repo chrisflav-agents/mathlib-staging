@@ -49,8 +49,8 @@ example (X : Over (Spec (.of K))) [QuasiCompact X.hom] [QuasiSeparated X.hom]
 /-- In characteristic zero, the Albanese variety of `X` commutes with base change to an algebraic
 closure `Ω`, if `X_Ω` is projective. -/
 example [CharZero K] [IsAlgClosed Ω] (X : Over (Spec (.of K))) [GeometricallyIntegral X.hom]
-    [LocallyOfFiniteType X.hom] [QuasiCompact X.hom] {S : Type u} [CommRing S] [Algebra Ω S] {𝒜 : ℕ → Submodule Ω S}
-    [GradedAlgebra 𝒜] [IsDomain S] [Algebra.FiniteType Ω S]
+    [LocallyOfFiniteType X.hom] [QuasiCompact X.hom] {S : Type u} [CommRing S] [Algebra Ω S]
+    {𝒜 : ℕ → Submodule Ω S} [GradedAlgebra 𝒜] [IsDomain S] [Algebra.FiniteType Ω S]
     (h𝒜 : Algebra.adjoin Ω (𝒜 1 : Set S) = ⊤)
     (e : (Over.pullback (Spec.map (CommRingCat.ofHom (algebraMap K Ω)))).obj X ≅ Proj.over 𝒜)
     {A : Over (Spec (.of K))} [GrpObj A] {δ : X ⊗ X ⟶ A} (hδ : IsAlbaneseCocycle δ) :

@@ -72,7 +72,6 @@ open FiniteGaloisIntermediateField
 
 variable {K Ω : Type u} [Field K] [Field Ω] [Algebra K Ω] [IsGalois K Ω]
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Abelian varieties with a cocycle spread out to a finite Galois stage.** Let `Ω/K` be a
 Galois extension, `X` a qcqs scheme over `K` and `ε : X_Ω ⊗ X_Ω ⟶ B` a cocycle with values in an
 abelian variety `B` over `Ω`. Then there are a finite Galois subextension `L`, an abelian variety

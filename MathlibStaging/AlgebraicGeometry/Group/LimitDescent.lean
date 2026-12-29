@@ -49,7 +49,6 @@ variable {D : I ⥤ Scheme.{u}} {c : Cone D} (hc : IsLimit c)
   [IsCofiltered I] [∀ {i j} (f : i ⟶ j), IsAffineHom (D.map f)] [∀ i, CompactSpace (D.obj i)]
   [∀ i, QuasiSeparatedSpace (D.obj i)]
 
-set_option backward.isDefEq.respectTransparency false in
 include hc in
 /-- **Group schemes descend to a finite stage.** Let `{ Dᵢ }` be a cofiltered diagram of qcqs
 schemes with affine transition maps. Then every qcqs group scheme `B` of finite presentation over
