@@ -8,6 +8,8 @@ module
 public import MathlibStaging.Init
 public import Mathlib.AlgebraicGeometry.AffineTransitionLimit
 public import MathlibStaging.Algebra.Category.Ring.FinitePresentation
+public import MathlibStaging.AlgebraicGeometry.Gluing
+public import MathlibStaging.AlgebraicGeometry.Morphisms.QuasiSeparated
 
 /-!
 -/
@@ -278,5 +280,338 @@ lemma Scheme.exists_isPullback_of_isAffine_of_isLimit {Y : Scheme.{u}} [IsAffine
   · simp [Scheme.isoSpec_inv_naturality]
 
 end affine
+
+-- Models of schemes of finite presentation over a cofiltered limit.
+
+section model
+
+variable {D}
+
+/-- A *model* at the stage `i` of a scheme `Y` over `lim Dⱼ`: a quasi-compact and quasi-separated
+scheme `X` of finite presentation over `Dᵢ` together with a morphism `Y ⟶ X` exhibiting `Y` as the
+base change `X ×_{Dᵢ} lim Dⱼ`. -/
+structure Scheme.LimitModel {Y : Scheme.{u}} (a : Y ⟶ c.pt) (i : I) where
+  /-- The model. -/
+  X : Scheme.{u}
+  /-- The structure morphism of the model. -/
+  f : X ⟶ D.obj i
+  /-- The projection from `Y` to the model. -/
+  h : Y ⟶ X
+  isPullback : IsPullback h a f (c.π.app i)
+  quasiCompact : QuasiCompact f := by infer_instance
+  quasiSeparated : QuasiSeparated f := by infer_instance
+  locallyOfFinitePresentation : LocallyOfFinitePresentation f := by infer_instance
+
+namespace Scheme.LimitModel
+
+attribute [instance] quasiCompact quasiSeparated locallyOfFinitePresentation
+
+variable {c} {Y : Scheme.{u}} {a : Y ⟶ c.pt} {i : I} (M : LimitModel c a i)
+
+@[reassoc]
+lemma w : M.h ≫ M.f = a ≫ c.π.app i := M.isPullback.w
+
+/-- A model of `Y` is a model of every scheme isomorphic to `Y` over `lim Dⱼ`. -/
+@[simps] noncomputable
+def ofIso {Y' : Scheme.{u}} {a' : Y' ⟶ c.pt} (e : Y' ≅ Y) (he : e.hom ≫ a = a') :
+    LimitModel c a' i where
+  X := M.X
+  f := M.f
+  h := e.hom ≫ M.h
+  isPullback := M.isPullback.of_iso e.symm (Iso.refl _) (Iso.refl _) (Iso.refl _) (by simp)
+    (by simp [← he]) (by simp) (by simp)
+
+/-- The model at a later stage `j ⟶ i`: the base change along `Dⱼ ⟶ Dᵢ`. -/
+@[simps X f] noncomputable
+def map {j : I} (g : j ⟶ i) : LimitModel c a j where
+  X := pullback M.f (D.map g)
+  f := pullback.snd _ _
+  h := pullback.lift M.h (a ≫ c.π.app j) (by rw [M.w, Category.assoc, c.w])
+  isPullback := IsPullback.of_right (by simpa [c.w] using M.isPullback) (pullback.lift_snd _ _ _)
+    (IsPullback.of_hasPullback _ _)
+
+set_option backward.isDefEq.respectTransparency false in
+@[reassoc (attr := simp)]
+lemma map_h_fst {j : I} (g : j ⟶ i) : (M.map g).h ≫ pullback.fst _ _ = M.h :=
+  pullback.lift_fst _ _ _
+
+set_option backward.isDefEq.respectTransparency false in
+@[reassoc (attr := simp)]
+lemma map_h_snd {j : I} (g : j ⟶ i) : (M.map g).h ≫ pullback.snd _ _ = a ≫ c.π.app j :=
+  pullback.lift_snd _ _ _
+
+set_option backward.isDefEq.respectTransparency false in
+lemma map_h_eq {j : I} (g : j ⟶ i) :
+    (M.map g).h = M.isPullback.isoPullback.hom ≫ (baseChangeCone D c M.f).π.app (Over.mk g) :=
+  pullback.hom_ext
+    (by simpa using congr(M.isPullback.isoPullback.hom ≫
+      $(baseChangeCone_π_app_fst D c M.f (Over.mk g))).symm)
+    (by simpa [M.isPullback.isoPullback_hom_snd_assoc] using congr(M.isPullback.isoPullback.hom ≫
+      $(baseChangeCone_π_app_snd D c M.f (Over.mk g))).symm)
+
+set_option backward.isDefEq.respectTransparency false in
+lemma map_h_preimage {j : I} (g : j ⟶ i) (V : M.X.Opens) :
+    (M.map g).h ⁻¹ᵁ (pullback.fst M.f (D.map g) ⁻¹ᵁ V) = M.h ⁻¹ᵁ V := by
+  rw [← Scheme.Hom.comp_preimage, map_h_fst]
+
+set_option backward.isDefEq.respectTransparency false in
+/-- A quasi-compact open of the model pulls back to a quasi-compact open at a later stage. -/
+lemma isCompact_fst_preimage [∀ {i j} (f : i ⟶ j), IsAffineHom (D.map f)] {j : I} (g : j ⟶ i)
+    {V : M.X.Opens} (hV : IsCompact (V : Set M.X)) :
+    IsCompact ((pullback.fst M.f (D.map g) ⁻¹ᵁ V : (M.map g).X.Opens) : Set (M.map g).X) :=
+  QuasiCompact.isCompact_preimage (f := pullback.fst M.f (D.map g)) _ V.isOpen hV
+
+variable [∀ i, QuasiSeparatedSpace (D.obj i)]
+
+/-- The restriction of a model to a quasi-compact open `V` of the model: a model of the preimage
+of `V`. -/
+@[simps X f h] noncomputable
+def restrict (V : M.X.Opens) (hV : IsCompact (V : Set M.X)) :
+    LimitModel c ((M.h ⁻¹ᵁ V).ι ≫ a) i where
+  X := V
+  f := V.ι ≫ M.f
+  h := M.h ∣_ V
+  isPullback := (isPullback_morphismRestrict M.h V).paste_vert M.isPullback
+  quasiCompact :=
+    have := quasiSeparatedSpace_of_quasiSeparated M.f
+    have : CompactSpace V := isCompact_iff_compactSpace.mp hV
+    inferInstance
+
+section cofiltered
+
+variable [IsCofiltered I] [∀ {i j} (f : i ⟶ j), IsAffineHom (D.map f)]
+
+omit [∀ i, QuasiSeparatedSpace (D.obj i)] in
+set_option backward.isDefEq.respectTransparency false in
+include hc in
+/-- A quasi-compact open of `Y` is the preimage of a quasi-compact open of the model at a later
+stage. -/
+lemma exists_map_preimage_eq (O : Y.Opens) (hO : IsCompact (O : Set Y)) :
+    ∃ (j : I) (g : j ⟶ i) (V : (M.map g).X.Opens),
+      IsCompact (V : Set (M.map g).X) ∧ (M.map g).h ⁻¹ᵁ V = O := by
+  let e := M.isPullback.isoPullback
+  obtain ⟨k, V, hV, hVO⟩ := AlgebraicGeometry.exists_preimage_eq (baseChangeDiagram D M.f)
+    (baseChangeCone D c M.f) (isLimitBaseChangeCone D c hc M.f) (e.inv ⁻¹ᵁ O)
+    (QuasiCompact.isCompact_preimage _ O.isOpen hO)
+  obtain ⟨j, g, rfl⟩ : ∃ (j : I) (g : j ⟶ i), k = Over.mk g := ⟨_, _, rfl⟩
+  refine ⟨j, g, V, hV, ?_⟩
+  rw [map_h_eq, Scheme.Hom.comp_preimage, hVO, ← Scheme.Hom.comp_preimage, Iso.hom_inv_id,
+    Scheme.Hom.id_preimage]
+
+variable [∀ i, CompactSpace (D.obj i)]
+
+set_option backward.isDefEq.respectTransparency false in
+include hc in
+/-- Two models at the same stage become isomorphic at a later stage. -/
+lemma exists_iso (M' : LimitModel c a i) :
+    ∃ (j : I) (g : j ⟶ i) (e : (M.map g).X ≅ (M'.map g).X),
+      e.hom ≫ (M'.map g).f = (M.map g).f ∧ (M.map g).h ≫ e.hom = (M'.map g).h := by
+  obtain ⟨k, e, he, he'⟩ := Scheme.exists_iso_of_isLimit D c hc M.f M'.f
+    (M.isPullback.isoPullback.symm ≪≫ M'.isPullback.isoPullback) (by simp)
+  obtain ⟨j, g, rfl⟩ : ∃ (j : I) (g : j ⟶ i), k = Over.mk g := ⟨_, _, rfl⟩
+  refine ⟨j, g, e, he, ?_⟩
+  rw [map_h_eq, map_h_eq, Category.assoc, he']
+  simp
+
+set_option backward.isDefEq.respectTransparency false in
+include hc in
+/-- **Gluing of models.** Let `Y` over `lim Dⱼ` be covered by two opens `W` and `U` with
+quasi-compact intersection. If `W` and `U` have models at the stage `i`, then `Y` has a model at
+some stage: the pushout of the models of `W` and `U` along descended models of `W ∩ U`. -/
+lemma exists_of_sup_eq_top {W U : Y.Opens} (hWU : W ⊔ U = ⊤)
+    (hWU' : IsCompact ((W : Set Y) ∩ U)) (M₁ : LimitModel c (W.ι ≫ a) i)
+    (M₂ : LimitModel c (U.ι ≫ a) i) : ∃ j, Nonempty (LimitModel c a j) := by
+  -- Descend `W ∩ U` to quasi-compact opens `V₁` and `V₂` of the models at a stage `k`.
+  have hO₁ : IsCompact ((W.ι ⁻¹ᵁ U : W.toScheme.Opens) : Set W) := by
+    have : ((W.ι ⁻¹ᵁ U : W.toScheme.Opens) : Set W) = W.ι ⁻¹' ((W : Set Y) ∩ U) := by
+      ext x
+      simp
+    rw [this, W.ι.isOpenEmbedding.isInducing.isCompact_preimage_iff (by simp)]
+    exact hWU'
+  have hO₂ : IsCompact ((U.ι ⁻¹ᵁ W : U.toScheme.Opens) : Set U) := by
+    have : ((U.ι ⁻¹ᵁ W : U.toScheme.Opens) : Set U) = U.ι ⁻¹' ((U : Set Y) ∩ W) := by
+      ext x
+      simp
+    rw [this, U.ι.isOpenEmbedding.isInducing.isCompact_preimage_iff (by simp), Set.inter_comm]
+    exact hWU'
+  obtain ⟨k₁, g₁, V₁, hV₁, hV₁'⟩ := M₁.exists_map_preimage_eq hc _ hO₁
+  obtain ⟨k₂, g₂, V₂, hV₂, hV₂'⟩ := M₂.exists_map_preimage_eq hc _ hO₂
+  obtain ⟨k, m₁, m₂, -⟩ := IsCofilteredOrEmpty.cone_objs k₁ k₂
+  set N₁ := (M₁.map g₁).map m₁
+  set N₂ := (M₂.map g₂).map m₂
+  set V₁' : N₁.X.Opens := pullback.fst (M₁.map g₁).f (D.map m₁) ⁻¹ᵁ V₁
+  set V₂' : N₂.X.Opens := pullback.fst (M₂.map g₂).f (D.map m₂) ⁻¹ᵁ V₂
+  have hN₁ : N₁.h ⁻¹ᵁ V₁' = W.ι ⁻¹ᵁ U := (map_h_preimage _ _ _).trans hV₁'
+  have hN₂ : N₂.h ⁻¹ᵁ V₂' = U.ι ⁻¹ᵁ W := (map_h_preimage _ _ _).trans hV₂'
+  have hcV₁' : IsCompact (V₁' : Set N₁.X) := isCompact_fst_preimage _ _ hV₁
+  have hcV₂' : IsCompact (V₂' : Set N₂.X) := isCompact_fst_preimage _ _ hV₂
+  -- Both restrictions are models of `W ∩ U`, so they become isomorphic at a stage `l`.
+  have hr₁ : Set.range (Y.homOfLE (inf_le_left : W ⊓ U ≤ W)) = Set.range (N₁.h ⁻¹ᵁ V₁').ι := by
+    rw [← Scheme.Hom.coe_opensRange, ← Scheme.Hom.coe_opensRange, Scheme.opensRange_homOfLE,
+      Scheme.Opens.opensRange_ι, hN₁]
+    ext x
+    simp
+  have hr₂ : Set.range (Y.homOfLE (inf_le_right : W ⊓ U ≤ U)) = Set.range (N₂.h ⁻¹ᵁ V₂').ι := by
+    rw [← Scheme.Hom.coe_opensRange, ← Scheme.Hom.coe_opensRange, Scheme.opensRange_homOfLE,
+      Scheme.Opens.opensRange_ι, hN₂]
+    ext x
+    simp
+  let θ₁ := IsOpenImmersion.isoOfRangeEq _ _ hr₁
+  let θ₂ := IsOpenImmersion.isoOfRangeEq _ _ hr₂
+  have hθ₁ : θ₁.hom ≫ (N₁.h ⁻¹ᵁ V₁').ι = Y.homOfLE inf_le_left :=
+    IsOpenImmersion.isoOfRangeEq_hom_fac _ _ _
+  have hθ₂ : θ₂.hom ≫ (N₂.h ⁻¹ᵁ V₂').ι = Y.homOfLE inf_le_right :=
+    IsOpenImmersion.isoOfRangeEq_hom_fac _ _ _
+  let R₁ := (N₁.restrict V₁' hcV₁').ofIso (a' := (W ⊓ U).ι ≫ a) θ₁
+    (by rw [reassoc_of% hθ₁, Scheme.homOfLE_ι_assoc])
+  let R₂ := (N₂.restrict V₂' hcV₂').ofIso (a' := (W ⊓ U).ι ≫ a) θ₂
+    (by rw [reassoc_of% hθ₂, Scheme.homOfLE_ι_assoc])
+  obtain ⟨l, n, e, he₁, he₂⟩ := R₁.exists_iso hc R₂
+  -- Glue the models of `W` and `U` at the stage `l` along `e`.
+  set P₁ := N₁.map n
+  set P₂ := N₂.map n
+  set V₁'' : P₁.X.Opens := pullback.fst N₁.f (D.map n) ⁻¹ᵁ V₁'
+  set V₂'' : P₂.X.Opens := pullback.fst N₂.f (D.map n) ⁻¹ᵁ V₂'
+  have hP₁ : P₁.h ⁻¹ᵁ V₁'' = W.ι ⁻¹ᵁ U := (map_h_preimage _ _ _).trans hN₁
+  have hP₂ : P₂.h ⁻¹ᵁ V₂'' = U.ι ⁻¹ᵁ W := (map_h_preimage _ _ _).trans hN₂
+  have sq₁ := (isPullback_morphismRestrict (pullback.fst N₁.f (D.map n)) V₁').paste_vert
+    (IsPullback.of_hasPullback _ _)
+  have sq₂ := (isPullback_morphismRestrict (pullback.fst N₂.f (D.map n)) V₂').paste_vert
+    (IsPullback.of_hasPullback _ _)
+  let ψ₁ := (IsPullback.of_hasPullback R₁.f (D.map n)).isoIsPullback _ _ sq₁
+  let ψ₂ := (IsPullback.of_hasPullback R₂.f (D.map n)).isoIsPullback _ _ sq₂
+  have hψ₁ : ψ₁.inv ≫ pullback.snd R₁.f (D.map n) = V₁''.ι ≫ P₁.f :=
+    IsPullback.isoIsPullback_inv_snd _ _ _ _
+  have hψ₂ : ψ₂.hom ≫ V₂''.ι ≫ P₂.f = pullback.snd R₂.f (D.map n) :=
+    (Category.assoc _ _ _).symm.trans
+      (IsPullback.isoIsPullback_hom_snd _ _ (IsPullback.of_hasPullback R₂.f (D.map n)) sq₂)
+  have C₁ : Y.homOfLE inf_le_left ≫ P₁.h = (R₁.map n).h ≫ ψ₁.hom ≫ V₁''.ι := by
+    refine pullback.hom_ext ?_ ?_
+    · rw [Category.assoc, Category.assoc, Category.assoc, map_h_fst, ← morphismRestrict_ι,
+        IsPullback.isoIsPullback_hom_fst_assoc, map_h_fst_assoc]
+      simp [R₁, reassoc_of% hθ₁]
+    · rw [Category.assoc, Category.assoc, Category.assoc, map_h_snd,
+        IsPullback.isoIsPullback_hom_snd, map_h_snd]
+      simp
+  have C₂ : Y.homOfLE inf_le_right ≫ P₂.h = (R₂.map n).h ≫ ψ₂.hom ≫ V₂''.ι := by
+    refine pullback.hom_ext ?_ ?_
+    · rw [Category.assoc, Category.assoc, Category.assoc, map_h_fst, ← morphismRestrict_ι,
+        IsPullback.isoIsPullback_hom_fst_assoc, map_h_fst_assoc]
+      simp [R₂, reassoc_of% hθ₂]
+    · rw [Category.assoc, Category.assoc, Category.assoc, map_h_snd,
+        IsPullback.isoIsPullback_hom_snd, map_h_snd]
+      simp
+  let u₁ := V₁''.ι
+  let u₂ := ψ₁.inv ≫ e.hom ≫ ψ₂.hom ≫ V₂''.ι
+  have hs : u₁ ≫ P₁.f = u₂ ≫ P₂.f := by
+    simp only [u₁, u₂, Category.assoc]
+    rw [hψ₂]
+    exact (congrArg (ψ₁.inv ≫ ·) he₁).trans hψ₁ |>.symm
+  let s := pushout.desc P₁.f P₂.f hs
+  have key : pullback.fst W.ι U.ι ≫ P₁.h ≫ pushout.inl u₁ u₂ =
+      pullback.snd W.ι U.ι ≫ P₂.h ≫ pushout.inr u₁ u₂ := by
+    rw [← cancel_epi (isPullback_opens_inf W U).isoPullback.hom,
+      IsPullback.isoPullback_hom_fst_assoc, IsPullback.isoPullback_hom_snd_assoc]
+    calc _ = (R₁.map n).h ≫ ψ₁.hom ≫ u₁ ≫ pushout.inl u₁ u₂ := by rw [reassoc_of% C₁]
+      _ = (R₁.map n).h ≫ ψ₁.hom ≫ u₂ ≫ pushout.inr u₁ u₂ := by rw [pushout.condition]
+      _ = _ := by simp [u₂, reassoc_of% he₂, reassoc_of% C₂]
+  let Ω : WalkingPair → Y.Opens := fun | .left => W | .right => U
+  let 𝒪 := Y.openCoverOfIsOpenCover Ω
+    (top_le_iff.mp (hWU.ge.trans (sup_le (le_iSup Ω .left) (le_iSup Ω .right))))
+  let φ : ∀ j, 𝒪.X j ⟶ pushout u₁ u₂ :=
+    fun | .left => P₁.h ≫ pushout.inl u₁ u₂ | .right => P₂.h ≫ pushout.inr u₁ u₂
+  have hφ (x y : WalkingPair) :
+      pullback.fst (𝒪.f x) (𝒪.f y) ≫ φ x = pullback.snd (𝒪.f x) (𝒪.f y) ≫ φ y := by
+    rcases x with (_ | _) <;> rcases y with (_ | _)
+    · rw [Limits.fst_eq_snd_of_mono_eq]
+    · exact key
+    · rw [← cancel_epi (pullbackSymmetry _ _).hom, pullbackSymmetry_hom_comp_fst_assoc,
+        pullbackSymmetry_hom_comp_snd_assoc]
+      exact key.symm
+    · rw [Limits.fst_eq_snd_of_mono_eq]
+  let h := 𝒪.glueMorphisms φ hφ
+  have hhW : W.ι ≫ h = P₁.h ≫ pushout.inl u₁ u₂ := 𝒪.ι_glueMorphisms φ hφ .left
+  have hhU : U.ι ≫ h = P₂.h ≫ pushout.inr u₁ u₂ := 𝒪.ι_glueMorphisms φ hφ .right
+  have hhW' (y : W) : h y = pushout.inl u₁ u₂ (P₁.h y) := by
+    rw [← Scheme.Hom.comp_apply, ← hhW, Scheme.Hom.comp_apply, Scheme.Opens.ι_apply]
+  have hhU' (y : U) : h y = pushout.inr u₁ u₂ (P₂.h y) := by
+    rw [← Scheme.Hom.comp_apply, ← hhU, Scheme.Hom.comp_apply, Scheme.Opens.ι_apply]
+  -- `W` and `U` are the preimages of the two models in the pushout.
+  have hu₂ (v : V₁'') : u₂ v ∈ V₂'' := by
+    simp only [u₂, Scheme.Hom.comp_apply]
+    exact (ψ₂.hom (e.hom (ψ₁.inv v))).property
+  have pre₁ : h ⁻¹ᵁ (pushout.inl u₁ u₂).opensRange = W.ι.opensRange := by
+    rw [Scheme.Opens.opensRange_ι]
+    ext y
+    simp only [SetLike.mem_coe, Scheme.Hom.mem_preimage, Scheme.Hom.mem_opensRange]
+    refine ⟨fun ⟨x, hx⟩ ↦ ?_, fun hy ↦ ⟨P₁.h ⟨y, hy⟩, (hhW' ⟨y, hy⟩).symm⟩⟩
+    rcases TopologicalSpace.Opens.mem_sup.mp (hWU.ge (Set.mem_univ y)) with hy | hy
+    · exact hy
+    obtain ⟨v, -, hv⟩ := Scheme.exists_eq_of_pushout_inl_eq_inr u₁ u₂ (hx.trans (hhU' ⟨y, hy⟩))
+    have : (⟨y, hy⟩ : U) ∈ P₂.h ⁻¹ᵁ V₂'' := (Scheme.Hom.mem_preimage _).mpr (hv ▸ hu₂ v)
+    rw [hP₂, Scheme.Hom.mem_preimage] at this
+    exact this
+  have pre₂ : h ⁻¹ᵁ (pushout.inr u₁ u₂).opensRange = U.ι.opensRange := by
+    rw [Scheme.Opens.opensRange_ι]
+    ext y
+    simp only [SetLike.mem_coe, Scheme.Hom.mem_preimage, Scheme.Hom.mem_opensRange]
+    refine ⟨fun ⟨x, hx⟩ ↦ ?_, fun hy ↦ ⟨P₂.h ⟨y, hy⟩, (hhU' ⟨y, hy⟩).symm⟩⟩
+    rcases TopologicalSpace.Opens.mem_sup.mp (hWU.ge (Set.mem_univ y)) with hy | hy
+    · obtain ⟨v, hv, -⟩ :=
+        Scheme.exists_eq_of_pushout_inl_eq_inr u₁ u₂ ((hhW' ⟨y, hy⟩).symm.trans hx.symm)
+      have : (⟨y, hy⟩ : W) ∈ P₁.h ⁻¹ᵁ V₁'' := (Scheme.Hom.mem_preimage _).mpr (hv ▸ (v.property))
+      rw [hP₁, Scheme.Hom.mem_preimage] at this
+      exact this
+    · exact hy
+  have sqW := IsOpenImmersion.isPullback _ _ _ _ hhW pre₁
+  have sqU := IsOpenImmersion.isPullback _ _ _ _ hhU pre₂
+  -- The pushout is a quasi-compact and quasi-separated model of finite presentation.
+  let 𝒱 := Scheme.pushoutOpenCover u₁ u₂
+  have : CompactSpace P₁.X := QuasiCompact.compactSpace_of_compactSpace P₁.f
+  have : CompactSpace P₂.X := QuasiCompact.compactSpace_of_compactSpace P₂.f
+  have : QuasiSeparatedSpace P₁.X := quasiSeparatedSpace_of_quasiSeparated P₁.f
+  have : QuasiSeparatedSpace P₂.X := quasiSeparatedSpace_of_quasiSeparated P₂.f
+  have : CompactSpace V₁'' := isCompact_iff_compactSpace.mp (isCompact_fst_preimage _ _ hcV₁')
+  have : CompactSpace ↥(pushout u₁ u₂ : Scheme.{u}) :=
+    @Scheme.OpenCover.compactSpace _ 𝒱 (inferInstanceAs (Finite WalkingPair))
+      (by rintro (_ | _) <;> assumption)
+  have : QuasiSeparatedSpace ↥(pushout u₁ u₂ : Scheme.{u}) := by
+    refine Scheme.quasiSeparatedSpace_of_sup_eq_top
+      (U := (pushout.inl u₁ u₂).opensRange) (V := (pushout.inr u₁ u₂).opensRange) ?_ ?_ ?_ ?_
+    · refine top_le_iff.mp fun p _ ↦ ?_
+      rcases Scheme.pushout_inl_or_inr u₁ u₂ p with ⟨y, rfl⟩ | ⟨z, rfl⟩
+      · exact TopologicalSpace.Opens.mem_sup.mpr (.inl ⟨y, rfl⟩)
+      · exact TopologicalSpace.Opens.mem_sup.mpr (.inr ⟨z, rfl⟩)
+    · rw [Scheme.Hom.coe_opensRange, ← Set.image_univ]
+      exact (pushout.inl u₁ u₂).isOpenEmbedding.isQuasiSeparated_iff.mp isQuasiSeparated_univ
+    · rw [Scheme.Hom.coe_opensRange, ← Set.image_univ]
+      exact (pushout.inr u₁ u₂).isOpenEmbedding.isQuasiSeparated_iff.mp isQuasiSeparated_univ
+    · rw [Scheme.Hom.coe_opensRange, Scheme.Hom.coe_opensRange,
+        Scheme.range_pushout_inl_inter_range_pushout_inr]
+      exact isCompact_range (u₁ ≫ pushout.inl u₁ u₂).continuous
+  have : LocallyOfFinitePresentation s := by
+    refine IsZariskiLocalAtSource.of_openCover 𝒱 ?_
+    rintro (_ | _)
+    · simp only [𝒱, Scheme.pushoutOpenCover_f_left, s, pushout.inl_desc]
+      infer_instance
+    · simp only [𝒱, Scheme.pushoutOpenCover_f_right, s, pushout.inr_desc]
+      infer_instance
+  refine ⟨l, ⟨pushout u₁ u₂, s, h, ?_, inferInstance, inferInstance, inferInstance⟩⟩
+  refine Scheme.isPullback_of_openCover h a s (c.π.app l) 𝒱 ?_
+  rintro (_ | _)
+  · exact P₁.isPullback.of_iso sqW.flip.isoPullback (Iso.refl _) (Iso.refl _) (Iso.refl _)
+      (by simp [Scheme.Cover.pullbackHom, 𝒱])
+      (by rw [Iso.refl_hom, Category.comp_id]; exact (sqW.flip.isoPullback_hom_fst_assoc a).symm)
+      (by simp [s, 𝒱]) (by simp)
+  · exact P₂.isPullback.of_iso sqU.flip.isoPullback (Iso.refl _) (Iso.refl _) (Iso.refl _)
+      (by simp [Scheme.Cover.pullbackHom, 𝒱])
+      (by rw [Iso.refl_hom, Category.comp_id]; exact (sqU.flip.isoPullback_hom_fst_assoc a).symm)
+      (by simp [s, 𝒱]) (by simp)
+
+end cofiltered
+
+end Scheme.LimitModel
+
+end model
 
 end AlgebraicGeometry

@@ -26,6 +26,7 @@ import MathlibStaging.AlgebraicGeometry.FunctionField
 import MathlibStaging.AlgebraicGeometry.Geometrically.Integral
 import MathlibStaging.AlgebraicGeometry.Geometrically.Irreducible
 import MathlibStaging.AlgebraicGeometry.Geometrically.Reduced
+import MathlibStaging.AlgebraicGeometry.Gluing
 import MathlibStaging.AlgebraicGeometry.Group.Abelian
 import MathlibStaging.AlgebraicGeometry.Group.AbelianSubvariety
 import MathlibStaging.AlgebraicGeometry.Group.AffineOpen
@@ -50,6 +51,7 @@ import MathlibStaging.AlgebraicGeometry.Morphisms.Flat
 import MathlibStaging.AlgebraicGeometry.Morphisms.FlatDescent
 import MathlibStaging.AlgebraicGeometry.Morphisms.Proper
 import MathlibStaging.AlgebraicGeometry.Morphisms.QuasiCompact
+import MathlibStaging.AlgebraicGeometry.Morphisms.QuasiSeparated
 import MathlibStaging.AlgebraicGeometry.Morphisms.SchemeTheoreticallyDominant
 import MathlibStaging.AlgebraicGeometry.Morphisms.Separated
 import MathlibStaging.AlgebraicGeometry.ProjectiveSpectrum.Basic
