@@ -9,14 +9,36 @@ public import MathlibStaging.AlgebraicGeometry.AlgClosed.AlbaneseTorsor
 public import MathlibStaging.AlgebraicGeometry.Group.GaloisDescent
 
 /-!
-# Galois actions on Albanese varieties
+# Galois actions on Albanese varieties and base change
 
 Let `Y` be a scheme over a field `L` with an Albanese cocycle `δ : Y ⊗ Y ⟶ A`, and let a group `G`
 act on `L` and semilinearly on `Y` (`AlgebraicGeometry.Scheme.SemilinearAction`). By the
 uniqueness of the Albanese variety, `G` acts semilinearly on `A`, by homomorphisms, such that `δ`
 is equivariant (`AlgebraicGeometry.IsAlbaneseCocycle.galoisAction`): for `g : G`, the conjugate
-of `δ` by `g` is again an Albanese cocycle, and `act g` is the comparison morphism. This is the
-descent datum on `Alb(X_L)` for a scheme `X` over `K` and a finite Galois extension `L/K`.
+of `δ` by `g` is a cocycle with values in the base change of `A` along `Spec g`, and `act g` is
+the comparison morphism.
+
+For a scheme `X` over `K` and a finite Galois extension `L/K`, this is a descent datum on the
+Albanese variety `A'` of `X_L`. Its Galois descent is an abelian variety over `K`
+(`MathlibStaging.AlgebraicGeometry.Group.GaloisDescent`), and the descent of the Albanese cocycle
+of `X_L` is an Albanese cocycle of `X`. By uniqueness, the Albanese variety of `X` therefore
+commutes with base change to `L`.
+
+## Main results
+
+* `AlgebraicGeometry.IsAlbaneseCocycle.galoisAction`: the Galois action on the Albanese variety,
+  with `AlgebraicGeometry.IsAlbaneseCocycle.isEquivariant_galoisAction`,
+  `AlgebraicGeometry.IsAlbaneseCocycle.isEquivariant_galoisAction_μ` and
+  `AlgebraicGeometry.IsAlbaneseCocycle.galoisAction_unique`.
+* `AlgebraicGeometry.isAlbaneseCocycle_descentCocycle`: the descent of an equivariant Albanese
+  cocycle of `X_L` is an Albanese cocycle of `X`.
+* `AlgebraicGeometry.IsAlbaneseCocycle.exists_isAlbaneseCocycle_of_isGaloisGroup`: if `X_L` has
+  an Albanese cocycle, so has `X`, and its base change is the one of `X_L`.
+* `AlgebraicGeometry.IsAlbaneseCocycle.pullback_of_isGalois`: the base change of an Albanese
+  cocycle of `X` to a finite Galois extension `L` is an Albanese cocycle of `X_L`, if `X_L` has
+  one.
+* `AlgebraicGeometry.IsAlbaneseCocycle.isAlbaneseHom_pullback_of_isGalois`: the same for the
+  Albanese morphism of `X` with a rational point.
 -/
 
 @[expose] public section
@@ -592,6 +614,29 @@ theorem IsAlbaneseCocycle.pullback_of_isGalois [FiniteDimensional K L] [IsGalois
     (hδ' : IsAlbaneseCocycle δ') :
     IsAlbaneseCocycle (Functor.LaxMonoidal.μ 𝔅 X X ≫ (𝔅).map δ) :=
   pullback_of_isGaloisGroup Gal(L/K) hδ hδ'
+
+omit [Nonempty X.left] in
+/-- **Base change of the Albanese morphism along finite Galois extensions.** If `X` has a
+rational point `x₀` and an Albanese cocycle `δ`, then the base change of the Albanese morphism
+`x ↦ δ(x, x₀)` to a finite Galois extension `L` such that `X_L` has an Albanese cocycle is the
+Albanese morphism of `X_L`. -/
+theorem IsAlbaneseCocycle.isAlbaneseHom_pullback_of_isGalois [FiniteDimensional K L]
+    [IsGalois K L] [GeometricallyIntegral X.hom] [LocallyOfFiniteType X.hom]
+    {A : Over (Spec (.of K))} [GrpObj A] {δ : X ⊗ X ⟶ A} (hδ : IsAlbaneseCocycle δ)
+    (hδ' : IsAlbaneseCocycle δ') (x₀ : 𝟙_ (Over (Spec (.of K))) ⟶ X) :
+    IsAlbaneseHom ((𝔅).map (lift (𝟙 X) (toUnit X ≫ x₀) ≫ δ)) := by
+  have : Nonempty X.left := ⟨x₀.left (Classical.arbitrary _)⟩
+  have hL := hδ.pullback_of_isGalois hδ'
+  have : GeometricallyIntegral ((𝔅).obj X).hom :=
+    inferInstanceAs (GeometricallyIntegral (Limits.pullback.snd X.hom _))
+  have : LocallyOfFiniteType ((𝔅).obj X).hom :=
+    inferInstanceAs (LocallyOfFiniteType (Limits.pullback.snd X.hom _))
+  have : QuasiCompact ((𝔅).obj X).hom :=
+    inferInstanceAs (QuasiCompact (Limits.pullback.snd X.hom _))
+  have h := hL.isAlbaneseHom (Functor.LaxMonoidal.ε 𝔅 ≫ (𝔅).map x₀)
+  rw [Functor.Monoidal.toUnit_ε_assoc, ← Functor.map_comp] at h
+  rw [Functor.map_comp, ← Functor.Monoidal.lift_μ, CategoryTheory.Functor.map_id, Category.assoc]
+  exact h
 
 end baseChange
 

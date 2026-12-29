@@ -1187,7 +1187,9 @@ mathlib; along route P considerably more. The largest missing foundations, in or
     geometric integrality descends along field extensions), and the Albanese cocycle of `X_L`
     descends to an Albanese cocycle of `X`. Hence, for `L/k` finite Galois, the base change of
     the Albanese cocycle of `X` is the Albanese cocycle of `X_L` whenever `X_L` has one
-    (`IsAlbaneseCocycle.pullback_of_isGalois`), in particular in characteristic 0 for `X` with
+    (`IsAlbaneseCocycle.pullback_of_isGalois`; with a rational point, the Albanese morphism
+    base-changes too: `IsAlbaneseCocycle.isAlbaneseHom_pullback_of_isGalois`), in particular in
+    characteristic 0 for `X` with
     `X_{k̄}` projective (`Over.isAlbaneseCocycle_pullback_of_pullback_iso_proj`). New files
     `MathlibStaging/AlgebraicGeometry/AlgClosed/AlbaneseGalois.lean`,
     `.../AlbaneseGaloisExamples.lean`, `MathlibStaging/AlgebraicGeometry/Group/GaloisDescent.lean`,
@@ -1721,7 +1723,8 @@ possibly without a `k`-point.
     `IsAlbaneseCocycle.exists_isAlbaneseCocycle_of_isGaloisGroup` (if `X_L` has an Albanese
     cocycle, so has `X`, and its base change is the one of `X_L`),
     `IsAlbaneseCocycle.pullback_of_isGaloisGroup`, `IsAlbaneseCocycle.pullback_of_isGalois`
-    (`δ_L` is an Albanese cocycle of `X_L`); in characteristic 0 for `X` whose base change to an
+    (`δ_L` is an Albanese cocycle of `X_L`), `IsAlbaneseCocycle.isAlbaneseHom_pullback_of_isGalois`
+    (with a rational point, the Albanese morphism base-changes); in characteristic 0 for `X` whose base change to an
     algebraically closed extension of `L` is projective,
     `Over.isAlbaneseCocycle_pullback_of_pullback_iso_proj` (in `RegularForms.lean`). Examples in
     `AlbaneseGaloisExamples.lean`. ~600 lines, plus ~400 for D6.
@@ -1748,17 +1751,17 @@ possibly without a `k`-point.
       over `L`), so `ε_L` factors through `δ_L` (`pullback_of_isGalois`), and base change to
       `k̄` along `L ⊆ k̄` (base change of Albanese factorisations along `Over.pullbackComp`);
       uniqueness by (P1) for homomorphisms and uniqueness over `L`. ~200–400.
-    - TB1 and TB2 under base change follow formally: with a rational point,
-      `IsAlbaneseCocycle.isAlbaneseHom` for `δ_L` and the base-changed point gives the Albanese
-      morphism of `X_L`, and for an Albanese torsor `α : X ⟶ P`, `α_L : X_L ⟶ P_L` is the Albanese
-      torsor of `X_L` by C3 over `L` once `ModObj` and `IsTorsor` are transported along
-      `Over.pullback` (not formalised, ~150–300).
+    - TB1 and TB2 under base change follow formally. With a rational point `x₀`, the base change
+      of the Albanese morphism `x ↦ δ(x, x₀)` is the Albanese morphism of `X_L` — **staging**:
+      `IsAlbaneseCocycle.isAlbaneseHom_pullback_of_isGalois`. For an Albanese torsor
+      `α : X ⟶ P`, `α_L : X_L ⟶ P_L` is the Albanese torsor of `X_L` by C3 over `L` once
+      `ModObj` and `IsTorsor` are transported along `Over.pullback` (not formalised, ~150–300).
 
   TB2 in full (characteristic 0, `X` or `X_{k̄}` projective) is done (stage 24); C4 took the effective
   descent of §8 (stages 19–24), shared with C6. C6 is done for finite Galois extensions (stage
-  25); what remains on this branch is the passage to `k̄` (C6 (P1)–(P2), ~1700–3400, dominated
-  by spreading out along `Spec k̄ = lim Spec L`) and the formal base change of TB1 and TB2
-  (~150–300). The finite Galois part of C6 is characteristic-free. In characteristic `p` or over imperfect `k`, the torsor step is
+  25, with the base change of the Albanese morphism TB1); what remains on this branch is the
+  passage to `k̄` (C6 (P1)–(P2), ~1700–3400, dominated by spreading out along
+  `Spec k̄ = lim Spec L`) and the formal base change of the torsor TB2 (~150–300). The finite Galois part of C6 is characteristic-free. In characteristic `p` or over imperfect `k`, the torsor step is
   already characteristic-free (`IsAlbaneseCocycle.exists_isAlbaneseTorsor` takes any field and a
   point over a finite Galois extension); the extension must be inside the separable closure
   `kˢ`, not `k̄` (`k̄/k` is not Galois). What is missing there: (i) only for imperfect `k` (over
