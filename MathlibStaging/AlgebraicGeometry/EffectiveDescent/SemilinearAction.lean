@@ -24,6 +24,8 @@ This file sets up the input of Galois descent of schemes
 ## Main definitions and results
 
 * `AlgebraicGeometry.Scheme.SemilinearAction.restrict`: the restriction to a stable open.
+* `AlgebraicGeometry.Scheme.SemilinearAction.prod`: the diagonal action on a fibre product over
+  `Spec L`.
 * `AlgebraicGeometry.Scheme.SemilinearAction.Sections`: the global sections, an `L`-algebra on
   which `G` acts by semilinear ring automorphisms.
 * `AlgebraicGeometry.Scheme.SemilinearAction.IsEquivariant`: equivariant morphisms.
@@ -191,6 +193,26 @@ lemma baseChange_act_fst {K : Type u} [CommRing K] [Algebra K L] [SMulCommClass 
     {Y : Scheme.{u}} (f : Y ⟶ Spec (.of K)) (g : G) :
     (baseChange G (L := L) f).act g ≫ pullback.fst _ _ = pullback.fst _ _ := by
   simp
+
+variable {ρ} in
+/-- The diagonal semilinear action on the fibre product `X ×[Spec L] Y`. -/
+noncomputable def prod {Y : Scheme.{u}} {q : Y ⟶ Spec (.of L)} (ρ' : Y.SemilinearAction G q) :
+    (pullback p q).SemilinearAction G (pullback.fst p q ≫ p) where
+  act g := pullback.map p q p q (ρ.act g) (ρ'.act g) ((spec G L).act g)
+    (ρ.act_comp g).symm (ρ'.act_comp g).symm
+  act_one := by apply pullback.hom_ext <;> simp [ρ.act_one, ρ'.act_one]
+  act_mul g h := by apply pullback.hom_ext <;> simp [ρ.act_mul, ρ'.act_mul]
+  act_comp g := by simp [ρ.act_comp]
+
+@[reassoc (attr := simp)]
+lemma prod_act_fst {Y : Scheme.{u}} {q : Y ⟶ Spec (.of L)} (ρ' : Y.SemilinearAction G q)
+    (g : G) : (ρ.prod ρ').act g ≫ pullback.fst p q = pullback.fst p q ≫ ρ.act g :=
+  pullback.lift_fst _ _ _
+
+@[reassoc (attr := simp)]
+lemma prod_act_snd {Y : Scheme.{u}} {q : Y ⟶ Spec (.of L)} (ρ' : Y.SemilinearAction G q)
+    (g : G) : (ρ.prod ρ').act g ≫ pullback.snd p q = pullback.snd p q ≫ ρ'.act g :=
+  pullback.lift_snd _ _ _
 
 end Examples
 

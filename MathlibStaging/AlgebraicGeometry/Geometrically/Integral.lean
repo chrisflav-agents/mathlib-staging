@@ -9,6 +9,7 @@ public import MathlibStaging.Init
 public import Mathlib.AlgebraicGeometry.Geometrically.Integral
 public import MathlibStaging.AlgebraicGeometry.Geometrically.Irreducible
 public import MathlibStaging.AlgebraicGeometry.Geometrically.Reduced
+public import MathlibStaging.AlgebraicGeometry.Morphisms.Flat
 
 /-!
 -/
@@ -18,6 +19,8 @@ public import MathlibStaging.AlgebraicGeometry.Geometrically.Reduced
 open CategoryTheory Limits
 
 namespace AlgebraicGeometry
+
+universe u
 
 /-- The identity of a scheme is geometrically integral. -/
 instance {S : Scheme} : GeometricallyIntegral (𝟙 S) := ⟨fun K _ y Z fst snd h ↦ by
@@ -63,5 +66,46 @@ lemma GeometricallyIntegral.comp_of_isOpenImmersion {U : Scheme} (j : U ⟶ X)
   have : Surjective snd := MorphismProperty.of_isPullback (P := @Surjective) h ‹_›
   have : Nonempty Z := ⟨(snd.surjective (Classical.arbitrary _)).choose⟩
   exact isIntegral_of_isOpenImmersion i
+
+open TensorProduct in
+/-- **Geometric integrality descends along field extensions.** If the base change of
+`f : X ⟶ Spec K` to a field extension `L` of `K` is geometrically integral, then so is `f`: for a
+field `Ω` over `K`, the base change `X_Ω` is the image of the integral scheme `X_M`, for a field
+`M` containing `Ω` and `L`, under a flat surjective morphism. -/
+lemma GeometricallyIntegral.of_isPullback_spec {K L : Type u} [Field K] [Field L] [Algebra K L]
+    {X X' : Scheme.{u}} {f : X ⟶ Spec (.of K)} {f' : X' ⟶ Spec (.of L)} {g : X' ⟶ X}
+    (h : IsPullback g f' f (Spec.map (CommRingCat.ofHom (algebraMap K L))))
+    [GeometricallyIntegral f'] : GeometricallyIntegral f := by
+  refine ⟨fun Ω _ y Z fst snd hZ ↦ ?_⟩
+  obtain ⟨φ, rfl⟩ : ∃ φ, Spec.map φ = y := ⟨_, Spec.map_preimage y⟩
+  let := φ.hom.toAlgebra
+  obtain ⟨m, hm⟩ := Ideal.exists_maximal (Ω ⊗[K] L)
+  let := Ideal.Quotient.field m
+  let ψ₁ : CommRingCat.of Ω ⟶ CommRingCat.of (Ω ⊗[K] L ⧸ m) :=
+    CommRingCat.ofHom ((Ideal.Quotient.mk m).comp Algebra.TensorProduct.includeLeftRingHom)
+  let ψ₂ : CommRingCat.of L ⟶ CommRingCat.of (Ω ⊗[K] L ⧸ m) :=
+    CommRingCat.ofHom ((Ideal.Quotient.mk m).comp Algebra.TensorProduct.includeRight.toRingHom)
+  have hψ : φ ≫ ψ₁ = CommRingCat.ofHom (algebraMap K L) ≫ ψ₂ := by
+    ext x
+    simp only [ψ₁, ψ₂, CommRingCat.hom_comp, CommRingCat.hom_ofHom, RingHom.coe_comp,
+      Function.comp_apply, Algebra.TensorProduct.includeLeftRingHom_apply,
+      AlgHom.toRingHom_eq_ofClass, RingHom.coe_ofClass, Algebra.TensorProduct.includeRight_apply]
+    congr 1
+    rw [Algebra.algebraMap_eq_smul_one, ← TensorProduct.smul_tmul, Algebra.smul_def, mul_one]
+    rfl
+  have hsq : Spec.map ψ₁ ≫ Spec.map φ =
+      Spec.map ψ₂ ≫ Spec.map (CommRingCat.ofHom (algebraMap K L)) := by
+    rw [← Spec.map_comp, ← Spec.map_comp, hψ]
+  have H := (IsPullback.of_hasPullback snd (Spec.map ψ₁)).paste_horiz hZ
+  rw [hsq] at H
+  have w : (pullback.fst snd (Spec.map ψ₁) ≫ fst) ≫ f =
+      (pullback.snd snd (Spec.map ψ₁) ≫ Spec.map ψ₂) ≫
+        Spec.map (CommRingCat.ofHom (algebraMap K L)) := by
+    rw [H.w, Category.assoc]
+  rw [← h.lift_fst _ _ w] at H
+  have : IsIntegral (pullback snd (Spec.map ψ₁)) :=
+    GeometricallyIntegral.geometrically_isIntegral (f := f') (Spec.map ψ₂) _ _
+      (IsPullback.of_right H (h.lift_snd _ _ w) h)
+  exact isIntegral_of_flat_of_surjective (pullback.fst snd (Spec.map ψ₁))
 
 end AlgebraicGeometry
