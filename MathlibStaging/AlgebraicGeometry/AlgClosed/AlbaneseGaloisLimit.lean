@@ -7,6 +7,7 @@ module
 
 public import MathlibStaging.AlgebraicGeometry.AlgClosed.AlbaneseGalois
 public import MathlibStaging.AlgebraicGeometry.Group.FiniteGaloisLimit
+public import MathlibStaging.AlgebraicGeometry.ProjectiveSpectrum.RegularForms
 
 /-!
 # Base change of the Albanese variety along Galois extensions
@@ -87,5 +88,32 @@ theorem IsAlbaneseCocycle.pullback_of_isGalois_of_forall [Nonempty X.left]
   -- Uniqueness: the base change of an Albanese cocycle is generating.
   exact (Over.isGenerating_μ_pullback_map _ hδ.isGenerating).hom_ext
     (IsTranslatedHom.of_isMonHom φ') (IsTranslatedHom.of_isMonHom φ) (hφ'.trans hφε.symm)
+
+/-- **Base change of the Albanese variety to an algebraic closure, in characteristic zero.** Let
+`K` be a field of characteristic zero, `Ω` an algebraically closed Galois extension of `K` (an
+algebraic closure), and `X` geometrically integral of finite type over `K` such that `X_Ω` is
+isomorphic to `Proj S` for a graded domain `S` of finite type over `Ω` generated in degree `1`.
+Then the base change `δ_Ω` of an Albanese cocycle `δ` of `X` is an Albanese cocycle of `X_Ω`. -/
+theorem IsAlbaneseCocycle.pullback_of_pullback_iso_proj [CharZero K] [IsAlgClosed Ω]
+    [Nonempty X.left] [GeometricallyIntegral X.hom] [LocallyOfFiniteType X.hom]
+    [QuasiCompact X.hom] [QuasiSeparated X.hom] {S : Type u} [CommRing S] [Algebra Ω S]
+    {𝒜 : ℕ → Submodule Ω S} [GradedAlgebra 𝒜] [IsDomain S] [Algebra.FiniteType Ω S]
+    (h𝒜 : Algebra.adjoin Ω (𝒜 1 : Set S) = ⊤)
+    (e : (Over.pullback (Spec.map (CommRingCat.ofHom (algebraMap K Ω)))).obj X ≅ Proj.over 𝒜)
+    {A : Over (Spec (.of K))} [GrpObj A] {δ : X ⊗ X ⟶ A} (hδ : IsAlbaneseCocycle δ) :
+    IsAlbaneseCocycle
+      (Functor.LaxMonoidal.μ (Over.pullback (Spec.map (CommRingCat.ofHom (algebraMap K Ω)))) X X ≫
+        (Over.pullback (Spec.map (CommRingCat.ofHom (algebraMap K Ω)))).map δ) := by
+  refine hδ.pullback_of_isGalois_of_forall fun L ↦ ?_
+  have : CharZero L := charZero_of_injective_algebraMap (algebraMap K L).injective
+  have : GeometricallyIntegral ((Over.pullback (specToBase L)).obj X).hom :=
+    inferInstanceAs (GeometricallyIntegral (pullback.snd X.hom _))
+  have : LocallyOfFiniteType ((Over.pullback (specToBase L)).obj X).hom :=
+    inferInstanceAs (LocallyOfFiniteType (pullback.snd X.hom _))
+  have : QuasiCompact ((Over.pullback (specToBase L)).obj X).hom :=
+    inferInstanceAs (QuasiCompact (pullback.snd X.hom _))
+  exact Over.exists_isAlbaneseCocycle_of_pullback_iso_proj 𝒜
+    ((specCone K Ω).π.app (Opposite.op L)) _ h𝒜
+    ((specPullbackIso (Opposite.op L)).app X ≪≫ e)
 
 end AlgebraicGeometry
