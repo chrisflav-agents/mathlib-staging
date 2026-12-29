@@ -608,9 +608,120 @@ lemma exists_of_sup_eq_top {W U : Y.Opens} (hWU : W ⊔ U = ⊤)
       (by rw [Iso.refl_hom, Category.comp_id]; exact (sqU.flip.isoPullback_hom_fst_assoc a).symm)
       (by simp [s, 𝒱]) (by simp)
 
+include hc in
+/-- If two opens of `Y` with quasi-compact intersection have models, then so does their union. -/
+lemma exists_sup {W U : Y.Opens} (hWU : IsCompact ((W : Set Y) ∩ U)) {i₁ i₂ : I}
+    (M₁ : LimitModel c (W.ι ≫ a) i₁) (M₂ : LimitModel c (U.ι ≫ a) i₂) :
+    ∃ j, Nonempty (LimitModel c ((W ⊔ U).ι ≫ a) j) := by
+  obtain ⟨k, m₁, m₂, -⟩ := IsCofilteredOrEmpty.cone_objs i₁ i₂
+  set T := W ⊔ U
+  have hr {V : Y.Opens} (hV : V ≤ T) : Set.range ((T.ι ⁻¹ᵁ V).ι ≫ T.ι) = Set.range V.ι := by
+    rw [← Scheme.Hom.coe_opensRange, ← Scheme.Hom.coe_opensRange, Scheme.Hom.opensRange_comp,
+      Scheme.Opens.opensRange_ι, Scheme.Hom.image_preimage_eq_opensRange_inf,
+      Scheme.Opens.opensRange_ι, Scheme.Opens.opensRange_ι, inf_eq_right.mpr hV]
+  let e₁ := IsOpenImmersion.isoOfRangeEq _ _ (hr (le_sup_left : W ≤ T))
+  let e₂ := IsOpenImmersion.isoOfRangeEq _ _ (hr (le_sup_right : U ≤ T))
+  refine exists_of_sup_eq_top hc (W := T.ι ⁻¹ᵁ W) (U := T.ι ⁻¹ᵁ U) ?_ ?_
+    ((M₁.map m₁).ofIso e₁ (by rw [IsOpenImmersion.isoOfRangeEq_hom_fac_assoc, Category.assoc]))
+    ((M₂.map m₂).ofIso e₂ (by rw [IsOpenImmersion.isoOfRangeEq_hom_fac_assoc, Category.assoc]))
+  · rw [← Scheme.Hom.preimage_sup, Scheme.Opens.ι_preimage_self]
+  · have : ((T.ι ⁻¹ᵁ W : T.toScheme.Opens) : Set T) ∩ (T.ι ⁻¹ᵁ U : T.toScheme.Opens) =
+        T.ι ⁻¹' ((W : Set Y) ∩ U) := rfl
+    rw [this, T.ι.isOpenEmbedding.isInducing.isCompact_preimage_iff]
+    · exact hWU
+    · rw [Scheme.Opens.range_ι]
+      exact Set.inter_subset_left.trans (le_sup_left : W ≤ T)
+
+omit [IsCofiltered I] [∀ {i j} (f : i ⟶ j), IsAffineHom (D.map f)] [∀ i, CompactSpace (D.obj i)]
+  in
+/-- The empty open of `Y` has a model at every stage. -/
+lemma nonempty_bot (i : I) : Nonempty (LimitModel c ((⊥ : Y.Opens).ι ≫ a) i) := by
+  let M : LimitModel c (𝟙 c.pt) i := ⟨D.obj i, 𝟙 _, c.π.app i, .id_vert _, inferInstance,
+    inferInstance, inferInstance⟩
+  have : IsEmpty (⊥ : Y.Opens) := ⟨fun x ↦ x.property⟩
+  have : IsEmpty (c.π.app i ⁻¹ᵁ ⊥ : c.pt.Opens) := ⟨fun x ↦ x.property⟩
+  exact ⟨(M.restrict ⊥ isCompact_empty).ofIso
+    (isInitialOfIsEmpty.uniqueUpToIso isInitialOfIsEmpty) (isInitialOfIsEmpty.hom_ext _ _)⟩
+
+omit [∀ i, CompactSpace (D.obj i)] in
+set_option backward.isDefEq.respectTransparency false in
+include hc in
+/-- An affine open of `Y` lying over an affine open of some `Dᵢ` has a model. -/
+lemma exists_of_isAffineOpen {g : Y ⟶ c.pt} [LocallyOfFinitePresentation g] {U : Y.Opens}
+    (hU : IsAffineOpen U) {V : (D.obj i).Opens} (hV : IsAffineOpen V)
+    (hUV : U ≤ g ⁻¹ᵁ c.π.app i ⁻¹ᵁ V) : ∃ j, Nonempty (LimitModel c (U.ι ≫ g) j) := by
+  have (j : Over i) : IsAffine ((opensDiagram D i V).obj j) := hV.preimage _
+  have : IsAffine U := hU
+  obtain ⟨j, X, f, h, hX, hf, H⟩ := Scheme.exists_isPullback_of_isAffine_of_isLimit
+    (opensDiagram D i V) (opensCone D c i V) (isLimitOpensCone D c hc i V) (g.resLE _ U hUV)
+  have H' : IsPullback ((opensCone D c i V).π.app j) (c.π.app i ⁻¹ᵁ V).ι
+      (D.map j.hom ⁻¹ᵁ V).ι (c.π.app j.left) := by
+    refine IsOpenImmersion.isPullback _ _ _ _ (Scheme.Hom.resLE_comp_ι _ _).symm ?_
+    rw [Scheme.Opens.opensRange_ι, Scheme.Opens.opensRange_ι, ← Scheme.Hom.comp_preimage, c.w]
+  have := H.paste_vert H'
+  rw [Scheme.Hom.resLE_comp_ι] at this
+  exact ⟨j.left, ⟨X, f ≫ (D.map j.hom ⁻¹ᵁ V).ι, h, this, inferInstance, inferInstance,
+    inferInstance⟩⟩
+
+variable [QuasiSeparatedSpace Y]
+
+include hc in
+/-- Every quasi-compact open of a qcqs scheme `Y` of finite presentation over `lim Dⱼ` has a
+model. -/
+lemma exists_of_isCompact {g : Y ⟶ c.pt} [LocallyOfFinitePresentation g] {W : Y.Opens}
+    (hW : IsCompact (W : Set Y)) : ∃ j, Nonempty (LimitModel c (W.ι ≫ g) j) := by
+  obtain ⟨i₀⟩ := IsCofiltered.nonempty (C := I)
+  -- The affine opens lying over affine opens of some `Dᵢ` form a basis of `Y`.
+  let B : Set Y.Opens := { U | IsAffineOpen U ∧
+    ∃ (i : I) (V : (D.obj i).Opens), IsAffineOpen V ∧ U ≤ g ⁻¹ᵁ c.π.app i ⁻¹ᵁ V }
+  have hB : TopologicalSpace.Opens.IsBasis B := by
+    refine TopologicalSpace.Opens.isBasis_iff_nbhd.mpr fun {N y} hy ↦ ?_
+    obtain ⟨_, ⟨V, hV, rfl⟩, hyV, -⟩ := (D.obj i₀).isBasis_affineOpens.exists_subset_of_mem_open
+      (Set.mem_univ (c.π.app i₀ (g y))) isOpen_univ
+    obtain ⟨_, ⟨U, hU, rfl⟩, hyU, hUN⟩ := Y.isBasis_affineOpens.exists_subset_of_mem_open
+      (show y ∈ N ⊓ g ⁻¹ᵁ c.π.app i₀ ⁻¹ᵁ V from ⟨hy, hyV⟩) (N ⊓ _).isOpen
+    exact ⟨U, ⟨hU, i₀, V, hV, hUN.trans inf_le_right⟩, hyU, hUN.trans inf_le_left⟩
+  obtain ⟨s, hsB, hs, rfl⟩ := hB.exists_finite_of_isCompact hW
+  -- Glue the models of the finitely many basic opens.
+  induction s, hs using Set.Finite.induction_on with
+  | empty =>
+    rw [sSup_empty]
+    exact ⟨i₀, nonempty_bot i₀⟩
+  | @insert U s _ hs ih =>
+    obtain ⟨hU, i, V, hV, hUV⟩ := hsB (Set.mem_insert_self _ _)
+    have hs' : IsCompact ((sSup s : Y.Opens) : Set Y) := by
+      simpa using hs.isCompact_biUnion fun U hU ↦ (hsB (Set.mem_insert_of_mem _ hU)).1.isCompact
+    obtain ⟨j₁, ⟨M₁⟩⟩ := exists_of_isAffineOpen hc hU hV hUV
+    obtain ⟨j₂, ⟨M₂⟩⟩ := ih ((Set.subset_insert _ _).trans hsB) hs'
+    rw [sSup_insert]
+    exact exists_sup hc (hU.isCompact.inter_of_isOpen hs' U.isOpen (sSup s).isOpen) M₁ M₂
+
+include hc in
+/-- A qcqs scheme of finite presentation over `lim Dⱼ` has a model at some stage. -/
+lemma exists_nonempty [CompactSpace Y] (g : Y ⟶ c.pt) [LocallyOfFinitePresentation g] :
+    ∃ i, Nonempty (LimitModel c g i) := by
+  obtain ⟨i, ⟨M⟩⟩ := exists_of_isCompact hc (g := g) (W := ⊤) isCompact_univ
+  exact ⟨i, ⟨M.ofIso Y.topIso.symm (by simp)⟩⟩
+
 end cofiltered
 
 end Scheme.LimitModel
+
+variable [IsCofiltered I] [∀ {i j} (f : i ⟶ j), IsAffineHom (D.map f)]
+  [∀ i, CompactSpace (D.obj i)] [∀ i, QuasiSeparatedSpace (D.obj i)]
+
+include hc in
+/-- **Schemes of finite presentation descend to a finite stage** (EGA IV, 8.8.2 (ii)). Let `{ Dᵢ }`
+be a cofiltered diagram of qcqs schemes with affine transition maps. Then every qcqs scheme `Y` of
+finite presentation over `lim Dᵢ` is the base change of a qcqs scheme `X` of finite presentation
+over some `Dᵢ`. The model is unique up to isomorphism at a finite stage, by
+`AlgebraicGeometry.Scheme.exists_iso_of_isLimit`. -/
+theorem Scheme.exists_isPullback_of_isLimit {Y : Scheme.{u}} [CompactSpace Y]
+    [QuasiSeparatedSpace Y] (g : Y ⟶ c.pt) [LocallyOfFinitePresentation g] :
+    ∃ (i : I) (X : Scheme.{u}) (f : X ⟶ D.obj i) (h : Y ⟶ X), QuasiCompact f ∧
+      QuasiSeparated f ∧ LocallyOfFinitePresentation f ∧ IsPullback h g f (c.π.app i) := by
+  obtain ⟨i, ⟨M⟩⟩ := Scheme.LimitModel.exists_nonempty hc g
+  exact ⟨i, M.X, M.f, M.h, inferInstance, inferInstance, inferInstance, M.isPullback⟩
 
 end model
 
