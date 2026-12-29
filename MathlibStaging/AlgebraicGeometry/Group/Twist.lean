@@ -261,7 +261,7 @@ variable {Z : Over (Spec (.of K))}
 
 omit [SMulCommClass G K L] [GrpObj A] [IsGaloisGroup G K L] [Finite G] in
 /-- A morphism into `X ⊗ Spec L` is determined by its first component, given the second. -/
-lemma lift_snd_inj {X : Over (Spec (.of K))} (u v : Z ⊗ specOver K L ⟶ X)
+private lemma lift_snd_inj {X : Over (Spec (.of K))} (u v : Z ⊗ specOver K L ⟶ X)
     (s : Z ⊗ specOver K L ⟶ specOver K L) :
     lift u s = lift v s ↔ u = v :=
   ⟨fun h ↦ by simpa using congr($h ≫ fst _ _), fun h ↦ h ▸ rfl⟩
