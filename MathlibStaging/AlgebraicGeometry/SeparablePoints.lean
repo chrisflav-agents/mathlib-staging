@@ -6,6 +6,7 @@ Authors: Christian Merten
 module
 
 public import MathlibStaging.RingTheory.Smooth.SeparablePoints
+public import Mathlib.AlgebraicGeometry.Morphisms.Finite
 public import Mathlib.AlgebraicGeometry.Morphisms.Smooth
 public import Mathlib.FieldTheory.Galois.Basic
 public import Mathlib.FieldTheory.Normal.Closure
@@ -31,6 +32,8 @@ The algebraic input is `Algebra.Smooth.exists_isMaximal_finite_isSeparable`.
   residue fields are dense in a smooth scheme over a field.
 * `AlgebraicGeometry.Smooth.exists_fromSpec_isGalois`: every nonempty open of a smooth scheme over
   `K` has a point with values in a finite Galois extension of `K`.
+* `AlgebraicGeometry.exists_fromSpec_isGalois_of_perfectField`: over a perfect field, every
+  nonempty scheme locally of finite type has a point with values in a finite Galois extension.
 -/
 
 @[expose] public section
@@ -78,6 +81,22 @@ theorem Smooth.exists_fromSpec_finite_isSeparable [Smooth f] {U : X.Opens}
   · rintro _ ⟨y, rfl⟩
     exact hVU (hV.range_fromSpec.le ⟨_, rfl⟩)
 
+/-- A point of `X` with values in a finite separable extension `κ` of `K` gives a point with values
+in a finite Galois extension `L` of `K` (the normal closure of `κ`), with the same image. -/
+theorem exists_fromSpec_isGalois_of_finite_isSeparable {κ : Type u} [Field κ] [Algebra K κ]
+    [Module.Finite K κ] [Algebra.IsSeparable K κ] (g : Spec (.of κ) ⟶ X)
+    (hg : g ≫ f = Spec.map (CommRingCat.ofHom (algebraMap K κ))) :
+    ∃ (L : Type u) (_ : Field L) (_ : Algebra K L), FiniteDimensional K L ∧ IsGalois K L ∧
+      ∃ g' : Spec (.of L) ⟶ X, g' ≫ f = Spec.map (CommRingCat.ofHom (algebraMap K L)) ∧
+        Set.range g' ⊆ Set.range g := by
+  let L := IntermediateField.normalClosure K κ (AlgebraicClosure κ)
+  refine ⟨L, inferInstance, inferInstance, inferInstance, inferInstance,
+    Spec.map (CommRingCat.ofHom (algebraMap κ L)) ≫ g, ?_, ?_⟩
+  · rw [Category.assoc, hg, ← Spec.map_comp, ← CommRingCat.ofHom_comp,
+      ← IsScalarTower.algebraMap_eq]
+  · rintro _ ⟨y, rfl⟩
+    exact ⟨_, rfl⟩
+
 /-- Every nonempty open `U` of a smooth scheme `X` over a field `K` has a point with values in a
 finite Galois extension `L` of `K`. -/
 theorem Smooth.exists_fromSpec_isGalois [Smooth f] {U : X.Opens} (hU : (U : Set X).Nonempty) :
@@ -85,13 +104,31 @@ theorem Smooth.exists_fromSpec_isGalois [Smooth f] {U : X.Opens} (hU : (U : Set 
       ∃ g : Spec (.of L) ⟶ X, g ≫ f = Spec.map (CommRingCat.ofHom (algebraMap K L)) ∧
         Set.range g ⊆ U := by
   obtain ⟨κ, _, _, _, _, g, hg, hgU⟩ := exists_fromSpec_finite_isSeparable f hU
-  let L := IntermediateField.normalClosure K κ (AlgebraicClosure κ)
-  refine ⟨L, inferInstance, inferInstance, inferInstance, inferInstance,
-    Spec.map (CommRingCat.ofHom (algebraMap κ L)) ≫ g, ?_, ?_⟩
-  · rw [Category.assoc, hg, ← Spec.map_comp, ← CommRingCat.ofHom_comp,
-      ← IsScalarTower.algebraMap_eq]
-  · rintro _ ⟨y, rfl⟩
-    exact hgU ⟨_, rfl⟩
+  obtain ⟨L, _, _, _, _, g', hg', hg'U⟩ := exists_fromSpec_isGalois_of_finite_isSeparable f g hg
+  exact ⟨L, _, _, inferInstance, inferInstance, g', hg', hg'U.trans hgU⟩
+
+/-- Over a perfect field `K`, a nonempty scheme locally of finite type over `K` has a point with
+values in a finite Galois extension of `K`: the residue field of a closed point is finite over `K`
+(`X` is Jacobson) and separable since `K` is perfect. -/
+theorem exists_fromSpec_isGalois_of_perfectField [PerfectField K] [LocallyOfFiniteType f]
+    [Nonempty X] :
+    ∃ (L : Type u) (_ : Field L) (_ : Algebra K L), FiniteDimensional K L ∧ IsGalois K L ∧
+      ∃ g : Spec (.of L) ⟶ X, g ≫ f = Spec.map (CommRingCat.ofHom (algebraMap K L)) := by
+  have := LocallyOfFiniteType.jacobsonSpace f
+  obtain ⟨x, -, hx⟩ := nonempty_inter_closedPoints (Set.univ_nonempty (α := X))
+    isClosed_univ.isLocallyClosed
+  have hx : IsClosed {x} := hx
+  rw [isClosed_singleton_iff_isClosedImmersion] at hx
+  have : IsFinite (X.fromSpecResidueField x ≫ f) :=
+    isFinite_iff_locallyOfFiniteType_of_jacobsonSpace.mpr inferInstance
+  have hfin : (Spec.preimage (X.fromSpecResidueField x ≫ f)).hom.Finite := by
+    rwa [← IsFinite.SpecMap_iff, Spec.map_preimage]
+  let : Algebra K (X.residueField x) := (Spec.preimage (X.fromSpecResidueField x ≫ f)).hom.toAlgebra
+  have : Module.Finite K (X.residueField x) := hfin
+  obtain ⟨L, _, _, _, _, g, hg, -⟩ :=
+    exists_fromSpec_isGalois_of_finite_isSeparable (κ := X.residueField x) f
+      (X.fromSpecResidueField x) (Spec.map_preimage (X.fromSpecResidueField x ≫ f)).symm
+  exact ⟨L, _, _, inferInstance, inferInstance, g, hg⟩
 
 end AlgebraicGeometry
 

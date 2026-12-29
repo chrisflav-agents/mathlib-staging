@@ -404,4 +404,70 @@ lemma fst_twistLift {Y : Over (Spec (.of K))} (f : Y ⊗ specOver K L ⟶ A ⊗ 
     fst _ _ ≫ twistLift hc f hf = f ≫ twistπ hc :=
   fst_galoisDesc _ _
 
+/-! ### Cocycles on `X ⊗ X` with a Galois point are differences -/
+
+section Cocycle
+
+variable {X : Over (Spec (.of K))} (δ : X ⊗ X ⟶ A) (x₀ : specOver K L ⟶ X)
+
+variable (G) in
+/-- The Galois cocycle `g ↦ δ(x₀, g x₀)` of a cocycle `δ : X ⊗ X ⟶ A` and an `L`-point `x₀`. -/
+noncomputable def pointCocycle (g : G) : specOver K L ⟶ A :=
+  lift x₀ (galoisAct K g ≫ x₀) ≫ δ
+
+variable {δ}
+
+omit [IsGaloisGroup G K L] [Finite G] in
+lemma IsCocycle.isGaloisCocycle_pointCocycle (hδ : IsCocycle δ) :
+    IsGaloisCocycle (pointCocycle G δ x₀) := fun g h ↦ by
+  simp only [pointCocycle, galoisAct_mul, Category.assoc, comp_lift_assoc]
+  exact (hδ _ _ _).symm
+
+variable (δ) in
+/-- The base change `(x, s) ↦ (δ(x, x₀ s), s)` of `x ↦ δ(x, x₀)`. -/
+noncomputable def pointCocycleLift : X ⊗ specOver K L ⟶ A ⊗ specOver K L :=
+  lift (lift (fst _ _) (snd _ _ ≫ x₀) ≫ δ) (snd _ _)
+
+omit [IsGaloisGroup G K L] [Finite G] in
+lemma IsCocycle.whiskerLeft_galoisAct_pointCocycleLift (hδ : IsCocycle δ) (g : G) :
+    (X ◁ galoisAct K (L := L) g) ≫ pointCocycleLift δ x₀ =
+      pointCocycleLift δ x₀ ≫ twistHom (pointCocycle G δ x₀) g := by
+  ext1
+  · simp only [pointCocycleLift, pointCocycle, Category.assoc, lift_fst, twistHom_fst, comp_mul,
+      comp_lift_assoc, whiskerLeft_fst, whiskerLeft_snd_assoc, lift_snd_assoc]
+    exact (hδ _ _ _).symm
+  · simp [pointCocycleLift]
+
+variable [Smooth A.hom] [GeometricallyIrreducible A.hom]
+
+/-- The morphism `X ⟶ twist`, descended from `(x, s) ↦ (δ(x, x₀ s), s)`. -/
+noncomputable def IsCocycle.torsorMap (hδ : IsCocycle δ) :
+    X ⟶ twist (hδ.isGaloisCocycle_pointCocycle (G := G) x₀) :=
+  twistLift _ (pointCocycleLift δ x₀) (hδ.whiskerLeft_galoisAct_pointCocycleLift x₀)
+
+lemma IsCocycle.twistCoord_comp_torsorMap (hδ : IsCocycle δ) {Z : Over (Spec (.of K))}
+    (x : Z ⟶ X) :
+    twistCoord _ (x ≫ hδ.torsorMap (G := G) x₀) =
+      CartesianMonoidalCategory.lift (fst _ _ ≫ x) (snd _ _ ≫ x₀) ≫ δ := by
+  rw [twistCoord_eq_of_fst_comp_eq _ (f := (x ▷ _) ≫ pointCocycleLift δ x₀)]
+  · rw [Category.assoc, pointCocycleLift, lift_fst, comp_lift_assoc, whiskerRight_fst,
+      whiskerRight_snd_assoc]
+  · simp [pointCocycleLift]
+  · rw [← whiskerRight_fst_assoc, torsorMap, fst_twistLift, Category.assoc]
+
+/-- **Cocycles with a Galois point are differences.** If `X` has a point `x₀` over a finite
+Galois extension `L`, every cocycle `δ : X ⊗ X ⟶ A` to a smooth, geometrically irreducible group
+scheme is the difference cocycle `(x, y) ↦ α x - α y` of the morphism `α : X ⟶ P` to the twist of
+`A` by `g ↦ δ(x₀, g x₀)`, a torsor under `A`. -/
+theorem IsCocycle.torsorDiffHom_torsorMap (hδ : IsCocycle δ) :
+    torsorDiffHom A (hδ.torsorMap (G := G) x₀) = δ := by
+  rw [torsorDiffHom, eq_comm, eq_torsorDiv_iff]
+  refine twistCoord_injective _ ?_
+  rw [twistCoord_smul, hδ.twistCoord_comp_torsorMap x₀, hδ.twistCoord_comp_torsorMap x₀,
+    ← hδ (fst _ _ ≫ fst _ _) (fst _ _ ≫ snd _ _)]
+  congr 1
+  rw [← comp_lift_assoc, lift_fst_snd, Category.id_comp]
+
+end Cocycle
+
 end AlgebraicGeometry.Over
