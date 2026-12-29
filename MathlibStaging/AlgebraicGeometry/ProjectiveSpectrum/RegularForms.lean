@@ -532,10 +532,11 @@ over `k` to `Proj S` for a graded domain `S` of finite type over `k` generated i
 `k`-point.
 
 `A` and the difference cocycle `δ` are those of
-`AlgebraicGeometry.Over.exists_isAlbaneseCocycle_of_iso_proj`. A closed point of `X` gives a
-point `x₀` over a finite Galois extension `L` (`k` is perfect), and `P` is the twist of `A` by
-the Galois cocycle `σ ↦ δ(x₀, σ x₀)`, constructed by Galois descent
-(`AlgebraicGeometry.IsAlbaneseCocycle.exists_isAlbaneseTorsor`). -/
+`AlgebraicGeometry.Over.exists_isAlbaneseCocycle_of_iso_proj`. Since `X` is geometrically
+reduced, it has a point `x₀` over a finite Galois extension `L`
+(`AlgebraicGeometry.exists_fromSpec_isGalois_of_geometricallyReduced`), and `P` is the twist of
+`A` by the Galois cocycle `σ ↦ δ(x₀, σ x₀)`, constructed by Galois descent
+(`AlgebraicGeometry.IsAlbaneseCocycle.exists_isAlbaneseTorsor_of_geometricallyReduced`). -/
 theorem Over.exists_isAlbaneseTorsor_of_iso_proj [CharZero k] (X : Over (Spec (.of k)))
     [GeometricallyIntegral X.hom] [LocallyOfFiniteType X.hom] [QuasiCompact X.hom]
     [IsDomain S] [Algebra.FiniteType k S] (h𝒜 : Algebra.adjoin k (𝒜 1 : Set S) = ⊤)
@@ -544,8 +545,7 @@ theorem Over.exists_isAlbaneseTorsor_of_iso_proj [CharZero k] (X : Over (Spec (.
       IsAlbaneseTorsor A α := by
   obtain ⟨A, _, δ, hδ⟩ := exists_isAlbaneseCocycle_of_iso_proj 𝒜 X h𝒜 e
   have : Nonempty X.left := ⟨(X.hom.surjective (Classical.arbitrary _)).choose⟩
-  obtain ⟨L, _, _, _, _, g, hg⟩ := exists_fromSpec_isGalois_of_perfectField X.hom
-  obtain ⟨P, _, _, α, -, hα⟩ := hδ.exists_isAlbaneseTorsor (Over.homMk g hg : specOver k L ⟶ X)
+  obtain ⟨P, _, _, α, -, hα⟩ := hδ.exists_isAlbaneseTorsor_of_geometricallyReduced
   exact ⟨A, P, _, _, α, hα⟩
 
 open MonoidalCategory in
@@ -567,8 +567,7 @@ theorem Over.exists_isAlbaneseTorsor_of_pullback_iso_proj {K : Type u} [Field K]
       IsAlbaneseTorsor A α := by
   obtain ⟨A, _, δ, hδ⟩ := exists_isAlbaneseCocycle_of_pullback_iso_proj 𝒜 f X h𝒜 e
   have : Nonempty X.left := ⟨(X.hom.surjective (Classical.arbitrary _)).choose⟩
-  obtain ⟨L, _, _, _, _, g, hg⟩ := exists_fromSpec_isGalois_of_perfectField X.hom
-  obtain ⟨P, _, _, α, -, hα⟩ := hδ.exists_isAlbaneseTorsor (Over.homMk g hg : specOver K L ⟶ X)
+  obtain ⟨P, _, _, α, -, hα⟩ := hδ.exists_isAlbaneseTorsor_of_geometricallyReduced
   exact ⟨A, P, _, _, α, hα⟩
 
 open MonoidalCategory Limits in

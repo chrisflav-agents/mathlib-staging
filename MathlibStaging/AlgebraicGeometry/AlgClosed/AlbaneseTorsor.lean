@@ -8,6 +8,7 @@ module
 public import MathlibStaging.AlgebraicGeometry.AlgClosed.Albanese
 public import MathlibStaging.AlgebraicGeometry.Group.Torsor
 public import MathlibStaging.AlgebraicGeometry.Group.Twist
+public import MathlibStaging.AlgebraicGeometry.SeparablePoints
 
 /-!
 # The Albanese variety without a rational point
@@ -55,6 +56,8 @@ cocycle factors through the abelian subvariety it generates without any base poi
 * `AlgebraicGeometry.IsAlbaneseCocycle.exists_isAlbaneseTorsor`: with a point over a finite
   Galois extension, the Albanese torsor exists: it is the twist of `A` by the Galois cocycle of
   the point (`AlgebraicGeometry.Over.twist`), constructed by Galois descent.
+* `AlgebraicGeometry.IsAlbaneseCocycle.exists_isAlbaneseTorsor_of_geometricallyReduced`: for `X`
+  geometrically reduced and locally of finite type, over any field, the Albanese torsor exists.
 * `AlgebraicGeometry.IsAlbaneseCocycle.isAlbaneseHom_comp_torsorIsoOfPoint`: with a rational
   point `x₀`, the Albanese torsor is `A`, by `p ↦ p - α x₀`, and `α` becomes the Albanese
   morphism.
@@ -394,6 +397,21 @@ theorem IsAlbaneseCocycle.exists_isAlbaneseTorsor {L : Type u} [Field L] [Algebr
   have : Nonempty X.left := ⟨x₀.left (Classical.arbitrary _)⟩
   have hα := hδ.isCocycle.torsorDiffHom_torsorMap (G := Gal(L/K)) x₀
   exact ⟨_, inferInstance, inferInstance, _, hα, IsAlbaneseCocycle.isAlbaneseTorsor _ (by rwa [hα])⟩
+
+/-- **Existence of the Albanese torsor.** Let `X` be nonempty, geometrically reduced and locally of
+finite type over a field `K` (of any characteristic, not necessarily perfect), and `δ` an Albanese
+cocycle of `X`. Then `X` has an Albanese torsor `α : X ⟶ P` with differences `δ`: `X` has a point
+over a finite Galois extension of `K`
+(`AlgebraicGeometry.exists_fromSpec_isGalois_of_geometricallyReduced`), and
+`AlgebraicGeometry.IsAlbaneseCocycle.exists_isAlbaneseTorsor` applies. -/
+theorem IsAlbaneseCocycle.exists_isAlbaneseTorsor_of_geometricallyReduced
+    [GeometricallyReduced X.hom] [LocallyOfFiniteType X.hom] [Nonempty X.left]
+    (hδ : IsAlbaneseCocycle δ) :
+    ∃ (P : Over (Spec (.of K))) (_ : ModObj A P) (_ : IsTorsor A P) (α : X ⟶ P),
+      torsorDiffHom A α = δ ∧ IsAlbaneseTorsor A α := by
+  obtain ⟨L, _, _, _, _, g, hg, -⟩ :=
+    exists_fromSpec_isGalois_of_geometricallyReduced X.hom (U := ⊤) Set.univ_nonempty
+  exact hδ.exists_isAlbaneseTorsor (Over.homMk g hg : specOver K L ⟶ X)
 
 end existence
 
