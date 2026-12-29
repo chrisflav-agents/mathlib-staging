@@ -68,8 +68,8 @@ lemma IsGeometricallyReduced.linearIndependent_pow [IsGeometricallyReduced k A] 
   have hd : ∑ j ∈ s, d j • ((1 : Ω) ⊗ₜ[k] v j) = 0 := by
     refine IsReduced.eq_zero _ ⟨p, ?_⟩
     simp only [sum_pow_char, smul_pow, Algebra.TensorProduct.tmul_pow, one_pow, d,
-      frobeniusEquiv_symm_pow_p, algebraMap_smul, ← TensorProduct.tmul_smul, ← TensorProduct.tmul_sum, hg,
-      TensorProduct.tmul_zero]
+      frobeniusEquiv_symm_pow_p, algebraMap_smul, ← TensorProduct.tmul_smul,
+      ← TensorProduct.tmul_sum, hg, TensorProduct.tmul_zero]
   have := linearIndependent_iff'.mp (Module.Flat.linearIndependent_one_tmul (S := Ω)
     (linearIndependent_iff'.mpr hv)) s d hd i hi
   simpa [d] using this
