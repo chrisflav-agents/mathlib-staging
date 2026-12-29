@@ -99,13 +99,15 @@ variable {K L : Type u} [Field K] [Field L] [Algebra K L] {G : Type u} [Group G]
 
 omit [Finite G] in
 lemma whiskerLeft_galoisAct_left (Y : Over (Spec (.of K))) (g : G) :
-    (Y ◁ galoisAct K (L := L) g).left = (Scheme.SemilinearAction.baseChange G (L := L) Y.hom).act g := by
+    (Y ◁ galoisAct K (L := L) g).left =
+      (Scheme.SemilinearAction.baseChange G (L := L) Y.hom).act g := by
   apply pullback.hom_ext
   · exact (Over.whiskerLeft_left_fst _).trans (by simp)
   · exact (Over.whiskerLeft_left_snd _).trans (by simp)
 
 lemma comp_eq_of_comp_fst_eq {Y Z : Over (Spec (.of K))} (h : Y ⊗ specOver K L ⟶ Z)
-    (hh : ∀ g : G, (Y ◁ galoisAct K (L := L) g) ≫ h = h) {W : Scheme.{u}} {a b : W ⟶ (Y ⊗ specOver K L).left}
+    (hh : ∀ g : G, (Y ◁ galoisAct K (L := L) g) ≫ h = h) {W : Scheme.{u}}
+    {a b : W ⟶ (Y ⊗ specOver K L).left}
     (hab : a ≫ (fst Y (specOver K L)).left = b ≫ (fst Y (specOver K L)).left) :
     a ≫ h.left = b ≫ h.left := by
   let ρ := Scheme.SemilinearAction.baseChange G (L := L) Y.hom
@@ -258,7 +260,8 @@ noncomputable def twistPullbackIso :
 variable {Z : Over (Spec (.of K))}
 
 omit [SMulCommClass G K L] [GrpObj A] [IsGaloisGroup G K L] [Finite G] in
-lemma lift_snd_inj {X : Over (Spec (.of K))} (u v : Z ⊗ specOver K L ⟶ X) (s : Z ⊗ specOver K L ⟶ specOver K L) :
+lemma lift_snd_inj {X : Over (Spec (.of K))} (u v : Z ⊗ specOver K L ⟶ X)
+    (s : Z ⊗ specOver K L ⟶ specOver K L) :
     lift u s = lift v s ↔ u = v :=
   ⟨fun h ↦ by simpa using congr($h ≫ fst _ _), fun h ↦ h ▸ rfl⟩
 

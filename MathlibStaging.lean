@@ -33,6 +33,7 @@ import MathlibStaging.AlgebraicGeometry.Group.InvariantDifferential
 import MathlibStaging.AlgebraicGeometry.Group.InvariantDifferentialPullback
 import MathlibStaging.AlgebraicGeometry.Group.Torsor
 import MathlibStaging.AlgebraicGeometry.Group.Twist
+import MathlibStaging.AlgebraicGeometry.Group.TwistExamples
 import MathlibStaging.AlgebraicGeometry.IdealSheaf.Basic
 import MathlibStaging.AlgebraicGeometry.IdealSheaf.Subscheme
 import MathlibStaging.AlgebraicGeometry.Kaehler
