@@ -7,6 +7,7 @@ module
 
 public import MathlibStaging.Init
 public import Mathlib.AlgebraicGeometry.Morphisms.QuasiSeparated
+public import MathlibStaging.CategoryTheory.Monoidal.Cartesian.Over
 
 /-!
 -/
@@ -15,7 +16,7 @@ public import Mathlib.AlgebraicGeometry.Morphisms.QuasiSeparated
 
 universe u
 
-open CategoryTheory Limits
+open CategoryTheory Limits MonoidalCategory
 
 namespace AlgebraicGeometry
 
@@ -57,5 +58,11 @@ lemma Scheme.quasiSeparatedSpace_of_sup_eq_top {X : Scheme.{u}} {U V : X.Opens} 
     · rw [Set.inter_comm]
       exact key h' h W'.val.val.isOpen hW' W.val.val.isOpen hW
     · exact hV _ _ h W.val.val.isOpen hW h' W'.val.val.isOpen hW'
+
+instance {S : Scheme.{u}} : QuasiSeparated (𝟙_ (Over S)).hom := by dsimp; infer_instance
+
+instance {S : Scheme.{u}} (T U : Over S) [QuasiSeparated T.hom] [QuasiSeparated U.hom] :
+    QuasiSeparated (T ⊗ U).hom := by
+  dsimp; infer_instance
 
 end AlgebraicGeometry

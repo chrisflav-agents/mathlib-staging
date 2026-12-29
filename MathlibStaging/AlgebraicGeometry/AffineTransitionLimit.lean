@@ -11,6 +11,7 @@ public import MathlibStaging.Algebra.Category.Ring.FinitePresentation
 public import MathlibStaging.AlgebraicGeometry.Gluing
 public import MathlibStaging.AlgebraicGeometry.Morphisms.QuasiSeparated
 public import MathlibStaging.CategoryTheory.Comma.Over.Pullback
+public import MathlibStaging.CategoryTheory.Filtered.Basic
 
 /-!
 -/
@@ -382,7 +383,6 @@ lemma map_h_preimage {j : I} (g : j ⟶ i) (V : M.X.Opens) :
     (M.map g).h ⁻¹ᵁ (pullback.fst M.f (D.map g) ⁻¹ᵁ V) = M.h ⁻¹ᵁ V := by
   rw [← Scheme.Hom.comp_preimage, map_h_fst]
 
-set_option backward.isDefEq.respectTransparency false in
 /-- A quasi-compact open of the model pulls back to a quasi-compact open at a later stage. -/
 lemma isCompact_fst_preimage [∀ {i j} (f : i ⟶ j), IsAffineHom (D.map f)] {j : I} (g : j ⟶ i)
     {V : M.X.Opens} (hV : IsCompact (V : Set M.X)) :
@@ -736,7 +736,16 @@ end cofiltered
 end Scheme.LimitModel
 
 variable [IsCofiltered I] [∀ {i j} (f : i ⟶ j), IsAffineHom (D.map f)]
-  [∀ i, CompactSpace (D.obj i)] [∀ i, QuasiSeparatedSpace (D.obj i)]
+
+include hc in
+/-- A cofiltered limit of quasi-separated schemes with affine transition maps is quasi-separated. -/
+lemma Scheme.quasiSeparatedSpace_of_isLimit [∀ i, QuasiSeparatedSpace (D.obj i)] :
+    QuasiSeparatedSpace c.pt := by
+  obtain ⟨i⟩ := IsCofiltered.nonempty (C := I)
+  have := isAffineHom_π_app _ _ hc
+  exact quasiSeparatedSpace_of_quasiSeparated (c.π.app i)
+
+variable [∀ i, CompactSpace (D.obj i)] [∀ i, QuasiSeparatedSpace (D.obj i)]
 
 include hc in
 /-- **Schemes of finite presentation descend to a finite stage** (EGA IV, 8.8.2 (ii)). Let `{ Dᵢ }`
@@ -744,42 +753,18 @@ be a cofiltered diagram of qcqs schemes with affine transition maps. Then every 
 finite presentation over `lim Dᵢ` is the base change of a qcqs scheme `X` of finite presentation
 over some `Dᵢ`. The model is unique up to isomorphism at a finite stage, by
 `AlgebraicGeometry.Scheme.exists_iso_of_isLimit`. -/
-theorem Scheme.exists_isPullback_of_isLimit {Y : Scheme.{u}} [CompactSpace Y]
-    [QuasiSeparatedSpace Y] (g : Y ⟶ c.pt) [LocallyOfFinitePresentation g] :
+theorem Scheme.exists_isPullback_of_isLimit {Y : Scheme.{u}} (g : Y ⟶ c.pt) [QuasiCompact g]
+    [QuasiSeparated g] [LocallyOfFinitePresentation g] :
     ∃ (i : I) (X : Scheme.{u}) (f : X ⟶ D.obj i) (h : Y ⟶ X), QuasiCompact f ∧
       QuasiSeparated f ∧ LocallyOfFinitePresentation f ∧ IsPullback h g f (c.π.app i) := by
+  have := Scheme.compactSpace_of_isLimit D c hc
+  have := Scheme.quasiSeparatedSpace_of_isLimit c hc
+  have := QuasiCompact.compactSpace_of_compactSpace g
+  have := quasiSeparatedSpace_of_quasiSeparated g
   obtain ⟨i, ⟨M⟩⟩ := Scheme.LimitModel.exists_nonempty hc g
   exact ⟨i, M.X, M.f, M.h, inferInstance, inferInstance, inferInstance, M.isPullback⟩
 
 end model
-
--- Properties holding from some stage on.
-
-/-- A property of the morphisms `k ⟶ i` holds *eventually* if it holds for all `m ≫ g` with
-`m : k ⟶ j`, for some `g : j ⟶ i`. -/
-abbrev EventuallyAt (i : I) (P : ∀ ⦃k : I⦄, (k ⟶ i) → Prop) : Prop :=
-  ∃ (j : I) (g : j ⟶ i), ∀ (k : I) (m : k ⟶ j), P (m ≫ g)
-
-namespace EventuallyAt
-
-variable {i : I} {P Q : ∀ ⦃k : I⦄, (k ⟶ i) → Prop}
-
-lemma exists_of (h : EventuallyAt i P) : ∃ (j : I) (g : j ⟶ i), P g := by
-  obtain ⟨j, g, hg⟩ := h
-  exact ⟨j, g, Category.id_comp g ▸ hg j (𝟙 j)⟩
-
-lemma and [IsCofiltered I] (hP : EventuallyAt i P) (hQ : EventuallyAt i Q) :
-    EventuallyAt i fun _ g ↦ P g ∧ Q g := by
-  obtain ⟨j₁, g₁, h₁⟩ := hP
-  obtain ⟨j₂, g₂, h₂⟩ := hQ
-  obtain ⟨j₀, m₁, m₂, -⟩ := IsCofilteredOrEmpty.cone_objs j₁ j₂
-  obtain ⟨j, n, hn⟩ := IsCofilteredOrEmpty.cone_maps (m₁ ≫ g₁) (m₂ ≫ g₂)
-  refine ⟨j, n ≫ m₁ ≫ g₁, fun k m ↦ ⟨?_, ?_⟩⟩
-  · simpa using h₁ k (m ≫ n ≫ m₁)
-  · rw [hn]
-    simpa using h₂ k (m ≫ n ≫ m₂)
-
-end EventuallyAt
 
 -- Descent of morphisms and their equalities, in terms of `Over.pullback`.
 

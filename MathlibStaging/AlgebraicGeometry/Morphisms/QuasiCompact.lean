@@ -32,6 +32,8 @@ instance (f : T ⟶ U) (g : R ⟶ V) [QuasiCompact f.left] [QuasiCompact g.left]
     QuasiCompact (f ⊗ₘ g).left :=
   MorphismProperty.tensorHom_left (P := @QuasiCompact) f g ‹_› ‹_›
 
+instance : QuasiCompact (𝟙_ (Over S)).hom := by dsimp; infer_instance
+
 instance [QuasiCompact T.hom] [QuasiCompact U.hom] : QuasiCompact (T ⊗ U).hom := by
   dsimp; infer_instance
 

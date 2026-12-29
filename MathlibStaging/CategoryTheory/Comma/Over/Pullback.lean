@@ -30,7 +30,10 @@ lemma isPullback_pullbackComp (T : Over Z) :
   subst w
   exact (IsPullback.of_hasPullback _ _).paste_horiz (IsPullback.of_hasPullback _ _)
 
-/-- Pullback along `f` and then `g` is pullback along `h = f ≫ g`, with explicit components. -/
+/-- Pullback along `g` and then `f` is pullback along `h = f ≫ g`, with explicit components. For
+`h = f ≫ g` this is the inverse of mathlib's `CategoryTheory.Over.pullbackComp`
+(`CategoryTheory.Over.pullbackCompIso_eq_pullbackComp_symm`); taking `h` and `w : f ≫ g = h` as
+arguments avoids rewriting along `w`, and the components are given by `pullback.lift`. -/
 noncomputable
 def pullbackCompIso : pullback g ⋙ pullback f ≅ pullback h :=
   NatIso.ofComponents
@@ -61,6 +64,13 @@ lemma pullbackCompIso_inv_app_left_snd (T : Over Z) :
     ((pullbackCompIso f g h w).inv.app T).left ≫ pullback.snd (pullback.snd T.hom g) f =
       pullback.snd T.hom h := by
   simp [pullbackCompIso]
+
+lemma pullbackCompIso_eq_pullbackComp_symm :
+    pullbackCompIso f g (f ≫ g) rfl = (pullbackComp f g).symm := by
+  refine Iso.ext (NatTrans.ext (funext fun T ↦ ?_))
+  ext1
+  refine pullback.hom_ext ?_ ?_ <;>
+    simp [pullbackComp, conjugateIsoEquiv, conjugateEquiv, mapPullbackAdj]
 
 /-- Compatibility of the isomorphisms `pullbackCompIso` for three composable morphisms. -/
 lemma pullback_map_pullbackCompIso_inv_app_comp {W V U T : C} (a : W ⟶ V) (b : V ⟶ U)

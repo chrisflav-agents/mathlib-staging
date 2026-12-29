@@ -37,8 +37,9 @@ commutes with base change to `L`.
 * `AlgebraicGeometry.IsAlbaneseCocycle.pullback_of_isGalois`: the base change of an Albanese
   cocycle of `X` to a finite Galois extension `L` is an Albanese cocycle of `X_L`, if `X_L` has
   one.
-* `AlgebraicGeometry.IsAlbaneseCocycle.isAlbaneseHom_pullback_of_isGalois`: the same for the
-  Albanese morphism of `X` with a rational point.
+* `AlgebraicGeometry.IsAlbaneseCocycle.isAlbaneseHom_pullback_of_isGalois`,
+  `AlgebraicGeometry.IsAlbaneseCocycle.isAlbaneseTorsor_pullback_of_isGalois`: the same for the
+  Albanese morphism of `X` with a rational point, and for the Albanese torsor.
 -/
 
 @[expose] public section
@@ -376,10 +377,6 @@ lemma Over.galoisBaseChange_prod_act_μ_left (g : G) :
     ← reassoc_of% h, ← Over.comp_left, Iso.inv_hom_id, Over.id_left, Category.comp_id,
     ← Category.assoc, ← Over.comp_left, Iso.inv_hom_id, Over.id_left, Category.id_comp]
 
-instance Over.nonempty_pullback_left [Nonempty X.left] : Nonempty ((𝔅).obj X).left := by
-  obtain ⟨x, -⟩ := (pullback.snd X.hom (specOver K L).hom).surjective (Classical.arbitrary _)
-  exact ⟨x⟩
-
 section descent
 
 variable {A' : Over (Spec (.of L))} [GrpObj A']
@@ -613,19 +610,19 @@ theorem IsAlbaneseCocycle.isAlbaneseHom_pullback_of_isGalois [FiniteDimensional 
     [IsGalois K L] [GeometricallyIntegral X.hom] [LocallyOfFiniteType X.hom]
     {A : Over (Spec (.of K))} [GrpObj A] {δ : X ⊗ X ⟶ A} (hδ : IsAlbaneseCocycle δ)
     (hδ' : IsAlbaneseCocycle δ') (x₀ : 𝟙_ (Over (Spec (.of K))) ⟶ X) :
-    IsAlbaneseHom ((𝔅).map (lift (𝟙 X) (toUnit X ≫ x₀) ≫ δ)) := by
+    IsAlbaneseHom ((𝔅).map (lift (𝟙 X) (toUnit X ≫ x₀) ≫ δ)) :=
   have : Nonempty X.left := ⟨x₀.left (Classical.arbitrary _)⟩
-  have hL := hδ.pullback_of_isGalois hδ'
-  have : GeometricallyIntegral ((𝔅).obj X).hom :=
-    inferInstanceAs (GeometricallyIntegral (Limits.pullback.snd X.hom _))
-  have : LocallyOfFiniteType ((𝔅).obj X).hom :=
-    inferInstanceAs (LocallyOfFiniteType (Limits.pullback.snd X.hom _))
-  have : QuasiCompact ((𝔅).obj X).hom :=
-    inferInstanceAs (QuasiCompact (Limits.pullback.snd X.hom _))
-  have h := hL.isAlbaneseHom (Functor.LaxMonoidal.ε 𝔅 ≫ (𝔅).map x₀)
-  rw [Functor.Monoidal.toUnit_ε_assoc, ← Functor.map_comp] at h
-  rw [Functor.map_comp, ← Functor.Monoidal.lift_μ, CategoryTheory.Functor.map_id, Category.assoc]
-  exact h
+  (hδ.pullback_of_isGalois hδ').isAlbaneseHom_pullback_map x₀
+
+/-- **Base change of the Albanese torsor along finite Galois extensions.** Let `α : X ⟶ P` be a
+morphism to a torsor under `A` whose differences form an Albanese cocycle. If `X_L` has an
+Albanese cocycle for a finite Galois extension `L/K`, then `α_L : X_L ⟶ P_L` is an Albanese
+torsor of `X_L`. -/
+theorem IsAlbaneseCocycle.isAlbaneseTorsor_pullback_of_isGalois [FiniteDimensional K L]
+    [IsGalois K L] {A P : Over (Spec (.of K))} [GrpObj A] [ModObj A P] [IsTorsor A P]
+    {α : X ⟶ P} (hα : IsAlbaneseCocycle (torsorDiffHom A α)) (hδ' : IsAlbaneseCocycle δ') :
+    IsAlbaneseTorsor ((𝔅).obj A) ((𝔅).map α) :=
+  (hα.pullback_of_isGalois hδ').isAlbaneseTorsor_pullback_map
 
 end baseChange
 

@@ -51,6 +51,7 @@ import MathlibStaging.AlgebraicGeometry.IdealSheaf.Basic
 import MathlibStaging.AlgebraicGeometry.IdealSheaf.Subscheme
 import MathlibStaging.AlgebraicGeometry.Kaehler
 import MathlibStaging.AlgebraicGeometry.Morphisms.ClosedImmersion
+import MathlibStaging.AlgebraicGeometry.Morphisms.FiniteType
 import MathlibStaging.AlgebraicGeometry.Morphisms.Flat
 import MathlibStaging.AlgebraicGeometry.Morphisms.FlatDescent
 import MathlibStaging.AlgebraicGeometry.Morphisms.Proper
@@ -67,9 +68,12 @@ import MathlibStaging.AlgebraicGeometry.Restrict
 import MathlibStaging.AlgebraicGeometry.SeparablePoints
 import MathlibStaging.AlgebraicGeometry.SpreadingOut
 import MathlibStaging.CategoryTheory.Comma.Over.Pullback
+import MathlibStaging.CategoryTheory.Filtered.Basic
 import MathlibStaging.CategoryTheory.Monoidal.Cartesian.Grp
+import MathlibStaging.CategoryTheory.Monoidal.Cartesian.Mod
 import MathlibStaging.CategoryTheory.Monoidal.Cartesian.Over
 import MathlibStaging.CategoryTheory.Monoidal.Grp
+import MathlibStaging.CategoryTheory.Monoidal.Mod
 import MathlibStaging.FieldTheory.FinTrdeg
 import MathlibStaging.FieldTheory.Galois.Descent
 import MathlibStaging.FieldTheory.Galois.DescentExamples

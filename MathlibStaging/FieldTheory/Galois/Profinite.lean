@@ -25,13 +25,13 @@ variable (K Ω : Type u) [Field K] [Field Ω] [Algebra K Ω]
 
 /-- The diagram of finite Galois subextensions `L` of `Ω/K`, as commutative rings. -/
 @[simps] noncomputable
-def diagram : FiniteGaloisIntermediateField K Ω ⥤ CommRingCat.{u} where
+def ringDiagram : FiniteGaloisIntermediateField K Ω ⥤ CommRingCat.{u} where
   obj L := .of L
   map {L L'} h := CommRingCat.ofHom (IntermediateField.inclusion (leOfHom h)).toRingHom
 
 /-- The cocone of the inclusions `L ⟶ Ω` of the finite Galois subextensions. -/
 @[simps] noncomputable
-def cocone : Cocone (diagram K Ω) where
+def ringCocone : Cocone (ringDiagram K Ω) where
   pt := .of Ω
   ι.app L := CommRingCat.ofHom (algebraMap L Ω)
 
@@ -39,7 +39,7 @@ variable [IsGalois K Ω]
 
 /-- A Galois extension `Ω/K` is the filtered colimit of its finite Galois subextensions. -/
 noncomputable
-def isColimitCocone : IsColimit (cocone K Ω) :=
+def isColimitRingCocone : IsColimit (ringCocone K Ω) :=
   isColimitOfReflects (forget CommRingCat) <| Types.FilteredColimit.isColimitOf' _ _
     (fun (x : Ω) ↦ ⟨adjoin K {x}, ⟨x, subset_adjoin K {x} rfl⟩, rfl⟩)
     (fun L _ _ e ↦ ⟨L, 𝟙 L, Subtype.ext e⟩)

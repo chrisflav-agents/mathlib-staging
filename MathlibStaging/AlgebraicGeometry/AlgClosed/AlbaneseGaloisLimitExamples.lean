@@ -31,8 +31,6 @@ example (B : Over (Spec (.of Ω))) [GrpObj B] [IsAbelianVariety B] :
       (e : (Over.pullback (X := Spec (.of Ω)) ((specCone K Ω).π.app L)).obj B₀ ≅ B),
       IsMonHom e.hom ∧ QuasiCompact B₀.hom ∧ QuasiSeparated B₀.hom ∧
         LocallyOfFinitePresentation B₀.hom :=
-  have : CompactSpace B.left := QuasiCompact.compactSpace_of_compactSpace B.hom
-  have : QuasiSeparatedSpace B.left := quasiSeparatedSpace_of_quasiSeparated B.hom
   Over.exists_grpObj_of_isLimit (isLimitSpecCone K Ω) B
 
 /-- An abelian variety over `Ω` with a cocycle on `X_Ω` comes from an abelian variety with a
@@ -50,14 +48,42 @@ example (X : Over (Spec (.of K))) [QuasiCompact X.hom] [QuasiSeparated X.hom]
 
 /-- In characteristic zero, the Albanese variety of `X` commutes with base change to an algebraic
 closure `Ω`, if `X_Ω` is projective. -/
-example [CharZero K] [IsAlgClosed Ω] (X : Over (Spec (.of K))) [Nonempty X.left]
-    [GeometricallyIntegral X.hom] [LocallyOfFiniteType X.hom] [QuasiCompact X.hom]
-    [QuasiSeparated X.hom] {S : Type u} [CommRing S] [Algebra Ω S] {𝒜 : ℕ → Submodule Ω S}
-    [GradedAlgebra 𝒜] [IsDomain S] [Algebra.FiniteType Ω S]
+example [CharZero K] [IsAlgClosed Ω] (X : Over (Spec (.of K))) [GeometricallyIntegral X.hom]
+    [LocallyOfFiniteType X.hom] [QuasiCompact X.hom] {S : Type u} [CommRing S] [Algebra Ω S]
+    {𝒜 : ℕ → Submodule Ω S} [GradedAlgebra 𝒜] [IsDomain S] [Algebra.FiniteType Ω S]
     (h𝒜 : Algebra.adjoin Ω (𝒜 1 : Set S) = ⊤)
     (e : (Over.pullback (Spec.map (CommRingCat.ofHom (algebraMap K Ω)))).obj X ≅ Proj.over 𝒜)
     {A : Over (Spec (.of K))} [GrpObj A] {δ : X ⊗ X ⟶ A} (hδ : IsAlbaneseCocycle δ) :
     IsAlbaneseCocycle
       (Functor.LaxMonoidal.μ (Over.pullback (Spec.map (CommRingCat.ofHom (algebraMap K Ω)))) X X ≫
         (Over.pullback (Spec.map (CommRingCat.ofHom (algebraMap K Ω)))).map δ) :=
-  hδ.pullback_of_pullback_iso_proj h𝒜 e
+  hδ.pullback_of_isAlgClosed_of_pullback_iso_proj h𝒜 e
+
+/-- In characteristic zero, the Albanese morphism of `X` with a rational point commutes with base
+change to an algebraic closure `Ω`, if `X_Ω` is projective. -/
+example [CharZero K] [IsAlgClosed Ω] (X : Over (Spec (.of K))) [GeometricallyIntegral X.hom]
+    [LocallyOfFiniteType X.hom] [QuasiCompact X.hom] {S : Type u} [CommRing S] [Algebra Ω S]
+    {𝒜 : ℕ → Submodule Ω S} [GradedAlgebra 𝒜] [IsDomain S] [Algebra.FiniteType Ω S]
+    (h𝒜 : Algebra.adjoin Ω (𝒜 1 : Set S) = ⊤)
+    (e : (Over.pullback (Spec.map (CommRingCat.ofHom (algebraMap K Ω)))).obj X ≅ Proj.over 𝒜)
+    {A : Over (Spec (.of K))} [GrpObj A] {δ : X ⊗ X ⟶ A} (hδ : IsAlbaneseCocycle δ)
+    (x₀ : 𝟙_ (Over (Spec (.of K))) ⟶ X) :
+    IsAlbaneseHom ((Over.pullback (Spec.map (CommRingCat.ofHom (algebraMap K Ω)))).map
+      (CartesianMonoidalCategory.lift (𝟙 X) (CartesianMonoidalCategory.toUnit X ≫ x₀) ≫ δ)) :=
+  hδ.isAlbaneseHom_pullback_of_isAlgClosed_of_pullback_iso_proj h𝒜 e x₀
+
+/-- In characteristic zero, the Albanese torsor of `X` becomes trivial after base change to an
+algebraic closure `Ω`, if `X_Ω` is projective. -/
+example [CharZero K] [IsAlgClosed Ω] (X : Over (Spec (.of K))) [GeometricallyIntegral X.hom]
+    [LocallyOfFiniteType X.hom] [QuasiCompact X.hom] {S : Type u} [CommRing S] [Algebra Ω S]
+    {𝒜 : ℕ → Submodule Ω S} [GradedAlgebra 𝒜] [IsDomain S] [Algebra.FiniteType Ω S]
+    (h𝒜 : Algebra.adjoin Ω (𝒜 1 : Set S) = ⊤)
+    (e : (Over.pullback (Spec.map (CommRingCat.ofHom (algebraMap K Ω)))).obj X ≅ Proj.over 𝒜)
+    {A P : Over (Spec (.of K))} [GrpObj A] [ModObj A P] [Over.IsTorsor A P] {α : X ⟶ P}
+    (hα : IsAlbaneseCocycle (Over.torsorDiffHom A α)) :
+    ∃ i : (Over.pullback (Spec.map (CommRingCat.ofHom (algebraMap K Ω)))).obj P ≅
+        (Over.pullback (Spec.map (CommRingCat.ofHom (algebraMap K Ω)))).obj A,
+      IsAlbaneseHom ((Over.pullback (Spec.map (CommRingCat.ofHom (algebraMap K Ω)))).map α ≫
+        i.hom) :=
+  have ⟨i, _, hi⟩ := (hα.isAlbaneseTorsor_pullback_of_isAlgClosed_of_pullback_iso_proj h𝒜 e).2
+  ⟨i, hi⟩

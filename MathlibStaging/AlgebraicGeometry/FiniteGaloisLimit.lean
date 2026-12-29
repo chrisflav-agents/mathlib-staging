@@ -13,7 +13,7 @@ public import MathlibStaging.FieldTheory.Galois.Profinite
 
 Let `Ω/K` be a Galois extension (for example an algebraic closure of a perfect field `K`). Then `Ω`
 is the filtered colimit of its finite Galois subextensions `L`
-(`FiniteGaloisIntermediateField.isColimitCocone`, in the mirror
+(`FiniteGaloisIntermediateField.isColimitRingCocone`, in the mirror
 `MathlibStaging.FieldTheory.Galois.Profinite`), and `Spec Ω` is the cofiltered limit of the
 `Spec L`, with affine transition maps (`FiniteGaloisIntermediateField.isLimitSpecCone`).
 
@@ -81,6 +81,6 @@ noncomputable
 def isLimitSpecCone : IsLimit (specCone K Ω) :=
   IsLimit.equivOfNatIsoOfIso (NatIso.ofComponents (fun _ ↦ Iso.refl _) fun _ ↦ rfl) _ _
     (Cone.ext (Iso.refl _) fun _ ↦ rfl)
-    (isLimitOfPreserves Scheme.Spec (isColimitCocone K Ω).op)
+    (isLimitOfPreserves Scheme.Spec (isColimitRingCocone K Ω).op)
 
 end FiniteGaloisIntermediateField

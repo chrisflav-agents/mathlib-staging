@@ -46,6 +46,13 @@ example {A : Over (Spec (.of K))} [GrpObj A] {δ : X ⊗ X ⟶ A} (hδ : IsAlban
       (Over.pullback (specOver K L).hom).map δ) :=
   hδ.pullback_of_isGalois hδ'
 
+/-- The Albanese torsor of `X` base-changes to the Albanese torsor of `X_L`. -/
+example {A P : Over (Spec (.of K))} [GrpObj A] [ModObj A P] [Over.IsTorsor A P] {α : X ⟶ P}
+    (hα : IsAlbaneseCocycle (Over.torsorDiffHom A α)) :
+    IsAlbaneseTorsor ((Over.pullback (specOver K L).hom).obj A)
+      ((Over.pullback (specOver K L).hom).map α) :=
+  hα.isAlbaneseTorsor_pullback_of_isGalois hδ'
+
 /-- Two Galois actions on `A'` making `δ'` equivariant agree. -/
 example (ρ : A'.left.SemilinearAction Gal(L/K) A'.hom)
     (hρ : ρ.IsEquivariant ((galoisBaseChange Gal(L/K) X).prod (galoisBaseChange Gal(L/K) X))

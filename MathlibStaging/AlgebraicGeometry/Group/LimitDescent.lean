@@ -6,7 +6,9 @@ Authors: Christian Merten
 module
 
 public import MathlibStaging.AlgebraicGeometry.AffineTransitionLimit
+public import MathlibStaging.AlgebraicGeometry.Morphisms.FiniteType
 public import MathlibStaging.AlgebraicGeometry.Morphisms.QuasiCompact
+public import MathlibStaging.AlgebraicGeometry.Morphisms.QuasiSeparated
 public import MathlibStaging.CategoryTheory.Monoidal.Grp
 
 /-!
@@ -47,29 +49,20 @@ variable {D : I ⥤ Scheme.{u}} {c : Cone D} (hc : IsLimit c)
   [IsCofiltered I] [∀ {i j} (f : i ⟶ j), IsAffineHom (D.map f)] [∀ i, CompactSpace (D.obj i)]
   [∀ i, QuasiSeparatedSpace (D.obj i)]
 
-instance {S : Scheme.{u}} : QuasiCompact (𝟙_ (Over S)).hom := by dsimp; infer_instance
-
-instance {S : Scheme.{u}} : QuasiSeparated (𝟙_ (Over S)).hom := by dsimp; infer_instance
-
-instance {S : Scheme.{u}} (T U : Over S) [QuasiSeparated T.hom] [QuasiSeparated U.hom] :
-    QuasiSeparated (T ⊗ U).hom := by
-  dsimp; infer_instance
-
-instance {S : Scheme.{u}} (T U : Over S) [LocallyOfFiniteType T.hom]
-    [LocallyOfFiniteType U.hom] : LocallyOfFiniteType (T ⊗ U).hom := by
-  dsimp; infer_instance
-
-set_option backward.isDefEq.respectTransparency false in
 include hc in
 /-- **Group schemes descend to a finite stage.** Let `{ Dᵢ }` be a cofiltered diagram of qcqs
 schemes with affine transition maps. Then every qcqs group scheme `B` of finite presentation over
 `lim Dᵢ` is, as a group scheme, the base change of a qcqs group scheme of finite presentation over
 some `Dᵢ`. -/
-theorem Over.exists_grpObj_of_isLimit (B : Over c.pt) [GrpObj B] [CompactSpace B.left]
-    [QuasiSeparatedSpace B.left] [LocallyOfFinitePresentation B.hom] :
+theorem Over.exists_grpObj_of_isLimit (B : Over c.pt) [GrpObj B] [QuasiCompact B.hom]
+    [QuasiSeparated B.hom] [LocallyOfFinitePresentation B.hom] :
     ∃ (i : I) (B₀ : Over (D.obj i)) (_ : GrpObj B₀)
       (e : (Over.pullback (X := c.pt) (c.π.app i)).obj B₀ ≅ B), IsMonHom e.hom ∧
       QuasiCompact B₀.hom ∧ QuasiSeparated B₀.hom ∧ LocallyOfFinitePresentation B₀.hom := by
+  have := Scheme.compactSpace_of_isLimit D c hc
+  have := Scheme.quasiSeparatedSpace_of_isLimit c hc
+  have := QuasiCompact.compactSpace_of_compactSpace B.hom
+  have := quasiSeparatedSpace_of_quasiSeparated B.hom
   obtain ⟨i, ⟨M⟩⟩ := Scheme.LimitModel.exists_nonempty hc B.hom
   let X : Over (D.obj i) := Over.mk M.f
   have : QuasiCompact X.hom := M.quasiCompact
