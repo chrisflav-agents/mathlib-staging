@@ -33,7 +33,7 @@ of the descent is a presheaf of groups, and `GrpObj.ofRepresentableBy` applies.
   `AlgebraicGeometry.Scheme.SemilinearAction.coord_mul`.
 * `AlgebraicGeometry.Scheme.SemilinearAction.baseChangeIso`: the base change of the descent is
   `A`, by a homomorphism.
-* `AlgebraicGeometry.Scheme.SemilinearAction.instIsAbelianVarietyOverDescent`: the descent of an
+* `AlgebraicGeometry.Scheme.SemilinearAction.isAbelianVariety_overDescent`: the descent of an
   abelian variety is an abelian variety.
 -/
 
