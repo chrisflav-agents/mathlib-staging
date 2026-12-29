@@ -241,6 +241,29 @@ lemma IsCocycle.pullback {ε : X ⊗ X ⟶ B} (hε : IsCocycle ε) :
     reassoc_of% lift_μ_eq_tripleComparison f h₁ h₃, ← Functor.map_comp, ← Functor.map_comp,
     ← Functor.map_comp, ← comp_mul, ← comp_mul, ← Functor.map_mul, hε.universal]
 
+/-- **Cocycles descend along faithful base change**, e.g. along faithfully flat field
+extensions (`AlgebraicGeometry.Over.faithful_pullback`). -/
+lemma IsCocycle.of_pullback [(Over.pullback f).Faithful] {ε : X ⊗ X ⟶ B}
+    (hε : IsCocycle (LaxMonoidal.μ (Over.pullback f) X X ≫ (Over.pullback f).map ε)) :
+    IsCocycle ε := by
+  have h₁ : tripleComparison f ≫ (Over.pullback f).map (fst X (X ⊗ X)) = fst _ _ := by
+    rw [Category.assoc, Functor.Monoidal.μ_fst, whiskerLeft_fst]
+  have h₂ : tripleComparison f ≫ (Over.pullback f).map (snd X (X ⊗ X) ≫ fst X X) =
+      snd _ _ ≫ fst _ _ := by
+    rw [Functor.map_comp, Category.assoc, Functor.Monoidal.μ_snd_assoc, whiskerLeft_snd_assoc,
+      Functor.Monoidal.μ_fst]
+  have h₃ : tripleComparison f ≫ (Over.pullback f).map (snd X (X ⊗ X) ≫ snd X X) =
+      snd _ _ ≫ snd _ _ := by
+    rw [Functor.map_comp, Category.assoc, Functor.Monoidal.μ_snd_assoc, whiskerLeft_snd_assoc,
+      Functor.Monoidal.μ_snd]
+  have := hε.universal
+  rw [reassoc_of% lift_μ_eq_tripleComparison f h₁ h₂,
+    reassoc_of% lift_μ_eq_tripleComparison f h₂ h₃,
+    reassoc_of% lift_μ_eq_tripleComparison f h₁ h₃, ← Functor.map_comp, ← Functor.map_comp,
+    ← Functor.map_comp, ← comp_mul, ← comp_mul, ← Functor.map_mul] at this
+  rw [cancel_epi, cancel_epi] at this
+  exact IsCocycle.of_universal ((Over.pullback f).map_injective this)
+
 variable [IsAbelianVariety B] [GeometricallyIntegral X.hom] [LocallyOfFiniteType X.hom]
   [QuasiCompact X.hom]
 

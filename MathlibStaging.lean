@@ -6,6 +6,8 @@ import MathlibStaging.AlgebraicGeometry.AlgClosed.AbelianVariety
 import MathlibStaging.AlgebraicGeometry.AlgClosed.Albanese
 import MathlibStaging.AlgebraicGeometry.AlgClosed.AlbaneseGalois
 import MathlibStaging.AlgebraicGeometry.AlgClosed.AlbaneseGaloisExamples
+import MathlibStaging.AlgebraicGeometry.AlgClosed.AlbaneseGaloisLimit
+import MathlibStaging.AlgebraicGeometry.AlgClosed.AlbaneseGaloisLimitExamples
 import MathlibStaging.AlgebraicGeometry.AlgClosed.AlbaneseTorsor
 import MathlibStaging.AlgebraicGeometry.AlgClosed.BaseChange
 import MathlibStaging.AlgebraicGeometry.AlgClosed.Basic
@@ -26,12 +28,14 @@ import MathlibStaging.AlgebraicGeometry.FunctionField
 import MathlibStaging.AlgebraicGeometry.Geometrically.Integral
 import MathlibStaging.AlgebraicGeometry.Geometrically.Irreducible
 import MathlibStaging.AlgebraicGeometry.Geometrically.Reduced
+import MathlibStaging.AlgebraicGeometry.Gluing
 import MathlibStaging.AlgebraicGeometry.Group.Abelian
 import MathlibStaging.AlgebraicGeometry.Group.AbelianSubvariety
 import MathlibStaging.AlgebraicGeometry.Group.AffineOpen
 import MathlibStaging.AlgebraicGeometry.Group.AffineOpenExamples
 import MathlibStaging.AlgebraicGeometry.Group.BaseChange
 import MathlibStaging.AlgebraicGeometry.Group.Cocycle
+import MathlibStaging.AlgebraicGeometry.Group.FiniteGaloisLimit
 import MathlibStaging.AlgebraicGeometry.Group.GaloisDescent
 import MathlibStaging.AlgebraicGeometry.Group.GaloisDescentExamples
 import MathlibStaging.AlgebraicGeometry.Group.Generated
@@ -39,6 +43,7 @@ import MathlibStaging.AlgebraicGeometry.Group.GeneratedDifferential
 import MathlibStaging.AlgebraicGeometry.Group.Image
 import MathlibStaging.AlgebraicGeometry.Group.InvariantDifferential
 import MathlibStaging.AlgebraicGeometry.Group.InvariantDifferentialPullback
+import MathlibStaging.AlgebraicGeometry.Group.LimitDescent
 import MathlibStaging.AlgebraicGeometry.Group.Torsor
 import MathlibStaging.AlgebraicGeometry.Group.Twist
 import MathlibStaging.AlgebraicGeometry.Group.TwistExamples
@@ -50,6 +55,7 @@ import MathlibStaging.AlgebraicGeometry.Morphisms.Flat
 import MathlibStaging.AlgebraicGeometry.Morphisms.FlatDescent
 import MathlibStaging.AlgebraicGeometry.Morphisms.Proper
 import MathlibStaging.AlgebraicGeometry.Morphisms.QuasiCompact
+import MathlibStaging.AlgebraicGeometry.Morphisms.QuasiSeparated
 import MathlibStaging.AlgebraicGeometry.Morphisms.SchemeTheoreticallyDominant
 import MathlibStaging.AlgebraicGeometry.Morphisms.Separated
 import MathlibStaging.AlgebraicGeometry.ProjectiveSpectrum.Basic
@@ -60,11 +66,14 @@ import MathlibStaging.AlgebraicGeometry.PullbackCarrier
 import MathlibStaging.AlgebraicGeometry.Restrict
 import MathlibStaging.AlgebraicGeometry.SeparablePoints
 import MathlibStaging.AlgebraicGeometry.SpreadingOut
+import MathlibStaging.CategoryTheory.Comma.Over.Pullback
 import MathlibStaging.CategoryTheory.Monoidal.Cartesian.Grp
 import MathlibStaging.CategoryTheory.Monoidal.Cartesian.Over
+import MathlibStaging.CategoryTheory.Monoidal.Grp
 import MathlibStaging.FieldTheory.FinTrdeg
 import MathlibStaging.FieldTheory.Galois.Descent
 import MathlibStaging.FieldTheory.Galois.DescentExamples
+import MathlibStaging.FieldTheory.Galois.Profinite
 import MathlibStaging.Init
 import MathlibStaging.LinearAlgebra.Basis.Basic
 import MathlibStaging.Linter.Staging
