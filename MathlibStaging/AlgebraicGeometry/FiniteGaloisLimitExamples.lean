@@ -57,3 +57,12 @@ example {L : (FiniteGaloisIntermediateField K Ω)ᵒᵖ} {X X' : Scheme.{u}}
         e'.hom ≫ pullback.snd _ _ = pullback.snd _ _ :=
   have ⟨L', e', he', _⟩ := Scheme.exists_iso_of_isLimit _ _ (isLimitSpecCone K Ω) f f' e he
   ⟨L', e', he'⟩
+
+/-- A qcqs scheme of finite presentation over `Ω` is the base change of a qcqs scheme of finite
+presentation over some finite Galois subextension `L`. -/
+example {Y : Scheme.{u}} [CompactSpace Y] [QuasiSeparatedSpace Y] (g : Y ⟶ Spec (.of Ω))
+    [LocallyOfFinitePresentation g] :
+    ∃ (L : (FiniteGaloisIntermediateField K Ω)ᵒᵖ) (X : Scheme.{u}) (f : X ⟶ Spec (.of L.unop))
+      (h : Y ⟶ X), QuasiCompact f ∧ QuasiSeparated f ∧ LocallyOfFinitePresentation f ∧
+        IsPullback h g f (Spec.map (CommRingCat.ofHom (algebraMap L.unop Ω))) :=
+  Scheme.exists_isPullback_of_isLimit _ (isLimitSpecCone K Ω) g

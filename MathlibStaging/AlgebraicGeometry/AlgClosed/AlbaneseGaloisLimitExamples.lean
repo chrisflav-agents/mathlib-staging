@@ -1,0 +1,63 @@
+/-
+Copyright (c) 2026 Christian Merten. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Christian Merten
+-/
+module
+
+public import MathlibStaging.AlgebraicGeometry.AlgClosed.AlbaneseGaloisLimit
+
+/-!
+# Examples: group schemes and the Albanese variety over a Galois extension
+
+Usage examples (tests) for `MathlibStaging.AlgebraicGeometry.Group.LimitDescent`,
+`MathlibStaging.AlgebraicGeometry.Group.FiniteGaloisLimit` and
+`MathlibStaging.AlgebraicGeometry.AlgClosed.AlbaneseGaloisLimit`.
+-/
+
+noncomputable section
+
+universe u
+
+open CategoryTheory Limits MonoidalCategory AlgebraicGeometry FiniteGaloisIntermediateField
+open scoped CategoryTheory.Obj
+
+variable {K Ω : Type u} [Field K] [Field Ω] [Algebra K Ω] [IsGalois K Ω]
+
+/-- A group scheme of finite type over `Ω` comes, as a group scheme, from a finite Galois
+subextension. -/
+example (B : Over (Spec (.of Ω))) [GrpObj B] [IsAbelianVariety B] :
+    ∃ (L : (FiniteGaloisIntermediateField K Ω)ᵒᵖ) (B₀ : Over (Spec (.of L.unop))) (_ : GrpObj B₀)
+      (e : (Over.pullback (X := Spec (.of Ω)) ((specCone K Ω).π.app L)).obj B₀ ≅ B),
+      IsMonHom e.hom ∧ QuasiCompact B₀.hom ∧ QuasiSeparated B₀.hom ∧
+        LocallyOfFinitePresentation B₀.hom :=
+  have : CompactSpace B.left := QuasiCompact.compactSpace_of_compactSpace B.hom
+  have : QuasiSeparatedSpace B.left := quasiSeparatedSpace_of_quasiSeparated B.hom
+  Over.exists_grpObj_of_isLimit (isLimitSpecCone K Ω) B
+
+/-- An abelian variety over `Ω` with a cocycle on `X_Ω` comes from an abelian variety with a
+cocycle on `X_L`, for a finite Galois subextension `L`. -/
+example (X : Over (Spec (.of K))) [QuasiCompact X.hom] [QuasiSeparated X.hom]
+    (B : Over (Spec (.of Ω))) [GrpObj B] [IsAbelianVariety B]
+    (ε : (Over.pullback (Spec.map (CommRingCat.ofHom (algebraMap K Ω)))).obj X ⊗
+      (Over.pullback (Spec.map (CommRingCat.ofHom (algebraMap K Ω)))).obj X ⟶ B)
+    (hε : Over.IsCocycle ε) :
+    ∃ (L : (FiniteGaloisIntermediateField K Ω)ᵒᵖ) (B' : Over (Spec (.of L.unop))) (_ : GrpObj B')
+      (ε' : (Over.pullback (specToBase L.unop)).obj X ⊗ (Over.pullback (specToBase L.unop)).obj X ⟶
+        B'), IsAbelianVariety B' ∧ Over.IsCocycle ε' :=
+  have ⟨L, B', _, _, ε', hB', _, hε', _⟩ := Over.exists_isCocycle_of_isGalois X B ε hε
+  ⟨L, B', _, ε', hB', hε'⟩
+
+/-- In characteristic zero, the Albanese variety of `X` commutes with base change to an algebraic
+closure `Ω`, if `X_Ω` is projective. -/
+example [CharZero K] [IsAlgClosed Ω] (X : Over (Spec (.of K))) [Nonempty X.left]
+    [GeometricallyIntegral X.hom] [LocallyOfFiniteType X.hom] [QuasiCompact X.hom]
+    [QuasiSeparated X.hom] {S : Type u} [CommRing S] [Algebra Ω S] {𝒜 : ℕ → Submodule Ω S}
+    [GradedAlgebra 𝒜] [IsDomain S] [Algebra.FiniteType Ω S]
+    (h𝒜 : Algebra.adjoin Ω (𝒜 1 : Set S) = ⊤)
+    (e : (Over.pullback (Spec.map (CommRingCat.ofHom (algebraMap K Ω)))).obj X ≅ Proj.over 𝒜)
+    {A : Over (Spec (.of K))} [GrpObj A] {δ : X ⊗ X ⟶ A} (hδ : IsAlbaneseCocycle δ) :
+    IsAlbaneseCocycle
+      (Functor.LaxMonoidal.μ (Over.pullback (Spec.map (CommRingCat.ofHom (algebraMap K Ω)))) X X ≫
+        (Over.pullback (Spec.map (CommRingCat.ofHom (algebraMap K Ω)))).map δ) :=
+  hδ.pullback_of_pullback_iso_proj h𝒜 e
