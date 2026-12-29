@@ -71,7 +71,7 @@ variable (K) in
 /-- The automorphism `Spec g` of `Spec L` over `Spec K`, for `g : G`. -/
 noncomputable def galoisAct (g : G) : specOver K L ⟶ specOver K L :=
   Over.homMk ((Scheme.SemilinearAction.spec G L).act g) (by
-    rw [Scheme.SemilinearAction.spec_act, Over.mk_hom, ← Spec.map_comp]
+    simp only [specOver, Over.mk_hom, Scheme.SemilinearAction.spec_act, ← Spec.map_comp]
     congr 2
     ext x
     exact smul_algebraMap (A := L) g x)
@@ -84,7 +84,8 @@ lemma galoisAct_left (g : G) :
 lemma galoisAct_one : galoisAct K (1 : G) = 𝟙 (specOver K L) :=
   Over.OverMorphism.ext ((Scheme.SemilinearAction.spec G L).act_one)
 
-lemma galoisAct_mul (g h : G) : galoisAct K (g * h) = galoisAct K g ≫ galoisAct K h :=
+lemma galoisAct_mul (g h : G) :
+    galoisAct K (L := L) (g * h) = galoisAct K g ≫ galoisAct K h :=
   Over.OverMorphism.ext ((Scheme.SemilinearAction.spec G L).act_mul g h)
 
 end Galois
@@ -96,16 +97,20 @@ section Descent
 variable {K L : Type u} [Field K] [Field L] [Algebra K L] {G : Type u} [Group G]
   [MulSemiringAction G L] [IsGaloisGroup G K L] [Finite G]
 
+omit [Finite G] in
 lemma whiskerLeft_galoisAct_left (Y : Over (Spec (.of K))) (g : G) :
-    (Y ◁ galoisAct K g).left = (Scheme.SemilinearAction.baseChange G (L := L) Y.hom).act g :=
-  rfl
+    (Y ◁ galoisAct K (L := L) g).left = (Scheme.SemilinearAction.baseChange G (L := L) Y.hom).act g := by
+  apply pullback.hom_ext
+  · exact (Over.whiskerLeft_left_fst _).trans (by simp)
+  · exact (Over.whiskerLeft_left_snd _).trans (by simp)
 
 lemma comp_eq_of_comp_fst_eq {Y Z : Over (Spec (.of K))} (h : Y ⊗ specOver K L ⟶ Z)
-    (hh : ∀ g : G, (Y ◁ galoisAct K g) ≫ h = h) {W : Scheme.{u}} {a b : W ⟶ (Y ⊗ specOver K L).left}
+    (hh : ∀ g : G, (Y ◁ galoisAct K (L := L) g) ≫ h = h) {W : Scheme.{u}} {a b : W ⟶ (Y ⊗ specOver K L).left}
     (hab : a ≫ (fst Y (specOver K L)).left = b ≫ (fst Y (specOver K L)).left) :
     a ≫ h.left = b ≫ h.left := by
   let ρ := Scheme.SemilinearAction.baseChange G (L := L) Y.hom
-  refine ρ.comp_eq_of_comp_toDescent_eq K h.left (fun g ↦ congrArg (·.left) (hh g)) ?_
+  refine ρ.comp_eq_of_comp_toDescent_eq K h.left (fun g ↦ ?_) ?_
+  · rw [← whiskerLeft_galoisAct_left, ← Over.comp_left, hh]
   rw [← cancel_mono (Scheme.SemilinearAction.descentToBaseChange G K (L := L) Y.hom),
     Category.assoc, Category.assoc, Scheme.SemilinearAction.toDescent_descentToBaseChange]
   exact hab
@@ -118,16 +123,18 @@ variable (G) in
 invariant under the action of `G` on `Spec L` factors through the projection
 (`AlgebraicGeometry.Over.fst_galoisDesc`). -/
 noncomputable def galoisDesc {Y Z : Over (Spec (.of K))} (h : Y ⊗ specOver K L ⟶ Z)
-    (hh : ∀ g : G, (Y ◁ galoisAct K g) ≫ h = h) : Y ⟶ Z :=
+    (hh : ∀ g : G, (Y ◁ galoisAct K (L := L) g) ≫ h = h) : Y ⟶ Z :=
   Over.homMk (EffectiveEpi.desc (fst Y (specOver K L)).left h.left
-      fun _ _ hab ↦ comp_eq_of_comp_fst_eq h hh hab) <| by
+      fun {_} _ _ hab ↦ comp_eq_of_comp_fst_eq (G := G) h hh hab) <| by
     rw [← cancel_epi (fst Y (specOver K L)).left, EffectiveEpi.fac_assoc, Over.w h,
       ← Over.w (fst Y (specOver K L))]
 
 @[reassoc (attr := simp)]
 lemma fst_galoisDesc {Y Z : Over (Spec (.of K))} (h : Y ⊗ specOver K L ⟶ Z)
-    (hh : ∀ g : G, (Y ◁ galoisAct K g) ≫ h = h) : fst Y (specOver K L) ≫ galoisDesc G h hh = h :=
-  Over.OverMorphism.ext (EffectiveEpi.fac _ _ _)
+    (hh : ∀ g : G, (Y ◁ galoisAct K (L := L) g) ≫ h = h) :
+    fst Y (specOver K L) ≫ galoisDesc G h hh = h :=
+  Over.OverMorphism.ext (EffectiveEpi.fac (fst Y (specOver K L)).left h.left
+    fun {_} _ _ hab ↦ comp_eq_of_comp_fst_eq (G := G) h hh hab)
 
 end Descent
 
@@ -146,7 +153,7 @@ variable {c : G → (specOver K L ⟶ A)}
 
 lemma IsGaloisCocycle.map_one (hc : IsGaloisCocycle c) : c 1 = 1 := by
   have h := hc 1 1
-  rwa [one_mul, galoisAct_one, Category.id_comp, left_eq_mul] at h
+  rwa [_root_.one_mul, galoisAct_one, Category.id_comp, left_eq_mul] at h
 
 variable (c) in
 /-- The twisted automorphism `(a, s) ↦ (a * c g s, g s)` of `A ⊗ Spec L`. -/
@@ -188,8 +195,14 @@ lemma twistAction_act (hc : IsGaloisCocycle c) (g : G) :
 cover, so that Galois descent applies. -/
 instance (hc : IsGaloisCocycle c) [Finite G] [Smooth A.hom] [GeometricallyIrreducible A.hom] :
     (twistAction hc).HasStableAffineCover :=
+  letI : GrpObj (Over.mk A.hom) := ‹GrpObj A›
   letI : GrpObj (Over.mk (pullback.snd A.hom (specOver K L).hom)) :=
-    @grpObjMkPullbackSnd _ _ _ _ _ _ _ A.hom (specOver K L).hom ‹GrpObj A›
+    CategoryTheory.Over.grpObjMkPullbackSnd (f := A.hom) (g := (specOver K L).hom)
+  have : Smooth (pullback.snd A.hom (specOver K L).hom) :=
+    MorphismProperty.pullback_snd (P := smooth) _ _ ‹Smooth A.hom›
+  have : Smooth (Over.mk (pullback.snd A.hom (specOver K L).hom)).hom := this
+  have : GeometricallyIrreducible (Over.mk (pullback.snd A.hom (specOver K L).hom)).hom :=
+    inferInstanceAs (GeometricallyIrreducible (pullback.snd A.hom (specOver K L).hom))
   Over.hasStableAffineCover (A := Over.mk (pullback.snd A.hom (specOver K L).hom)) _
 
 /-! ### The twist -/
@@ -204,10 +217,8 @@ noncomputable def twist : Over (Spec (.of K)) :=
 
 /-- The invariant morphism `A ⊗ Spec L ⟶ twist hc`. -/
 noncomputable def twistπ : A ⊗ specOver K L ⟶ twist hc :=
-  Over.homMk ((twistAction hc).toDescent K) <| by
-    rw [Over.mk_hom, twist, Over.mk_hom, Scheme.SemilinearAction.toDescent_descentToSpec,
-      Over.tensorObj_hom]
-    exact pullback.condition.symm
+  Over.homMk ((twistAction hc).toDescent K)
+    (((twistAction hc).toDescent_descentToSpec K).trans pullback.condition.symm)
 
 @[simp]
 lemma twistπ_left : (twistπ hc).left = (twistAction hc).toDescent K :=
@@ -220,8 +231,10 @@ lemma twistHom_twistπ (g : G) : twistHom c g ≫ twistπ hc = twistπ hc :=
 instance : IsIso (lift (twistπ hc) (snd A (specOver K L))) := by
   have : IsIso (lift (twistπ hc) (snd A (specOver K L))).left :=
     (twistAction hc).isIso_lift_toDescent K
+  have : IsIso ((Over.forget _).map (lift (twistπ hc) (snd A (specOver K L)))) := this
   exact isIso_of_reflects_iso _ (Over.forget _)
 
+@[reassoc]
 lemma inv_lift_twistπ_snd :
     inv (lift (twistπ hc) (snd A (specOver K L))) ≫ snd A (specOver K L) = snd _ _ := by
   rw [IsIso.inv_comp_eq, lift_snd]
@@ -230,7 +243,7 @@ lemma inv_lift_twistπ_snd :
 with the twisted action. -/
 @[reassoc]
 lemma whiskerLeft_galoisAct_inv (g : G) :
-    (twist hc ◁ galoisAct K g) ≫ inv (lift (twistπ hc) (snd A (specOver K L))) =
+    (twist hc ◁ galoisAct K (L := L) g) ≫ inv (lift (twistπ hc) (snd A (specOver K L))) =
       inv (lift (twistπ hc) (snd A (specOver K L))) ≫ twistHom c g := by
   rw [IsIso.comp_inv_eq, Category.assoc, IsIso.eq_inv_comp]
   ext1 <;> simp
@@ -243,6 +256,11 @@ noncomputable def twistPullbackIso :
     congrArg (·.left) (inv_lift_twistπ_snd hc)
 
 variable {Z : Over (Spec (.of K))}
+
+omit [SMulCommClass G K L] [GrpObj A] [IsGaloisGroup G K L] [Finite G] in
+lemma lift_snd_inj {X : Over (Spec (.of K))} (u v : Z ⊗ specOver K L ⟶ X) (s : Z ⊗ specOver K L ⟶ specOver K L) :
+    lift u s = lift v s ↔ u = v :=
+  ⟨fun h ↦ by simpa using congr($h ≫ fst _ _), fun h ↦ h ▸ rfl⟩
 
 /-- The *coordinate* of a point `p : Z ⟶ twist hc`: the unique `b : Z ⊗ Spec L ⟶ A` such that
 `(b, s) ↦ (b, s)` lifts `p` to `A_L` (`AlgebraicGeometry.Over.eq_twistCoord_iff`). -/
@@ -259,14 +277,8 @@ lemma lift_twistCoord (p : Z ⟶ twist hc) :
 /-- The coordinate of `p` is the unique `b` with `π (b, s) = p`. -/
 lemma eq_twistCoord_iff (p : Z ⟶ twist hc) (b : Z ⊗ specOver K L ⟶ A) :
     b = twistCoord hc p ↔ lift b (snd _ _) ≫ twistπ hc = fst _ _ ≫ p := by
-  rw [← IsIso.comp_inv_eq.mpr (lift_comp_fst_snd _).symm, ← lift_twistCoord, IsIso.eq_comp_inv]
-  refine ⟨fun h ↦ by subst h; simp, fun h ↦ ?_⟩
-  · have := congr($h ≫ fst _ _)
-    rw [Category.assoc, lift_fst, lift_fst] at this
-    have h' : lift b (snd Z (specOver K L)) = lift (twistCoord hc p) (snd _ _) := by
-      rw [lift_twistCoord, IsIso.eq_comp_inv]
-      ext1 <;> simp [this]
-    simpa using congr($h' ≫ fst _ _)
+  rw [← lift_snd_inj b _ (snd Z (specOver K L)), lift_twistCoord, IsIso.eq_comp_inv, comp_lift,
+    lift_snd, lift_snd_inj]
 
 @[reassoc (attr := simp)]
 lemma lift_twistCoord_twistπ (p : Z ⟶ twist hc) :
@@ -293,13 +305,12 @@ lemma whiskerRight_twistCoord {Z' : Over (Spec (.of K))} (g : Z' ⟶ Z) (p : Z �
 
 /-- Under the action of `G` on `Spec L`, the coordinate of a point changes by the cocycle. -/
 lemma whiskerLeft_galoisAct_twistCoord (p : Z ⟶ twist hc) (g : G) :
-    (Z ◁ galoisAct K g) ≫ twistCoord hc p = twistCoord hc p * (snd _ _ ≫ c g) := by
-  have : (Z ◁ galoisAct K g) ≫ lift (fst _ _ ≫ p) (snd _ _) =
-      lift (fst _ _ ≫ p) (snd _ _) ≫ (twist hc ◁ galoisAct K g) := by
+    (Z ◁ galoisAct K (L := L) g) ≫ twistCoord hc p = twistCoord hc p * (snd _ _ ≫ c g) := by
+  have : (Z ◁ galoisAct K (L := L) g) ≫ lift (fst _ _ ≫ p) (snd _ _) =
+      lift (fst _ _ ≫ p) (snd _ _) ≫ (twist hc ◁ galoisAct K (L := L) g) := by
     ext1 <;> simp
   rw [twistCoord, reassoc_of% this, whiskerLeft_galoisAct_inv_assoc, twistHom_fst, comp_mul,
-    comp_mul, ← twistCoord, ← Category.assoc _ (snd _ _), ← Category.assoc _ (snd _ _),
-    Category.assoc _ _ (snd _ _), inv_lift_twistπ_snd, lift_snd_assoc]
+    comp_mul, ← twistCoord, inv_lift_twistπ_snd_assoc, lift_snd_assoc]
 
 /-! ### The action of `A` on the twist -/
 
@@ -307,12 +318,13 @@ lemma whiskerLeft_galoisAct_twistCoord (p : Z ⟶ twist hc) (g : G) :
 noncomputable def twistSMul : A ⊗ twist hc ⟶ twist hc :=
   galoisDesc G (lift (fst _ _ ≫ fst _ _ * twistCoord hc (snd A (twist hc))) (snd _ _) ≫ twistπ hc)
     fun g ↦ by
-      have : (A ⊗ twist hc ◁ galoisAct K g) ≫
+      have : ((A ⊗ twist hc) ◁ galoisAct K (L := L) g) ≫
           lift (fst _ _ ≫ fst _ _ * twistCoord hc (snd A (twist hc))) (snd _ _) =
           lift (fst _ _ ≫ fst _ _ * twistCoord hc (snd A (twist hc))) (snd _ _) ≫
             twistHom c g := by
         ext1
-        · simp [comp_mul, whiskerLeft_galoisAct_twistCoord, _root_.mul_assoc]
+        · simp only [Category.assoc, lift_fst, twistHom_fst, comp_mul, lift_snd_assoc,
+            whiskerLeft_galoisAct_twistCoord, whiskerLeft_fst_assoc, _root_.mul_assoc]
         · simp
       rw [reassoc_of% this, twistHom_twistπ]
 
@@ -321,20 +333,31 @@ lemma twistCoord_comp_twistSMul (f : Z ⟶ A ⊗ twist hc) :
     twistCoord hc (f ≫ twistSMul hc) =
       fst _ _ ≫ f ≫ fst _ _ * twistCoord hc (f ≫ snd _ _) := by
   refine ((eq_twistCoord_iff hc _ _).mpr ?_).symm
-  rw [← whiskerRight_fst_assoc, twistSMul, fst_galoisDesc, ← Category.assoc]
+  have : fst Z (specOver K L) ≫ f ≫ twistSMul hc = (f ▷ _) ≫ fst _ _ ≫ twistSMul hc :=
+    (whiskerRight_fst_assoc _ _ _).symm
+  rw [this, twistSMul, fst_galoisDesc, ← Category.assoc (f ▷ _)]
   congr 1
   ext1
   · simp [comp_mul, whiskerRight_twistCoord]
   · simp
 
+lemma twistSMul_one : η ▷ twist hc ≫ twistSMul hc = (λ_ (twist hc)).hom := by
+  refine twistCoord_injective hc ?_
+  rw [twistCoord_comp_twistSMul, whiskerRight_fst, whiskerRight_snd, MonObj.one_eq_one,
+    MonObj.comp_one, MonObj.comp_one, _root_.one_mul, leftUnitor_hom]
+
+lemma twistSMul_mul :
+    μ ▷ twist hc ≫ twistSMul hc = (α_ A A (twist hc)).hom ≫ A ◁ twistSMul hc ≫ twistSMul hc := by
+  refine twistCoord_injective hc ?_
+  rw [← Category.assoc, twistCoord_comp_twistSMul, twistCoord_comp_twistSMul]
+  simp only [Category.assoc, whiskerLeft_snd]
+  rw [← Category.assoc (α_ A A (twist hc)).hom (snd _ _) (twistSMul hc), twistCoord_comp_twistSMul]
+  simp [MonObj.mul_eq_mul, comp_mul, _root_.mul_assoc]
+
 noncomputable instance twist.instModObj : ModObj A (twist hc) where
   smul := twistSMul hc
-  one_smul := twistCoord_injective hc <| by
-    rw [twistCoord_comp_twistSMul, whiskerRight_fst_assoc, whiskerRight_snd, ← Category.assoc,
-      MonObj.one_eq_one, MonObj.comp_one, _root_.one_mul, leftUnitor_hom]
-  mul_smul := twistCoord_injective hc <| by
-    rw [twistCoord_comp_twistSMul, twistCoord_comp_twistSMul, twistCoord_comp_twistSMul]
-    simp [MonObj.mul_eq_mul, comp_mul, _root_.mul_assoc]
+  one_smul := twistSMul_one hc
+  mul_smul := twistSMul_mul hc
 
 lemma twist_smul_def : γ[A, twist hc] = twistSMul hc :=
   rfl
@@ -372,12 +395,12 @@ instance twist.isTorsor : IsTorsor A (twist hc) where
 /-- An equivariant morphism `f : Y ⊗ Spec L ⟶ A ⊗ Spec L` (for the action of `G` on `Spec L` and
 the twisted action) descends to a morphism `Y ⟶ twist hc`. -/
 noncomputable def twistLift {Y : Over (Spec (.of K))} (f : Y ⊗ specOver K L ⟶ A ⊗ specOver K L)
-    (hf : ∀ g : G, (Y ◁ galoisAct K g) ≫ f = f ≫ twistHom c g) : Y ⟶ twist hc :=
+    (hf : ∀ g : G, (Y ◁ galoisAct K (L := L) g) ≫ f = f ≫ twistHom c g) : Y ⟶ twist hc :=
   galoisDesc G (f ≫ twistπ hc) fun g ↦ by rw [reassoc_of% hf g, twistHom_twistπ]
 
 @[reassoc (attr := simp)]
 lemma fst_twistLift {Y : Over (Spec (.of K))} (f : Y ⊗ specOver K L ⟶ A ⊗ specOver K L)
-    (hf : ∀ g : G, (Y ◁ galoisAct K g) ≫ f = f ≫ twistHom c g) :
+    (hf : ∀ g : G, (Y ◁ galoisAct K (L := L) g) ≫ f = f ≫ twistHom c g) :
     fst _ _ ≫ twistLift hc f hf = f ≫ twistπ hc :=
   fst_galoisDesc _ _
 
