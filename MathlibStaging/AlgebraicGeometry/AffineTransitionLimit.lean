@@ -10,6 +10,7 @@ public import Mathlib.AlgebraicGeometry.AffineTransitionLimit
 public import MathlibStaging.Algebra.Category.Ring.FinitePresentation
 public import MathlibStaging.AlgebraicGeometry.Gluing
 public import MathlibStaging.AlgebraicGeometry.Morphisms.QuasiSeparated
+public import MathlibStaging.CategoryTheory.Comma.Over.Pullback
 
 /-!
 -/
@@ -137,6 +138,34 @@ lemma baseChangeDiagramLift_snd {X' : Scheme.{u}} (f' : X' ⟶ D.obj i) {j : Ove
     (b : (baseChangeDiagram D f).obj j ⟶ X') (hb : b ≫ f' = pullback.fst _ _ ≫ f) :
     baseChangeDiagramLift D f f' b hb ≫ pullback.snd f' (D.map j.hom) = pullback.snd _ _ :=
   pullback.lift_snd _ _ _
+
+@[reassoc (attr := simp)]
+lemma baseChangeDiagram_map_fst_mk {j : Over i} {k : I} {g : k ⟶ i} (n : j ⟶ Over.mk g) :
+    (baseChangeDiagram D f).map n ≫ pullback.fst f (D.map g) = pullback.fst _ _ :=
+  baseChangeDiagram_map_fst D f n
+
+@[reassoc (attr := simp)]
+lemma baseChangeCone_π_app_mk_fst {j : I} (g : j ⟶ i) :
+    (baseChangeCone D c f).π.app (Over.mk g) ≫ pullback.fst f (D.map g) = pullback.fst _ _ :=
+  baseChangeCone_π_app_fst D c f (Over.mk g)
+
+@[reassoc (attr := simp)]
+lemma baseChangeCone_π_app_mk_snd {j : I} (g : j ⟶ i) :
+    (baseChangeCone D c f).π.app (Over.mk g) ≫ pullback.snd f (D.map g) =
+      pullback.snd _ _ ≫ c.π.app j :=
+  baseChangeCone_π_app_snd D c f (Over.mk g)
+
+@[reassoc (attr := simp)]
+lemma baseChangeDiagramLift_fst_mk {X' : Scheme.{u}} (f' : X' ⟶ D.obj i) {j : I} {g : j ⟶ i}
+    (b : (baseChangeDiagram D f).obj (Over.mk g) ⟶ X') (hb : b ≫ f' = pullback.fst _ _ ≫ f) :
+    baseChangeDiagramLift D f f' b hb ≫ pullback.fst f' (D.map g) = b :=
+  baseChangeDiagramLift_fst D f f' b hb
+
+@[reassoc (attr := simp)]
+lemma baseChangeDiagramLift_snd_mk {X' : Scheme.{u}} (f' : X' ⟶ D.obj i) {j : I} {g : j ⟶ i}
+    (b : (baseChangeDiagram D f).obj (Over.mk g) ⟶ X') (hb : b ≫ f' = pullback.fst _ _ ≫ f) :
+    baseChangeDiagramLift D f f' b hb ≫ pullback.snd f' (D.map g) = pullback.snd _ _ :=
+  baseChangeDiagramLift_snd D f f' b hb
 
 variable [IsCofiltered I] [∀ {i j} (f : i ⟶ j), IsAffineHom (D.map f)]
   [∀ i, CompactSpace (D.obj i)]
@@ -724,5 +753,80 @@ theorem Scheme.exists_isPullback_of_isLimit {Y : Scheme.{u}} [CompactSpace Y]
   exact ⟨i, M.X, M.f, M.h, inferInstance, inferInstance, inferInstance, M.isPullback⟩
 
 end model
+
+-- Descent of morphisms and their equalities, in terms of `Over.pullback`.
+
+section Over
+
+variable {D} {i j : I}
+
+/-- The base change from `Dᵢ` to `lim Dₖ` is the base change from `Dᵢ` to `Dⱼ` followed by the
+one from `Dⱼ` to `lim Dₖ`, for `j ⟶ i`. -/
+noncomputable abbrev Over.pullbackπIso (g : j ⟶ i) :
+    Over.pullback (D.map g) ⋙ Over.pullback (c.π.app j) ≅ Over.pullback (c.π.app i) :=
+  Over.pullbackCompIso _ _ _ (c.w g)
+
+variable [IsCofiltered I] [∀ {i j} (f : i ⟶ j), IsAffineHom (D.map f)]
+  [∀ i, CompactSpace (D.obj i)]
+
+set_option backward.isDefEq.respectTransparency false in
+include hc in
+/-- **Equalities of morphisms descend to a finite stage**, for `Over.pullback`: two morphisms
+`X ⟶ Y` over `Dᵢ`, with `X` quasi-compact and `Y` locally of finite type, that agree after base
+change to `lim Dₖ` agree after base change to every `Dₖ` from some stage on. -/
+lemma Over.exists_pullback_map_eq_of_isLimit {X Y : Over (D.obj i)} [QuasiCompact X.hom]
+    [LocallyOfFiniteType Y.hom] {φ ψ : X ⟶ Y}
+    (h : (Over.pullback (c.π.app i)).map φ = (Over.pullback (c.π.app i)).map ψ) :
+    ∃ (j : I) (g : j ⟶ i), ∀ (k : I) (m : k ⟶ j),
+      (Over.pullback (D.map (m ≫ g))).map φ = (Over.pullback (D.map (m ≫ g))).map ψ := by
+  have h' : pullback.fst X.hom (c.π.app i) ≫ φ.left = pullback.fst X.hom (c.π.app i) ≫ ψ.left := by
+    simpa using congr(($h).left ≫ pullback.fst Y.hom (c.π.app i))
+  obtain ⟨k, n, hn⟩ := Scheme.exists_map_comp_eq_of_isLimit D c hc X.hom Y.hom
+    (j := Over.mk (𝟙 i)) (pullback.fst _ _ ≫ φ.left) (pullback.fst _ _ ≫ ψ.left)
+    (by simp [pullback.condition]) (by simp [pullback.condition])
+    (by rw [baseChangeCone_π_app_fst_assoc, baseChangeCone_π_app_fst_assoc, h'])
+  refine ⟨k.left, k.hom, fun l m ↦ Over.OverMorphism.ext (pullback.hom_ext ?_ (by simp))⟩
+  have := congr((baseChangeDiagram D X.hom).map
+    (Over.homMk m rfl : Over.mk (m ≫ k.hom) ⟶ k) ≫ $hn)
+  rw [← Functor.map_comp_assoc, ← Functor.map_comp_assoc, baseChangeDiagram_map_fst_assoc,
+    baseChangeDiagram_map_fst_assoc] at this
+  simpa using this
+
+variable [∀ i, QuasiSeparatedSpace (D.obj i)]
+
+set_option backward.isDefEq.respectTransparency false in
+include hc in
+/-- **Morphisms descend to a finite stage**, for `Over.pullback`: every morphism between the base
+changes to `lim Dₖ` of `X` and `Y` over `Dᵢ`, with `X` qcqs and `Y` locally of finite
+presentation, is the base change of a morphism between the base changes to `Dₖ`, from some stage
+on. -/
+lemma Over.exists_pullback_map_comp_eq_of_isLimit {X Y : Over (D.obj i)} [QuasiCompact X.hom]
+    [QuasiSeparated X.hom] [LocallyOfFinitePresentation Y.hom]
+    (φ : (Over.pullback (c.π.app i)).obj X ⟶ (Over.pullback (c.π.app i)).obj Y) :
+    ∃ (j : I) (g : j ⟶ i), ∀ (k : I) (m : k ⟶ j),
+      ∃ ψ : (Over.pullback (D.map (m ≫ g))).obj X ⟶ (Over.pullback (D.map (m ≫ g))).obj Y,
+        (Over.pullback (c.π.app k)).map ψ ≫ (Over.pullbackπIso c (m ≫ g)).hom.app Y =
+          (Over.pullbackπIso c (m ≫ g)).hom.app X ≫ φ := by
+  have hφ : φ.left ≫ pullback.snd Y.hom (c.π.app i) = pullback.snd X.hom (c.π.app i) := Over.w φ
+  obtain ⟨k, b, hb, hb'⟩ := Scheme.exists_hom_of_isLimit D c hc X.hom Y.hom
+    (φ.left ≫ pullback.fst _ _) (by simp [pullback.condition, reassoc_of% hφ])
+  refine ⟨k.left, k.hom, fun l m ↦ ?_⟩
+  let n : Over.mk (m ≫ k.hom) ⟶ k := Over.homMk m rfl
+  let b' := (baseChangeDiagram D X.hom).map n ≫ b
+  have hb'' : b' ≫ Y.hom = pullback.fst _ _ ≫ X.hom := by simp [b', hb]
+  refine ⟨Over.homMk (baseChangeDiagramLift D X.hom Y.hom b' hb'')
+    (baseChangeDiagramLift_snd D X.hom Y.hom b' hb''), ?_⟩
+  have e : pullback.fst ((Over.pullback (D.map (m ≫ k.hom))).obj X).hom (c.π.app l) =
+      ((Over.pullbackπIso c (m ≫ k.hom)).hom.app X).left ≫
+        (baseChangeCone D c X.hom).π.app (Over.mk (m ≫ k.hom)) :=
+    pullback.hom_ext (by simp) (by simp [pullback.condition])
+  refine Over.OverMorphism.ext (pullback.hom_ext ?_ (by simp [hφ]))
+  have := (baseChangeCone D c X.hom).w n
+  simp only [Over.comp_left, Category.assoc, Over.pullbackCompIso_hom_app_left_fst,
+    Over.pullback_map_left, pullback.lift_fst_assoc, Over.homMk_left,
+    baseChangeDiagramLift_fst_mk, b']
+  rw [e, Category.assoc, reassoc_of% this, hb']
+
+end Over
 
 end AlgebraicGeometry

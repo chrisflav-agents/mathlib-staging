@@ -62,8 +62,10 @@ import MathlibStaging.AlgebraicGeometry.PullbackCarrier
 import MathlibStaging.AlgebraicGeometry.Restrict
 import MathlibStaging.AlgebraicGeometry.SeparablePoints
 import MathlibStaging.AlgebraicGeometry.SpreadingOut
+import MathlibStaging.CategoryTheory.Comma.Over.Pullback
 import MathlibStaging.CategoryTheory.Monoidal.Cartesian.Grp
 import MathlibStaging.CategoryTheory.Monoidal.Cartesian.Over
+import MathlibStaging.CategoryTheory.Monoidal.Grp
 import MathlibStaging.FieldTheory.FinTrdeg
 import MathlibStaging.FieldTheory.Galois.Descent
 import MathlibStaging.FieldTheory.Galois.DescentExamples
