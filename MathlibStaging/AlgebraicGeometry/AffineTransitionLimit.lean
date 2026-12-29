@@ -372,11 +372,7 @@ lemma map_h_snd {j : I} (g : j ⟶ i) : (M.map g).h ≫ pullback.snd _ _ = a ≫
 set_option backward.isDefEq.respectTransparency false in
 lemma map_h_eq {j : I} (g : j ⟶ i) :
     (M.map g).h = M.isPullback.isoPullback.hom ≫ (baseChangeCone D c M.f).π.app (Over.mk g) :=
-  pullback.hom_ext
-    (by simpa using congr(M.isPullback.isoPullback.hom ≫
-      $(baseChangeCone_π_app_fst D c M.f (Over.mk g))).symm)
-    (by simpa [M.isPullback.isoPullback_hom_snd_assoc] using congr(M.isPullback.isoPullback.hom ≫
-      $(baseChangeCone_π_app_snd D c M.f (Over.mk g))).symm)
+  pullback.hom_ext (by simp) (by simp)
 
 set_option backward.isDefEq.respectTransparency false in
 lemma map_h_preimage {j : I} (g : j ⟶ i) (V : M.X.Opens) :
@@ -754,6 +750,34 @@ theorem Scheme.exists_isPullback_of_isLimit {Y : Scheme.{u}} [CompactSpace Y]
 
 end model
 
+-- Properties holding from some stage on.
+
+/-- A property of the morphisms `k ⟶ i` holds *eventually* if it holds for all `m ≫ g` with
+`m : k ⟶ j`, for some `g : j ⟶ i`. -/
+abbrev EventuallyAt (i : I) (P : ∀ ⦃k : I⦄, (k ⟶ i) → Prop) : Prop :=
+  ∃ (j : I) (g : j ⟶ i), ∀ (k : I) (m : k ⟶ j), P (m ≫ g)
+
+namespace EventuallyAt
+
+variable {i : I} {P Q : ∀ ⦃k : I⦄, (k ⟶ i) → Prop}
+
+lemma exists_of (h : EventuallyAt i P) : ∃ (j : I) (g : j ⟶ i), P g := by
+  obtain ⟨j, g, hg⟩ := h
+  exact ⟨j, g, Category.id_comp g ▸ hg j (𝟙 j)⟩
+
+lemma and [IsCofiltered I] (hP : EventuallyAt i P) (hQ : EventuallyAt i Q) :
+    EventuallyAt i fun _ g ↦ P g ∧ Q g := by
+  obtain ⟨j₁, g₁, h₁⟩ := hP
+  obtain ⟨j₂, g₂, h₂⟩ := hQ
+  obtain ⟨j₀, m₁, m₂, -⟩ := IsCofilteredOrEmpty.cone_objs j₁ j₂
+  obtain ⟨j, n, hn⟩ := IsCofilteredOrEmpty.cone_maps (m₁ ≫ g₁) (m₂ ≫ g₂)
+  refine ⟨j, n ≫ m₁ ≫ g₁, fun k m ↦ ⟨?_, ?_⟩⟩
+  · simpa using h₁ k (m ≫ n ≫ m₁)
+  · rw [hn]
+    simpa using h₂ k (m ≫ n ≫ m₂)
+
+end EventuallyAt
+
 -- Descent of morphisms and their equalities, in terms of `Over.pullback`.
 
 section Over
@@ -763,7 +787,7 @@ variable {D} {i j : I}
 /-- The base change from `Dᵢ` to `lim Dₖ` is the base change from `Dᵢ` to `Dⱼ` followed by the
 one from `Dⱼ` to `lim Dₖ`, for `j ⟶ i`. -/
 noncomputable abbrev Over.pullbackπIso (g : j ⟶ i) :
-    Over.pullback (D.map g) ⋙ Over.pullback (c.π.app j) ≅ Over.pullback (c.π.app i) :=
+    Over.pullback (D.map g) ⋙ Over.pullback (X := c.pt) (c.π.app j) ≅ Over.pullback (X := c.pt) (c.π.app i) :=
   Over.pullbackCompIso _ _ _ (c.w g)
 
 variable [IsCofiltered I] [∀ {i j} (f : i ⟶ j), IsAffineHom (D.map f)]
@@ -776,9 +800,8 @@ include hc in
 change to `lim Dₖ` agree after base change to every `Dₖ` from some stage on. -/
 lemma Over.exists_pullback_map_eq_of_isLimit {X Y : Over (D.obj i)} [QuasiCompact X.hom]
     [LocallyOfFiniteType Y.hom] {φ ψ : X ⟶ Y}
-    (h : (Over.pullback (c.π.app i)).map φ = (Over.pullback (c.π.app i)).map ψ) :
-    ∃ (j : I) (g : j ⟶ i), ∀ (k : I) (m : k ⟶ j),
-      (Over.pullback (D.map (m ≫ g))).map φ = (Over.pullback (D.map (m ≫ g))).map ψ := by
+    (h : (Over.pullback (X := c.pt) (c.π.app i)).map φ = (Over.pullback (X := c.pt) (c.π.app i)).map ψ) :
+    EventuallyAt i fun _ g ↦ (Over.pullback (D.map g)).map φ = (Over.pullback (D.map g)).map ψ := by
   have h' : pullback.fst X.hom (c.π.app i) ≫ φ.left = pullback.fst X.hom (c.π.app i) ≫ ψ.left := by
     simpa using congr(($h).left ≫ pullback.fst Y.hom (c.π.app i))
   obtain ⟨k, n, hn⟩ := Scheme.exists_map_comp_eq_of_isLimit D c hc X.hom Y.hom
@@ -802,11 +825,11 @@ presentation, is the base change of a morphism between the base changes to `Dₖ
 on. -/
 lemma Over.exists_pullback_map_comp_eq_of_isLimit {X Y : Over (D.obj i)} [QuasiCompact X.hom]
     [QuasiSeparated X.hom] [LocallyOfFinitePresentation Y.hom]
-    (φ : (Over.pullback (c.π.app i)).obj X ⟶ (Over.pullback (c.π.app i)).obj Y) :
-    ∃ (j : I) (g : j ⟶ i), ∀ (k : I) (m : k ⟶ j),
-      ∃ ψ : (Over.pullback (D.map (m ≫ g))).obj X ⟶ (Over.pullback (D.map (m ≫ g))).obj Y,
-        (Over.pullback (c.π.app k)).map ψ ≫ (Over.pullbackπIso c (m ≫ g)).hom.app Y =
-          (Over.pullbackπIso c (m ≫ g)).hom.app X ≫ φ := by
+    (φ : (Over.pullback (X := c.pt) (c.π.app i)).obj X ⟶ (Over.pullback (X := c.pt) (c.π.app i)).obj Y) :
+    EventuallyAt i fun k g ↦
+      ∃ ψ : (Over.pullback (D.map g)).obj X ⟶ (Over.pullback (D.map g)).obj Y,
+        (Over.pullback (X := c.pt) (c.π.app k)).map ψ ≫ (Over.pullbackπIso c g).hom.app Y =
+          (Over.pullbackπIso c g).hom.app X ≫ φ := by
   have hφ : φ.left ≫ pullback.snd Y.hom (c.π.app i) = pullback.snd X.hom (c.π.app i) := Over.w φ
   obtain ⟨k, b, hb, hb'⟩ := Scheme.exists_hom_of_isLimit D c hc X.hom Y.hom
     (φ.left ≫ pullback.fst _ _) (by simp [pullback.condition, reassoc_of% hφ])
