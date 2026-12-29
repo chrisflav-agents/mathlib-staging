@@ -33,7 +33,7 @@ of the descent is a presheaf of groups, and `GrpObj.ofRepresentableBy` applies.
   `AlgebraicGeometry.Scheme.SemilinearAction.coord_mul`.
 * `AlgebraicGeometry.Scheme.SemilinearAction.baseChangeIso`: the base change of the descent is
   `A`, by a homomorphism.
-* `AlgebraicGeometry.Scheme.SemilinearAction.instIsAbelianVarietyOverDescent`: the descent of an
+* `AlgebraicGeometry.Scheme.SemilinearAction.isAbelianVariety_overDescent`: the descent of an
   abelian variety is an abelian variety.
 -/
 
@@ -298,7 +298,8 @@ instance : IsMonHom (ρ.baseChangeIso K).hom where
 /-- **Galois descent of abelian varieties.** The descent of an abelian variety with a
 semilinear action by homomorphisms is an abelian variety: properness and geometric integrality
 descend along `Spec L ⟶ Spec K`. -/
-instance [IsAbelianVariety A] : IsAbelianVariety (ρ.overDescent K) where
+instance isAbelianVariety_overDescent [IsAbelianVariety A] :
+    IsAbelianVariety (ρ.overDescent K) where
   isProper :=
     have : IsSeparated (ρ.descentToSpec K) :=
       ρ.descentToSpec_of_descendsAlong K isSeparated (inferInstanceAs (IsSeparated A.hom))
