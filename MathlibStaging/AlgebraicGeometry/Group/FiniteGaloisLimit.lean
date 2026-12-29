@@ -139,7 +139,8 @@ theorem Over.exists_isCocycle_of_isGalois (X : Over (Spec (.of K))) [QuasiCompac
     rw [reassoc_of% hψ, Iso.inv_hom_id, Category.comp_id, ← T]
     simp only [Category.assoc]
   -- The group isomorphism.
-  have : IsMonHom (show Pₗ.obj (Qg.obj B₁) ⟶ P₁.obj B₁ from α.hom.app B₁) := Functor.IsGrpObjInduced.isMonHom_app α.hom
+  have : IsMonHom (show Pₗ.obj (Qg.obj B₁) ⟶ P₁.obj B₁ from α.hom.app B₁) :=
+    Functor.IsGrpObjInduced.isMonHom_app α.hom
     ((Functor.isGrpObjInduced_grpObjObj Qg B₁).comp Pₗ) (Functor.isGrpObjInduced_grpObjObj _ B₁)
   have he : IsMonHom e.hom :=
     inferInstanceAs (IsMonHom ((show Pₗ.obj (Qg.obj B₁) ⟶ P₁.obj B₁ from α.hom.app B₁) ≫ e₁.hom))
