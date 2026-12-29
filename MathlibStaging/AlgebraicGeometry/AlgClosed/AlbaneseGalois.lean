@@ -516,4 +516,76 @@ theorem isAlbaneseCocycle_descentCocycle (hδ' : IsAlbaneseCocycle δ') :
 
 end albanese
 
+
+
+end AlgebraicGeometry
+
+/-! ### Base change of the Albanese variety -/
+
+namespace AlgebraicGeometry
+
+open Over Scheme.SemilinearAction
+
+universe u
+
+variable {K L : Type u} [Field K] [Field L] [Algebra K L] {X : Over (Spec (.of K))}
+
+set_option quotPrecheck false in
+/-- Base change from `K` to `L`. -/
+local notation "𝔅" => Over.pullback (specOver K L).hom
+
+section baseChange
+
+variable [Nonempty X.left] [QuasiCompact X.hom] {A' : Over (Spec (.of L))} [GrpObj A']
+  {δ' : (Over.pullback (specOver K L).hom).obj X ⊗ (Over.pullback (specOver K L).hom).obj X ⟶ A'}
+
+/-- **Albanese cocycles descend along finite Galois extensions.** If `X_L` has an Albanese cocycle
+`δ' : X_L ⊗ X_L ⟶ A'` for a finite Galois extension `L/K` with group `G`, then `X` has an Albanese
+cocycle `δ : X ⊗ X ⟶ A` whose base change is `δ'`, up to an isomorphism `A_L ≅ A'` of group
+schemes. `A` is the Galois descent of `A'` for the action of `G` induced by the action on `X_L`
+through `L` (`AlgebraicGeometry.IsAlbaneseCocycle.galoisAction`). -/
+theorem IsAlbaneseCocycle.exists_isAlbaneseCocycle_of_isGaloisGroup (G : Type u) [Group G]
+    [MulSemiringAction G L] [IsGaloisGroup G K L] [Finite G] (hδ' : IsAlbaneseCocycle δ') :
+    ∃ (A : Over (Spec (.of K))) (_ : GrpObj A) (δ : X ⊗ X ⟶ A) (e : (𝔅).obj A ≅ A'),
+      IsAlbaneseCocycle δ ∧ IsMonHom e.hom ∧
+        Functor.LaxMonoidal.μ 𝔅 X X ≫ (𝔅).map δ ≫ e.hom = δ' := by
+  let ρ := hδ'.galoisAction (galoisBaseChange G X)
+  have := hδ'.hasStableAffineCover_galoisAction (galoisBaseChange G X)
+  have hρ := hδ'.isEquivariant_galoisAction (galoisBaseChange G X)
+  exact ⟨_, inferInstance, descentCocycle ρ hρ, ρ.baseChangeIso K,
+    isAlbaneseCocycle_descentCocycle ρ hρ hδ', inferInstance,
+    μ_comp_pullback_map_descentCocycle ρ hρ⟩
+
+/-- **Base change of Albanese cocycles along finite Galois extensions.** If `X_L` has an Albanese
+cocycle for a finite Galois extension `L/K` with group `G`, then the base change `δ_L` of an
+Albanese cocycle `δ` of `X` is an Albanese cocycle of `X_L`: by uniqueness, `δ` is the descent of
+the Albanese cocycle of `X_L` (`AlgebraicGeometry.IsAlbaneseCocycle.exists_isAlbaneseCocycle_of_isGaloisGroup`). -/
+theorem IsAlbaneseCocycle.pullback_of_isGaloisGroup (G : Type u) [Group G]
+    [MulSemiringAction G L] [IsGaloisGroup G K L] [Finite G] {A : Over (Spec (.of K))} [GrpObj A]
+    {δ : X ⊗ X ⟶ A} (hδ : IsAlbaneseCocycle δ) (hδ' : IsAlbaneseCocycle δ') :
+    IsAlbaneseCocycle (Functor.LaxMonoidal.μ 𝔅 X X ≫ (𝔅).map δ) := by
+  obtain ⟨A₀, _, δ₀, e, hδ₀, _, he⟩ := hδ'.exists_isAlbaneseCocycle_of_isGaloisGroup G
+  obtain ⟨i, ⟨_, hi⟩, -⟩ := hδ.existsUnique_iso hδ₀
+  let j := (𝔅).mapIso i ≪≫ e
+  have : IsMonHom j.hom := by
+    simp only [j, Iso.trans_hom, Functor.mapIso_hom]
+    infer_instance
+  have hj : (Functor.LaxMonoidal.μ 𝔅 X X ≫ (𝔅).map δ) ≫ j.hom = δ' := by
+    simp only [j, Iso.trans_hom, Functor.mapIso_hom, Category.assoc, ← Functor.map_comp_assoc, hi,
+      he]
+  have : IsMonHom j.symm.hom := inferInstanceAs (IsMonHom j.inv)
+  have := hδ'.comp_iso j.symm
+  rwa [Iso.symm_hom, ← hj, Category.assoc, Iso.hom_inv_id, Category.comp_id] at this
+
+/-- **Base change of the Albanese variety along finite Galois extensions.** Let `L/K` be a finite
+Galois extension such that `X_L` has an Albanese cocycle. Then the base change `δ_L` of an Albanese
+cocycle `δ : X ⊗ X ⟶ A` of `X` is an Albanese cocycle of `X_L`: `A_L = Alb⁰(X_L)`. -/
+theorem IsAlbaneseCocycle.pullback_of_isGalois [FiniteDimensional K L] [IsGalois K L]
+    {A : Over (Spec (.of K))} [GrpObj A] {δ : X ⊗ X ⟶ A} (hδ : IsAlbaneseCocycle δ)
+    (hδ' : IsAlbaneseCocycle δ') :
+    IsAlbaneseCocycle (Functor.LaxMonoidal.μ 𝔅 X X ≫ (𝔅).map δ) :=
+  pullback_of_isGaloisGroup Gal(L/K) hδ hδ'
+
+end baseChange
+
 end AlgebraicGeometry
