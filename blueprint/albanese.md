@@ -1222,8 +1222,40 @@ mathlib; along route P considerably more. The largest missing foundations, in or
     `MathlibStaging/Algebra/Category/Ring/FinitePresentation.lean` and
     `MathlibStaging/AlgebraicGeometry/AffineTransitionLimit.lean` (upstreamable now: mathlib
     imports only), `MathlibStaging/AlgebraicGeometry/FiniteGaloisLimit.lean` and
-    `.../FiniteGaloisLimitExamples.lean`. Remaining for (P1): models of non-affine schemes
-    (gluing), see C6.
+    `.../FiniteGaloisLimitExamples.lean`. Models of non-affine schemes
+    followed in stage 27.
+
+27. **Spreading out of schemes, group schemes and cocycles; base change of the Albanese variety
+    to `k̄` (§7B, C6 (P1d), (P1e), (P2); EGA IV 8.8.2 (ii)) (done, ~1500 lines).** For a cofiltered
+    diagram `{ Dⱼ }` of qcqs schemes with affine transition maps, every qcqs scheme of finite
+    presentation over `lim Dⱼ` has a qcqs model of finite presentation at a finite stage
+    (`Scheme.exists_isPullback_of_isLimit`): models (`Scheme.LimitModel`) of two opens with
+    quasi-compact intersection are glued along descended models of the intersection, made
+    isomorphic at a later stage, as a pushout of open immersions (`LimitModel.exists_sup`). Group
+    schemes descend as group schemes (`Over.exists_grpObj_of_isLimit`): unit, multiplication and
+    inverse descend as morphisms, the group axioms hold after base change
+    (`Functor.IsGrpObjInduced`) and hence at a later stage
+    (`Over.exists_pullback_map_eq_of_isLimit`).
+    For a Galois extension `Ω/K`, an abelian variety `B` over `Ω` with a cocycle on `X_Ω` comes
+    from an abelian variety with a cocycle on `X_L` for a finite Galois `L`
+    (`Over.exists_isCocycle_of_isGalois`; cocycle identity, properness and geometric integrality
+    descend along the faithfully flat `Spec Ω ⟶ Spec L`), and the base change of an Albanese
+    cocycle of `X` to `Ω` is an Albanese cocycle of `X_Ω` once every `X_L` has one
+    (`IsAlbaneseCocycle.pullback_of_isGalois_of_forall`), in particular in characteristic 0 for
+    `X_{k̄}` projective (`IsAlbaneseCocycle.pullback_of_pullback_iso_proj`). New files: the
+    mirrors `MathlibStaging/AlgebraicGeometry/Gluing.lean` (pushouts of two open immersions),
+    `Morphisms/QuasiSeparated.lean`, `MathlibStaging/CategoryTheory/Comma/Over/Pullback.lean`
+    (`Over.pullbackCompIso`), `MathlibStaging/CategoryTheory/Monoidal/Grp.lean` (induced group
+    structures, `Functor.grpObjOfMap`) and `MathlibStaging/FieldTheory/Galois/Profinite.lean`
+    (the colimit of finite Galois subextensions, moved from `FiniteGaloisLimit.lean`);
+    `MathlibStaging/AlgebraicGeometry/Group/LimitDescent.lean`, `.../Group/FiniteGaloisLimit.lean`,
+    `.../AlgClosed/AlbaneseGaloisLimit.lean` and `.../AlbaneseGaloisLimitExamples.lean`; additions
+    to the mirror `AffineTransitionLimit.lean` (models, descent in terms of `Over.pullback`,
+    `EventuallyAt`; `pullbackDiagram`/`pullbackCone` renamed to `baseChangeDiagram`/
+    `baseChangeCone`) and to `Group/Cocycle.lean` (`IsCocycle.of_pullback`). The mirrors
+    `AffineTransitionLimit.lean`, `Gluing.lean`, `Morphisms/QuasiSeparated.lean`,
+    `Comma/Over/Pullback.lean`, `Monoidal/Grp.lean` and `FieldTheory/Galois/Profinite.lean` are
+    upstreamable now (mathlib imports and each other only).
 
 Next: T for morphisms out of projective varieties in characteristic 0 is now proved. Remaining
 for T: rational maps and non-projective `X` (Weil's extension theorem L6, Chow's lemma or
@@ -1236,8 +1268,10 @@ same `X` (`Over.exists_isAlbaneseCocycle_of_iso_proj`, `..._of_pullback_iso_proj
 the Albanese torsor `Alb¹(X)` with its universal property, by Galois descent (C4)
 (`Over.exists_isAlbaneseTorsor_of_iso_proj`, `..._of_pullback_iso_proj`); the Albanese variety
 commutes with base change to finite Galois extensions (C6,
-`IsAlbaneseCocycle.pullback_of_isGalois`); what remains for general base fields is the passage
-from finite Galois extensions to `k̄` (C6, see there) and imperfect `k`, see §7B).
+`IsAlbaneseCocycle.pullback_of_isGalois`) and, for perfect `k`, to `k̄` (C6,
+`IsAlbaneseCocycle.pullback_of_isGalois_of_forall`; in characteristic 0 for `X_{k̄}` projective
+`IsAlbaneseCocycle.pullback_of_pullback_iso_proj`); what remains for general base fields is the
+base change of TB1 and TB2 to `k̄` (C6, see there) and imperfect `k`, see §7B).
 
 ## 6. Open points to settle with the original text
 
@@ -1775,7 +1809,7 @@ possibly without a `k`-point.
     `Over.isAlbaneseCocycle_pullback_of_pullback_iso_proj` (in `RegularForms.lean`). Examples in
     `AlbaneseGaloisExamples.lean`. ~600 lines, plus ~400 for D6.
 
-    *Remaining for C6: the passage from finite Galois `L` to `k̄`* (in progress, for perfect `k`, so
+    *The passage from finite Galois `L` to `k̄`* (done in stage 27, for perfect `k`, so
     that `k̄ = kˢ` is the filtered union of the finite Galois `L`, and `Spec k̄` is the limit of
     the `Spec L` with affine, finite étale transition maps):
     - (P1) *Spreading out.* An abelian variety `B` over `k̄` with a cocycle
@@ -1809,32 +1843,40 @@ possibly without a `k`-point.
       - (P1c) *The limit `Spec k̄ = lim Spec L`.* — **staging** (stage 26):
         `FiniteGaloisIntermediateField.isColimitCocone`, `.specDiagram`, `.specCone`,
         `.isLimitSpecCone` (any Galois `Ω/K`; examples in `FiniteGaloisLimitExamples.lean`).
-      - (P1d) *Non-affine objects* (EGA IV 8.8.2 (ii)), planned: a qcqs `Y` of finite
-        presentation over `lim Dⱼ` (all `Dⱼ` affine) has a qcqs finitely presented model. By
-        `compact_open_induction_on` over the quasi-compact opens `W ⊆ Y`, adding one affine
-        open `U` at a time: (1) a model at `i` gives one at every `j ≤ i` (pasting of pullbacks,
-        ~40); (2) the quasi-compact open `W ∩ U` descends to quasi-compact opens of the models of
-        `W` and `U` at some stage (`exists_preimage_eq` applied to `baseChangeCone`, ~80); (3) the
-        two descended opens are models of `W ∩ U`, hence isomorphic at a finite stage
-        (`Scheme.exists_iso_of_isLimit`; they are qcqs as quasi-compact opens of qcqs schemes,
-        ~120 with the transport along the pullback isomorphisms); (4) glue the models of `W`
-        and `U` along this isomorphism as the pushout of two open immersions (mathlib's
-        colimits of locally directed diagrams of open immersions,
-        `Scheme.IsLocallyDirected`, for `WidePushoutShape`), show that the result is
-        quasi-separated (`QuasiSeparatedSpace.of_isTopologicalBasis`, ~80), of finite
-        presentation and quasi-compact, and that its base change is `W ∪ U`: the canonical
-        morphism to the base change is an isomorphism locally on the target
-        (`IsLocalAtTarget` for isomorphisms, with `IsLocallyDirected.ι_eq_ι_iff` for the
-        intersection, ~300). ~600–900 in total.
-      - (P1e) *Group schemes and cocycles*, planned: from (P1d) for `B` and (P1a) for `μ`, `ε`,
-        `η`, `ι`, the group axioms and the cocycle identity at a finite stage by
-        `Scheme.exists_map_comp_eq_of_isLimit` (they are equalities of morphisms out of base
-        changes of finitely presented models, of `B × B × B`, `X × X × X` etc., which need the
-        comparison of `Over.pullback` with `baseChangeDiagram`, ~200); properness and geometric
-        integrality of `B_L` by fpqc descent (done, see above); homomorphisms `A_{k̄} ⟶ B` from
-        (P1a) with the homomorphism property at a finite stage (~100). ~300–500.
-      Remaining for (P1): ~900–1400.
-    - (P2) *Assembly.* For `ε` over `k̄`, take `L` as in (P1) with `X_L` admitting an Albanese
+      - (P1d) *Non-affine objects* (EGA IV 8.8.2 (ii)). A qcqs `Y` of finite presentation over
+        `lim Dⱼ` (all `Dⱼ` qcqs, affine transition maps) has a qcqs finitely presented model, by
+        induction over finite unions of affine opens lying over affine opens of some `Dᵢ`: the
+        intersection descends to quasi-compact opens of the two models (`exists_preimage_eq`),
+        which are models of the intersection and hence isomorphic at a later stage
+        (`Scheme.exists_iso_of_isLimit`), and the two models are glued as the pushout of two
+        open immersions (quasi-separated by `Scheme.quasiSeparatedSpace_of_sup_eq_top`, base
+        change checked on the open cover by `Scheme.isPullback_of_openCover`). — **staging**
+        (stage 27), in the mirror `AffineTransitionLimit.lean`: `Scheme.LimitModel` (with `map`,
+        `restrict`, `ofIso`, `exists_map_preimage_eq`, `exists_iso`, `exists_of_sup_eq_top`,
+        `exists_sup`, `exists_of_isAffineOpen`, `exists_of_isCompact`, `exists_nonempty`),
+        `Scheme.exists_isPullback_of_isLimit`; in the mirror `Gluing.lean`:
+        `Scheme.exists_eq_of_pushout_inl_eq_inr`, `Scheme.pushout_inl_or_inr`,
+        `Scheme.pushoutOpenCover`. ~550 lines (estimate was 600–900).
+      - (P1e) *Group schemes and cocycles.* Morphisms and their equalities descend in terms of
+        `Over.pullback` (`Over.exists_pullback_map_comp_eq_of_isLimit`,
+        `Over.exists_pullback_map_eq_of_isLimit`, "from some stage on": `EventuallyAt`). For a
+        group scheme `B` over `lim Dⱼ`, the descended unit, multiplication and inverse of a model
+        induce the group structure of `B` (`Functor.IsGrpObjInduced`), so the group axioms hold
+        after base change, hence at a later stage, where they define a group structure
+        (`Functor.grpObjOfMap`) with `(B₀)_{lim} ≅ B` a group isomorphism
+        (`Over.exists_grpObj_of_isLimit`, in `Group/LimitDescent.lean`; the categorical part in
+        the mirror `CategoryTheory/Monoidal/Grp.lean`). Over a Galois `Ω/K`, the cocycle descends
+        with it, its identity by faithfulness of base change (`IsCocycle.of_pullback`), and
+        properness and geometric integrality of `B_L` by fpqc descent
+        (`Over.exists_isCocycle_of_isGalois`, in `Group/FiniteGaloisLimit.lean`). — **staging**
+        (stage 27), ~600 lines (estimate was 300–500).
+    - (P2) *Assembly* — **staging** (stage 27, ~120 lines):
+      `IsAlbaneseCocycle.pullback_of_isGalois_of_forall` (any Galois `Ω/K` such that every `X_L`
+      has an Albanese cocycle) and `IsAlbaneseCocycle.pullback_of_pullback_iso_proj`
+      (characteristic 0, `Ω` algebraically closed, `X_Ω` projective), in
+      `AlgClosed/AlbaneseGaloisLimit.lean`. Uniqueness needs no descent of homomorphisms: the
+      base change of an Albanese cocycle is generating (`Over.isGenerating_μ_pullback_map`). The
+      plan was: for `ε` over `k̄`, take `L` as in (P1) with `X_L` admitting an Albanese
       cocycle (in characteristic 0 for `X_{k̄}` projective:
       `exists_isAlbaneseCocycle_of_pullback_iso_proj`
       over `L`), so `ε_L` factors through `δ_L` (`pullback_of_isGalois`), and base change to
@@ -1845,15 +1887,16 @@ possibly without a `k`-point.
       `IsAlbaneseCocycle.isAlbaneseHom_pullback_of_isGalois`. For an Albanese torsor
       `α : X ⟶ P`, `α_L : X_L ⟶ P_L` is the Albanese torsor of `X_L` by C3 over `L` once
       `ModObj` and `IsTorsor` are transported along `Over.pullback` (not formalised, ~150–300).
+      For `k̄` itself, the base change of the Albanese morphism follows from (P2) as in
+      `isAlbaneseHom_pullback_of_isGalois` (not formalised, ~50–100).
 
   TB2 in full (characteristic 0, `X` or `X_{k̄}` projective) is done (stage 24); C4 took the
   effective
   descent of §8 (stages 19–24), shared with C6. C6 is done for finite Galois extensions (stage
   25, with the base change of the Albanese morphism TB1); what remains on this branch is the
-  passage to `k̄` (C6 (P1)–(P2): spreading out along `Spec k̄ = lim Spec L` is done for morphisms,
-  isomorphisms of models and affine schemes (stage 26); the rest, models of non-affine schemes and
-  of group schemes with cocycles, and the assembly (P2), is ~1100–1800) and the formal base change
-  of the torsor TB2 (~150–300). The finite Galois part of C6 is characteristic-free. In
+  passage to `k̄` is done as well (C6 (P1)–(P2), stages 26–27, for TB2-diff); what remains on
+  this branch is the base change of the Albanese morphism to `k̄` (~50–100) and the formal base
+  change of the torsor TB2 (~150–300). The finite Galois part of C6 is characteristic-free. In
   characteristic `p` or over imperfect `k`, the torsor step is
   already characteristic-free (`IsAlbaneseCocycle.exists_isAlbaneseTorsor` takes any field and a
   point over a finite Galois extension); the extension must be inside the separable closure
@@ -1874,7 +1917,9 @@ possibly without a `k`-point.
   `k̄/kˢ` (Grothendieck, FGA, for proper `X`; Schröer, arXiv:2204.02613), which is not on this
   route (~2000–4000, not planned in detail). *Refreshed estimate* of what remains beyond
   characteristic 0 over perfect `k`: (i) ~400–800, (ii) ~7000–12000 (§7A), passage to `kˢ`
-  ~1100–1800 (shared with characteristic 0, after stage 26), purely inseparable base change
+  reduced to Albanese cocycles of the `X_L` (stage 27,
+  `IsAlbaneseCocycle.pullback_of_isGalois_of_forall` with `Ω = kˢ`), purely
+  inseparable base change
   ~2000–4000.
 
 **Recommendation.**
@@ -1888,10 +1933,9 @@ possibly without a `k`-point.
 3. TB2: TB2-diff and the universality of a torsor realising it (stage 18, C1–C3) and the
    torsor itself (C4, stage 24, by the Galois descent of §8: D1–D5 and D4) are done, for
    projective `X` in characteristic 0. The base-change comparison C6 is done for finite Galois
-   extensions (stage 25, by Galois descent of `Alb(X_L)`); next is its passage to `k̄` (C6
-   (P1)–(P2)): spreading out is done for morphisms and affine schemes (stage 26); next are
-   models of non-affine schemes by gluing (P1d), group schemes and cocycles (P1e) and the
-   assembly (P2), ~1100–1800. Imperfect `k` comes last (see the total above).
+   extensions (stage 25, by Galois descent of `Alb(X_L)`) and to `k̄` for perfect `k` (stages
+   26–27, by spreading out along `Spec k̄ = lim Spec L`); next are the base change of TB1 and of
+   the torsor TB2 to `k̄` (~200–400). Imperfect `k` comes last (see the total above).
 
 ## 8. Effective descent of schemes
 
