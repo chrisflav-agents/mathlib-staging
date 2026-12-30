@@ -28,8 +28,8 @@ as the degree `[k(X) : k(Y)]` of this field extension (`0` if the extension is i
 * `AlgebraicGeometry.Scheme.Hom.degree_comp`: the degree is multiplicative.
 * `AlgebraicGeometry.Scheme.Hom.degree_eq_one_of_isOpenImmersion`: open immersions have degree
   one.
-* `AlgebraicGeometry.degree_SpecMap`: the degree of `Spec S ⟶ Spec R` for an extension of domains
-  `R ⟶ S` is the degree of the extension of fraction fields.
+* `AlgebraicGeometry.Scheme.Hom.degree_SpecMap_eq_finrank`: the degree of `Spec S ⟶ Spec R` for
+  an extension of domains `R ⟶ S` is the degree of the extension of fraction fields.
 * `AlgebraicGeometry.Scheme.Hom.degree_pos`: a dominant morphism of integral schemes locally of
   finite type over a field, whose source has at most the dimension of its target, has positive
   degree: the extension of function fields has transcendence degree `0` and is finitely
@@ -193,8 +193,8 @@ section open_immersion
 
 omit [IsIntegral X] [IsIntegral Y] in
 /-- An open immersion with nonempty source into an irreducible scheme is dominant. -/
-lemma Scheme.Hom.isDominant_of_isOpenImmersion [IrreducibleSpace Y] [Nonempty X] (f : X ⟶ Y)
-    [IsOpenImmersion f] : IsDominant f :=
+instance (priority := 100) Scheme.Hom.isDominant_of_isOpenImmersion [IrreducibleSpace Y]
+    [Nonempty X] (f : X ⟶ Y) [IsOpenImmersion f] : IsDominant f :=
   ⟨f.isOpenEmbedding.isOpen_range.dense (Set.range_nonempty _)⟩
 
 omit [IsIntegral X] [IsIntegral Y] in
@@ -209,8 +209,8 @@ lemma Scheme.Hom.isIso_functionFieldMap_of_isOpenImmersion [IrreducibleSpace X]
   infer_instance
 
 /-- Open immersions of integral schemes have degree one. -/
-lemma Scheme.Hom.degree_eq_one_of_isOpenImmersion (f : X ⟶ Y) [IsOpenImmersion f]
-    [IsDominant f] : f.degree = 1 := by
+lemma Scheme.Hom.degree_eq_one_of_isOpenImmersion (f : X ⟶ Y) [IsOpenImmersion f] :
+    f.degree = 1 := by
   have := f.isIso_functionFieldMap_of_isOpenImmersion
   exact f.degree_eq_one_iff.mpr (ConcreteCategory.bijective_of_isIso _)
 
@@ -225,9 +225,9 @@ lemma functionFieldMap_SpecMap_algebraMap {R S : CommRingCat.{u}} [IsDomain R] [
 
 /-- The degree of `Spec S ⟶ Spec R` for an extension of domains `R ⟶ S` is the degree of the
 extension of their fraction fields. -/
-lemma degree_SpecMap {R S : CommRingCat.{u}} [IsDomain R] [IsDomain S] (φ : R ⟶ S)
-    [IsDominant (Spec.map φ)] (K L : Type*) [Field K] [Field L] [Algebra R K] [Algebra S L]
-    [IsFractionRing R K] [IsFractionRing S L] [Algebra K L]
+lemma Scheme.Hom.degree_SpecMap_eq_finrank {R S : CommRingCat.{u}} [IsDomain R] [IsDomain S]
+    (φ : R ⟶ S) [IsDominant (Spec.map φ)] (K L : Type*) [Field K] [Field L] [Algebra R K]
+    [Algebra S L] [IsFractionRing R K] [IsFractionRing S L] [Algebra K L]
     (h : ∀ x : R, algebraMap K L (algebraMap R K x) = algebraMap S L (φ x)) :
     (Spec.map φ).degree = Module.finrank K L := by
   let := (Spec.map φ).functionFieldMapAlgebra
@@ -240,6 +240,8 @@ lemma degree_SpecMap {R S : CommRingCat.{u}} [IsDomain R] [IsDomain S] (φ : R �
   simp only [RingHom.comp_apply, RingHom.algebraMap_toAlgebra, h]
   exact ((congr_arg _ h₁).trans (functionFieldMap_SpecMap_algebraMap φ x)).trans h₂.symm
 
+/-- The degree of a morphism only depends on the morphism, not on the proof that it is dominant;
+this rewrites along an equality of morphisms. -/
 lemma Scheme.Hom.degree_congr {f g : X ⟶ Y} (h : f = g)
     [IsDominant f] [IsDominant g] : f.degree = g.degree := by
   subst h

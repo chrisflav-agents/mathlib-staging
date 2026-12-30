@@ -201,6 +201,7 @@ variable {k K : Type*} [Field k] [Field K] [Algebra k K] (p : ℕ) [Fact p.Prime
 
 /-- An element of `K` lies in the bottom intermediate field of `K / E` if and only if it lies in
 `E`. -/
+@[simp]
 lemma mem_bot_iff_mem {E : IntermediateField k K} {y : K} :
     y ∈ (⊥ : IntermediateField E K) ↔ y ∈ E :=
   ⟨fun ⟨e, he⟩ ↦ he ▸ e.property, fun hy ↦ ⟨⟨y, hy⟩, rfl⟩⟩
