@@ -1,5 +1,6 @@
 import MathlibStaging.Algebra.Category.ModuleCat.Sheaf.Annihilator
 import MathlibStaging.Algebra.Category.Ring.FinitePresentation
+import MathlibStaging.Algebra.CharP.Lemmas
 import MathlibStaging.Algebra.MvPolynomial.PDeriv
 import MathlibStaging.AlgebraicGeometry.AffineScheme
 import MathlibStaging.AlgebraicGeometry.AffineTransitionLimit
@@ -36,6 +37,8 @@ import MathlibStaging.AlgebraicGeometry.Group.AbelianSubvariety
 import MathlibStaging.AlgebraicGeometry.Group.AffineOpen
 import MathlibStaging.AlgebraicGeometry.Group.AffineOpenExamples
 import MathlibStaging.AlgebraicGeometry.Group.BaseChange
+import MathlibStaging.AlgebraicGeometry.Group.CartierKernel
+import MathlibStaging.AlgebraicGeometry.Group.CartierKernelExamples
 import MathlibStaging.AlgebraicGeometry.Group.Cocycle
 import MathlibStaging.AlgebraicGeometry.Group.FiniteGaloisLimit
 import MathlibStaging.AlgebraicGeometry.Group.GaloisDescent
@@ -96,6 +99,7 @@ import MathlibStaging.Meta.Upstreamed
 import MathlibStaging.Meta.UpstreamedExt
 import MathlibStaging.RingTheory.Adjoin.FG
 import MathlibStaging.RingTheory.Derivation.Basic
+import MathlibStaging.RingTheory.Derivation.Hochschild
 import MathlibStaging.RingTheory.Flat.FaithfullyFlat.EffectiveDescent
 import MathlibStaging.RingTheory.Flat.FaithfullyFlat.EffectiveDescentExamples
 import MathlibStaging.RingTheory.GradedAlgebra.HomogeneousLocalization

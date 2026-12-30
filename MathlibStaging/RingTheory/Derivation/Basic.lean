@@ -5,11 +5,9 @@ Authors: Christian Merten
 -/
 module
 
-public import MathlibStaging.Init
 public import Mathlib.RingTheory.Derivation.Basic
 public import Mathlib.RingTheory.Derivation.Lie
-public import Mathlib.Algebra.CharP.Lemmas
-public import Mathlib.Data.Nat.Choose.Dvd
+public import MathlibStaging.Algebra.CharP.Lemmas
 
 /-!
 -/
@@ -18,25 +16,9 @@ public import Mathlib.Data.Nat.Choose.Dvd
 
 open Finset
 
-/-- In a module over a ring of exponential characteristic `p`, the binomial sum along the
-antidiagonal of `p` only has its two extreme terms. -/
-lemma ExpChar.sum_antidiagonal_choose_nsmul {A M : Type*} [Semiring A] [AddCommMonoid M]
-    [Module A M] (p : ℕ) [ExpChar A p] (f : ℕ → ℕ → M) :
-    ∑ ij ∈ antidiagonal p, p.choose ij.1 • f ij.1 ij.2 = f 0 p + f p 0 := by
-  rcases ‹ExpChar A p› with _ | ⟨hp⟩
-  · simp [Nat.sum_antidiagonal_eq_sum_range_succ_mk, Finset.sum_range_succ]
-  obtain ⟨q, rfl⟩ : ∃ q, p = q + 1 := ⟨p - 1, (Nat.sub_add_cancel hp.one_le).symm⟩
-  rw [Nat.sum_antidiagonal_eq_sum_range_succ_mk, Finset.sum_range_succ, Finset.sum_range_succ',
-    Finset.sum_eq_zero, zero_add]
-  · simp
-  intro i hi
-  have hi : i + 1 < q + 1 := by simpa using hi
-  rw [← Nat.cast_smul_eq_nsmul A, (CharP.cast_eq_zero_iff A (q + 1) _).mpr
-    (Nat.Prime.dvd_choose_self hp (Nat.succ_ne_zero i) hi), zero_smul]
-
 namespace Derivation
 
-variable {R A : Type*} [CommRing R] [CommRing A] [Algebra R A] (D : Derivation R A A)
+variable {R A : Type*} [CommSemiring R] [CommRing A] [Algebra R A] (D : Derivation R A A)
 
 /-- **The Leibniz rule for iterated derivations.** -/
 lemma iterate_map_mul (n : ℕ) (a b : A) :
@@ -84,7 +66,8 @@ lemma iterateExpChar_smul (c : R) : (c • D).iterateExpChar p = c ^ p • D.ite
   rw [iterateExpChar_apply, iterate_smul, smul_apply, iterateExpChar_apply]
 
 /-- **The `p`-th power is additive on commuting derivations.** -/
-lemma iterateExpChar_add {D E : Derivation R A A} (h : ⁅D, E⁆ = 0) :
+lemma iterateExpChar_add {R : Type*} [CommRing R] [Algebra R A] {D E : Derivation R A A}
+    (h : ⁅D, E⁆ = 0) :
     (D + E).iterateExpChar p = D.iterateExpChar p + E.iterateExpChar p := by
   have hc : Commute (D : Module.End R A) (E : Module.End R A) := by
     rw [commute_iff_lie_eq, ← commutator_coe_linear_map, h, coe_zero_linearMap]

@@ -1384,10 +1384,33 @@ mathlib; along route P considerably more. The largest missing foundations, in or
     `GradedAlgebra.exists_algebraicIndependent_forall_isIntegral_isSeparable` says why and how to
     recover them). Next: A4b, A4c-1, A4c-2, A4d, A4f, A8.
 
+32. **Characteristic `p`, third stage: the kernel of `γ^*` is stable under the Cartier operator
+    (§7A, A4b) (done, ~850 lines added, ~740 of them new material; estimate was 700–1100).** In
+    the new file `RingTheory/Derivation/Hochschild.lean`: the `p`-curvature of a rank one
+    connection, `(D + s)^p 1 = s^p + D^{p-1} s` (`Derivation.iterate_add_mul_one`), the
+    coefficientwise derivation of multivariate polynomials (`Derivation.mvPolynomialMapCoeffs`),
+    the iterates `D^α` of pairwise commuting derivations (`Derivation.mvIterate`), and Hochschild's
+    formula `(∑ cᵢ Dᵢ)^p = ∑ cᵢ^p Dᵢ^p + ∑ (∑ cᵢ Dᵢ)^{p-1}(cᵢ) Dᵢ` in a relative form along a ring
+    homomorphism (`Derivation.iterate_apply_ringHom_eq`, `Derivation.iterateExpChar_sum_smul`,
+    `Derivation.iterateExpChar_smul_self`). In the new file
+    `AlgebraicGeometry/Group/CartierKernel.lean`: the Cartier operator on invariant differentials
+    (`InvariantDerivation.cartier`, the transpose of the `p`-map, with Serre's Lemme 4
+    `pairing_cartier_pow`), the stability of `ker γ^*` under it for dominant `γ`
+    (`pullbackAt_cartier_eq_zero`), and the restricted Lie subalgebra `n = (ker γ^*)^⊥`
+    (`pullbackOrthogonal`, `pMap_mem_pullbackOrthogonal`, `pullbackOrthogonal_eq_top_iff`), with
+    `CartierKernelExamples.lean`. No `p`-bases are needed (and the planned `p`-basis lemma is
+    false, see A4b). Also: `ExpChar.sum_antidiagonal_choose_nsmul` moved to the new mirror
+    `Algebra/CharP/Lemmas.lean`; the `iterateExpChar` lemmas take `[CommSemiring R]`;
+    `Over.kaehlerStalkPairing` is a linear equivalence; `@[simp]` on
+    `Over.stalkMapOfSpecializes_algebraMap`; `semilinearMap_eq_of_invariantBasis` via
+    `Module.Basis.ext`; the instance `(pairing G).IsPerfPair`; an example tying Serre's condition
+    for `X.normalization` (A4e) to `Over.normalization X`. Next: A4c-1, A4c-2, A4d, A4f, A8.
+
 Next: T for morphisms out of projective varieties in characteristic 0 is now proved. Remaining for
 T: rational maps and non-projective `X` (Weil's extension theorem L6, Chow's lemma or differentials
 of the first kind on a normal compactification), positive characteristic (§7A: Serre's Th. 3, A4,
-for the normalization; A5–A7 are done in stage 30, A4e and A4a in stage 31, and the isogeny bound
+for the normalization; A5–A7 are done in stage 30, A4e and A4a in stage 31, A4b in stage 32, and the
+isogeny bound
 L10 is characteristic-free), and general base fields (§7B).
 
 Over a field `k` of characteristic 0, for `X` projective over `k` or with `X_{k̄}` projective, TB1,
@@ -1555,7 +1578,7 @@ Nodes (statement — reference — dependencies — status — size of the missi
 - **A4. Th. 3, b-2.** `X` normal (or Rem. 1), `γ` radiciellement maximal (isogeny-maximal suffices,
   since maximal implies radiciellement maximal): then `γ^*` is injective on invariant forms. This
   discharges the hypothesis `hinj` of A3 / A7 directly. — Th. 3, exposé 6. — A4a–A4f. —
-  **missing** apart from A4e and A4a (stage 31), ~5500–9500 left. Lean target (file
+  **missing** apart from A4e, A4a (stage 31) and A4b (stage 32), ~4500–8200 left. Lean target (file
   `AlgebraicGeometry/AlgClosed/SerreCriterion.lean`):
   `InvariantDifferential.injective_pullbackAt_of_isIsogenyMaximal (γ : X ⟶ C)
   (hγ : Over.IsIsogenyMaximal γ) (hX : ∀ U, IsAffineOpen U → ∀ t : k(X), t ^ p ∈ Γ(X, U) → t ∈ Γ(X, U))`
@@ -1596,16 +1619,36 @@ Nodes (statement — reference — dependencies — status — size of the missi
     `Over.kaehlerStalkPairing` restricted to `t_G × s_G`, and `exists_eq_sum_invariantBasis`
     (invariant differentials are the `k`-combinations of `invariantBasis G`).
   - **A4b. Kernel stable under the Cartier operator.** `n* = ker(γ^* : s_A → Ω[k(X)⁄k])` gives a
-    `p`-Lie subalgebra `n = (n*)^⊥ ⊆ t_A`. Avoid the de Rham complex (mathlib has no `Ω²` with `d`
-    on schemes): for fields, `ker(Ω[F⁄k] ⊗ K → Ω[K⁄k])` is spanned by `d(F ∩ K^p)` (`p`-basis
-    theory). Translate the statement into "`n` is closed under `X ↦ X^p`" directly. New files
-    `RingTheory/Kaehler/PBasis.lean` (`p`-bases of field extensions; the MacLane material of
-    `FieldTheory/SeparablyGenerated.lean` and of stage 30's
-    `MvPolynomial.exists_aeval_pderiv_ne_zero` is the starting point) and
-    `AlgebraicGeometry/Group/CartierKernel.lean`. *mathlib:* no `p`-bases. ~700–1100 (A4a
-    provides the pairing and the `p`-map; what is left is Lemme 4 `⟨X^p, ω⟩ = ⟨X, Cω⟩^p` in the
-    `p`-basis form and the kernel statement; since `t_A` is commutative, every subspace of
-    `t_A` is a Lie subalgebra, so only closure under `X ↦ X^p` has to be shown).
+    `p`-Lie subalgebra `n = (n*)^⊥ ⊆ t_A`. — **staging** (stage 32, ~740 lines; estimate was
+    700–1100), for dominant `γ` (`γ` maps the generic point of `X` to that of `A`). In the new
+    file `AlgebraicGeometry/Group/CartierKernel.lean`: the Cartier operator on invariant
+    differentials `InvariantDerivation.cartier` (semilinear for the inverse Frobenius), defined as
+    the transpose of the `p`-map through the perfect pairing, so that Serre's Lemme 4 is its
+    defining property (`pairing_cartier_pow : ⟨D, C ω⟩^p = ⟨D^p, ω⟩`); `C` preserves `n*`
+    (`pullbackAt_cartier_eq_zero`); the Lie subalgebra `n` (`pullbackOrthogonal γ`), stable under
+    the `p`-map (`pMap_mem_pullbackOrthogonal`), with `n = t_A` iff `γ^*` is injective
+    (`pullbackOrthogonal_eq_top_iff`, the form used in A4f). The proof tests `γ^* C ω` against all
+    derivations `Δ` of `k(X)`: `Δ ∘ γ^* = ∑ cᵢ γ^* ∘ Dᵢ` with `cᵢ = ⟨Δ, γ^* ωᵢ⟩` for the basis
+    `ωᵢ` of `s_A` and its dual basis `Dᵢ` of `t_A` (`apply_stalkMapOfSpecializes`), and the
+    relative Hochschild formula gives `⟨Δ^p, γ^* ω⟩ = ∑ cᵢ^p ⟨Dᵢ^p, ω⟩ + Δ^{p-1} ⟨Δ, γ^* ω⟩`
+    (`kaehlerStalkPairing_iterateExpChar_kaehlerStalkMap`); so `γ^* ω = 0` gives
+    `⟨Δ, γ^* C ω⟩^p = ∑ cᵢ^p ⟨Dᵢ^p, ω⟩ = 0`. The commutative algebra is in the new file
+    `RingTheory/Derivation/Hochschild.lean` (upstreamable): the rank one identity
+    `(D + s)^p 1 = s^p + D^{p-1} s` (`Derivation.iterate_add_mul_one`, by a test-ring argument on
+    `A[X]` with the derivation `D + s ∂/∂X`, where `D^p` being a derivation kills the middle
+    coefficients of the symbol of `(D + s ∂/∂X)^p`), the coefficientwise derivation of
+    `MvPolynomial` (`Derivation.mvPolynomialMapCoeffs`), and Hochschild's formula for
+    `Δ = ∑ cᵢ Dᵢ` with pairwise commuting `Dᵢ`, relative to a ring homomorphism
+    (`Derivation.iterate_apply_ringHom_eq`; the symbol of `Δ^m` in `B[ξ]` is `(δ + ∑ cᵢ ξᵢ)^m 1`
+    for the coefficientwise `δ`, so the rank one identity applies), with the absolute forms
+    `Derivation.iterateExpChar_sum_smul` and `Derivation.iterateExpChar_smul_self`.
+    **No `p`-bases are needed, and the planned `p`-basis lemma is false**:
+    `ker(Ω[F⁄k] ⊗ K → Ω[K⁄k])` need not be spanned by `d(F ∩ K^p)`. Example: `k` perfect,
+    `F = k(s, t) ⊆ K = k(s, z, w)` with `t = z^p + w^p s`. Then `dt - w^p ds` lies in the kernel,
+    but `F ∩ K^p = F^p`: for `f ∈ F`, `df = f_s ds + f_t dt` maps to `(f_s + w^p f_t) ds`, which
+    vanishes only if `f_t = 0` (else `w^p ∈ F`, so `F ⊇ k(s, z^p, w^p)` has transcendence degree
+    3), so `d(F ∩ K^p) = 0`. The planned file `RingTheory/Kaehler/PBasis.lean` is dropped. Not
+    done: non-dominant `γ` (A4f passes to a dominant morphism).
   - **A4c. Height-one isogenies from `p`-Lie subalgebras.** Jacobson's correspondence between
     intermediate fields `K^p k ⊆ E ⊆ K` and restricted Lie subalgebras of `Der_k(K)` that are
     `K`-subspaces, with `K = k(A)`. Translation-invariant `E` give `B` = the normalization of `A` in
@@ -1613,7 +1656,10 @@ Nodes (statement — reference — dependencies — status — size of the missi
     real work: the multiplication `B × B ⟶ B` comes from `E ⊗ E`, and one has to show that it
     extends from the generic point to a morphism. Two stages: **A4c-1** the Jacobson
     correspondence, pure field theory, upstreamable (new file
-    `FieldTheory/PurelyInseparable/Jacobson.lean`, ~2500–4000); **A4c-2** the quotient `B` with its
+    `FieldTheory/PurelyInseparable/Jacobson.lean`, ~2000–3500, was 2500–4000: Hochschild's formula
+    of A4b, `Derivation.iterateExpChar_sum_smul`, is the computation of `p`-th powers of
+    `K`-linear combinations that it needs, e.g. that the `K`-span of the restricted Lie algebra
+    `n ⊆ t_A` is closed under `p`-th powers); **A4c-2** the quotient `B` with its
     group law and `A ⟶ B` (new file `AlgebraicGeometry/Group/HeightOneQuotient.lean`, ~1500–3000).
     *mathlib:* `Scheme.Normalization` (`AlgebraicGeometry/Normalization.lean`; stage 30 adds the
     normalization of an integral scheme in its function field and its birationality), no Jacobson
@@ -1626,8 +1672,13 @@ Nodes (statement — reference — dependencies — status — size of the missi
     `ZariskisMainTheorem.lean`, no Frobenius twists of schemes. ~600–1000 (was 800–1200; `hX`
     for `X^ν` is A4e).
   - **A4f. Assembly of Th. 3, b-2.** Radicial maximality of `γ` forces `B^{1/p} ⟶ A` to be an
-    isomorphism, so `n = t_A` and `n* = 0`. File `AlgebraicGeometry/AlgClosed/SerreCriterion.lean`.
-    ~200–400.
+    isomorphism, so `n = t_A` and `n* = 0` (`pullbackOrthogonal_eq_top_iff`). File
+    `AlgebraicGeometry/AlgClosed/SerreCriterion.lean`. Isogeny-maximal `γ` is generating but not
+    necessarily dominant, while A4b is stated for dominant morphisms: pass to the dominant
+    `s = sumDiffHom γ N` (`Over.IsGenerating.isDominant_sumDiffHom`). `ker γ^* ⊆ ker s^*` is
+    `pullbackAt_sumDiffHom_eq_zero`; for the reverse inclusion compose `s` with
+    `u ↦ ((u, u₀), (u₀, u₀), …)`, which turns it into `γ` times a constant, or run the whole
+    argument with `s`. ~300–600 (was 200–400).
 - **A5. Separable graded Noether normalization.** For `k` infinite and perfect and `S` a graded
   domain generated in degree `1`, there are linear forms `y₀, …, y_d` with `S` integral over
   `k[y]` and `Frac S_(y₀)` separable over `k(y₁/y₀, …, y_d/y₀)`. — classical. —
@@ -1692,10 +1743,10 @@ Nodes (statement — reference — dependencies — status — size of the missi
   ~100. Then the characteristic-`p` versions of TB1 and TB2 over any field follow from the
   existing base change machinery (stages 16–29, see the list of what is left in §7B).
 
-Total for (A): ~7000–12000 lines estimated before stage 30, dominated by A4c; ~2400 done in
-stages 15, 30 and 31 (A1–A3 ~200, A5–A7 ~1450, A4e and A4a ~720); ~5500–9500 left, all in
-A4 (A4b ~700–1100, A4c-1 ~2500–4000, A4c-2 ~1500–3000, A4d ~600–1000 since A4e provides `hX`,
-A4f ~200–400) and A8 (~100).
+Total for (A): ~7000–12000 lines estimated before stage 30, dominated by A4c; ~3100 done in
+stages 15, 30, 31 and 32 (A1–A3 ~200, A5–A7 ~1450, A4e and A4a ~720, A4b ~740); ~4500–8200
+left, all in A4 (A4c-1 ~2000–3500, A4c-2 ~1500–3000, A4d ~600–1000 since A4e provides `hX`,
+A4f ~300–600) and A8 (~100); the per-node estimates add up to this total.
 
 ### 7B. Base fields that are not algebraically closed
 
@@ -2142,7 +2193,8 @@ possibly without a `k`-point.
     generating morphisms out of the normalization `X^ν` of `X_{k̄}` pull back invariant
     differentials injectively
     (`Over.exists_isAlbaneseHom_of_iso_proj_of_injective_normalization`), which is A4 for `X^ν`
-    (Serre's Th. 3, b-2, with Rem. 1 for `X^ν`, A4e), ~6000–10000; nothing about `k` (perfect or
+    (Serre's Th. 3, b-2, with Rem. 1 for `X^ν`, A4e; A4a and A4b done), ~4500–8200; nothing
+    about `k` (perfect or
     not) is needed beyond it for TB2-diff and TB2.
   - *Imperfect `k`*: (i) a point of `X` over a finite separable extension, for the torsor step
     (the extension must lie in `kˢ`, since `k̄/k` is not Galois). — **staging** (stage 29):

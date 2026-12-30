@@ -60,3 +60,15 @@ example (X : Scheme.{u}) [IsIntegral X] {U : X.normalization.Opens} (hU : IsAffi
     {s : Γ(X.normalization, U)} (hs : X.normalization.germToFunctionField U s = t ^ p) :
     ∃ s' : Γ(X.normalization, U), X.normalization.germToFunctionField U s' = t :=
   X.exists_germToFunctionField_normalization_eq_of_pow hU (Fact.out : p.Prime).ne_zero hs
+
+/-- Serre's condition `R(V)^p ∩ 𝒪_P = 𝒪_P^p` for the normalization `Over.normalization X` of an
+integral scheme over `k`, as used by the characteristic-`p` Albanese construction: its underlying
+scheme is the normalization `X.left.normalization`. -/
+example (X : Over (Spec (.of k))) [IsIntegral X.left] {U : (Over.normalization X).left.Opens}
+    (hU : IsAffineOpen U) [Nonempty U] (p : ℕ) [Fact p.Prime]
+    {t : (Over.normalization X).left.functionField} {s : Γ((Over.normalization X).left, U)}
+    (hs : (Over.normalization X).left.germToFunctionField U s = t ^ p) :
+    ∃ s' : Γ((Over.normalization X).left, U),
+      (Over.normalization X).left.germToFunctionField U s' = t :=
+  @Scheme.exists_germToFunctionField_normalization_eq_of_pow X.left _ U hU ‹_› p
+    (Fact.out : p.Prime).ne_zero t s hs
