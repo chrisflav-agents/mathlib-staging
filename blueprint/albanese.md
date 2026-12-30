@@ -1471,8 +1471,8 @@ mathlib; along route P considerably more. The largest missing foundations, in or
     `RingTheory/Derivation/Lie.lean`, `IntermediateField.mem_bot_iff_mem`, `constants_bot`
     proved directly. Next: the rest of A4c-2 (group law, see A4c-2 in §7A), A4d, A4f, A8.
 
-35. **Characteristic `p`, sixth stage: the height one quotient, second part (§7A, A4c-2, steps 0–2
-    of the plan there and part of step 5) (done, ~590 net lines: ~1190 added, ~600 moved or
+35. **Characteristic `p`, sixth stage: the height one quotient, second part (§7A, A4c-2, the
+    generalization, steps 1–2 of the plan there and part of step 5) (done, ~590 net lines: ~1190 added, ~600 moved or
     removed; ~850 in the new file `AlgebraicGeometry/HeightOneQuotient.lean`; the estimate for
     steps 1 and 2 was 700–1200).**
     - *Generalization*: the construction of stage 34 now works for any integral scheme `X` whose
@@ -1805,21 +1805,21 @@ Nodes (statement — reference — dependencies — status — size of the missi
       powers of `K`-linear combinations computed are those of commuting derivations, in
       `Derivation.isRestrictedLieSubmodule_span` (Hochschild's formula of A4b,
       `Derivation.iterateExpChar_sum_smul`).
-    - **A4c-2. The height-one quotient.** The quotient `B` with its group law and `A ⟶ B` (new
-      file `AlgebraicGeometry/Group/HeightOneQuotient.lean`). — **staging, first part** (stage
-      34, ~730 lines in the new file and ~100 of general lemmas): the field `E = k(A)^n`
+    - **A4c-2. The height-one quotient.** The quotient `B` with its group law and `A ⟶ B` (new file
+      `AlgebraicGeometry/Group/HeightOneQuotient.lean`). — **staging, first part** (stage 34, ~730
+      lines in the new file and ~100 of general lemmas): the field `E = k(A)^n`
       (`InvariantDerivation.constantsField`) with `dim_K (K·n) = dim_k n`
-      (`InvariantDerivation.finrank_functionFieldSpan`), `[K : E] = p^{dim_k n}`,
-      `Der_E(K) = K·n`, translation invariance and injectivity of `n ↦ E`; the scheme `B`,
-      glued from `Spec Γ(A, U)^n` over the affine opens `U` of `A`, as a quasi-coherent algebra
-      over `A` through the Frobenius, over `k`, the quotient morphism, bijective on points, `B`
-      integral, `Frac Γ(A, U)^n = E`, and `deg(A ⟶ B) = p^{dim_k n}`. The route is not the
-      normalization of `A^{(p)}` in `E`: that needs `A` normal (mathlib has no normality of
-      smooth or regular schemes) and Frobenius twists. — **staging, second part** (stage 35, ~590 net lines,
-      mostly in the new file `AlgebraicGeometry/HeightOneQuotient.lean`): the construction for
-      any integral `X` and subfield `E ⊇ k(X)^p` (`AlgebraicGeometry.heightOneQuotient E hE`,
-      specialized to `InvariantDerivation.heightOneQuotient A n p`) and steps 0–2 below, with
-      part of 5. Steps, with status:
+      (`InvariantDerivation.finrank_functionFieldSpan`), `[K : E] = p^{dim_k n}`, `Der_E(K) = K·n`,
+      translation invariance and injectivity of `n ↦ E`; the scheme `B`, glued from `Spec Γ(A, U)^n`
+      over the affine opens `U` of `A`, as a quasi-coherent algebra over `A` through the Frobenius,
+      over `k`, the quotient morphism, bijective on points, `B` integral, `Frac Γ(A, U)^n = E`, and
+      `deg(A ⟶ B) = p^{dim_k n}`. The route is not the normalization of `A^{(p)}` in `E`: that needs
+      `A` normal (mathlib has no normality of smooth or regular schemes) and Frobenius twists. —
+      **staging, second part** (stage 35, ~590 net lines, mostly in the new file
+      `AlgebraicGeometry/HeightOneQuotient.lean`): the construction for any integral `X` and
+      subfield `E ⊇ k(X)^p` (`AlgebraicGeometry.heightOneQuotient E hE`, specialized to
+      `InvariantDerivation.heightOneQuotient A n p`) and steps 1–2 below, with part of 5. Steps,
+      with status:
       1. *structure of `B`* — **done** (stage 35): the preimage of the chart `Spec Γ(U)^n` under
          `π : A ⟶ B` is `U` (`HeightOneQuotient.isPullback`); `π` is integral, a homeomorphism
          (`HeightOneQuotient.isHomeomorph`) and finite; `B` is of finite type over `k`
@@ -1866,8 +1866,8 @@ Nodes (statement — reference — dependencies — status — size of the missi
     of functions have germs in `k(X)^p · k`, a condition on the function field only; this may
     replace the Frobenius twists below, with `hX` identifying `X / (k(X)^p · k)` with `X⁽ᵖ⁾`
     only if A4f needs it.) Under `hX` the factor is a morphism, because `B^{1/p} ⟶ B` is finite
-    and the `p`-th roots of sections are sections. This needs Frobenius twists `X⁽ᵖ⁾` over a
-    perfect field. New file `AlgebraicGeometry/Frobenius.lean`. The field-theoretic step (`df = 0` for all
+    and the `p`-th roots of sections are sections. This needs Frobenius twists `X⁽ᵖ⁾` over a perfect
+    field. New file `AlgebraicGeometry/Frobenius.lean`. The field-theoretic step (`df = 0` for all
     `k`-derivations implies `f ∈ k(X)^p · k`) is `IntermediateField.constants_derivations` of
     A4c-1 for `E = k(X)^p · k`, once `[k(X) : k(X)^p · k]` is shown finite (for `k(X)` finitely
     generated over `k`). *mathlib:* `frobenius` for rings, `ZariskisMainTheorem.lean`, no
