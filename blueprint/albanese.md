@@ -1325,11 +1325,32 @@ mathlib; along route P considerably more. The largest missing foundations, in or
     `FieldTheory/SeparablyGenerated.lean` and `Smooth/Field.lean` are upstreamable now (mathlib
     imports and each other only).
 
+30. **Characteristic `p`, first stage: separable Noether normalization and normalization (§7A,
+    A5, A6, A7) (done, ~1450 lines, estimate was 800–1700).** A5:
+    `GradedAlgebra.exists_algebraicIndependent_forall_isIntegral_isSeparable` (new file
+    `RingTheory/GradedAlgebra/SeparableNoetherNormalization.lean`; a relation of minimal degree has
+    a nonvanishing partial derivative over a perfect field, so a generic projection point makes the
+    eliminated generator a simple root), wired into `Proj.exists_chartData_isSeparable` and
+    `Proj.finiteDimensional_regularForms` (now `[PerfectField k] [Infinite k]`). A6:
+    `Over.finiteDimensional_regularForms_of_finiteDimensional` with `[PerfectField k]`. With A3:
+    `Over.exists_isAlbaneseHom_of_iso_proj_of_injective` over `k = k̄` of any characteristic. A7:
+    `Over.exists_isAlbaneseHom_of_isDominant_of_injective` (dominant covers), the normalization of
+    an integral scheme (`Scheme.normalization`, birational; new mirror
+    `AlgebraicGeometry/Normalization.lean`), `Over.normalization` geometrically integral, integral
+    charts (`Scheme.Hom.IsIntegralChart`) and their pullback, finite type and finite regular forms
+    of `X^ν` for projective `X` (new file `AlgebraicGeometry/ProjectiveSpectrum/Normalization.lean`
+    with `NormalizationExamples.lean`), and the assembly
+    `Over.exists_isAlbaneseHom_of_iso_proj_of_injective_normalization`: in characteristic `p` the
+    projective case is reduced to A4 for `X^ν`. Smaller additions: `Away.mk_smul`, `Away.mk_sub`,
+    `Away.mk_ne_zero` (mirror `RingTheory/GradedAlgebra/HomogeneousLocalization.lean`),
+    `Over.IsGenerating.comp_of_isDominant`. Next stages: A4e, A4a, A4b, A4c-1, A4c-2, A4d, A4f,
+    A8, in this order (§7A).
+
 Next: T for morphisms out of projective varieties in characteristic 0 is now proved. Remaining for
 T: rational maps and non-projective `X` (Weil's extension theorem L6, Chow's lemma or differentials
 of the first kind on a normal compactification), positive characteristic (§7A: Serre's Th. 3, A4,
-and a separable Noether normalization, A5; the isogeny bound L10 is characteristic-free), and
-general base fields (§7B). Over a field `k` of characteristic 0, for `X` projective over `k` or
+for the normalization; A5–A7 are done in stage 30 and the isogeny bound L10 is
+characteristic-free), and general base fields (§7B). Over a field `k` of characteristic 0, for `X` projective over `k` or
 with `X_{k̄}` projective, TB1, TB2-diff (the Albanese variety and the universal difference
 morphism without a rational point), TB2 (the Albanese torsor `Alb¹(X)` with its universal
 property, by Galois descent, C4) and their compatibility with base change to finite Galois
@@ -1378,8 +1399,8 @@ checked line by line.
 |---|---|---|---|
 | pullback of function-field differentials along dominant maps is injective | `Scheme.Hom.functionField_kaehlerMap_injective` (`AlgebraicGeometry/Kaehler.lean`) | `k(X)/k(Y)` is finitely generated, hence separably generated, hence formally smooth | false: Frobenius `X ⟶ X⁽ᵖ⁾` kills `Ω` |
 | generating morphisms pull back invariant differentials injectively, so `dim B = dim_k V(g)` (stage 12) | `InvariantDifferential.injective_pullbackAt_of_isGenerating`, `finrank_pullbackSpan_of_isGenerating`, `topologicalKrullDim_le_finrank_regularForms` | the item above, applied along the dominant `sumDiffHom g N` | false: Frobenius `F : A ⟶ A⁽ᵖ⁾` and Verschiebung (on a supersingular elliptic curve) generate but pull back every invariant form to `0`. Replacement: A1–A4 |
-| `k(X)` separable over `k(u)` for the graded Noether normalization `u` (stages 13, 14) | `Proj.finiteDimensional_regularForms` (`Algebra.IsSeparable.of_integral`), hence `Over.exists_isAlbaneseHom_of_charts`, `Over.exists_isAlbaneseHom_of_iso_proj` | every algebraic extension is separable | fails for some choices of `u`: needs a *separable* Noether normalization (A5). The algebraic core (`RingTheory/Kaehler/ProjectiveCharts.lean`) already takes `[Algebra.IsSeparable F L]` as a hypothesis |
-| `Ω[K⁄k] = 0` for `K` finite over `k` (the case `dim X = 0` of the same proof) | `Proj.finiteDimensional_regularForms` | `K/k` separable | holds for perfect `k`, so for algebraically closed `k` (A6) |
+| `k(X)` separable over `k(u)` for the graded Noether normalization `u` (stages 13, 14) | was `Proj.finiteDimensional_regularForms` (`Algebra.IsSeparable.of_integral`) | every algebraic extension is separable | **removed** (stage 30): a *separable* graded Noether normalization (A5) gives `Proj.finiteDimensional_regularForms` with `[PerfectField k] [Infinite k]`. `Over.exists_isAlbaneseHom_of_charts` and the base change `Proj.finiteDimensional_regularForms_pullback` still take `[CharZero k]` |
+| `Ω[K⁄k] = 0` for `K` finite over `k` (the case `dim X = 0` of the same proof) | `Over.finiteDimensional_regularForms_of_finiteDimensional` | `K/k` separable | **removed** (stage 30): `[PerfectField k]` (A6) |
 
 The dimension bound of L8 *itself* is not where characteristic `p` fails: the bound
 `dim B ≤ dim_k Ω¹_reg(X)` still holds for normal `X` (Serre, Cor. to Th. 3). Only its proof via
@@ -1388,9 +1409,10 @@ The dimension bound of L8 *itself* is not where characteristic `p` fails: the bo
 `IsAbelianVariety.isIso_of_degree_eq_one` (degrees count inseparable degree too) do not use the
 characteristic. Graded Noether normalization needs `Infinite k` only
 (`GradedAlgebra.exists_algebraicIndependent_isIntegral` has no `IsAlgClosed`);
-`Proj.exists_chartData` takes `Infinite k`, which `Proj.finiteDimensional_regularForms` currently
-supplies by `CharZero k` (the file imports `Algebra.CharZero.Infinite`), which matters for (B) and
-for A5.
+`Proj.exists_chartData` takes `Infinite k` only; `Proj.exists_chartData_isSeparable` (stage 30)
+takes `[Infinite k] [PerfectField k]`. So after stage 30 characteristic 0 enters the projective
+case only through the second row (the injectivity of `g^*`), which A3 isolates as the hypothesis
+`hinj`.
 
 *Algebraic closedness* (`IsAlgClosed k`) is used for the items below. Since stage 16, L5, I4 and
 T₀ also hold over any field (with an explicit rational point for T₀), by base change to `k̄`
@@ -1455,7 +1477,9 @@ generating morphisms" is exactly Serre's route.
 - *`ℓ`-adic `H¹`.* This needs étale cohomology of varieties. Not available.
 
 **Decision.** Follow Serre. The isogeny-maximal factorisation and the assembly (A1–A3) are formal
-on top of stages 9–12 and are done (stage 15). The genuinely new input is A4 (Th. 3, b-2).
+on top of stages 9–12 and are done (stage 15). The separable Noether normalization (A5), the
+perfect-field case of `Ω[K⁄k] = 0` (A6) and the passage to the normalization (A7) are done
+(stage 30). The genuinely new input left is A4 (Th. 3, b-2).
 
 Nodes (statement — reference — dependencies — status — size of the missing part):
 
@@ -1479,70 +1503,129 @@ Nodes (statement — reference — dependencies — status — size of the missi
   in every characteristic. — Cor. to Th. 3. — A2, D8. — **staging** (stage 15):
   `Over.exists_isAlbaneseHom_of_finiteDimensional_regularForms_of_injective`, with the
   characteristic-free `InvariantDifferential.finrank_pullbackSpan_of_injective` and
-  `InvariantDifferential.topologicalKrullDim_le_finrank_regularForms_of_injective`.
+  `InvariantDifferential.topologicalKrullDim_le_finrank_regularForms_of_injective`. With A5 and A6
+  (stage 30): `Over.exists_isAlbaneseHom_of_iso_proj_of_injective` (`X ≅ Proj S` over `k = k̄` of
+  any characteristic, hypothesis `hinj` for isogeny-maximal `γ : X ⟶ C`); with A7 (stage 30):
+  `Over.exists_isAlbaneseHom_of_iso_proj_of_injective_normalization` (hypothesis `hinj` for
+  isogeny-maximal `γ : X^ν ⟶ C` out of the normalization, plus the instance
+  `LocallyOfFiniteType (Over.normalization X).hom`, which
+  `Over.locallyOfFiniteType_normalization_of_iso_proj` provides). **The only open hypothesis of the
+  projective case in characteristic `p` is this `hinj` for `X^ν`, i.e. A4 for `X^ν`.**
 - **A4. Th. 3, b-2.** `X` normal (or Rem. 1), `γ` radiciellement maximal (isogeny-maximal suffices,
   since maximal implies radiciellement maximal): then `γ^*` is injective on invariant forms. This
-  discharges the hypothesis `hinj` of A3 directly. — Th. 3, exposé 6. — A4a–A4d. — **missing**,
-  ~6000–10000 in total:
+  discharges the hypothesis `hinj` of A3 / A7 directly. — Th. 3, exposé 6. — A4a–A4f. —
+  **missing**, ~6000–10000 in total. Lean target (file
+  `AlgebraicGeometry/AlgClosed/SerreCriterion.lean`):
+  `InvariantDifferential.injective_pullbackAt_of_isIsogenyMaximal (γ : X ⟶ C)
+  (hγ : Over.IsIsogenyMaximal γ) (hX : ∀ U, IsAffineOpen U → ∀ t : k(X), t ^ p ∈ Γ(X, U) → t ∈ Γ(X, U))`
+  for `X` geometrically integral of finite type over `k = k̄` of characteristic `p`; the
+  hypothesis `hX` is Serre's Rem. 1 (`R(V)^p ∩ 𝒪_P = 𝒪_P^p`, here on affine opens). Plan, in this
+  order (each a stage of its own except A4e and A4f):
+  - **A4e. Rem. 1 for the normalization.** For `X^ν`, `Γ(X^ν, U)` is integrally closed in
+    `k(X)` for every affine open `U` (so `hX` holds: `t` is a root of `T^p - t^p`): the sections of
+    `X^ν` over `ν⁻¹ V` are the integral closure of `Γ(X, V)` in `k(X)`
+    (`Scheme.Hom.normalizationObjIso`), and affine opens of `X^ν` are covered by basic opens of
+    those. File: the mirror `AlgebraicGeometry/Normalization.lean`. *mathlib:* no normal schemes.
+    ~150–300. Independent of the rest; do it first.
   - **A4a. Lie algebra and `p`-operation.** `t_A` = translation-invariant derivations of `k(A)`
     (dual to `s_A`, D6), commutative (Lemme 2), stable under `X ↦ X^p`, which is semilinear.
-    *mathlib:* `Derivation` with its Lie bracket; no restricted (`p`-)Lie algebras, nothing for
-    group schemes. ~500–800.
+    New file `AlgebraicGeometry/Group/InvariantDerivation.lean`, with the ring-theoretic part
+    (`D^p` is a derivation in characteristic `p`, by the Leibniz formula for `D^p`) in a mirror of
+    `RingTheory/Derivation/Basic.lean`. *mathlib:* `Derivation` with its Lie bracket; no
+    restricted (`p`-)Lie algebras, nothing for group schemes. ~500–800.
   - **A4b. Kernel stable under the Cartier operator.** `n* = ker(γ^* : s_A → Ω[k(X)⁄k])` gives a
     `p`-Lie subalgebra `n = (n*)^⊥ ⊆ t_A`. Avoid the de Rham complex (mathlib has no `Ω²` with `d`
     on schemes): for fields, `ker(Ω[F⁄k] ⊗ K → Ω[K⁄k])` is spanned by `d(F ∩ K^p)` (`p`-basis
-    theory). Translate the statement into "`n` is closed under `X ↦ X^p`" directly. *mathlib:* no
-    `p`-bases. ~800–1200.
+    theory). Translate the statement into "`n` is closed under `X ↦ X^p`" directly. New files
+    `RingTheory/Kaehler/PBasis.lean` (`p`-bases of field extensions; the MacLane material of
+    `FieldTheory/SeparablyGenerated.lean` and of stage 30's
+    `MvPolynomial.exists_aeval_pderiv_ne_zero` is the starting point) and
+    `AlgebraicGeometry/Group/CartierKernel.lean`. *mathlib:* no `p`-bases. ~800–1200.
   - **A4c. Height-one isogenies from `p`-Lie subalgebras.** Jacobson's correspondence between
     intermediate fields `K^p k ⊆ E ⊆ K` and restricted Lie subalgebras of `Der_k(K)` that are
     `K`-subspaces, with `K = k(A)`. Translation-invariant `E` give `B` = the normalization of `A` in
     `E`, with a group structure and the height-one isogeny `A ⟶ B`. The group law on `B` is itself
     real work: the multiplication `B × B ⟶ B` comes from `E ⊗ E`, and one has to show that it
-    extends from the generic point to a morphism. *mathlib:* `Scheme.Normalization`
-    (`AlgebraicGeometry/Normalization.lean`), no Jacobson correspondence, no quotients by finite
-    group schemes. This is the largest node: the Jacobson correspondence for exponent-one purely
-    inseparable extensions and the group law on the normalization could each take ~2500–4000 on
-    their own, so budget ~4000–7000.
+    extends from the generic point to a morphism. Two stages: **A4c-1** the Jacobson
+    correspondence, pure field theory, upstreamable (new file
+    `FieldTheory/PurelyInseparable/Jacobson.lean`, ~2500–4000); **A4c-2** the quotient `B` with its
+    group law and `A ⟶ B` (new file `AlgebraicGeometry/Group/HeightOneQuotient.lean`, ~1500–3000).
+    *mathlib:* `Scheme.Normalization` (`AlgebraicGeometry/Normalization.lean`; stage 30 adds the
+    normalization of an integral scheme in its function field and its birationality), no Jacobson
+    correspondence, no quotients by finite group schemes.
   - **A4d. Zero tangent map factors through Frobenius.** If `h ∘ γ` pulls back all differentials
     to `0`, then `k(B)` maps into `k(X)^p · k`, so `h ∘ γ` factors rationally through
-    `B^{1/p} ⟶ B`. For normal `X` the factor is a morphism, because `B^{1/p} ⟶ B` is finite and
-    `𝒪_X` is integrally closed. This needs Frobenius twists `X⁽ᵖ⁾` over a perfect field.
-    *mathlib:* `frobenius` for rings, `ZariskisMainTheorem.lean`, no Frobenius twists of schemes.
-    ~800–1200.
+    `B^{1/p} ⟶ B`. Under `hX` the factor is a morphism, because `B^{1/p} ⟶ B` is finite and the
+    `p`-th roots of sections are sections. This needs Frobenius twists `X⁽ᵖ⁾` over a perfect field.
+    New file `AlgebraicGeometry/Frobenius.lean`. *mathlib:* `frobenius` for rings,
+    `ZariskisMainTheorem.lean`, no Frobenius twists of schemes. ~800–1200.
+  - **A4f. Assembly of Th. 3, b-2.** Radicial maximality of `γ` forces `B^{1/p} ⟶ A` to be an
+    isomorphism, so `n = t_A` and `n* = 0`. File `AlgebraicGeometry/AlgClosed/SerreCriterion.lean`.
+    ~200–400.
 - **A5. Separable graded Noether normalization.** For `k` infinite and perfect and `S` a graded
   domain generated in degree `1`, there are linear forms `y₀, …, y_d` with `S` integral over
-  `k[y]` and `Frac S_(y₀)` separable over `k(y₁/y₀, …, y_d/y₀)`. Classical: a generic linear
-  projection is separable. Proof: `d(xᵢ/x₀)` span `Ω[K⁄k]` (`K` is separably generated over
-  perfect `k`), so the `d(yᵢ/y₀)` form a basis for `y` outside the zero set of a nonzero
-  polynomial (a determinant), and the inductive choice in
-  `GradedAlgebra.exists_algebraicIndependent_isIntegral`
-  must be made generic too. — `RingTheory/GradedAlgebra/NoetherNormalization.lean`. — **missing**,
-  ~600–1200. Then `Proj.finiteDimensional_regularForms` holds with `[PerfectField k] [Infinite k]`
-  in place of `[CharZero k]`.
+  `k[y]` and `Frac S_(y₀)` separable over `k(y₁/y₀, …, y_d/y₀)`. — classical. —
+  `RingTheory/GradedAlgebra/NoetherNormalization.lean`. — **staging** (stage 30, ~330 lines in
+  the new file `RingTheory/GradedAlgebra/SeparableNoetherNormalization.lean` and ~150 in
+  `ProjectiveSpectrum/RegularForms.lean`; estimate was 600–1200):
+  `GradedAlgebra.exists_algebraicIndependent_forall_isIntegral_isSeparable`, which gives the
+  separability for *every* nonzero `f` of degree `1` at once (`xᵢ / f` separable over
+  `k(y / f)` in any field containing `S_(f)`), hence for all standard charts `D₊(yᵢ)`. The route is
+  not the determinant argument sketched before but the inductive choice of
+  `GradedAlgebra.exists_algebraicIndependent_forall_isIntegral`, made separable: a homogeneous
+  relation `F` of minimal degree has some `(∂ᵢF)(x) ≠ 0` over a perfect field
+  (`MvPolynomial.exists_aeval_pderiv_ne_zero`, from mathlib's
+  `MvPolynomial.exists_mem_support_not_dvd_of_forall_totalDegree_le`), and for a projection
+  point `c` with `F(c) ≠ 0`, `c_j = 1` and `∑ cᵢ (∂ᵢF)(x) ≠ 0`
+  (`MvPolynomial.exists_eval_ne_zero_and_sum_smul_ne_zero`), `x_j` is a simple root of
+  `F(x - c x_j + c T)` (`MvPolynomial.derivative_aeval`, `IsSeparable.of_aeval_derivative_ne_zero`).
+  Wired in: `Proj.exists_chartData_of_isIntegral` (chart data for a given Noether normalization,
+  with the chart `D₊(y₀)` explicit), `Proj.exists_chartData_isSeparable`,
+  `Proj.finiteDimensional_regularForms` and `Over.finiteDimensional_regularForms_of_iso_proj` with
+  `[PerfectField k] [Infinite k]` in place of `[CharZero k]`.
 - **A6. `Ω[K⁄k] = 0` for finite `K/k` over perfect `k`.** — mathlib
-  (`Algebra.FormallyUnramified.of_isSeparable`, `PerfectField` gives separability). — **partly**,
-  ~20 (only the call site in `Proj.finiteDimensional_regularForms` changes).
+  (`Algebra.FormallyUnramified.of_isSeparable`, `PerfectField` gives separability). — **staging**
+  (stage 30, a few lines): `Over.finiteDimensional_regularForms_of_finiteDimensional` takes
+  `[PerfectField k]`.
 - **A7. Normality.** A4 needs `X` normal, but `Proj S` with `S` a graded domain need not be.
-  Replace `X` by its normalization `ν : X' ⟶ X` (finite and birational, so `ν` is surjective and
-  `g` and `ν ≫ g` generate the same abelian variety). This bounds the dimensions for `X` by
-  `dim Ω¹_reg(X')`, and `Over.exists_isAlbaneseHom_of_forall_topologicalKrullDim_le` needs only
-  the bound. Finiteness of `Ω¹_reg(X')` does not need `X'` written as `Proj` of a ring generated
-  in degree `1` (no `Proj S'`, no Veronese subrings, no bigraded integral closure).
-  `Over.exists_isAlbaneseHom_of_charts` and the finiteness argument behind it only use two
-  affine opens whose rings of sections are integral over `k[u]` and `k[chartCoord u i₀]`, and the
-  function field. For `ν : X' ⟶ X`:
-  - `ν⁻¹(D₊(y₀))` and `ν⁻¹(D₊(y₁))` are affine, since `ν` is finite;
-  - their rings of sections are the integral closures of those of `D₊(y₀)` and `D₊(y₁)`, so they
-    are still integral over `k[u]` and `k[chartCoord u i₀]` (transitivity of integrality);
-  - `k(X') = k(X)`, so the separability and finiteness hypotheses are unchanged.
+  Replace `X` by its normalization `ν : X^ν ⟶ X` in its function field. — **staging** (stage 30,
+  ~800 lines in the new file `AlgebraicGeometry/ProjectiveSpectrum/Normalization.lean` and the new
+  mirror `AlgebraicGeometry/Normalization.lean`; estimate was 200–500). Done:
+  - *transfer of the bound* (A7a): for a dominant `ν : X' ⟶ X`, `ν ≫ g` generates whatever `g`
+    generates (`Over.IsGenerating.comp_of_isDominant`, from `Over.range_generatedι_comp`), so
+    `Over.exists_isAlbaneseHom_of_isDominant_of_injective` bounds `dim B` by `dim Ω¹_reg(X')`.
+    Neither finiteness nor surjectivity of `ν` is needed, only dominance.
+  - *the normalization* (A7b): `Scheme.normalization`, `Scheme.fromNormalization` (mathlib's
+    relative normalization of `Spec k(X) ⟶ X`), integral, dominant and birational
+    (`IsIso X.fromNormalization.functionFieldMap`); over `k`: `Over.normalization`,
+    `Over.fromNormalization`, quasi-compact, and geometrically integral
+    (`GeometricallyIntegral.fromSpecStalk_genericPoint`: `k(X) ⊗[k] L` is a localization of the
+    domain `Γ(X, V) ⊗[k] L`, `isDomain_tensorProduct_of_isFractionRing`, then
+    `GeometricallyIntegral.of_isSchemeTheoreticallyDominant` along `Spec k(X) ⟶ X^ν`).
+  - *integral charts* (A7c): `Scheme.Hom.IsIntegralChart` (affine open `U` and algebraically
+    independent `w` with `K` finite separable over `k(w)` and `Γ(X, U)` integral over `k[w]`);
+    they pull back along integral birational morphisms (`Scheme.Hom.IsIntegralChart.comap`); their
+    sections are of finite type when `w` are sections (`Scheme.Hom.IsIntegralChart.finiteType`,
+    via `IsIntegralClosure.finite`: this is where the separability of A5 replaces a general
+    finiteness theorem for normalizations, which mathlib only has in the separable case); covers
+    by them give `LocallyOfFiniteType` (`Scheme.Hom.locallyOfFiniteType_of_isIntegralChart`); two
+    of them over standard charts give finite regular forms on `X^ν`
+    (`Over.finiteDimensional_regularForms_normalization`).
+  - *projective varieties* (A7d): `Proj.iSup_basicOpen_eq_top_of_isIntegral` (the `D₊(yᵢ)` cover),
+    `Proj.isIntegralChart_basicOpen`, `Proj.exists_isIntegralChart`,
+    `Over.locallyOfFiniteType_normalization_of_iso_proj`, and the assembly
+    `Over.exists_isAlbaneseHom_of_iso_proj_of_injective_normalization`.
 
-  So A7 reduces to: `Scheme.Normalization` is finite, birational and geometrically integral (over
-  `k = k̄`), plus the transfer of the bound along `ν` described above. *mathlib:*
-  `Scheme.Normalization`. ~200–500.
+  Not done: normality of `X^ν` (needed only by A4, moved there as A4e); `ν` finite as a morphism
+  (not needed).
 - **A8. Assembly in characteristic `p`.** `Over.exists_isAlbaneseHom_of_iso_proj` with
-  `[IsAlgClosed k]` and no characteristic hypothesis: A3 + A4 + A5–A7. ~200.
+  `[IsAlgClosed k]` and no characteristic hypothesis:
+  `Over.exists_isAlbaneseHom_of_iso_proj_of_injective_normalization` + A4 for `X^ν` (with A4e).
+  ~100. Then the characteristic-`p` versions of TB1 and TB2 over any field follow from the
+  existing base change machinery (stages 16–29, see the list of what is left in §7B).
 
-Total for (A): ~7000–12000 lines, dominated by A4c; the low end is unlikely.
+Total for (A): ~7000–12000 lines estimated before stage 30, dominated by A4c; ~1300 done in
+stages 15 and 30 (A1–A3, A5–A7); ~6000–10000 left, all in A4.
 
 ### 7B. Base fields that are not algebraically closed
 
@@ -1985,8 +2068,12 @@ possibly without a `k`-point.
     the hypothesis `h` of `Over.exists_isAlbaneseTorsor_of_pullback` for `L = k̄` of
     characteristic `p`: an Albanese morphism of `X_{k̄}`, i.e. TB1 over `k̄`
     (`Over.exists_isAlbaneseHom_of_iso_proj` in characteristic `p`). By T₀ this is the dimension
-    bound of §7A (A4–A7, Serre's Th. 3 and a separable Noether normalization), ~7000–12000;
-    nothing about `k` (perfect or not) is needed beyond it for TB2-diff and TB2.
+    bound of §7A. Since stage 30 (A5–A7) it is reduced to one hypothesis: isogeny-maximal
+    generating morphisms out of the normalization `X^ν` of `X_{k̄}` pull back invariant
+    differentials injectively
+    (`Over.exists_isAlbaneseHom_of_iso_proj_of_injective_normalization`), which is A4 for `X^ν`
+    (Serre's Th. 3, b-2, with Rem. 1 for `X^ν`, A4e), ~6000–10000; nothing about `k` (perfect or
+    not) is needed beyond it for TB2-diff and TB2.
   - *Imperfect `k`*: (i) a point of `X` over a finite separable extension, for the torsor step
     (the extension must lie in `kˢ`, since `k̄/k` is not Galois). — **staging** (stage 29):
     `exists_fromSpec_finite_isSeparable_of_geometricallyReduced`,

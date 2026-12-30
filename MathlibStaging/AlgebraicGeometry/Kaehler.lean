@@ -672,7 +672,7 @@ lemma _root_.RingHom.EssGenerates.of_bijective {S₁ S₂ S₁' S₂' T T' : Typ
     intro x hx
     have : (Subring.closure (Set.range ψ₁ ∪ Set.range ψ₂)).map e.symm.toRingHom ≤
         Subring.closure (Set.range φ₁ ∪ Set.range φ₂) := by
-      rw [RingHom.map_closure, Subring.closure_le]
+      rw [Subring.map_closure, Subring.closure_le]
       rintro _ ⟨y, hy | hy, rfl⟩
       · obtain ⟨a, rfl⟩ := h₁ hy
         exact Subring.subset_closure (Or.inl ⟨a, (e.symm_apply_apply _).symm⟩)
@@ -749,7 +749,7 @@ lemma essGenerates_stalkMap_Spec_tensor (R A B : Type u) [CommRing R] [CommRing 
     have hle : (Subring.closure (Set.range (Algebra.TensorProduct.includeLeftRingHom (R := R)
         (A := A) (B := B)) ∪ Set.range (Algebra.TensorProduct.includeRight (R := R) (A := A)
           (B := B)))).map γ ≤ C := by
-      rw [RingHom.map_closure, Subring.closure_le]
+      rw [Subring.map_closure, Subring.closure_le]
       rintro _ ⟨y, ⟨a, rfl⟩ | ⟨b, rfl⟩, rfl⟩
       · refine Subring.subset_closure (Or.inl ⟨((Scheme.ΓSpecIso (.of A)).inv ≫
           (Spec (.of A)).presheaf.germ ⊤ (iL w) trivial).hom a, ?_⟩)

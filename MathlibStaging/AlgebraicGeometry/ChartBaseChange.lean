@@ -143,7 +143,7 @@ lemma Scheme.Hom.finiteDimensional_functionField_of_isIntegral_germ {X : Scheme.
   have hmem (s : Γ(X, U)) : ψ s ∈ IntermediateField.adjoin F (ψ '' t) := by
     have hs : s ∈ Algebra.adjoin k (t : Set Γ(X, U)) := ht ▸ Algebra.mem_top
     have h1 : ψ s ∈ Algebra.adjoin k (ψ '' t) := by
-      rw [← AlgHom.map_adjoin]
+      rw [← Algebra.map_adjoin]
       exact Subalgebra.mem_map.mpr ⟨s, hs, rfl⟩
     have h2 : Algebra.adjoin k (ψ '' t) ≤
         ((IntermediateField.adjoin F (ψ '' t)).restrictScalars k).toSubalgebra :=
@@ -272,16 +272,14 @@ lemma algebraicIndependent_functionFieldMap_pullbackFst (hU : IsAffineOpen U) {�
 
 end BaseChange
 
-/-- Over a field of characteristic zero, an integral scheme whose function field is finite over
-`k` has no nonzero rational differentials, so its regular differentials form a
-finite-dimensional space. -/
-theorem Over.finiteDimensional_regularForms_of_finiteDimensional [CharZero k]
+/-- Over a perfect field, an integral scheme whose function field is finite over `k` has no
+nonzero rational differentials, so its regular differentials form a finite-dimensional space. -/
+theorem Over.finiteDimensional_regularForms_of_finiteDimensional [PerfectField k]
     (A : Over (Spec (.of k))) [IsIntegral A.left] :
     letI := A.hom.stalkAlgebra (genericPoint A.left)
     FiniteDimensional k A.left.functionField → FiniteDimensional k (Over.regularForms A) := by
   let := A.hom.stalkAlgebra (genericPoint A.left)
   intro _
-  have : Algebra.IsSeparable k A.left.functionField := Algebra.IsSeparable.of_integral _ _
   have : Algebra.FormallyUnramified k A.left.functionField :=
     Algebra.FormallyUnramified.of_isSeparable k _
   have : Subsingleton Ω[A.left.functionField⁄k] := inferInstance

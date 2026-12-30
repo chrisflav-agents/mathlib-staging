@@ -61,7 +61,10 @@ import MathlibStaging.AlgebraicGeometry.Morphisms.QuasiSeparated
 import MathlibStaging.AlgebraicGeometry.Morphisms.SchemeTheoreticallyDominant
 import MathlibStaging.AlgebraicGeometry.Morphisms.Separated
 import MathlibStaging.AlgebraicGeometry.Morphisms.Smooth
+import MathlibStaging.AlgebraicGeometry.Normalization
 import MathlibStaging.AlgebraicGeometry.ProjectiveSpectrum.Basic
+import MathlibStaging.AlgebraicGeometry.ProjectiveSpectrum.Normalization
+import MathlibStaging.AlgebraicGeometry.ProjectiveSpectrum.NormalizationExamples
 import MathlibStaging.AlgebraicGeometry.ProjectiveSpectrum.RegularForms
 import MathlibStaging.AlgebraicGeometry.ProjectiveSpectrum.RegularFormsExamples
 import MathlibStaging.AlgebraicGeometry.Properties
@@ -93,6 +96,7 @@ import MathlibStaging.RingTheory.Flat.FaithfullyFlat.EffectiveDescent
 import MathlibStaging.RingTheory.Flat.FaithfullyFlat.EffectiveDescentExamples
 import MathlibStaging.RingTheory.GradedAlgebra.HomogeneousLocalization
 import MathlibStaging.RingTheory.GradedAlgebra.NoetherNormalization
+import MathlibStaging.RingTheory.GradedAlgebra.SeparableNoetherNormalization
 import MathlibStaging.RingTheory.IntegralClosure.Algebra.Basic
 import MathlibStaging.RingTheory.Kaehler.JacobiZariski
 import MathlibStaging.RingTheory.Kaehler.ProjectiveCharts
