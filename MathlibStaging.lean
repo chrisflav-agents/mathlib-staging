@@ -48,6 +48,7 @@ import MathlibStaging.AlgebraicGeometry.Group.GeneratedDifferential
 import MathlibStaging.AlgebraicGeometry.Group.HeightOneQuotient
 import MathlibStaging.AlgebraicGeometry.Group.HeightOneQuotientExamples
 import MathlibStaging.AlgebraicGeometry.Group.HeightOneQuotientGroup
+import MathlibStaging.AlgebraicGeometry.Group.HeightOneQuotientGroupExamples
 import MathlibStaging.AlgebraicGeometry.Group.Image
 import MathlibStaging.AlgebraicGeometry.Group.InvariantDerivation
 import MathlibStaging.AlgebraicGeometry.Group.InvariantDifferential

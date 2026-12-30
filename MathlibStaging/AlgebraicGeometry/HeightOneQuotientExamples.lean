@@ -76,6 +76,33 @@ example (W : (heightOneQuotient E hE).Opens) :
 example : Epi (toHeightOneQuotient E hE) :=
   inferInstance
 
+/-- Every element of `E` is a quotient of pullbacks of functions on `X / E`. -/
+example {e : X.functionField} (he : e ∈ E) :
+    ∃ (W : (heightOneQuotient E hE).Opens) (h : genericPoint X ∈ toHeightOneQuotient E hE ⁻¹ᵁ W)
+      (s t : Γ(heightOneQuotient E hE, W)),
+      X.presheaf.germ _ _ h ((toHeightOneQuotient E hE).app W s) =
+        e * X.presheaf.germ _ _ h ((toHeightOneQuotient E hE).app W t) ∧
+      X.presheaf.germ _ _ h ((toHeightOneQuotient E hE).app W t) ≠ 0 :=
+  HeightOneQuotient.exists_germ_app_eq_mul E hE he
+
+/-- **Recognizing the height one quotient.** A morphism `h : X ⟶ Z` whose functions have germs in
+`E` and which, over an affine open cover of `Z` with affine preimages, is injective on sections
+with image the sections with germs in `E` induces `X / E ≅ Z`. -/
+example {Z : Scheme.{u}} (h : X ⟶ Z)
+    (hh : ∀ (V : Z.Opens) (s : Γ(Z, V)), h.app V s ∈ HeightOneQuotient.subring E (h ⁻¹ᵁ V))
+    {ι : Type*} (W : ι → Z.Opens) (hW : iSup W = ⊤) (hWa : ∀ i, IsAffineOpen (W i))
+    (hU : ∀ i, IsAffineOpen (h ⁻¹ᵁ W i)) (hinj : ∀ i, Function.Injective (h.app (W i)))
+    (hrange : ∀ i, ∀ f ∈ HeightOneQuotient.subring E (h ⁻¹ᵁ W i), ∃ s, h.app (W i) s = f) :
+    IsIso (HeightOneQuotient.lift E hE h hh) :=
+  HeightOneQuotient.isIso_lift E hE h hh W hW hWa hU hinj hrange
+
+/-- Over a field, the height one quotient of a geometrically integral scheme is geometrically
+integral; the quotient morphism is scheme-theoretically dominant. -/
+example {k : Type u} [Field k] (q : heightOneQuotient E hE ⟶ Spec (.of k))
+    [GeometricallyIntegral (toHeightOneQuotient E hE ≫ q)] :
+    GeometricallyIntegral q ∧ IsSchemeTheoreticallyDominant (toHeightOneQuotient E hE) :=
+  ⟨HeightOneQuotient.geometricallyIntegral E hE q, inferInstance⟩
+
 /-- **The converse.** Functions pulled back along a morphism factoring through `X / E` have germs
 in `E`, and the sections of `X / E` are sections of `X`. -/
 example {Y : Scheme.{u}} (f : heightOneQuotient E hE ⟶ Y) (V : Y.Opens) (s : Γ(Y, V)) :
