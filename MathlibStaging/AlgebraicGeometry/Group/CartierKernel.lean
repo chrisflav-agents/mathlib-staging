@@ -11,6 +11,37 @@ public import Mathlib.FieldTheory.Perfect
 
 /-!
 # The kernel of the pullback of invariant differentials is stable under the Cartier operator
+
+Let `A` be an abelian variety over an algebraically closed field `k` of characteristic `p`, with
+invariant differentials `s_A` and invariant derivations `t_A`, and let `γ : X ⟶ A` be a dominant
+morphism from an integral scheme. Let `n* ⊆ s_A` be the kernel of the pullback `γ^*` of invariant
+differentials at the generic point of `X`, and `n = (n*)^⊥ ⊆ t_A` its orthogonal. Serre
+(*Groupes algébriques et corps de classes*, exposé 10, proof of Théorème 3) shows that `n` is a
+restricted Lie subalgebra of `t_A`, the first step towards the height one isogeny `A ⟶ B` with
+kernel `n` on tangent spaces. Since `t_A` is commutative, only stability under the `p`-map
+`D ↦ D^p` is to be shown.
+
+We avoid the de Rham complex and the Cartier operator on all closed forms. On invariant
+differentials the Cartier operator `C` is the transpose of the `p`-map: it is defined by
+`⟨D, C ω⟩^p = ⟨D^p, ω⟩` (Serre's Lemme 4), using the perfect pairing of `t_A` and `s_A`. Then
+`C` preserves `n*`, which gives stability of `n` under the `p`-map. To see that `γ^* ω = 0`
+implies `γ^* C ω = 0`, test against all derivations `Δ` of `k(X)`: with `cᵢ = ⟨Δ, γ^* ωᵢ⟩` for a
+basis `ωᵢ` of `s_A` with dual basis `Dᵢ`, the derivation `Δ` satisfies `Δ ∘ γ^* = ∑ᵢ cᵢ γ^* ∘ Dᵢ`,
+and the relative Hochschild formula (`Derivation.iterate_apply_ringHom_eq`) for the commuting
+`Dᵢ` gives `⟨Δ^p, γ^* ω⟩ = ∑ᵢ cᵢ^p ⟨Dᵢ^p, ω⟩ + Δ^{p-1} ⟨Δ, γ^* ω⟩`. Hence
+`⟨Δ, γ^* C ω⟩^p = ∑ᵢ cᵢ^p ⟨Dᵢ^p, ω⟩ = 0`.
+
+## Main results
+
+* `AlgebraicGeometry.InvariantDerivation.cartier`: the Cartier operator on invariant
+  differentials, with `InvariantDerivation.pairing_cartier_pow` (Serre's Lemme 4).
+* `AlgebraicGeometry.InvariantDerivation.pullbackAt_cartier_eq_zero`: `C` preserves the kernel of
+  `γ^*` for dominant `γ`.
+* `AlgebraicGeometry.InvariantDerivation.pullbackOrthogonal`: the Lie subalgebra `n` of `t_A`.
+* `AlgebraicGeometry.InvariantDerivation.pMap_mem_pullbackOrthogonal`: `n` is stable under the
+  `p`-map.
+* `AlgebraicGeometry.InvariantDerivation.pullbackOrthogonal_eq_top_iff`: `n = t_A` if and only
+  if `γ^*` is injective.
 -/
 
 @[expose] public section
@@ -176,7 +207,7 @@ lemma kaehlerStalkPairing_iterateExpChar_kaehlerStalkMap
         rw [map_smul, smul_eq_mul, map_mul] <;> ring)
     (fun f ↦ by
       have := Derivation.iterate_apply_ringHom_eq (D := fun i ↦ (dualBasis A i).val)
-        (fun i j ↦ lie_eq_zero (dualBasis A i).2 (dualBasis A j).2) φ
+        (fun i j ↦ lie_eq_zero (dualBasis A i).property (dualBasis A j).property) φ
         (apply_stalkMapOfSpecializes γ h Δ) p f
       rw [hG]
       simp only [F, AddMonoidHom.coe_comp, Function.comp_apply, LinearMap.toAddMonoidHom_coe,
@@ -199,7 +230,8 @@ lemma iterate_mul_algebraMap
 `γ : X ⟶ A` from an integral scheme kills an invariant differential `ω` at the generic point,
 it kills `C ω`. -/
 theorem pullbackAt_cartier_eq_zero [IsIntegral X.left]
-    (hγ : γ.left (genericPoint X.left) = genericPoint A.left) {ω : InvariantDifferential.invariant A}
+    (hγ : γ.left (genericPoint X.left) = genericPoint A.left)
+    {ω : InvariantDifferential.invariant A}
     (hω : pullbackAt γ (genericPoint X.left) ω = 0) :
     pullbackAt γ (genericPoint X.left) (cartier p ω) = 0 := by
   have : CharP (X.left.presheaf.stalk (genericPoint X.left)) p :=
@@ -209,7 +241,8 @@ theorem pullbackAt_cartier_eq_zero [IsIntegral X.left]
         (Over.kaehlerStalkPairing D.val ω'.val) = algebraMap k _ (pairing A D ω') := by
     rw [← algebraMap_pairing, Over.stalkMapOfSpecializes_algebraMap]
   rw [pullbackAt_of_eq_genericPoint _ hγ] at hω ⊢
-  refine (Module.forall_dual_apply_eq_zero_iff (X.left.presheaf.stalk (genericPoint X.left)) _).mp fun l ↦ ?_
+  refine (Module.forall_dual_apply_eq_zero_iff (X.left.presheaf.stalk (genericPoint X.left))
+    _).mp fun l ↦ ?_
   obtain ⟨Δ, rfl⟩ := Over.kaehlerStalkPairing.surjective l
   -- `⟨Δ, γ^* ω⟩ = ∑ᵢ cᵢ ⟨Dᵢ, ω⟩ = 0`, where `cᵢ = ⟨Δ, γ^* ωᵢ⟩`
   have h₁ := kaehlerStalkPairing_kaehlerStalkMap γ (specializes_of_eq hγ) Δ ω.val
@@ -227,6 +260,52 @@ theorem pullbackAt_cartier_eq_zero [IsIntegral X.left]
   exact h₂.symm
 
 end kernel
+
+section orthogonal
+
+variable {X : Over (Spec (.of k))} [IsIntegral X.left] (γ : X ⟶ A)
+
+/-- The invariant derivations orthogonal to the kernel `n* ⊆ s_A` of the pullback `γ^*` of
+invariant differentials at the generic point of `X`: Serre's restricted Lie subalgebra
+`n = (n*)^⊥ ⊆ t_A`. As `t_A` is commutative, it is a Lie subalgebra; it is stable under the `p`-map
+when `γ` is dominant (`InvariantDerivation.pMap_mem_pullbackOrthogonal`). -/
+noncomputable def pullbackOrthogonal : LieSubalgebra k (invariant A) :=
+  { (LinearMap.ker (pullbackAt γ (genericPoint X.left))).dualAnnihilator.comap (pairing A) with
+    lie_mem' := fun {D E} _ _ ↦ by
+      rw [trivial_lie_zero]
+      exact ((LinearMap.ker (pullbackAt γ (genericPoint X.left))).dualAnnihilator.comap
+        (pairing A)).zero_mem }
+
+lemma mem_pullbackOrthogonal_iff (D : invariant A) :
+    D ∈ pullbackOrthogonal γ ↔
+      ∀ ω, pullbackAt γ (genericPoint X.left) ω = 0 → pairing A D ω = 0 := by
+  rw [← LieSubalgebra.mem_toSubmodule]
+  exact Submodule.mem_dualAnnihilator _
+
+/-- `n = t_A` if and only if `γ^*` is injective on invariant differentials. -/
+lemma pullbackOrthogonal_eq_top_iff :
+    pullbackOrthogonal γ = ⊤ ↔ Function.Injective (pullbackAt γ (genericPoint X.left)) := by
+  rw [← LinearMap.ker_eq_bot, Submodule.eq_bot_iff]
+  refine ⟨fun h ω hω ↦ (pairing A).flip.toPerfPair.injective (LinearMap.ext fun D ↦ ?_),
+    fun h ↦ eq_top_iff.mpr fun D _ ↦ (mem_pullbackOrthogonal_iff γ D).mpr fun ω hω ↦ by
+      rw [h ω hω, map_zero]⟩
+  rw [LinearMap.toPerfPair_apply, LinearMap.flip_apply, map_zero, LinearMap.zero_apply]
+  exact (mem_pullbackOrthogonal_iff γ D).mp (h ▸ LieSubalgebra.mem_top D) ω hω
+
+variable (p : ℕ) [Fact p.Prime] [CharP k p]
+
+/-- **The orthogonal of the kernel of `γ^*` is stable under the `p`-map** (Serre, *Groupes
+algébriques et corps de classes*, exposé 10, proof of Théorème 3, using Lemme 4): for a dominant
+`γ : X ⟶ A` from an integral scheme, `n = (ker γ^*)^⊥` is a restricted Lie subalgebra of `t_A`. -/
+theorem pMap_mem_pullbackOrthogonal
+    (hγ : γ.left (genericPoint X.left) = genericPoint A.left) {D : invariant A}
+    (hD : D ∈ pullbackOrthogonal γ) : pMap A p D ∈ pullbackOrthogonal γ := by
+  rw [mem_pullbackOrthogonal_iff] at hD ⊢
+  intro ω hω
+  rw [← pairing_cartier_pow, hD _ (pullbackAt_cartier_eq_zero γ p hγ hω),
+    zero_pow (Fact.out : p.Prime).ne_zero]
+
+end orthogonal
 
 end InvariantDerivation
 

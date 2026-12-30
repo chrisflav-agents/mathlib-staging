@@ -37,6 +37,8 @@ import MathlibStaging.AlgebraicGeometry.Group.AbelianSubvariety
 import MathlibStaging.AlgebraicGeometry.Group.AffineOpen
 import MathlibStaging.AlgebraicGeometry.Group.AffineOpenExamples
 import MathlibStaging.AlgebraicGeometry.Group.BaseChange
+import MathlibStaging.AlgebraicGeometry.Group.CartierKernel
+import MathlibStaging.AlgebraicGeometry.Group.CartierKernelExamples
 import MathlibStaging.AlgebraicGeometry.Group.Cocycle
 import MathlibStaging.AlgebraicGeometry.Group.FiniteGaloisLimit
 import MathlibStaging.AlgebraicGeometry.Group.GaloisDescent
