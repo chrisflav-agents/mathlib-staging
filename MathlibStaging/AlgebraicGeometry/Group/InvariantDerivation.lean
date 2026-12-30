@@ -11,6 +11,33 @@ public import Mathlib.Algebra.Lie.Abelian
 
 /-!
 # Invariant derivations of abelian varieties
+
+Let `G` be an abelian variety over an algebraically closed field `k`, with function field `K`.
+A `k`-derivation `D` of `K` is *translation-invariant* if it commutes with the action `τ_g^*` on
+`K` of the translations by all `k`-points `g` of `G`. The invariant derivations form a Lie
+subalgebra `t_G` of `Der_k(K)`, the Lie algebra of `G`. We show:
+
+* `t_G` is dual to the space `s_G` of invariant differentials
+  (`AlgebraicGeometry.InvariantDifferential.invariant`): the pairing `⟨D, ω⟩` of an invariant
+  derivation and an invariant differential is a constant, and the resulting `k`-bilinear pairing
+  is perfect. Hence `dim_k t_G = dim G`.
+* `t_G` is commutative (Serre, *Groupes algébriques et corps de classes*, exposé 10, Lemme 2).
+  Let `D₁` and `E₂` be the derivations of `k(G × G)` acting as `D` on the first factor and as `E`
+  on the second one. They commute, and since invariant differentials are additive,
+  `μ^* ω = pr₁^* ω + pr₂^* ω`, they are `μ`-related to `D` and `E`. Hence
+  `μ^* ∘ ⁅D, E⁆ = ⁅D₁, E₂⁆ ∘ μ^* = 0`.
+* In exponential characteristic `p`, `t_G` is stable under `D ↦ D^p`, which is a
+  Frobenius-semilinear endomorphism of `t_G` (additive since `t_G` is commutative). So `t_G` is
+  a commutative restricted Lie algebra.
+
+## Main results
+
+* `AlgebraicGeometry.InvariantDerivation.invariant`: the Lie algebra of invariant derivations.
+* `AlgebraicGeometry.InvariantDerivation.pairingEquiv`: invariant derivations are dual to
+  invariant differentials.
+* `AlgebraicGeometry.InvariantDerivation.finrank_invariant`: `dim_k t_G = dim G`.
+* `AlgebraicGeometry.InvariantDerivation.lie_eq_zero`: invariant derivations commute.
+* `AlgebraicGeometry.InvariantDerivation.pMap`: the `p`-map `D ↦ D^p`.
 -/
 
 @[expose] public section
@@ -37,8 +64,8 @@ variable {X Y : Over (Spec (.of k))}
 /-- The `k`-derivations of `𝒪_{X,x}` are the `𝒪_{X,x}`-linear functionals on
 `Ω[𝒪_{X,x}⁄k]`. -/
 noncomputable def kaehlerStalkDerivationEquiv (x : X.left) :
-    (X.hom.KaehlerStalk x →ₗ[X.left.presheaf.stalk x] X.left.presheaf.stalk x) ≃ₗ[X.left.presheaf.stalk x]
-      Derivation k (X.left.presheaf.stalk x) (X.left.presheaf.stalk x) :=
+    (X.hom.KaehlerStalk x →ₗ[X.left.presheaf.stalk x] X.left.presheaf.stalk x) ≃ₗ[
+      X.left.presheaf.stalk x] Derivation k (X.left.presheaf.stalk x) (X.left.presheaf.stalk x) :=
   KaehlerDifferential.linearMapEquivDerivation k _
 
 /-- The `𝒪_{X,x}`-linear functional on `Ω[𝒪_{X,x}⁄k]` given by a `k`-derivation of `𝒪_{X,x}`. -/
@@ -62,6 +89,11 @@ lemma kaehlerStalkPairing_injective {x : X.left} :
 lemma kaehlerStalkPairing_zero {x : X.left} :
     kaehlerStalkPairing (0 : Derivation k (X.left.presheaf.stalk x) _) = 0 :=
   map_zero _
+
+lemma kaehlerStalkPairing_add {x : X.left}
+    (D E : Derivation k (X.left.presheaf.stalk x) (X.left.presheaf.stalk x)) :
+    kaehlerStalkPairing (D + E) = kaehlerStalkPairing D + kaehlerStalkPairing E :=
+  map_add _ D E
 
 lemma stalkMapOfSpecializes_algebraMap (φ : X ⟶ Y) {x : X.left} {y : Y.left}
     (h : φ.left x ⤳ y) (c : k) :
@@ -301,9 +333,147 @@ theorem lie_eq_zero {D E : Derivation k (G.left.presheaf.stalk (genericPoint G.l
   rw [this, zero_apply, zero_apply, map_zero]
 
 instance : IsLieAbelian (invariant G) :=
-  ⟨fun D E ↦ Subtype.ext (lie_eq_zero D.2 E.2)⟩
+  ⟨fun D E ↦ Subtype.ext (lie_eq_zero D.property E.property)⟩
 
 end commutative
+
+section pMap
+
+variable (G) (p : ℕ) [ExpChar k p]
+
+omit [IsAlgClosed k] in
+lemma expChar_functionField : ExpChar (G.left.presheaf.stalk (genericPoint G.left)) p :=
+  expChar_of_injective_algebraMap (algebraMap k _).injective p
+
+/-- **The `p`-map of invariant derivations.** In exponential characteristic `p`, the `p`-th power
+`D ↦ D^p` is a Frobenius-semilinear endomorphism of the invariant derivations: it is additive
+since invariant derivations commute (`InvariantDerivation.lie_eq_zero`). -/
+noncomputable def pMap : invariant G →ₛₗ[frobenius k p] invariant G :=
+  have := expChar_functionField G p
+  { toFun D := ⟨D.val.iterateExpChar p, iterateExpChar_mem p D.property⟩
+    map_add' D E :=
+      Subtype.ext (Derivation.iterateExpChar_add p (lie_eq_zero D.property E.property))
+    map_smul' c D := Subtype.ext (Derivation.iterateExpChar_smul D.val p c) }
+
+lemma pMap_apply (D : invariant G) (f : G.left.presheaf.stalk (genericPoint G.left)) :
+    (pMap G p D).val f = (⇑D.val)^[p] f :=
+  have := expChar_functionField G p
+  Derivation.iterateExpChar_apply D.val p f
+
+end pMap
+
+section duality
+
+omit [IsAlgClosed k] in
+lemma kaehlerStalkPairing_smul (c : k)
+    (D : Derivation k (G.left.presheaf.stalk (genericPoint G.left))
+      (G.left.presheaf.stalk (genericPoint G.left)))
+    (ω : G.hom.KaehlerStalk (genericPoint G.left)) :
+    Over.kaehlerStalkPairing (c • D) ω = algebraMap k _ c * Over.kaehlerStalkPairing D ω := by
+  rw [← algebraMap_smul (G.left.presheaf.stalk (genericPoint G.left)) c D,
+    Over.kaehlerStalkPairing, map_smul, LinearMap.smul_apply, smul_eq_mul]
+  rfl
+
+/-- Invariant differentials are the `k`-linear combinations of `invariantBasis G`. -/
+lemma exists_eq_sum_invariantBasis {ω : G.hom.KaehlerStalk (genericPoint G.left)}
+    (hω : ω ∈ InvariantDifferential.invariant G) :
+    ∃ a : Fin (dim G) → k, ω = ∑ i, a i • invariantBasis G i := by
+  have (i : Fin (dim G)) : ∃ a : k, algebraMap k _ a = (invariantBasis G).repr ω i :=
+    exists_algebraMap_eq_of_forall_translationFun_eq G _ fun g ↦
+      (invariantBasis G).map_repr_eq_of_semilinear (translationPullback g)
+        (fun j ↦ invariantBasis_mem G j g) (hω g) i
+  choose a ha using this
+  refine ⟨a, ?_⟩
+  conv_lhs => rw [← (invariantBasis G).sum_repr ω]
+  simp only [← ha, Scheme.Hom.kaehlerStalk_smul_def]
+
+/-- The value in `k` of the pairing of an invariant derivation and an invariant differential. -/
+noncomputable def pairingValue (D : invariant G) (ω : InvariantDifferential.invariant G) : k :=
+  (exists_algebraMap_eq_kaehlerStalkPairing D.property ω.property).choose
+
+lemma algebraMap_pairingValue (D : invariant G) (ω : InvariantDifferential.invariant G) :
+    algebraMap k _ (pairingValue D ω) = Over.kaehlerStalkPairing D.val ω.val :=
+  (exists_algebraMap_eq_kaehlerStalkPairing D.property ω.property).choose_spec
+
+variable (G) in
+/-- **Duality of invariant derivations and invariant differentials.** The `k`-bilinear pairing
+`⟨D, ω⟩` of invariant derivations and invariant differentials, which takes values in `k`. -/
+noncomputable def pairing :
+    invariant G →ₗ[k] Module.Dual k (InvariantDifferential.invariant G) :=
+  LinearMap.mk₂ k pairingValue
+    (fun D E ω ↦ (algebraMap k (G.left.presheaf.stalk (genericPoint G.left))).injective (by
+      rw [map_add, algebraMap_pairingValue, algebraMap_pairingValue, algebraMap_pairingValue]
+      exact LinearMap.congr_fun (Over.kaehlerStalkPairing_add D.val E.val) ω.val))
+    (fun c D ω ↦ (algebraMap k (G.left.presheaf.stalk (genericPoint G.left))).injective (by
+      rw [smul_eq_mul, map_mul, algebraMap_pairingValue, algebraMap_pairingValue]
+      exact kaehlerStalkPairing_smul c D.val ω.val))
+    (fun D ω ω' ↦ (algebraMap k (G.left.presheaf.stalk (genericPoint G.left))).injective (by
+      simp only [map_add, algebraMap_pairingValue, Submodule.coe_add]))
+    (fun c D ω ↦ (algebraMap k (G.left.presheaf.stalk (genericPoint G.left))).injective (by
+      simp only [map_mul, algebraMap_pairingValue, Submodule.coe_smul, smul_eq_mul,
+        Scheme.Hom.kaehlerStalk_smul_def, LinearMap.map_smul]))
+
+lemma algebraMap_pairing (D : invariant G) (ω : InvariantDifferential.invariant G) :
+    algebraMap k _ (pairing G D ω) = Over.kaehlerStalkPairing D.val ω.val := by
+  rw [pairing, LinearMap.mk₂_apply]
+  exact algebraMap_pairingValue D ω
+
+lemma pairing_injective : Function.Injective (pairing G) := by
+  refine (injective_iff_map_eq_zero _).mpr fun D hD ↦ Subtype.ext ?_
+  refine Over.kaehlerStalkPairing_injective (((invariantBasis G).ext fun i ↦ ?_).trans
+    Over.kaehlerStalkPairing_zero.symm)
+  rw [LinearMap.zero_apply]
+  have := algebraMap_pairing D (invariantBasisElem G i)
+  rw [hD, LinearMap.zero_apply, map_zero] at this
+  exact this.symm
+
+variable (G) in
+/-- The invariant derivation with the values `c i` on `invariantBasis G`. -/
+noncomputable def ofConstants (c : Fin (dim G) → k) : invariant G :=
+  ⟨Over.kaehlerStalkDerivationEquiv _
+    ((invariantBasis G).constr (G.left.presheaf.stalk (genericPoint G.left))
+      fun i ↦ algebraMap k _ (c i)), by
+    rw [mem_invariant_iff]
+    intro g ω
+    refine semilinearMap_eq_of_invariantBasis
+      ((Over.kaehlerStalkPairing _).comp (translationPullback g)) _ (fun i ↦ ?_) ω
+    rw [LinearMap.comp_apply, invariantBasis_mem G i g, Over.kaehlerStalkPairing,
+      LinearEquiv.symm_apply_apply, Module.Basis.constr_basis, translationFun_algebraMap]⟩
+
+lemma kaehlerStalkPairing_ofConstants (c : Fin (dim G) → k) (i : Fin (dim G)) :
+    Over.kaehlerStalkPairing (ofConstants G c).val (invariantBasis G i) = algebraMap k _ (c i) := by
+  rw [ofConstants, Over.kaehlerStalkPairing, LinearEquiv.symm_apply_apply,
+    Module.Basis.constr_basis]
+
+lemma pairing_surjective : Function.Surjective (pairing G) := by
+  intro φ
+  refine ⟨ofConstants G fun i ↦ φ (invariantBasisElem G i), LinearMap.ext fun ω ↦ ?_⟩
+  obtain ⟨a, ha⟩ := exists_eq_sum_invariantBasis ω.property
+  have hω : ω = ∑ i, a i • invariantBasisElem G i :=
+    Subtype.ext (by simpa [invariantBasisElem] using ha)
+  refine (algebraMap k (G.left.presheaf.stalk (genericPoint G.left))).injective ?_
+  rw [algebraMap_pairing, ha, hω]
+  simp [Scheme.Hom.kaehlerStalk_smul_def, kaehlerStalkPairing_ofConstants]
+
+variable (G) in
+/-- **Invariant derivations are dual to invariant differentials.** -/
+noncomputable def pairingEquiv :
+    invariant G ≃ₗ[k] Module.Dual k (InvariantDifferential.invariant G) :=
+  LinearEquiv.ofBijective (pairing G) ⟨pairing_injective, pairing_surjective⟩
+
+instance : FiniteDimensional k (invariant G) :=
+  LinearEquiv.finiteDimensional (pairingEquiv G).symm
+
+/-- The invariant derivations of an abelian variety `G` form a `k`-vector space of dimension
+`dim G`. -/
+theorem finrank_invariant : Module.finrank k (invariant G) = dim G := by
+  rw [(pairingEquiv G).finrank_eq, Subspace.dual_finrank_eq,
+    ← InvariantDifferential.range_ofConstants G,
+    LinearMap.finrank_range_of_inj (InvariantDifferential.ofConstants_injective G),
+    Module.finrank_fin_fun]
+
+end duality
+
 
 end InvariantDerivation
 
