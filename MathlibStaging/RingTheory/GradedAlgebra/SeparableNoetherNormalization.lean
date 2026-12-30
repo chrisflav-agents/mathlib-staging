@@ -89,6 +89,37 @@ theorem exists_eval_algebraMap_ne_zero {k R ι : Type*} [Field k] [Infinite k] [
 
 variable {k S ι : Type*} [Field k] [CommRing S] [IsDomain S] [Algebra k S]
 
+/-- For a nonzero homogeneous `F` and elements `sᵢ` of a domain, not all zero, there is a point
+`c` with `F(c) ≠ 0`, some coordinate `c j = 1`, and `∑ cᵢ sᵢ ≠ 0`. -/
+lemma exists_eval_ne_zero_and_sum_smul_ne_zero [Infinite k] [Fintype ι] {F : MvPolynomial ι k}
+    {e : ℕ} (hF : F.IsHomogeneous e) (hF0 : F ≠ 0) {s : ι → S} {i₀ : ι} (hi₀ : s i₀ ≠ 0) :
+    ∃ (c : ι → k) (j : ι), eval c F ≠ 0 ∧ c j = 1 ∧ ∑ i, c i • s i ≠ 0 := by
+  classical
+  obtain ⟨a, ha⟩ := exists_eval_algebraMap_ne_zero (R := S) (k := k)
+    (P := map (algebraMap k S) F * ∑ i, C (s i) * X i) <| by
+    refine mul_ne_zero ((map_injective _ (algebraMap k S).injective).ne_iff' (map_zero _) |>.mpr
+      hF0) fun h ↦ hi₀ ?_
+    have := congrArg (pderiv i₀) h
+    simpa [pderiv_C_mul, pderiv_X, Pi.single_apply] using this
+  have hev : eval (algebraMap k S ∘ a) (map (algebraMap k S) F) = algebraMap k S (eval a F) := by
+    rw [MvPolynomial.eval_map, MvPolynomial.eval, coe_eval₂Hom, eval₂_comp_left, RingHom.comp_id]
+  simp only [map_mul, hev, map_sum, MvPolynomial.eval_C, MvPolynomial.eval_X,
+    Function.comp_apply] at ha
+  have ha₁ : eval a F ≠ 0 := fun h ↦ ha (by rw [h, map_zero, zero_mul])
+  have ha₂ : ∑ i, a i • s i ≠ 0 := by
+    intro h
+    apply ha
+    simp only [Algebra.smul_def] at h
+    rw [Finset.sum_congr rfl fun i _ ↦ mul_comm (s i) _, h, mul_zero]
+  obtain ⟨j, hj⟩ : ∃ j, a j ≠ 0 := by
+    by_contra! h
+    exact ha₂ (Finset.sum_eq_zero fun i _ ↦ by rw [h i, zero_smul])
+  refine ⟨(a j)⁻¹ • a, j, ?_, by simp [hj], ?_⟩
+  · rw [hF.eval_smul]
+    exact mul_ne_zero (pow_ne_zero _ (inv_ne_zero hj)) ha₁
+  · simp only [Pi.smul_apply, smul_eq_mul, mul_smul, ← Finset.smul_sum]
+    exact smul_ne_zero (inv_ne_zero hj) ha₂
+
 /-- **Relations of minimal degree are not `p`-th powers.** Over a perfect field `k`, let `F` be a
 nonzero relation of minimal total degree among elements `x` of a domain. Then some partial
 derivative `∂ᵢF` does not vanish at `x`. -/
@@ -216,33 +247,8 @@ theorem exists_algebraicIndependent_forall_isIntegral_isSeparable (n : ℕ) (x :
   set s : Fin (n + 1) → S := fun i ↦ aeval x (pderiv i F)
   have hs (i : Fin (n + 1)) : s i ∈ 𝒜 ((e - 1) • 1) :=
     Away.mk_mem_one_smul 𝒜 (hF.pderiv.aeval_mem 𝒜 hx)
-  -- a point `a` with `F(a) ≠ 0` and `∑ aᵢ (∂ᵢF)(x) ≠ 0`
-  obtain ⟨a, ha⟩ := exists_eval_algebraMap_ne_zero (R := S) (k := k)
-    (P := map (algebraMap k S) F * ∑ i, MvPolynomial.C (s i) * X i) <| by
-    refine mul_ne_zero ((MvPolynomial.map_injective _ (algebraMap k S).injective).ne_iff' (map_zero _) |>.mpr
-      hF0) fun h ↦ hi₀ ?_
-    have := congrArg (pderiv i₀) h
-    simpa [pderiv_C_mul, pderiv_X, Pi.single_apply] using this
-  have hev : eval (algebraMap k S ∘ a) (map (algebraMap k S) F) = algebraMap k S (eval a F) := by
-    rw [MvPolynomial.eval_map, MvPolynomial.eval, coe_eval₂Hom, eval₂_comp_left, RingHom.comp_id]
-  simp only [map_mul, hev, map_sum, MvPolynomial.eval_C, MvPolynomial.eval_X, Function.comp_apply] at ha
-  have ha₁ : eval a F ≠ 0 := fun h ↦ ha (by rw [h, map_zero, zero_mul])
-  have ha₂ : ∑ i, a i • s i ≠ 0 := by
-    intro h
-    apply ha
-    simp only [Algebra.smul_def] at h
-    rw [Finset.sum_congr rfl fun i _ ↦ mul_comm (s i) _, h, mul_zero]
-  obtain ⟨j, hj⟩ : ∃ j, a j ≠ 0 := by
-    by_contra! h
-    exact ha₂ (Finset.sum_eq_zero fun i _ ↦ by rw [h i, zero_smul])
-  set c := (a j)⁻¹ • a
-  have hc : eval c F ≠ 0 := by
-    rw [hF.eval_smul]
-    exact mul_ne_zero (pow_ne_zero _ (inv_ne_zero hj)) ha₁
-  have hcs : ∑ i, c i • s i ≠ 0 := by
-    simp only [c, Pi.smul_apply, smul_eq_mul, mul_smul, ← Finset.smul_sum]
-    exact smul_ne_zero (inv_ne_zero hj) ha₂
-  have hcj : c j = 1 := by simp [c, hj]
+  -- a point `c` with `F(c) ≠ 0`, `c j = 1` and `∑ cᵢ (∂ᵢF)(x) ≠ 0`
+  obtain ⟨c, j, hc, hcj, hcs⟩ := exists_eval_ne_zero_and_sum_smul_ne_zero hF hF0 (s := s) hi₀
   -- induction for `zᵢ = x_{j.succAbove i} - c_{j.succAbove i} x_j`
   set z : Fin n → S := fun i ↦ x (j.succAbove i) - c (j.succAbove i) • x j
   have hz₁ (i : Fin n) : z i ∈ 𝒜 1 := sub_mem (hx _) (Submodule.smul_mem _ _ (hx j))
