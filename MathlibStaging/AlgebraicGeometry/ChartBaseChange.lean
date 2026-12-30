@@ -143,7 +143,7 @@ lemma Scheme.Hom.finiteDimensional_functionField_of_isIntegral_germ {X : Scheme.
   have hmem (s : Γ(X, U)) : ψ s ∈ IntermediateField.adjoin F (ψ '' t) := by
     have hs : s ∈ Algebra.adjoin k (t : Set Γ(X, U)) := ht ▸ Algebra.mem_top
     have h1 : ψ s ∈ Algebra.adjoin k (ψ '' t) := by
-      rw [← AlgHom.map_adjoin]
+      rw [← Algebra.map_adjoin]
       exact Subalgebra.mem_map.mpr ⟨s, hs, rfl⟩
     have h2 : Algebra.adjoin k (ψ '' t) ≤
         ((IntermediateField.adjoin F (ψ '' t)).restrictScalars k).toSubalgebra :=
