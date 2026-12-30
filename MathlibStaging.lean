@@ -28,6 +28,7 @@ import MathlibStaging.AlgebraicGeometry.EffectiveDescent.SemilinearAction
 import MathlibStaging.AlgebraicGeometry.FiniteGaloisLimit
 import MathlibStaging.AlgebraicGeometry.FiniteGaloisLimitExamples
 import MathlibStaging.AlgebraicGeometry.Frobenius
+import MathlibStaging.AlgebraicGeometry.FrobeniusQuotient
 import MathlibStaging.AlgebraicGeometry.FunctionField
 import MathlibStaging.AlgebraicGeometry.Geometrically.Integral
 import MathlibStaging.AlgebraicGeometry.Geometrically.Irreducible
