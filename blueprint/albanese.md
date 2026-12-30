@@ -1472,9 +1472,9 @@ mathlib; along route P considerably more. The largest missing foundations, in or
     proved directly. Next: the rest of A4c-2 (group law, see A4c-2 in §7A), A4d, A4f, A8.
 
 35. **Characteristic `p`, sixth stage: the height one quotient, second part (§7A, A4c-2, the
-    generalization, steps 1–2 of the plan there and part of step 5) (done, ~590 net lines: ~1190 added, ~600 moved or
-    removed; ~850 in the new file `AlgebraicGeometry/HeightOneQuotient.lean`; the estimate for
-    steps 1 and 2 was 700–1200).**
+    generalization, steps 1–2 of the plan there and part of step 5) (done, ~590 net lines: ~1190
+    added, ~600 moved or removed; ~850 in the new file `AlgebraicGeometry/HeightOneQuotient.lean`;
+    the estimate for steps 1 and 2 was 700–1200).**
     - *Generalization*: the construction of stage 34 now works for any integral scheme `X` whose
       function field `K` has characteristic `p` and any subfield `E ⊆ K` containing `K^p`
       (`AlgebraicGeometry.heightOneQuotient E hE`, `toHeightOneQuotient E hE : X ⟶ X / E`, with
