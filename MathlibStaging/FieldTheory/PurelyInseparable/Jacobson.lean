@@ -175,10 +175,13 @@ lemma constants_span (S : Set (Derivation k K K)) :
   | smul c _ _ h => rw [smul_apply, h, smul_zero]
 
 @[simp]
-lemma constants_bot :
-    constants (((⊥ : Submodule K (Derivation k K K)) : Set (Derivation k K K))) = ⊤ := by
+lemma constants_singleton_zero : constants ({0} : Set (Derivation k K K)) = ⊤ := by
   ext x
   simp [mem_constants]
+
+lemma constants_bot :
+    constants (((⊥ : Submodule K (Derivation k K K)) : Set (Derivation k K K))) = ⊤ := by
+  simp
 
 @[simp]
 lemma derivations_top : derivations (⊤ : IntermediateField k K) = ⊥ := by
