@@ -7,6 +7,8 @@ module
 
 public import Mathlib.AlgebraicGeometry.Sites.SmallAffineZariski
 public import Mathlib.AlgebraicGeometry.Morphisms.Finite
+public import Mathlib.AlgebraicGeometry.Morphisms.Immersion
+public import Mathlib.AlgebraicGeometry.Morphisms.Proper
 public import MathlibStaging.Algebra.CharP.Lemmas
 public import MathlibStaging.AlgebraicGeometry.Degree
 
@@ -587,6 +589,39 @@ theorem locallyOfFiniteType_liftSpec [IsNoetherianRing R] [LocallyOfFiniteType g
 end liftSpec
 
 
+/-- **The height one quotient is separated** over any base over which `X` is separated: the
+diagonal of `X / E` is the image of the diagonal of `X` under the closed map `π ×_S π`. -/
+theorem isSeparated {S : Scheme.{u}} (q : heightOneQuotient E hE ⟶ S)
+    [IsSeparated (toHeightOneQuotient E hE ≫ q)] : IsSeparated q := by
+  let s := toHeightOneQuotient E hE ≫ q
+  let Φ := pullback.map s s q q (toHeightOneQuotient E hE) (toHeightOneQuotient E hE) (𝟙 S)
+    (Category.comp_id _) (Category.comp_id _)
+  have : UniversallyClosed Φ :=
+    MorphismProperty.pullbackMap (P := universallyClosed) (inferInstanceAs (UniversallyClosed _))
+      (inferInstanceAs (UniversallyClosed _)) rfl rfl
+  have h : toHeightOneQuotient E hE ≫ pullback.diagonal q = pullback.diagonal s ≫ Φ := by
+    ext <;> simp [Φ, s]
+  have hrange : Set.range (pullback.diagonal q) = Φ '' Set.range (pullback.diagonal s) := by
+    ext z
+    refine ⟨?_, ?_⟩
+    · rintro ⟨b, rfl⟩
+      obtain ⟨x, rfl⟩ := toHeightOneQuotient_surjective E hE b
+      exact ⟨pullback.diagonal s x, ⟨x, rfl⟩, by
+        rw [← Scheme.Hom.comp_apply, ← h, Scheme.Hom.comp_apply]⟩
+    · rintro ⟨_, ⟨x, rfl⟩, rfl⟩
+      exact ⟨toHeightOneQuotient E hE x, by
+        rw [← Scheme.Hom.comp_apply, h, Scheme.Hom.comp_apply]⟩
+  refine ⟨IsClosedImmersion.of_isPreimmersion _ ?_⟩
+  rw [hrange]
+  exact Φ.isClosedMap _ (pullback.diagonal s).isClosedEmbedding.isClosed_range
+
+/-- **The height one quotient is proper** over any base over which `X` is proper, provided it is
+locally of finite type there. -/
+theorem isProper {S : Scheme.{u}} (q : heightOneQuotient E hE ⟶ S)
+    [IsProper (toHeightOneQuotient E hE ≫ q)] [LocallyOfFiniteType q] : IsProper q where
+  toIsSeparated := isSeparated E hE q
+  toUniversallyClosed := .of_comp_surjective (toHeightOneQuotient E hE) q
+
 section lift
 
 /-! ### The universal property -/
@@ -650,7 +685,8 @@ variable {E hE g} in
 lemma IsLift.comp {T T' : Scheme.{u}} {c : T ⟶ heightOneQuotient E hE} {a : T ⟶ Y}
     (ha : IsLift E hE g c a) (t : T' ⟶ T) : IsLift E hE g (t ≫ c) (t ≫ a) := by
   let l := pullback.lift (pullback.fst (toHeightOneQuotient E hE) (t ≫ c))
-    (pullback.snd (toHeightOneQuotient E hE) (t ≫ c) ≫ t) (by rw [pullback.condition, Category.assoc])
+    (pullback.snd (toHeightOneQuotient E hE) (t ≫ c) ≫ t)
+    (by rw [pullback.condition, Category.assoc])
   calc pullback.snd _ _ ≫ t ≫ a = l ≫ pullback.snd (toHeightOneQuotient E hE) c ≫ a := by
         rw [pullback.lift_snd_assoc, Category.assoc]
     _ = l ≫ pullback.fst (toHeightOneQuotient E hE) c ≫ g := by rw [ha]

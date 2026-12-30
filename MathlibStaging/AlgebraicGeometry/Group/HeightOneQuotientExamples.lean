@@ -67,3 +67,17 @@ example : IsIntegral (heightOneQuotient A n p).left ∧
     LocallyOfFiniteType (heightOneQuotient A n p).hom ∧
     IsFinite (toHeightOneQuotient n p).left ∧ IsHomeomorph (toHeightOneQuotient n p).left :=
   ⟨inferInstance, inferInstance, inferInstance, isHomeomorph_toHeightOneQuotient n p⟩
+
+/-- The height one quotient is proper over `k`. -/
+example : IsProper (heightOneQuotient A n p).hom :=
+  inferInstance
+
+/-- **The universal property.** A morphism over `k` from `A` to a separated `k`-scheme whose
+functions have germs in `k(A)^n` factors uniquely through `A ⟶ A / n`. -/
+example {Y : Over (Spec (.of k))} [IsSeparated Y.hom] (g : A ⟶ Y)
+    (hg : ∀ (V : Y.left.Opens) (s : Γ(Y.left, V)),
+      g.left.app V s ∈ HeightOneQuotient.subring (constantsField A n).toSubfield (g.left ⁻¹ᵁ V))
+    (f : heightOneQuotient A n p ⟶ Y) (hf : toHeightOneQuotient n p ≫ f = g) :
+    toHeightOneQuotient n p ≫ lift n p g hg = g ∧ f = lift n p g hg :=
+  ⟨toHeightOneQuotient_lift n p g hg,
+    hom_ext n p (hf.trans (toHeightOneQuotient_lift n p g hg).symm)⟩

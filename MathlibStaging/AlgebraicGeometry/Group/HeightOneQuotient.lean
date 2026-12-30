@@ -311,6 +311,12 @@ lemma toHeightOneQuotient_left : (toHeightOneQuotient n p).left =
   rfl
 
 omit [IsAlgClosed k] in
+lemma toHeightOneQuotient_hom :
+    AlgebraicGeometry.toHeightOneQuotient (constantsField A n).toSubfield
+      (pow_mem_constantsField p n) ≫ (heightOneQuotient A n p).hom = A.hom :=
+  HeightOneQuotient.toHeightOneQuotient_liftSpec _ _ _ _
+
+omit [IsAlgClosed k] in
 instance : IsIntegral (heightOneQuotient A n p).left :=
   HeightOneQuotient.isIntegral (constantsField A n).toSubfield (pow_mem_constantsField p n)
 
@@ -323,9 +329,9 @@ omit [IsAlgClosed k] in
 /-- The quotient morphism `A ⟶ A / n` is finite. -/
 instance : IsFinite (toHeightOneQuotient n p).left := by
   have : LocallyOfFiniteType (AlgebraicGeometry.toHeightOneQuotient (constantsField A n).toSubfield
-      (pow_mem_constantsField p n) ≫ (heightOneQuotient A n p).hom) :=
-    (HeightOneQuotient.toHeightOneQuotient_liftSpec _ _ A.hom (appTop_mem_subring n)).symm ▸
-      inferInstance
+      (pow_mem_constantsField p n) ≫ (heightOneQuotient A n p).hom) := by
+    rw [toHeightOneQuotient_hom]
+    infer_instance
   exact HeightOneQuotient.isFinite _ _ (heightOneQuotient A n p).hom
 
 omit [IsAlgClosed k] in
@@ -336,6 +342,57 @@ omit [IsAlgClosed k] in
 /-- **The quotient morphism `A ⟶ A / n` is a homeomorphism.** -/
 theorem isHomeomorph_toHeightOneQuotient : IsHomeomorph (toHeightOneQuotient n p).left :=
   HeightOneQuotient.isHomeomorph _ _
+
+omit [IsAlgClosed k] in
+/-- The height one quotient `A / n` is proper over `k`. -/
+instance : IsProper (heightOneQuotient A n p).hom := by
+  have : IsProper (AlgebraicGeometry.toHeightOneQuotient (constantsField A n).toSubfield
+      (pow_mem_constantsField p n) ≫ (heightOneQuotient A n p).hom) := by
+    rw [toHeightOneQuotient_hom]
+    infer_instance
+  exact @HeightOneQuotient.isProper _ _ _ _ _ _ _ _ _ this
+    (inferInstance : LocallyOfFiniteType (heightOneQuotient A n p).hom)
+
+omit [IsAlgClosed k] [GrpObj A] [IsAbelianVariety A] [Fact p.Prime] [CharP k p] in
+/-- A scheme separated over `k` is separated. -/
+lemma isSeparated_left {Y : Over (Spec (.of k))} [IsSeparated Y.hom] : Y.left.IsSeparated :=
+  ⟨by rw [← terminal.comp_from Y.hom]; infer_instance⟩
+
+omit [IsAlgClosed k] in
+instance : (heightOneQuotient A n p).left.IsSeparated :=
+  isSeparated_left
+
+/-- **The universal property of the height one quotient `A / n`.** A morphism `g : A ⟶ Y` over
+`k` to a separated `k`-scheme such that the functions `g^* s` have germs in `k(A)^n` factors
+through `A ⟶ A / n`. -/
+noncomputable def lift {Y : Over (Spec (.of k))} [IsSeparated Y.hom] (g : A ⟶ Y)
+    (hg : ∀ (V : Y.left.Opens) (s : Γ(Y.left, V)),
+      g.left.app V s ∈ HeightOneQuotient.subring (constantsField A n).toSubfield (g.left ⁻¹ᵁ V)) :
+    heightOneQuotient A n p ⟶ Y :=
+  have : Y.left.IsSeparated := isSeparated_left
+  Over.homMk (HeightOneQuotient.lift _ (pow_mem_constantsField p n) g.left hg)
+    (HeightOneQuotient.hom_ext _ (pow_mem_constantsField p n)
+      ((HeightOneQuotient.toHeightOneQuotient_lift_assoc _ _ g.left hg Y.hom).trans
+        ((Over.w g).trans (toHeightOneQuotient_hom n p).symm)))
+
+omit [IsAlgClosed k] in
+@[reassoc (attr := simp)]
+lemma toHeightOneQuotient_lift {Y : Over (Spec (.of k))} [IsSeparated Y.hom] (g : A ⟶ Y)
+    (hg : ∀ (V : Y.left.Opens) (s : Γ(Y.left, V)),
+      g.left.app V s ∈ HeightOneQuotient.subring (constantsField A n).toSubfield (g.left ⁻¹ᵁ V)) :
+    toHeightOneQuotient n p ≫ lift n p g hg = g := by
+  have : Y.left.IsSeparated := isSeparated_left
+  ext1
+  exact HeightOneQuotient.toHeightOneQuotient_lift _ _ g.left hg
+
+omit [IsAlgClosed k] in
+/-- Morphisms out of `A / n` into a separated `k`-scheme are determined by their composite with
+`A ⟶ A / n`. -/
+lemma hom_ext {Y : Over (Spec (.of k))} [IsSeparated Y.hom] {f₁ f₂ : heightOneQuotient A n p ⟶ Y}
+    (h : toHeightOneQuotient n p ≫ f₁ = toHeightOneQuotient n p ≫ f₂) : f₁ = f₂ := by
+  have : Y.left.IsSeparated := isSeparated_left
+  ext1
+  exact HeightOneQuotient.hom_ext _ _ (congr_arg CommaMorphism.left h)
 
 /-- **The degree of the height one quotient.** The quotient morphism `A ⟶ A / n` by a
 `k`-subspace `n` of invariant derivations stable under the `p`-map has degree `p ^ dim_k n`. -/

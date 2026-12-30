@@ -55,6 +55,23 @@ example {R : CommRingCat.{u}} (g : X ⟶ Spec R)
     toHeightOneQuotient E hE ≫ HeightOneQuotient.liftSpec E hE g hg = g :=
   HeightOneQuotient.toHeightOneQuotient_liftSpec E hE g hg
 
+/-- **The universal property.** A morphism from `X` to a separated scheme whose functions have
+germs in `E` factors uniquely through `X ⟶ X / E`. -/
+example {Y : Scheme.{u}} [Y.IsSeparated] (g : X ⟶ Y)
+    (hg : ∀ (V : Y.Opens) (s : Γ(Y, V)), g.app V s ∈ HeightOneQuotient.subring E (g ⁻¹ᵁ V))
+    (f : heightOneQuotient E hE ⟶ Y) (hf : toHeightOneQuotient E hE ≫ f = g) :
+    toHeightOneQuotient E hE ≫ HeightOneQuotient.lift E hE g hg = g ∧
+      f = HeightOneQuotient.lift E hE g hg :=
+  ⟨HeightOneQuotient.toHeightOneQuotient_lift E hE g hg,
+    HeightOneQuotient.lift_unique E hE g hg f hf⟩
+
+/-- The quotient morphism is a homeomorphism, and `X / E` is separated (resp. proper) over any base
+over which `X` is. -/
+example {S : Scheme.{u}} (q : heightOneQuotient E hE ⟶ S)
+    [IsSeparated (toHeightOneQuotient E hE ≫ q)] :
+    IsHomeomorph (toHeightOneQuotient E hE) ∧ IsSeparated q :=
+  ⟨HeightOneQuotient.isHomeomorph E hE, HeightOneQuotient.isSeparated E hE q⟩
+
 /-- The `p`-th power map of a ring in which `p` vanishes is a ring homomorphism, also for the zero
 ring. -/
 example (R : Type*) [CommRing R] (h : (p : R) = 0) (x y : R) : (x + y) ^ p = x ^ p + y ^ p :=
