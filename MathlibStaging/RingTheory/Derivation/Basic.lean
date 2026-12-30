@@ -54,6 +54,15 @@ lemma iterate_mul_algebraMap (n : ℕ) (a : A) (r : R) :
     (⇑D)^[n] (a * algebraMap R A r) = (⇑D)^[n] a * algebraMap R A r :=
   D.iterate_mul_of_apply_eq_zero (D.map_algebraMap r) n a
 
+lemma iterate_pow_self_of_apply_eq_one {x : A} (hx : D x = 1) (m : ℕ) :
+    (⇑D)^[m] (x ^ m) = m.factorial := by
+  induction m with
+  | zero => simp
+  | succ m ih =>
+    rw [Function.iterate_succ_apply, leibniz_pow, hx, smul_eq_mul, mul_one, Nat.add_sub_cancel,
+      nsmul_eq_mul, mul_comm, iterate_mul_of_apply_eq_zero _ (D.map_natCast _), ih,
+      Nat.factorial_succ, Nat.cast_mul, mul_comm]
+
 variable (p : ℕ) [ExpChar A p]
 
 /-- In exponential characteristic `p`, the `p`-th iterate `D^p` of a derivation `D` is a
@@ -92,5 +101,21 @@ lemma iterateExpChar_add {R : Type*} [CommRing R] [Algebra R A] {D E : Derivatio
     simp [add_comm]
   ext a
   exact key a
+
+section evalLinearMap
+
+variable {M : Type*} [AddCommMonoid M] [Module A M] [Module R M] [IsScalarTower R A M]
+
+variable (R M) in
+/-- The `A`-linear evaluation `D ↦ D a` of derivations at `a`. -/
+def evalLinearMap (a : A) : Derivation R A M →ₗ[A] M where
+  toFun D := D a
+  map_add' _ _ := rfl
+  map_smul' _ _ := rfl
+
+@[simp]
+lemma evalLinearMap_apply (a : A) (D : Derivation R A M) : evalLinearMap R M a D = D a := rfl
+
+end evalLinearMap
 
 end Derivation

@@ -26,6 +26,10 @@ as the degree `[k(X) : k(Y)]` of this field extension (`0` if the extension is i
 ## Main results
 
 * `AlgebraicGeometry.Scheme.Hom.degree_comp`: the degree is multiplicative.
+* `AlgebraicGeometry.Scheme.Hom.degree_eq_one_of_isOpenImmersion`: open immersions have degree
+  one.
+* `AlgebraicGeometry.degree_SpecMap`: the degree of `Spec S ⟶ Spec R` for an extension of domains
+  `R ⟶ S` is the degree of the extension of fraction fields.
 * `AlgebraicGeometry.Scheme.Hom.degree_pos`: a dominant morphism of integral schemes locally of
   finite type over a field, whose source has at most the dimension of its target, has positive
   degree: the extension of function fields has transcendence degree `0` and is finitely
@@ -184,5 +188,63 @@ theorem Scheme.Hom.exists_degree_le (p : X ⟶ Spec (.of k)) (q : Y ⟶ Spec (.o
       simp only [RingHom.algebraMap_toAlgebra, ← hgh, Scheme.Hom.functionFieldMap_comp,
         CommRingCat.hom_comp, RingHom.comp_apply]
   exact hd Z.functionField
+
+section open_immersion
+
+omit [IsIntegral X] [IsIntegral Y] in
+/-- An open immersion with nonempty source into an irreducible scheme is dominant. -/
+lemma Scheme.Hom.isDominant_of_isOpenImmersion [IrreducibleSpace Y] [Nonempty X] (f : X ⟶ Y)
+    [IsOpenImmersion f] : IsDominant f :=
+  ⟨f.isOpenEmbedding.isOpen_range.dense (Set.range_nonempty _)⟩
+
+omit [IsIntegral X] [IsIntegral Y] in
+/-- Open immersions of irreducible schemes induce isomorphisms of function fields. -/
+lemma Scheme.Hom.isIso_functionFieldMap_of_isOpenImmersion [IrreducibleSpace X]
+    [IrreducibleSpace Y] (f : X ⟶ Y) [IsOpenImmersion f] [IsDominant f] :
+    IsIso f.functionFieldMap := by
+  have : IsIso (Y.presheaf.stalkSpecializes
+      (Inseparable.of_eq f.genericPoint_eq_of_isDominant).specializes) :=
+    (Y.presheaf.stalkCongr (Inseparable.of_eq f.genericPoint_eq_of_isDominant).symm).isIso_hom
+  rw [Scheme.Hom.functionFieldMap]
+  infer_instance
+
+/-- Open immersions of integral schemes have degree one. -/
+lemma Scheme.Hom.degree_eq_one_of_isOpenImmersion (f : X ⟶ Y) [IsOpenImmersion f]
+    [IsDominant f] : f.degree = 1 := by
+  have := f.isIso_functionFieldMap_of_isOpenImmersion
+  exact f.degree_eq_one_iff.mpr (ConcreteCategory.bijective_of_isIso _)
+
+/-- The function field map of `Spec S ⟶ Spec R` extends the ring homomorphism `R ⟶ S`. -/
+lemma functionFieldMap_SpecMap_algebraMap {R S : CommRingCat.{u}} [IsDomain R] [IsDomain S]
+    (φ : R ⟶ S) [IsDominant (Spec.map φ)] (x : R) :
+    (Spec.map φ).functionFieldMap (algebraMap R (Spec R).functionField x) =
+      algebraMap S (Spec S).functionField (φ x) :=
+  (congr_arg ((Spec.map φ).stalkMap (genericPoint (Spec S))).hom
+    (StructureSheaf.toStalk_stalkSpecializes_apply _ x)).trans
+    (stalkMap_toStalk_apply φ (genericPoint (Spec S)) x)
+
+/-- The degree of `Spec S ⟶ Spec R` for an extension of domains `R ⟶ S` is the degree of the
+extension of their fraction fields. -/
+lemma degree_SpecMap {R S : CommRingCat.{u}} [IsDomain R] [IsDomain S] (φ : R ⟶ S)
+    [IsDominant (Spec.map φ)] (K L : Type*) [Field K] [Field L] [Algebra R K] [Algebra S L]
+    [IsFractionRing R K] [IsFractionRing S L] [Algebra K L]
+    (h : ∀ x : R, algebraMap K L (algebraMap R K x) = algebraMap S L (φ x)) :
+    (Spec.map φ).degree = Module.finrank K L := by
+  let := (Spec.map φ).functionFieldMapAlgebra
+  let e₀ : K ≃ₐ[R] (Spec R).functionField := IsLocalization.algEquiv (nonZeroDivisors R) K _
+  let e : L ≃ₐ[S] (Spec S).functionField := IsLocalization.algEquiv (nonZeroDivisors S) L _
+  refine (Algebra.finrank_eq_of_equiv_equiv e₀.toRingEquiv e.toRingEquiv
+    (IsLocalization.ringHom_ext (nonZeroDivisors R) (RingHom.ext fun x ↦ ?_))).symm
+  have h₁ : e₀.toRingEquiv (algebraMap R K x) = algebraMap R _ x := e₀.commutes x
+  have h₂ : e.toRingEquiv (algebraMap S L (φ x)) = algebraMap S _ (φ x) := e.commutes _
+  simp only [RingHom.comp_apply, RingHom.algebraMap_toAlgebra, h]
+  exact ((congr_arg _ h₁).trans (functionFieldMap_SpecMap_algebraMap φ x)).trans h₂.symm
+
+lemma Scheme.Hom.degree_congr {f g : X ⟶ Y} (h : f = g)
+    [IsDominant f] [IsDominant g] : f.degree = g.degree := by
+  subst h
+  rfl
+
+end open_immersion
 
 end AlgebraicGeometry

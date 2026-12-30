@@ -45,6 +45,8 @@ import MathlibStaging.AlgebraicGeometry.Group.GaloisDescent
 import MathlibStaging.AlgebraicGeometry.Group.GaloisDescentExamples
 import MathlibStaging.AlgebraicGeometry.Group.Generated
 import MathlibStaging.AlgebraicGeometry.Group.GeneratedDifferential
+import MathlibStaging.AlgebraicGeometry.Group.HeightOneQuotient
+import MathlibStaging.AlgebraicGeometry.Group.HeightOneQuotientExamples
 import MathlibStaging.AlgebraicGeometry.Group.Image
 import MathlibStaging.AlgebraicGeometry.Group.InvariantDerivation
 import MathlibStaging.AlgebraicGeometry.Group.InvariantDifferential
@@ -102,6 +104,7 @@ import MathlibStaging.Meta.UpstreamedExt
 import MathlibStaging.RingTheory.Adjoin.FG
 import MathlibStaging.RingTheory.Derivation.Basic
 import MathlibStaging.RingTheory.Derivation.Hochschild
+import MathlibStaging.RingTheory.Derivation.Lie
 import MathlibStaging.RingTheory.Flat.FaithfullyFlat.EffectiveDescent
 import MathlibStaging.RingTheory.Flat.FaithfullyFlat.EffectiveDescentExamples
 import MathlibStaging.RingTheory.GradedAlgebra.HomogeneousLocalization
