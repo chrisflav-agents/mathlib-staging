@@ -55,4 +55,13 @@ lemma Scheme.Hom.functionFieldMap_comp [IrreducibleSpace X] [IrreducibleSpace Y]
   rw [← Scheme.Hom.stalkSpecializes_stalkMap_assoc, TopCat.Presheaf.stalkSpecializes_comp_assoc]
   rfl
 
+/-- Isomorphisms induce isomorphisms of function fields. -/
+instance [IrreducibleSpace X] [IrreducibleSpace Y] (f : X ⟶ Y) [IsIso f] :
+    IsIso f.functionFieldMap := by
+  have : IsIso (Y.presheaf.stalkSpecializes
+      (Inseparable.of_eq f.genericPoint_eq_of_isDominant).specializes) :=
+    (Y.presheaf.stalkCongr (Inseparable.of_eq f.genericPoint_eq_of_isDominant).symm).isIso_hom
+  rw [Scheme.Hom.functionFieldMap]
+  infer_instance
+
 end AlgebraicGeometry

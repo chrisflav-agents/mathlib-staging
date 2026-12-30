@@ -603,14 +603,6 @@ lemma Proj.exists_isIntegralChart [Infinite k] [PerfectField k] [IsDomain S]
 
 end Proj
 
-instance {X Y : Scheme.{u}} [IrreducibleSpace X] [IrreducibleSpace Y] (f : X ⟶ Y) [IsIso f] :
-    IsIso f.functionFieldMap := by
-  have : IsIso (Y.presheaf.stalkSpecializes
-      (Inseparable.of_eq f.genericPoint_eq_of_isDominant).specializes) :=
-    (Y.presheaf.stalkCongr (Inseparable.of_eq f.genericPoint_eq_of_isDominant).symm).isIso_hom
-  rw [Scheme.Hom.functionFieldMap]
-  infer_instance
-
 /-- **The normalization of a projective variety is of finite type.** Let `X` be integral and
 locally of finite type over an infinite perfect field `k`, isomorphic over `k` to `Proj S` for a
 graded domain `S` of finite type over `k` generated in degree `1`. Then the normalization of `X` is
