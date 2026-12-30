@@ -1411,25 +1411,69 @@ mathlib; along route P considerably more. The largest missing foundations, in or
     upstreamable, in the new file `FieldTheory/PurelyInseparable/Jacobson.lean`: the constants
     `IntermediateField.constants S` of a set of derivations, the derivations
     `IntermediateField.derivations E` vanishing on `E` (a `K`-subspace of `Der_k(K)`), the
-    predicate `Submodule.IsRestrictedLie p 𝔤`, and for intermediate fields with `K^p ⊆ E` and
+    predicate `Derivation.IsRestrictedLieSubmodule p 𝔤`, and for intermediate fields with `K^p ⊆ E` and
     `[K : E]` finite and finite-dimensional restricted `𝔤`: `K^{Der_E(K)} = E`
     (`IntermediateField.constants_derivations`), `Der_{K^𝔤}(K) = 𝔤`
-    (`Submodule.IsRestrictedLie.derivations_constants`), the degree formula
-    `[K : K^𝔤] = p^{dim_K 𝔤}` (`Submodule.IsRestrictedLie.finrank_constants`,
+    (`Derivation.IsRestrictedLieSubmodule.derivations_constants`), the degree formula
+    `[K : K^𝔤] = p^{dim_K 𝔤}` (`Derivation.IsRestrictedLieSubmodule.finrank_constants`,
     `IntermediateField.finrank_eq_pow_finrank_derivations`) and the correspondence itself
     (`IntermediateField.jacobsonOrderIso`,
     `IntermediateField.jacobsonOrderIsoOfFiniteDimensional`).
-    For A4c-2: `Submodule.isRestrictedLie_span` (by Hochschild's formula) and
+    For A4c-2: `Derivation.isRestrictedLieSubmodule_span` (by Hochschild's formula) and
     `IntermediateField.constants_span`. Also: `Derivation.iterate_mul_of_apply_eq_zero` and the
     generalized `Derivation.iterate_mul_algebraMap` in the `RingTheory/Derivation/Basic.lean`
     mirror, `pullbackOrthogonal` for irreducible (not necessarily integral) sources, examples
     for `pullbackAt_cartier_eq_zero` and `pairing_cartier_pow`. Next: A4c-2, A4d, A4f, A8.
 
+34. **Characteristic `p`, fifth stage: the height one quotient, first part (§7A, A4c-2) (done,
+    ~1050 lines added, ~730 of them in the new file `AlgebraicGeometry/Group/HeightOneQuotient.lean`;
+    estimate for all of A4c-2 was 1500–3000).** For an abelian variety `A` over `k = k̄` of
+    characteristic `p` and a `k`-subspace `n` of `t_A` stable under the `p`-map:
+    - *the field `E = k(A)^n`*: `k`-independent invariant derivations are `k(A)`-independent
+      (`InvariantDerivation.linearIndependent_val`, by the coordinates `⟨D, ωᵢ⟩` in the basis
+      `invariantBasis A` and mathlib's `linearIndependent_algebraMap_comp_iff`), so the
+      `k(A)`-span `InvariantDerivation.span A n` has dimension `dim_k n`
+      (`InvariantDerivation.finrank_span`) and meets `t_A` in `n`
+      (`InvariantDerivation.val_mem_span_iff`); the constants `InvariantDerivation.constants A n`
+      contain `k(A)^p` and are translation-invariant
+      (`InvariantDerivation.translationFun_mem_constants`); by A4c-1,
+      `[k(A) : E] = p^{dim_k n}` (`InvariantDerivation.finrank_constants`),
+      `Der_E(k(A)) = k(A)·n` (`InvariantDerivation.derivations_constants`), and `n ↦ E` is an
+      order embedding into the dual order (`InvariantDerivation.constants_le_constants_iff`,
+      `constants_injective`);
+    - *the scheme `B = A / n`*: not a normalization (mathlib has no normality of smooth schemes,
+      which the normalization of `A^{(p)}` in `E` would need), but the relative gluing
+      (`Scheme.AffineZariskiSite.relativeGluingData`) of the spectra of the rings
+      `Γ(A, U)^n` of sections with constant germs (`InvariantDerivation.constantsSubring`,
+      `constantsPresheaf`) over the affine opens of `A`. They form a quasi-coherent algebra over
+      `A` through the Frobenius `f ↦ f^p` (`frobeniusConstants`; `frobeniusOfNatCastEqZero` in
+      the `Algebra/CharP/Lemmas.lean` mirror, a ring hom also on the zero ring), since
+      `Γ(D(r))^n = Γ(U)^n[1/r^p]` (`isLocalizationAway_constantsSubring`). So
+      `InvariantDerivation.quotientScheme n p`, with `quotient A n p : Over (Spec k)` (structure
+      map from `k → Γ(U)^n`, `quotientHom`) and the quotient morphism
+      `InvariantDerivation.toQuotient : A ⟶ quotient A n p` (glued from
+      `Spec Γ(U) ⟶ Spec Γ(U)^n` over the colimit presentation
+      `Scheme.AffineZariskiSite.isColimitCocone` of `A`);
+    - *properties*: `A ⟶ B` is injective (followed by the structure map of the gluing it is the
+      Frobenius, the identity on points: `toBase_toQuotientScheme_apply`) and surjective (lying
+      over, `Γ(U)` is integral over `Γ(U)^n`); `B` is integral; `Frac Γ(U)^n = E`
+      (`isFractionRing_constantsSubring`); and **the degree of `A ⟶ B` is `p^{dim_k n}`**
+      (`InvariantDerivation.degree_toQuotientScheme`), via the charts and the new general lemmas
+      `Scheme.Hom.degree_eq_one_of_isOpenImmersion` and `degree_SpecMap` (degree of
+      `Spec S ⟶ Spec R` = degree of the fraction fields) in `AlgebraicGeometry/Degree.lean`.
+    Also the #70 review nits: `Derivation.IsRestrictedLieSubmodule` (was
+    `Submodule.IsRestrictedLie`), `Derivation.evalLinearMap` and
+    `Derivation.iterate_pow_self_of_apply_eq_one` moved to the `RingTheory/Derivation/Basic.lean`
+    mirror and `Derivation.commutator_smul_left/right` to the new mirror
+    `RingTheory/Derivation/Lie.lean`, `IntermediateField.mem_bot_iff_mem`, `constants_bot`
+    proved directly. Next: the rest of A4c-2 (group law, see A4c-2 in §7A), A4d, A4f, A8.
+
 Next: T for morphisms out of projective varieties in characteristic 0 is now proved. Remaining for
 T: rational maps and non-projective `X` (Weil's extension theorem L6, Chow's lemma or differentials
 of the first kind on a normal compactification), positive characteristic (§7A: Serre's Th. 3, A4,
 for the normalization; A5–A7 are done in stage 30, A4e and A4a in stage 31, A4b in stage 32,
-A4c-1 in stage 33, and the isogeny bound L10 is characteristic-free), and general base fields
+A4c-1 in stage 33, the first part of A4c-2 in stage 34, and the isogeny bound L10 is
+characteristic-free), and general base fields
 (§7B).
 
 Over a field `k` of characteristic 0, for `X` projective over `k` or with `X_{k̄}` projective, TB1,
@@ -1597,7 +1641,8 @@ Nodes (statement — reference — dependencies — status — size of the missi
 - **A4. Th. 3, b-2.** `X` normal (or Rem. 1), `γ` radiciellement maximal (isogeny-maximal suffices,
   since maximal implies radiciellement maximal): then `γ^*` is injective on invariant forms. This
   discharges the hypothesis `hinj` of A3 / A7 directly. — Th. 3, exposé 6. — A4a–A4f. —
-  **missing** apart from A4e, A4a (stage 31), A4b (stage 32) and A4c-1 (stage 33), ~2500–4800
+  **missing** apart from A4e, A4a (stage 31), A4b (stage 32), A4c-1 (stage 33) and the first
+  part of A4c-2 (stage 34), ~2500–4300
   left. Lean target (file `AlgebraicGeometry/AlgClosed/SerreCriterion.lean`):
   `InvariantDifferential.injective_pullbackAt_of_isIsogenyMaximal (γ : X ⟶ C)
   (hγ : Over.IsIsogenyMaximal γ) (hX : ∀ U, IsAffineOpen U → ∀ t : k(X), t ^ p ∈ Γ(X, U) → t ∈ Γ(X, U))`
@@ -1678,11 +1723,11 @@ Nodes (statement — reference — dependencies — status — size of the missi
       (stage 33, ~640 lines in the new file `FieldTheory/PurelyInseparable/Jacobson.lean`;
       estimate was 2000–3500): for `K` of characteristic `p`, `k ⊆ K`, intermediate fields `E`
       with `K^p ⊆ E` and `[K : E]` finite, and finite-dimensional restricted `𝔤 ⊆ Der_k(K)`
-      (`Submodule.IsRestrictedLie p 𝔤`: a `K`-subspace stable under `⁅·,·⁆` and `D ↦ D^p`),
+      (`Derivation.IsRestrictedLieSubmodule p 𝔤`: a `K`-subspace stable under `⁅·,·⁆` and `D ↦ D^p`),
       `IntermediateField.constants_derivations` (`K^{Der_E(K)} = E`, from
       `IntermediateField.exists_mem_derivations_apply_eq_one`),
-      `Submodule.IsRestrictedLie.derivations_constants` (`Der_{K^𝔤}(K) = 𝔤`),
-      `Submodule.IsRestrictedLie.finrank_constants` (`[K : K^𝔤] = p^{dim_K 𝔤}`),
+      `Derivation.IsRestrictedLieSubmodule.derivations_constants` (`Der_{K^𝔤}(K) = 𝔤`),
+      `Derivation.IsRestrictedLieSubmodule.finrank_constants` (`[K : K^𝔤] = p^{dim_K 𝔤}`),
       `IntermediateField.finrank_eq_pow_finrank_derivations` (`[K : E] = p^{dim_K Der_E(K)}`),
       `IntermediateField.finiteDimensional_derivations`, the order isomorphisms
       `IntermediateField.jacobsonOrderIso` and
@@ -1698,16 +1743,40 @@ Nodes (statement — reference — dependencies — status — size of the missi
       degrees. The estimate was far too high: the restrictedness hypothesis is on `𝔤` itself, so
       the non-commutative Jacobson formula for `(D + E)^p` is never needed, and the only `p`-th
       powers of `K`-linear combinations computed are those of commuting derivations, in
-      `Submodule.isRestrictedLie_span` (Hochschild's formula of A4b,
+      `Derivation.isRestrictedLieSubmodule_span` (Hochschild's formula of A4b,
       `Derivation.iterateExpChar_sum_smul`).
     - **A4c-2. The height-one quotient.** The quotient `B` with its group law and `A ⟶ B` (new
-      file `AlgebraicGeometry/Group/HeightOneQuotient.lean`, ~1500–3000). From A4c-1: for the
-      restricted `n ⊆ t_A` of A4b, the `K`-span `𝔤` of its image in `Der_k(k(A))` is restricted
-      (`Submodule.isRestrictedLie_span`, with `t_A` commutative by Lemme 2 and `pMap`), with
-      constants `E = K^n` (`IntermediateField.constants_span`), `[K : E] = p^{dim_K 𝔤}` and
-      `Der_E(K) = 𝔤`. Left: `dim_K 𝔤 = dim_k n` (`k`-independent invariant derivations are
-      `K`-independent, by the duality with `s_A`, whose invariant basis is a `K`-basis of
-      `Ω[k(A)⁄k]`), translation invariance of `E`, `B` and its group law, `A ⟶ B`.
+      file `AlgebraicGeometry/Group/HeightOneQuotient.lean`). — **staging, first part** (stage
+      34, ~730 lines in the new file and ~100 of general lemmas): the field `E = k(A)^n`
+      (`InvariantDerivation.constants`) with `dim_K (K·n) = dim_k n`
+      (`InvariantDerivation.finrank_span`), `[K : E] = p^{dim_k n}`, `Der_E(K) = K·n`,
+      translation invariance and injectivity of `n ↦ E`; the scheme `B`
+      (`InvariantDerivation.quotientScheme`, glued from `Spec Γ(A, U)^n` over the affine opens
+      `U` of `A`, as a quasi-coherent algebra over `A` through the Frobenius), over `k`
+      (`InvariantDerivation.quotient`), the quotient morphism `InvariantDerivation.toQuotient`,
+      bijective on points, `B` integral, `Frac Γ(A, U)^n = E`, and
+      `deg(A ⟶ B) = p^{dim_k n}` (`InvariantDerivation.degree_toQuotientScheme`). The route
+      is not the normalization of `A^{(p)}` in `E`: that needs `A` normal (mathlib has no
+      normality of smooth or regular schemes) and Frobenius twists. Left (~1500–2500), in order:
+      1. *structure of `B`* (~300–500): `Γ(B, ι_U(Spec Γ(U)^n)) = Γ(U)^n`, the preimage of the
+         chart `ι_U` under `A ⟶ B` is `U`, and `A ⟶ B` is finite (`Γ(U)` is integral over
+         `Γ(U)^n` and of finite type over `k`) and a homeomorphism (finite and bijective), so
+         `B` is of finite type over `k` (Artin–Tate: `Γ(U)^n` is a finitely generated
+         `k`-algebra since `Γ(U)` is finite over it) and `O_B = π_*(O_A^n)`.
+      2. *universal property* (~400–700): a morphism `g : A ⟶ Y` such that `g^*` maps functions
+         into functions with constant germs factors uniquely through `A ⟶ B` (on spaces
+         `g ∘ π⁻¹`, on sheaves from `O_B = π_*(O_A^n)`).
+      3. *products* (~400–700): `B ×_k B` is the height one quotient of `A ×_k A` by `n ⊕ n`
+         (`(R ⊗_k S)^{n ⊕ n} = R^n ⊗_k S^n`, by flatness over `k` of the kernels of the
+         derivations), using `prodDerivation` of stage 31 for the derivations of `k(A × A)`.
+      4. *group law* (~300–500): `μ_A` and the translations preserve constants (invariance of
+         `n`, `prodDerivation_mul`), so by 2 and 3 they descend to `μ_B`, `η_B`, `ι_B`; the
+         axioms follow from uniqueness in 2 (`A ⟶ B` is an epimorphism).
+      5. *abelian variety and kernel* (~200–400): `B` is proper (image of proper `A` under the
+         surjective `A ⟶ B`, separated by 1) and smooth (`smooth_of_grpObj`, `B` reduced), so an
+         abelian variety, and `A ⟶ B` is a homomorphism with kernel `n` on tangent spaces.
+      For A4d: the quotient by `n = t_A` has function field `k(A)^p · k`, which may replace the
+      Frobenius twist `A^{(p)}` there.
 
     *mathlib:* `Scheme.Normalization` (`AlgebraicGeometry/Normalization.lean`; stage 30 adds the
     normalization of an integral scheme in its function field and its birationality), no Jacobson
@@ -1798,10 +1867,10 @@ Nodes (statement — reference — dependencies — status — size of the missi
   ~100. Then the characteristic-`p` versions of TB1 and TB2 over any field follow from the
   existing base change machinery (stages 16–29, see the list of what is left in §7B).
 
-Total for (A): ~7000–12000 lines estimated before stage 30, dominated by A4c; ~3750 done in
-stages 15 and 30–33 (A1–A3 ~200, A5–A7 ~1450, A4e and A4a ~720, A4b ~740, A4c-1 ~640);
-~2600–4900 left, all in A4 (A4c-2 ~1500–3000, A4d ~600–1000 since A4e provides `hX`, A4f
-~400–800) and A8 (~100); the per-node estimates add up to this total.
+Total for (A): ~7000–12000 lines estimated before stage 30, dominated by A4c; ~4800 done in
+stages 15 and 30–34 (A1–A3 ~200, A5–A7 ~1450, A4e and A4a ~720, A4b ~740, A4c-1 ~640, first
+part of A4c-2 ~1050); ~2600–4400 left, all in A4 (rest of A4c-2 ~1500–2500, A4d ~600–1000 since
+A4e provides `hX`, A4f ~400–800) and A8 (~100); the per-node estimates add up to this total.
 
 ### 7B. Base fields that are not algebraically closed
 
@@ -2248,7 +2317,8 @@ possibly without a `k`-point.
     generating morphisms out of the normalization `X^ν` of `X_{k̄}` pull back invariant
     differentials injectively
     (`Over.exists_isAlbaneseHom_of_iso_proj_of_injective_normalization`), which is A4 for `X^ν`
-    (Serre's Th. 3, b-2, with Rem. 1 for `X^ν`, A4e; A4a, A4b and A4c-1 done), ~2500–4800;
+    (Serre's Th. 3, b-2, with Rem. 1 for `X^ν`, A4e; A4a, A4b, A4c-1 and the first part of
+    A4c-2 done), ~2500–4300;
     nothing about `k` (perfect or not) is needed beyond it for TB2-diff and TB2.
   - *Imperfect `k`*: (i) a point of `X` over a finite separable extension, for the torsor step
     (the extension must lie in `kˢ`, since `k̄/k` is not Galois). — **staging** (stage 29):

@@ -63,3 +63,22 @@ example {F L : Type*} [Field F] [Field L] [Algebra F L] [CharP L p] {x : L} {a :
     (ha : algebraMap F L a = x ^ p) (hx : x ∉ (⊥ : IntermediateField F L)) :
     finrank F F⟮x⟯ = p :=
   finrank_adjoin_simple_of_pow_mem p ha hx
+
+/-- An element lies in the bottom intermediate field of `K / E` if and only if it lies in `E`,
+and the bottom subspace of derivations has all of `K` as constants. -/
+example (E : IntermediateField k K) (y : K) :
+    (y ∈ (⊥ : IntermediateField E K) ↔ y ∈ E) ∧
+      constants (((⊥ : Submodule K (Derivation k K K)) : Set (Derivation k K K))) = ⊤ :=
+  ⟨mem_bot_iff_mem, constants_bot⟩
+
+/-- Evaluation of derivations is linear, and the commutator is a derivation in each argument with
+respect to scalars. -/
+example (x c : K) (D D' : Derivation k K K) :
+    Derivation.evalLinearMap k K x D = D x ∧
+      ⁅D, c • D'⁆ = c • ⁅D, D'⁆ + D c • D' ∧ ⁅c • D, D'⁆ = c • ⁅D, D'⁆ - D' c • D :=
+  ⟨rfl, D.commutator_smul_right D' c, D.commutator_smul_left D' c⟩
+
+/-- If `D x = 1`, then `D ^ m (x ^ m) = m!`. -/
+example (D : Derivation k K K) {x : K} (hx : D x = 1) (m : ℕ) :
+    (⇑D)^[m] (x ^ m) = m.factorial :=
+  D.iterate_pow_self_of_apply_eq_one hx m

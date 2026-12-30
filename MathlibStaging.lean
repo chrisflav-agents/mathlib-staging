@@ -45,6 +45,8 @@ import MathlibStaging.AlgebraicGeometry.Group.GaloisDescent
 import MathlibStaging.AlgebraicGeometry.Group.GaloisDescentExamples
 import MathlibStaging.AlgebraicGeometry.Group.Generated
 import MathlibStaging.AlgebraicGeometry.Group.GeneratedDifferential
+import MathlibStaging.AlgebraicGeometry.Group.HeightOneQuotient
+import MathlibStaging.AlgebraicGeometry.Group.HeightOneQuotientExamples
 import MathlibStaging.AlgebraicGeometry.Group.Image
 import MathlibStaging.AlgebraicGeometry.Group.InvariantDerivation
 import MathlibStaging.AlgebraicGeometry.Group.InvariantDifferential

@@ -12,14 +12,16 @@ public import Mathlib.AlgebraicGeometry.Sites.SmallAffineZariski
 public import MathlibStaging.AlgebraicGeometry.Degree
 
 /-!
-# The function field of a height one quotient of an abelian variety
+# The height one quotient of an abelian variety
 
 Let `A` be an abelian variety over an algebraically closed field `k` of characteristic `p`, with
 function field `K` and Lie algebra `t_A` of invariant derivations, and let `n ⊆ t_A` be a
 `k`-subspace stable under the `p`-map `D ↦ D ^ p` (a restricted Lie subalgebra, since `t_A` is
 commutative). Serre (*Groupes algébriques et corps de classes*, exposé 10, proof of Théorème 3)
 attaches to `n` the height one isogeny `A ⟶ B = A / n`, with function field `k(B) = K^n`, the
-constants of `n`. This file studies the field `K^n`:
+constants of `n`.
+
+The field `K^n`:
 
 * `k`-linearly independent invariant derivations are `K`-linearly independent, by the duality
   with invariant differentials, whose basis `invariantBasis A` is a `K`-basis of `Ω[K⁄k]`. So
@@ -29,20 +31,32 @@ constants of `n`. This file studies the field `K^n`:
   vanishes on `K^n` if and only if it lies in `n`, so `n ↦ K^n` is injective.
 * `K^n` contains `K ^ p` and is stable under the translations of `A`.
 
+The scheme `B`: for an affine open `U` of `A`, let `Γ(A, U)^n` be the ring of sections whose germ
+at the generic point lies in `K^n`. Since `Γ(A, D(r))^n = Γ(A, U)^n[1/r^p]`, these rings form a
+quasi-coherent algebra over `A` through the Frobenius `f ↦ f ^ p`, and `B` is obtained by relative
+gluing of the `Spec Γ(A, U)^n`. The inclusions `Γ(A, U)^n ⊆ Γ(A, U)` glue to the quotient
+morphism `A ⟶ B` over `k`. It is bijective on points (followed by the structure morphism of the
+gluing it is the Frobenius, and `Γ(A, U)` is integral over `Γ(A, U)^n`), `B` is integral, and
+`A ⟶ B` has degree `p ^ dim_k n`, since `Γ(A, U)^n` has fraction field `K^n`.
+
 ## Main results
 
-* `AlgebraicGeometry.InvariantDerivation.linearIndependent_val`: `k`-independent invariant
-  derivations are `K`-independent.
 * `AlgebraicGeometry.InvariantDerivation.finrank_span`: `dim_K (K·n) = dim_k n`.
-* `AlgebraicGeometry.InvariantDerivation.constants`: the field `K^n`.
-* `AlgebraicGeometry.InvariantDerivation.finrank_constants`: `[K : K^n] = p ^ dim_k n`.
-* `AlgebraicGeometry.InvariantDerivation.derivations_constants`: `Der_{K^n}(K) = K·n`.
-* `AlgebraicGeometry.InvariantDerivation.val_mem_derivations_constants_iff`: an invariant
-  derivation vanishes on `K^n` if and only if it lies in `n`.
-* `AlgebraicGeometry.InvariantDerivation.constants_le_constants_iff`: `n ↦ K^n` is an order
-  embedding into the dual order.
-* `AlgebraicGeometry.InvariantDerivation.translationFun_mem_constants`: `K^n` is
-  translation-invariant.
+* `AlgebraicGeometry.InvariantDerivation.constants`: the field `K^n`, with
+  `finrank_constants` (`[K : K^n] = p ^ dim_k n`), `derivations_constants`
+  (`Der_{K^n}(K) = K·n`), `constants_le_constants_iff` (`n ↦ K^n` is an order embedding into the
+  dual order) and `translationFun_mem_constants` (translation invariance).
+* `AlgebraicGeometry.InvariantDerivation.quotient`: the height one quotient `A / n` over `k`, and
+  `AlgebraicGeometry.InvariantDerivation.toQuotient`: the quotient morphism `A ⟶ A / n`.
+* `AlgebraicGeometry.InvariantDerivation.toQuotientScheme_injective`,
+  `AlgebraicGeometry.InvariantDerivation.toQuotientScheme_surjective`: `A ⟶ A / n` is bijective.
+* `AlgebraicGeometry.InvariantDerivation.degree_toQuotientScheme`: `A ⟶ A / n` has degree
+  `p ^ dim_k n`.
+
+## Implementation notes
+
+`B` is not constructed as the normalization of `A` (or of its Frobenius twist) in `K^n`: that
+would need the normality of `A`, which mathlib does not have for smooth schemes.
 -/
 
 @[expose] public section
@@ -54,64 +68,6 @@ namespace AlgebraicGeometry
 universe u
 
 variable {k : Type u} [Field k]
-
-section degree
-
-variable {X Y : Scheme.{u}}
-
-/-- An open immersion with nonempty source into an irreducible scheme is dominant. -/
-lemma Scheme.Hom.isDominant_of_isOpenImmersion [IrreducibleSpace Y] [Nonempty X] (f : X ⟶ Y)
-    [IsOpenImmersion f] : IsDominant f :=
-  ⟨f.isOpenEmbedding.isOpen_range.dense (Set.range_nonempty _)⟩
-
-/-- Open immersions of irreducible schemes induce isomorphisms of function fields. -/
-lemma Scheme.Hom.isIso_functionFieldMap_of_isOpenImmersion [IrreducibleSpace X]
-    [IrreducibleSpace Y] (f : X ⟶ Y) [IsOpenImmersion f] [IsDominant f] :
-    IsIso f.functionFieldMap := by
-  have : IsIso (Y.presheaf.stalkSpecializes
-      (Inseparable.of_eq f.genericPoint_eq_of_isDominant).specializes) :=
-    (Y.presheaf.stalkCongr (Inseparable.of_eq f.genericPoint_eq_of_isDominant).symm).isIso_hom
-  rw [Scheme.Hom.functionFieldMap]
-  infer_instance
-
-/-- Open immersions of integral schemes have degree one. -/
-lemma Scheme.Hom.degree_eq_one_of_isOpenImmersion [IsIntegral X] [IsIntegral Y] (f : X ⟶ Y)
-    [IsOpenImmersion f] [IsDominant f] : f.degree = 1 := by
-  have := f.isIso_functionFieldMap_of_isOpenImmersion
-  exact f.degree_eq_one_iff.mpr (ConcreteCategory.bijective_of_isIso _)
-
-/-- The function field map of `Spec S ⟶ Spec R` extends the ring homomorphism `R ⟶ S`. -/
-lemma functionFieldMap_SpecMap_algebraMap {R S : CommRingCat.{u}} [IsDomain R] [IsDomain S]
-    (φ : R ⟶ S) [IsDominant (Spec.map φ)] (x : R) :
-    (Spec.map φ).functionFieldMap (algebraMap R (Spec R).functionField x) =
-      algebraMap S (Spec S).functionField (φ x) :=
-  (congr_arg ((Spec.map φ).stalkMap (genericPoint (Spec S))).hom
-    (StructureSheaf.toStalk_stalkSpecializes_apply _ x)).trans
-    (stalkMap_toStalk_apply φ (genericPoint (Spec S)) x)
-
-/-- The degree of `Spec S ⟶ Spec R` for an extension of domains `R ⟶ S` is the degree of the
-extension of their fraction fields. -/
-lemma degree_SpecMap {R S : CommRingCat.{u}} [IsDomain R] [IsDomain S] (φ : R ⟶ S)
-    [IsDominant (Spec.map φ)] (K L : Type*) [Field K] [Field L] [Algebra R K] [Algebra S L]
-    [IsFractionRing R K] [IsFractionRing S L] [Algebra K L]
-    (h : ∀ x : R, algebraMap K L (algebraMap R K x) = algebraMap S L (φ x)) :
-    (Spec.map φ).degree = Module.finrank K L := by
-  let := (Spec.map φ).functionFieldMapAlgebra
-  let e₀ : K ≃ₐ[R] (Spec R).functionField := IsLocalization.algEquiv (nonZeroDivisors R) K _
-  let e : L ≃ₐ[S] (Spec S).functionField := IsLocalization.algEquiv (nonZeroDivisors S) L _
-  refine (Algebra.finrank_eq_of_equiv_equiv e₀.toRingEquiv e.toRingEquiv
-    (IsLocalization.ringHom_ext (nonZeroDivisors R) (RingHom.ext fun x ↦ ?_))).symm
-  have h₁ : e₀.toRingEquiv (algebraMap R K x) = algebraMap R _ x := e₀.commutes x
-  have h₂ : e.toRingEquiv (algebraMap S L (φ x)) = algebraMap S _ (φ x) := e.commutes _
-  simp only [RingHom.comp_apply, RingHom.algebraMap_toAlgebra, h]
-  exact ((congr_arg _ h₁).trans (functionFieldMap_SpecMap_algebraMap φ x)).trans h₂.symm
-
-lemma Scheme.Hom.degree_congr [IsIntegral X] [IsIntegral Y] {f g : X ⟶ Y} (h : f = g)
-    [IsDominant f] [IsDominant g] : f.degree = g.degree := by
-  subst h
-  rfl
-
-end degree
 
 attribute [local instance] Over.stalkAlgebra
 
@@ -128,8 +84,9 @@ variable (A) in
 `invariantBasis A` of `Ω[k(A)⁄k]`. -/
 noncomputable def coordinates :
     Derivation k (A.left.presheaf.stalk (genericPoint A.left))
-        (A.left.presheaf.stalk (genericPoint A.left)) →ₗ[A.left.presheaf.stalk (genericPoint A.left)]
-      Fin (dim A) → A.left.presheaf.stalk (genericPoint A.left) :=
+        (A.left.presheaf.stalk (genericPoint A.left))
+      →ₗ[A.left.presheaf.stalk (genericPoint A.left)]
+        Fin (dim A) → A.left.presheaf.stalk (genericPoint A.left) :=
   LinearMap.pi fun i ↦
     LinearMap.applyₗ (invariantBasis A i) ∘ₗ Over.kaehlerStalkPairing.toLinearMap
 
@@ -706,7 +663,9 @@ omit [IsAlgClosed k] in
 `X ^ p - f ^ p`. -/
 instance (U : A.left.Opens) : Algebra.IsIntegral (constantsSubring A n U) Γ(A.left, U) :=
   ⟨fun f ↦ ⟨Polynomial.X ^ p - Polynomial.C ⟨f ^ p, pow_mem_constantsSubring n p f⟩,
-    Polynomial.monic_X_pow_sub_C _ (Fact.out : p.Prime).ne_zero, by simp; exact sub_self _⟩⟩
+    Polynomial.monic_X_pow_sub_C _ (Fact.out : p.Prime).ne_zero, by
+      simp only [Polynomial.eval₂_sub, Polynomial.eval₂_X_pow, Polynomial.eval₂_C]
+      exact sub_self _⟩⟩
 
 omit [IsAlgClosed k] in
 /-- **The quotient morphism `A ⟶ A / n` is surjective** on points, since `Γ(A, U)` is integral
