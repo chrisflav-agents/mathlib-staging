@@ -33,9 +33,11 @@ morphism `X ⟶ X / E`.
 * `AlgebraicGeometry.heightOneQuotient E hE`: the height one quotient `X / E`.
 * `AlgebraicGeometry.toHeightOneQuotient E hE`: the quotient morphism `X ⟶ X / E`.
 * `AlgebraicGeometry.HeightOneQuotient.lift E hE g hg`: **the universal property**, a morphism
-  `g : X ⟶ Y` to a separated scheme such that the functions `g^* s` have germs in `E` factors
-  (uniquely, `HeightOneQuotient.hom_ext`) through `X / E`; `HeightOneQuotient.liftSpec` is the
-  case of an affine target, for which `Y` need not be separated.
+  `g : X ⟶ Y` such that the functions `g^* s` have germs in `E` factors (uniquely,
+  `HeightOneQuotient.hom_ext`) through `X / E`; `HeightOneQuotient.liftSpec` is the case of an
+  affine target, with an explicit description on charts.
+* `AlgebraicGeometry.HeightOneQuotient.appRingEquiv`: the sections of `X / E` over `W` are the
+  sections of `X` over the preimage of `W` with germs in `E`.
 
 ## Main results
 
@@ -54,9 +56,12 @@ morphism `X ⟶ X / E`.
 * `AlgebraicGeometry.HeightOneQuotient.isIntegral`: `X / E` is integral, with function field `E`
   (`isFractionRing_subring`, `functionFieldMap_mem`), and `X ⟶ X / E` has degree `[K : E]`
   (`AlgebraicGeometry.degree_toHeightOneQuotient`).
-* `AlgebraicGeometry.HeightOneQuotient.app_injective`, `HeightOneQuotient.app_mem_subring`: the
-  sections of `X / E` over `W` are sections of `X` over the preimage of `W` with germs in `E`; so
-  the condition in `lift` is also necessary (`HeightOneQuotient.comp_app_mem_subring`).
+* `AlgebraicGeometry.HeightOneQuotient.range_app`: **the structure sheaf of `X / E`** is the sheaf
+  of sections of `X` with germs in `E`: the quotient morphism is injective on sections
+  (`HeightOneQuotient.app_injective`), with image the sections with germs in `E`
+  (`HeightOneQuotient.app_mem_subring`, `HeightOneQuotient.exists_app_eq`). So the condition in
+  `lift` is also necessary (`HeightOneQuotient.comp_app_mem_subring`), and the quotient morphism is
+  an epimorphism of schemes, being surjective and injective on sections.
 -/
 
 @[expose] public section
@@ -89,6 +94,49 @@ lemma Scheme.Hom.functionFieldMap_congr {X Y : Scheme.{u}} [IrreducibleSpace X]
     f.functionFieldMap = g.functionFieldMap := by
   subst h
   rfl
+
+/-- A surjective morphism of schemes that is injective on sections is an epimorphism. -/
+lemma Scheme.Hom.epi_of_surjective_of_injective_app {X Y : Scheme.{u}} (f : X ⟶ Y) [Surjective f]
+    (hf : ∀ U, Function.Injective (f.app U)) : Epi f := by
+  refine ⟨fun {Z} g h e ↦ ?_⟩
+  have hbase : g.base = h.base := by
+    ext y
+    obtain ⟨x, rfl⟩ := f.surjective y
+    exact congr_arg (fun φ : X ⟶ Z ↦ φ x) e
+  have hcongr {φ ψ : X ⟶ Z} (h : φ = ψ) (U : Z.Opens) (V : X.Opens) (e e') :
+      φ.appLE U V e = ψ.appLE U V e' := by subst h; rfl
+  refine Scheme.Hom.ext hbase fun U ↦ ?_
+  have hU : h ⁻¹ᵁ U = g ⁻¹ᵁ U := congr_arg (fun φ ↦ (TopologicalSpace.Opens.map φ).obj U) hbase.symm
+  have key : g.appLE U (h ⁻¹ᵁ U) hU.le ≫ f.app (h ⁻¹ᵁ U) = h.app U ≫ f.app (h ⁻¹ᵁ U) := by
+    rw [Scheme.Hom.app_eq_appLE f, Scheme.Hom.app_eq_appLE h, Scheme.Hom.appLE_comp_appLE,
+      Scheme.Hom.appLE_comp_appLE]
+    exact hcongr e _ _ _ _
+  ext s
+  exact hf _ (ConcreteCategory.congr_hom key s)
+
+lemma Scheme.Hom.epi_morphismRestrict {X Y : Scheme.{u}} (f : X ⟶ Y) [Surjective f]
+    (hf : ∀ U, Function.Injective (f.app U)) (W : Y.Opens) : Epi (f ∣_ W) := by
+  have : Surjective (f ∣_ W) := IsZariskiLocalAtTarget.restrict ‹_› W
+  refine (f ∣_ W).epi_of_surjective_of_injective_app fun V ↦ ?_
+  have key {A B : X.Opens} (h : A = B) (i : Opposite.op A ⟶ Opposite.op B) :
+      Function.Injective (X.presheaf.map i) := by
+    subst h
+    rw [Subsingleton.elim i (𝟙 _), X.presheaf.map_id]
+    exact Function.injective_id
+  rw [morphismRestrict_app', Scheme.Hom.appLE]
+  exact (key (image_morphismRestrict_preimage f W V).symm _).comp (hf _)
+
+lemma Scheme.Hom.epi_pullbackSnd {X Y T : Scheme.{u}} (f : X ⟶ Y) [Surjective f]
+    (hf : ∀ U, Function.Injective (f.app U)) (c : T ⟶ Y) [IsOpenImmersion c] :
+    Epi (pullback.snd f c) := by
+  have := f.epi_morphismRestrict hf c.opensRange
+  have h : pullback.snd f c = pullback.map f c f c.opensRange.ι (𝟙 _) c.isoOpensRange.hom (𝟙 _)
+      (by simp) (by simp) ≫ (pullbackRestrictIsoRestrict f c.opensRange).hom ≫
+      (f ∣_ c.opensRange) ≫ c.isoOpensRange.inv := by
+    rw [pullbackRestrictIsoRestrict_hom_morphismRestrict_assoc, pullback.lift_snd_assoc,
+      Category.assoc, Iso.hom_inv_id, Category.comp_id]
+  rw [h]
+  infer_instance
 
 namespace HeightOneQuotient
 
@@ -492,6 +540,16 @@ theorem degree_toHeightOneQuotient :
 
 namespace HeightOneQuotient
 
+/-- The preimage of the chart `Spec Γ(X, U)^E` of `X / E` under the quotient morphism is `U`. -/
+lemma preimage_image_top_chart {U : X.Opens} (hU : IsAffineOpen U) :
+    toHeightOneQuotient E hE ⁻¹ᵁ (chart E hE hU) ''ᵁ ⊤ = U := by
+  have h : (chart E hE hU).opensRange = toBase E hE ⁻¹ᵁ U :=
+    ((glueData E hE).toBase_preimage_eq_opensRange_ι ⟨U, hU⟩).symm.trans
+      (congr_arg (toBase E hE ⁻¹ᵁ ·) (Scheme.Opens.opensRange_ι U))
+  rw [Scheme.Hom.image_top_eq_opensRange, h]
+  ext x
+  exact iff_of_eq (congr_arg (· ∈ U) (toBase_toHeightOneQuotient_apply E hE x))
+
 /-- **The preimage of a chart.** The preimage of the chart `Spec Γ(X, U)^E` of `X / E` under the
 quotient morphism is `U`, and the quotient morphism restricts to `Spec Γ(X, U) ⟶ Spec Γ(X, U)^E`
 there. -/
@@ -499,13 +557,7 @@ lemma isPullback {U : X.Opens} (hU : IsAffineOpen U) :
     IsPullback (Spec.map ((presheafι E).app (.op U))) hU.fromSpec (chart E hE hU)
       (toHeightOneQuotient E hE) := by
   refine IsOpenImmersion.isPullback _ _ _ _ (fromSpec_toHeightOneQuotient E hE hU) ?_
-  rw [hU.opensRange_fromSpec]
-  have h : (chart E hE hU).opensRange = toBase E hE ⁻¹ᵁ U :=
-    ((glueData E hE).toBase_preimage_eq_opensRange_ι ⟨U, hU⟩).symm.trans
-      (congr_arg (toBase E hE ⁻¹ᵁ ·) (Scheme.Opens.opensRange_ι U))
-  rw [h]
-  ext x
-  exact iff_of_eq (congr_arg (· ∈ U) (toBase_toHeightOneQuotient_apply E hE x))
+  rw [hU.opensRange_fromSpec, ← Scheme.Hom.image_top_eq_opensRange, preimage_image_top_chart]
 
 /-- A property of morphisms that is local at the target holds for the quotient morphism
 `X ⟶ X / E` if it holds for the morphisms `Spec Γ(X, U) ⟶ Spec Γ(X, U)^E`. -/
@@ -713,6 +765,132 @@ theorem app_injective (W : (heightOneQuotient E hE).Opens) :
       exact ((genericPoint_spec _).mem_open_set_iff W.isOpen).mpr ⟨x, trivial, hx⟩
     exact Subsingleton.elim _ _
 
+/-! ### The sections of the height one quotient -/
+
+/-- On the chart `Spec Γ(X, U)^E`, the quotient morphism is the inclusion `Γ(X, U)^E ⊆ Γ(X, U)` on
+sections. -/
+lemma appLE_chart_appIso_inv {U : X.Opens} (hU : IsAffineOpen U) :
+    (Scheme.ΓSpecIso _).inv ≫ ((chart E hE hU).appIso ⊤).inv ≫
+      (toHeightOneQuotient E hE).appLE _ U (preimage_image_top_chart E hE hU).ge =
+      (presheafι E).app (.op U) := by
+  have hcongr {φ ψ : Spec Γ(X, U) ⟶ heightOneQuotient E hE} (h : φ = ψ) (e e') :
+      φ.appLE ((chart E hE hU) ''ᵁ ⊤) ⊤ e = ψ.appLE _ ⊤ e' := by subst h; rfl
+  have h₁ : hU.fromSpec.appLE U ⊤ (by rw [hU.fromSpec_preimage_self]) =
+      (Scheme.ΓSpecIso Γ(X, U)).inv := by
+    rw [Scheme.Hom.appLE, hU.fromSpec_app_self, Category.assoc, ← Functor.map_comp]
+    exact (congr_arg _ ((Spec Γ(X, U)).presheaf.map_id _)).trans (Category.comp_id _)
+  rw [← cancel_mono (Scheme.ΓSpecIso Γ(X, U)).inv, Category.assoc, Category.assoc, ← h₁,
+    Scheme.Hom.appLE_comp_appLE,
+    hcongr (fromSpec_toHeightOneQuotient E hE hU) _ (by simp), ← Scheme.Hom.appLE_comp_appLE
+      (U := (chart E hE hU) ''ᵁ ⊤) (V := ⊤) (e₁ := (Scheme.Hom.preimage_image_eq _ _).ge)
+      (e₂ := (Scheme.Hom.preimage_top _).ge), Scheme.Hom.appIso_inv_appLE_assoc,
+    Scheme.Hom.map_appLE, h₁, Scheme.ΓSpecIso_inv_naturality]
+  exact congr_arg _ (Scheme.Hom.appLE_eq_app _)
+
+
+/-- The section of the chart `Spec Γ(X, U)^E` of `X / E` corresponding to a section of `X` over `U`
+with germ in `E`. -/
+noncomputable def chartSection {U : X.Opens} (hU : IsAffineOpen U) (f : subring E U) :
+    Γ(heightOneQuotient E hE, (chart E hE hU) ''ᵁ ⊤) :=
+  ((chart E hE hU).appIso ⊤).inv ((Scheme.ΓSpecIso ((presheaf E).obj (.op U))).inv f)
+
+/-- The section `chartSection E hE hU f` pulls back to `f`. -/
+lemma appLE_chartSection {U : X.Opens} (hU : IsAffineOpen U) (f : subring E U) :
+    (toHeightOneQuotient E hE).appLE _ U (preimage_image_top_chart E hE hU).ge
+      (chartSection E hE hU f) = f.val :=
+  ConcreteCategory.congr_hom (appLE_chart_appIso_inv E hE hU) f
+
+/-- A chart `Spec Γ(X, U)^E` lies in `W` if `U` lies in the preimage of `W`. -/
+lemma image_top_chart_le {U : X.Opens} (hU : IsAffineOpen U) {W : (heightOneQuotient E hE).Opens}
+    (hUW : U ≤ toHeightOneQuotient E hE ⁻¹ᵁ W) : (chart E hE hU) ''ᵁ ⊤ ≤ W := by
+  intro b hb
+  obtain ⟨x, rfl⟩ := toHeightOneQuotient_surjective E hE b
+  have hx : x ∈ toHeightOneQuotient E hE ⁻¹ᵁ (chart E hE hU) ''ᵁ ⊤ := hb
+  rw [preimage_image_top_chart] at hx
+  exact hUW hx
+
+/-- **The sections of `X / E` are the functions on `X` with germs in `E`.** Every section of `X`
+over the preimage of an open `W` of `X / E` with germ in `E` comes from a section of `X / E` over
+`W`. -/
+theorem exists_app_eq (W : (heightOneQuotient E hE).Opens)
+    {f : Γ(X, toHeightOneQuotient E hE ⁻¹ᵁ W)}
+    (hf : f ∈ subring E (toHeightOneQuotient E hE ⁻¹ᵁ W)) :
+    ∃ t, (toHeightOneQuotient E hE).app W t = f := by
+  let π := toHeightOneQuotient E hE
+  let I := {U : X.Opens // IsAffineOpen U ∧ U ≤ π ⁻¹ᵁ W}
+  let V (i : I) := (chart E hE i.property.1) ''ᵁ ⊤
+  have hV (i : I) : π ⁻¹ᵁ V i = i.val := preimage_image_top_chart E hE i.property.1
+  have hVW (i : I) : V i ≤ W := image_top_chart_le E hE i.property.1 i.property.2
+  let fU (i : I) : subring E i.val :=
+    ⟨X.presheaf.map (homOfLE i.property.2).op f, map_mem_subring E (homOfLE i.property.2) hf⟩
+  let t (i : I) := chartSection E hE i.property.1 (fU i)
+  -- the sections `t i` pull back to the restrictions of `f`
+  have ht (i : I) :
+      π.app (V i) (t i) = X.presheaf.map (homOfLE (π.preimage_mono (hVW i))).op f := by
+    have h := appLE_chartSection E hE i.property.1 (fU i)
+    have h' : π.app (V i) (t i) =
+        X.presheaf.map (homOfLE (hV i).le).op (π.appLE (V i) i.val (hV i).ge (t i)) := by
+      rw [← ConcreteCategory.comp_apply, Scheme.Hom.appLE_map, Scheme.Hom.appLE_eq_app]
+    rw [h', h, ← ConcreteCategory.comp_apply, ← Functor.map_comp]
+    rfl
+  have hcover : W ≤ iSup V := by
+    intro b hb
+    obtain ⟨x, rfl⟩ := toHeightOneQuotient_surjective E hE b
+    obtain ⟨_, ⟨U, hU, rfl⟩, hx, hUW⟩ :=
+      X.isBasis_affineOpens.exists_subset_of_mem_open (a := x) hb (π ⁻¹ᵁ W).isOpen
+    let i : I := ⟨U, hU, hUW⟩
+    refine TopologicalSpace.Opens.mem_iSup.mpr ⟨i, ?_⟩
+    have : x ∈ π ⁻¹ᵁ V i := (hV i).symm ▸ hx
+    exact this
+  have hres (i : I) {W' : (heightOneQuotient E hE).Opens} (h : W' ⟶ V i) :
+      π.app W' ((heightOneQuotient E hE).presheaf.map h.op (t i)) =
+        X.presheaf.map (homOfLE (π.preimage_mono (h.le.trans (hVW i)))).op f := by
+    rw [← ConcreteCategory.comp_apply, Scheme.Hom.naturality, ConcreteCategory.comp_apply, ht,
+      ← ConcreteCategory.comp_apply, ← Functor.map_comp]
+    rfl
+  have hcompat : TopCat.Presheaf.IsCompatible (heightOneQuotient E hE).sheaf.obj V t :=
+    fun i j ↦ app_injective E hE _ ((hres i _).trans (hres j _).symm)
+  obtain ⟨s, hs, -⟩ := (heightOneQuotient E hE).sheaf.existsUnique_gluing' V W
+    (fun i ↦ homOfLE (hVW i)) hcover t hcompat
+  refine ⟨s, X.sheaf.eq_of_locally_eq' (fun i : I ↦ i.val) _ (fun i ↦ homOfLE i.property.2) ?_ _ _
+    fun i ↦ ?_⟩
+  · intro x hx
+    obtain ⟨_, ⟨U, hU, rfl⟩, hxU, hUW⟩ :=
+      X.isBasis_affineOpens.exists_subset_of_mem_open hx (π ⁻¹ᵁ W).isOpen
+    exact TopologicalSpace.Opens.mem_iSup.mpr ⟨⟨U, hU, hUW⟩, hxU⟩
+  · have h : π.appLE (V i) i.val (hV i).ge (t i) = (fU i).val :=
+      appLE_chartSection E hE i.property.1 (fU i)
+    rw [← hs i] at h
+    refine Eq.trans ?_ h
+    rw [← ConcreteCategory.comp_apply, ← ConcreteCategory.comp_apply]
+    exact (ConcreteCategory.congr_hom
+      (Scheme.Hom.map_appLE π (hV i).ge (homOfLE (hVW i)).op) s).symm
+
+/-- **The sections of `X / E`.** The image of the sections of `X / E` over `W` in the sections of
+`X` over the preimage of `W` consists of the sections with germs in `E`. -/
+theorem range_app (W : (heightOneQuotient E hE).Opens) :
+    ((toHeightOneQuotient E hE).app W).hom.range = subring E (toHeightOneQuotient E hE ⁻¹ᵁ W) :=
+  le_antisymm (by rintro _ ⟨t, rfl⟩; exact app_mem_subring E hE W t)
+    fun _ hf ↦ exists_app_eq E hE W hf
+
+/-- **The structure sheaf of `X / E`.** The sections of `X / E` over `W` are the sections of `X`
+over the preimage of `W` with germs in `E`. -/
+noncomputable def appRingEquiv (W : (heightOneQuotient E hE).Opens) :
+    Γ(heightOneQuotient E hE, W) ≃+* subring E (toHeightOneQuotient E hE ⁻¹ᵁ W) :=
+  RingEquiv.ofBijective (((toHeightOneQuotient E hE).app W).hom.codRestrict _
+    (app_mem_subring E hE W)) ⟨fun _ _ h ↦ app_injective E hE W (congr_arg Subtype.val h),
+      fun f ↦ (exists_app_eq E hE W f.property).imp fun _ ht ↦ Subtype.ext ht⟩
+
+@[simp]
+lemma appRingEquiv_apply (W : (heightOneQuotient E hE).Opens) (t : Γ(heightOneQuotient E hE, W)) :
+    (appRingEquiv E hE W t).val = (toHeightOneQuotient E hE).app W t :=
+  rfl
+
+/-- **The quotient morphism `X ⟶ X / E` is an epimorphism** of schemes: it is surjective and
+injective on sections. -/
+instance : Epi (toHeightOneQuotient E hE) :=
+  (toHeightOneQuotient E hE).epi_of_surjective_of_injective_app (app_injective E hE)
+
 /-- The functions pulled back along a morphism factoring through `X / E` have germs in `E`: the
 converse of the universal property `lift`. -/
 theorem comp_app_mem_subring {Y : Scheme.{u}} (f : heightOneQuotient E hE ⟶ Y) (V : Y.Opens)
@@ -724,10 +902,10 @@ section lift
 
 /-! ### The universal property -/
 
-/-- Two morphisms out of `X / E` into a separated scheme agree if they agree on `X`. -/
-lemma hom_ext {Y : Scheme.{u}} [Y.IsSeparated] {f₁ f₂ : heightOneQuotient E hE ⟶ Y}
+/-- Two morphisms out of `X / E` agree if they agree on `X`. -/
+lemma hom_ext {Y : Scheme.{u}} {f₁ f₂ : heightOneQuotient E hE ⟶ Y}
     (h : toHeightOneQuotient E hE ≫ f₁ = toHeightOneQuotient E hE ≫ f₂) : f₁ = f₂ :=
-  ext_of_isDominant_of_isSeparated (terminal.from Y) (terminal.hom_ext _ _) _ h
+  (cancel_epi _).mp h
 
 variable {Y : Scheme.{u}} (g : X ⟶ Y)
 
@@ -774,10 +952,12 @@ def IsLift {T : Scheme.{u}} (c : T ⟶ heightOneQuotient E hE) (a : T ⟶ Y) : P
   pullback.snd (toHeightOneQuotient E hE) c ≫ a = pullback.fst (toHeightOneQuotient E hE) c ≫ g
 
 variable {E hE g} in
-lemma IsLift.ext [Y.IsSeparated] {T : Scheme.{u}} [IsReduced T] {c : T ⟶ heightOneQuotient E hE}
+/-- Lifts along open immersions are unique, since the base change of the quotient morphism along
+an open immersion is an epimorphism. -/
+lemma IsLift.ext {T : Scheme.{u}} {c : T ⟶ heightOneQuotient E hE} [IsOpenImmersion c]
     {a b : T ⟶ Y} (ha : IsLift E hE g c a) (hb : IsLift E hE g c b) : a = b :=
-  ext_of_isDominant_of_isSeparated (terminal.from Y) (terminal.hom_ext _ _)
-    (pullback.snd (toHeightOneQuotient E hE) c) (ha.trans hb.symm)
+  have := (toHeightOneQuotient E hE).epi_pullbackSnd (app_injective E hE) c
+  (cancel_epi (pullback.snd (toHeightOneQuotient E hE) c)).mp (ha.trans hb.symm)
 
 variable {E hE g} in
 lemma IsLift.comp {T T' : Scheme.{u}} {c : T ⟶ heightOneQuotient E hE} {a : T ⟶ Y}
@@ -807,12 +987,10 @@ noncomputable def liftCover : (heightOneQuotient E hE).OpenCover :=
       exact ⟨i, Spec.map ((presheafι E).app (.op i.U)) u,
         (congr_arg (fun f ↦ f u) (fromSpec_toHeightOneQuotient E hE i.isAffineOpen_U)).symm⟩
 
-/-- **The universal property of the height one quotient.** A morphism `g : X ⟶ Y` to a separated
-scheme such that the functions `g^* s` have germs in `E` factors through `X / E`. -/
-noncomputable def lift [Y.IsSeparated] : heightOneQuotient E hE ⟶ Y :=
+/-- **The universal property of the height one quotient.** A morphism `g : X ⟶ Y` such that the
+functions `g^* s` have germs in `E` factors through `X / E`. -/
+noncomputable def lift : heightOneQuotient E hE ⟶ Y :=
   (liftCover E hE g).glueMorphisms (liftChart E g hg) fun i j ↦ by
-    have : IsReduced (pullback (chart E hE i.isAffineOpen_U) (chart E hE j.isAffineOpen_U)) :=
-      isReduced_of_isOpenImmersion (pullback.fst _ _)
     have hb := (isLift_liftChart E hE g hg j).comp
       (pullback.snd (chart E hE i.isAffineOpen_U) (chart E hE j.isAffineOpen_U))
     rw [← pullback.condition] at hb
@@ -820,12 +998,12 @@ noncomputable def lift [Y.IsSeparated] : heightOneQuotient E hE ⟶ Y :=
       (pullback.fst (chart E hE i.isAffineOpen_U) (chart E hE j.isAffineOpen_U))).ext hb
 
 @[reassoc]
-lemma chart_lift [Y.IsSeparated] (i : LiftIndex g) :
+lemma chart_lift (i : LiftIndex g) :
     chart E hE i.isAffineOpen_U ≫ lift E hE g hg = liftChart E g hg i :=
   (liftCover E hE g).ι_glueMorphisms _ _ i
 
 @[reassoc (attr := simp)]
-lemma toHeightOneQuotient_lift [Y.IsSeparated] : toHeightOneQuotient E hE ≫ lift E hE g hg = g :=
+lemma toHeightOneQuotient_lift : toHeightOneQuotient E hE ≫ lift E hE g hg = g :=
   Scheme.Cover.hom_ext (Scheme.Cover.mkOfCovers (LiftIndex g) (fun i ↦ Spec Γ(X, i.U))
     (fun i ↦ i.isAffineOpen_U.fromSpec) fun x ↦ by
       obtain ⟨i, hx⟩ := LiftIndex.exists_mem g x
@@ -835,7 +1013,7 @@ lemma toHeightOneQuotient_lift [Y.IsSeparated] : toHeightOneQuotient E hE ≫ li
     (fromSpec_toHeightOneQuotient_assoc E hE i.isAffineOpen_U _).trans <|
       (congr_arg _ (chart_lift E hE g hg i)).trans (SpecMap_presheafι_liftChart E g hg i)
 
-lemma lift_unique [Y.IsSeparated] (f : heightOneQuotient E hE ⟶ Y)
+lemma lift_unique (f : heightOneQuotient E hE ⟶ Y)
     (hf : toHeightOneQuotient E hE ≫ f = g) : f = lift E hE g hg :=
   hom_ext E hE (hf.trans (toHeightOneQuotient_lift E hE g hg).symm)
 

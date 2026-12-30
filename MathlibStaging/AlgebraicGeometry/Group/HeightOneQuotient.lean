@@ -359,13 +359,11 @@ instance : (heightOneQuotient A n p).left.IsSeparated :=
   Scheme.isSeparated_of_isSeparated (heightOneQuotient A n p).hom
 
 /-- **The universal property of the height one quotient `A / n`.** A morphism `g : A ⟶ Y` over
-`k` to a separated `k`-scheme such that the functions `g^* s` have germs in `k(A)^n` factors
-through `A ⟶ A / n`. -/
-noncomputable def lift {Y : Over (Spec (.of k))} [IsSeparated Y.hom] (g : A ⟶ Y)
+`k` such that the functions `g^* s` have germs in `k(A)^n` factors through `A ⟶ A / n`. -/
+noncomputable def lift {Y : Over (Spec (.of k))} (g : A ⟶ Y)
     (hg : ∀ (V : Y.left.Opens) (s : Γ(Y.left, V)),
       g.left.app V s ∈ HeightOneQuotient.subring (constantsField A n).toSubfield (g.left ⁻¹ᵁ V)) :
     heightOneQuotient A n p ⟶ Y :=
-  have : Y.left.IsSeparated := Scheme.isSeparated_of_isSeparated Y.hom
   Over.homMk (HeightOneQuotient.lift _ (pow_mem_constantsField p n) g.left hg)
     (HeightOneQuotient.hom_ext _ (pow_mem_constantsField p n)
       ((HeightOneQuotient.toHeightOneQuotient_lift_assoc _ _ g.left hg Y.hom).trans
@@ -373,20 +371,17 @@ noncomputable def lift {Y : Over (Spec (.of k))} [IsSeparated Y.hom] (g : A ⟶ 
 
 omit [IsAlgClosed k] in
 @[reassoc (attr := simp)]
-lemma toHeightOneQuotient_lift {Y : Over (Spec (.of k))} [IsSeparated Y.hom] (g : A ⟶ Y)
+lemma toHeightOneQuotient_lift {Y : Over (Spec (.of k))} (g : A ⟶ Y)
     (hg : ∀ (V : Y.left.Opens) (s : Γ(Y.left, V)),
       g.left.app V s ∈ HeightOneQuotient.subring (constantsField A n).toSubfield (g.left ⁻¹ᵁ V)) :
     toHeightOneQuotient n p ≫ lift n p g hg = g := by
-  have : Y.left.IsSeparated := Scheme.isSeparated_of_isSeparated Y.hom
   ext1
   exact HeightOneQuotient.toHeightOneQuotient_lift _ _ g.left hg
 
 omit [IsAlgClosed k] in
-/-- Morphisms out of `A / n` into a separated `k`-scheme are determined by their composite with
-`A ⟶ A / n`. -/
-lemma hom_ext {Y : Over (Spec (.of k))} [IsSeparated Y.hom] {f₁ f₂ : heightOneQuotient A n p ⟶ Y}
+/-- Morphisms out of `A / n` are determined by their composite with `A ⟶ A / n`. -/
+lemma hom_ext {Y : Over (Spec (.of k))} {f₁ f₂ : heightOneQuotient A n p ⟶ Y}
     (h : toHeightOneQuotient n p ≫ f₁ = toHeightOneQuotient n p ≫ f₂) : f₁ = f₂ := by
-  have : Y.left.IsSeparated := Scheme.isSeparated_of_isSeparated Y.hom
   ext1
   exact HeightOneQuotient.hom_ext _ _ (congr_arg CommaMorphism.left h)
 

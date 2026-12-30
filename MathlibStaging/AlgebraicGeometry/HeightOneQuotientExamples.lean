@@ -55,15 +55,26 @@ example {R : CommRingCat.{u}} (g : X ⟶ Spec R)
     toHeightOneQuotient E hE ≫ HeightOneQuotient.liftSpec E hE g hg = g :=
   HeightOneQuotient.toHeightOneQuotient_liftSpec E hE g hg
 
-/-- **The universal property.** A morphism from `X` to a separated scheme whose functions have
-germs in `E` factors uniquely through `X ⟶ X / E`. -/
-example {Y : Scheme.{u}} [Y.IsSeparated] (g : X ⟶ Y)
+/-- **The universal property.** A morphism from `X` whose functions have germs in `E` factors
+uniquely through `X ⟶ X / E`; no separatedness of the target is needed. -/
+example {Y : Scheme.{u}} (g : X ⟶ Y)
     (hg : ∀ (V : Y.Opens) (s : Γ(Y, V)), g.app V s ∈ HeightOneQuotient.subring E (g ⁻¹ᵁ V))
     (f : heightOneQuotient E hE ⟶ Y) (hf : toHeightOneQuotient E hE ≫ f = g) :
     toHeightOneQuotient E hE ≫ HeightOneQuotient.lift E hE g hg = g ∧
       f = HeightOneQuotient.lift E hE g hg :=
   ⟨HeightOneQuotient.toHeightOneQuotient_lift E hE g hg,
     HeightOneQuotient.lift_unique E hE g hg f hf⟩
+
+/-- **The structure sheaf of `X / E`.** The sections of `X / E` over `W` are exactly the sections
+of `X` over the preimage of `W` with germs in `E`. -/
+example (W : (heightOneQuotient E hE).Opens) :
+    ((toHeightOneQuotient E hE).app W).hom.range =
+      HeightOneQuotient.subring E (toHeightOneQuotient E hE ⁻¹ᵁ W) :=
+  HeightOneQuotient.range_app E hE W
+
+/-- The quotient morphism `X ⟶ X / E` is an epimorphism of schemes. -/
+example : Epi (toHeightOneQuotient E hE) :=
+  inferInstance
 
 /-- **The converse.** Functions pulled back along a morphism factoring through `X / E` have germs
 in `E`, and the sections of `X / E` are sections of `X`. -/
