@@ -147,4 +147,85 @@ lemma GeometricallyIntegral.fromSpecStalk_genericPoint [GeometricallyIntegral p]
   have := GeometricallyIntegral.isDomain_tensorProduct (k := k) (A := Γ(X, V)) L
   exact isDomain_tensorProduct_of_isFractionRing (A := Γ(X, V))
 
+/-- An *integral chart* of an integral scheme `X` over `k`: an affine open `U` containing the
+generic point, with algebraically independent elements `w` of the function field `K` such that `K`
+is finite and separable over `k(w)` and the sections over `U` are integral over `k[w]`. For a
+projective variety, the standard charts of a separable finite linear projection to projective
+space are integral charts. -/
+structure Scheme.Hom.IsIntegralChart (U : X.Opens) {σ : Type*} (w : σ → X.functionField) :
+    Prop where
+  isAffineOpen : IsAffineOpen U
+  genericPoint_mem : genericPoint X ∈ U
+  algebraicIndependent : letI := p.functionFieldAlgebra; AlgebraicIndependent k w
+  finiteDimensional : letI := p.functionFieldAlgebra
+    FiniteDimensional (IntermediateField.adjoin k (Set.range w)) X.functionField
+  isSeparable : letI := p.functionFieldAlgebra
+    Algebra.IsSeparable (IntermediateField.adjoin k (Set.range w)) X.functionField
+  isIntegral : letI := p.functionFieldAlgebra
+    ∀ s, _root_.IsIntegral (Algebra.adjoin k (Set.range w))
+      (X.presheaf.germ U _ genericPoint_mem s)
+
+variable {p} in
+/-- **Integral charts pull back along integral birational morphisms.** If `ν : Y ⟶ X` is integral,
+dominant and induces an isomorphism of function fields (e.g. the normalization of `X`), then the
+preimage of an integral chart of `X` is an integral chart of `Y`. -/
+lemma Scheme.Hom.IsIntegralChart.comap {Y : Scheme.{u}} [IsIntegral Y] (ν : Y ⟶ X)
+    [IsIntegralHom ν] [IsDominant ν] [IsIso ν.functionFieldMap] {U : X.Opens} {σ : Type*}
+    {w : σ → X.functionField} (h : p.IsIntegralChart U w) :
+    (ν ≫ p).IsIntegralChart (ν ⁻¹ᵁ U) (fun i ↦ ν.functionFieldMap (w i)) := by
+  let := p.functionFieldAlgebra
+  let := (ν ≫ p).functionFieldAlgebra
+  let e : X.functionField ≃ₐ[k] Y.functionField :=
+    AlgEquiv.ofCommutes (RingEquiv.ofBijective ν.functionFieldMap.hom
+      (ConcreteCategory.bijective_of_isIso ν.functionFieldMap)) fun c ↦ by
+      simp only [RingEquiv.ofBijective_apply, RingHom.algebraMap_toAlgebra]
+      rw [← CommRingCat.comp_apply, Category.assoc, Category.assoc,
+        Scheme.Hom.germToFunctionField_top_functionFieldMap, Scheme.Hom.comp_appTop,
+        Category.assoc]
+  have he (x : X.functionField) : e x = ν.functionFieldMap x := rfl
+  have hξ : genericPoint Y ∈ ν ⁻¹ᵁ U := by
+    rw [Scheme.Hom.mem_preimage, ν.genericPoint_eq_of_isDominant]
+    exact h.genericPoint_mem
+  set F := IntermediateField.adjoin k (Set.range w)
+  set F' := IntermediateField.adjoin k (Set.range fun i ↦ ν.functionFieldMap (w i))
+  have hF : F.map e.toAlgHom = F' := by
+    rw [IntermediateField.adjoin_map, ← Set.range_comp]
+    rfl
+  let e₁ : F ≃+* F' := ((IntermediateField.equivMap F e.toAlgHom).trans
+    (IntermediateField.equivOfEq hF)).toRingEquiv
+  have he₁ : (algebraMap F' Y.functionField).comp e₁.toRingHom =
+      e.toRingEquiv.toRingHom.comp (algebraMap F X.functionField) := rfl
+  have := h.finiteDimensional
+  have := h.isSeparable
+  refine ⟨h.isAffineOpen.preimage ν, hξ, ?_, Module.Finite.of_equiv_equiv e₁ e.toRingEquiv he₁,
+    Algebra.IsSeparable.of_equiv_equiv e₁ e.toRingEquiv he₁, fun s ↦ ?_⟩
+  · exact h.algebraicIndependent.map' (f := e.toAlgHom) e.injective
+  -- `s` is integral over `Γ(X, U)`, whose germs are integral over `k[w]`
+  set R := Algebra.adjoin k (Set.range fun i ↦ ν.functionFieldMap (w i))
+  have : Nonempty U := ⟨⟨_, h.genericPoint_mem⟩⟩
+  have : Nonempty (ν ⁻¹ᵁ U) := ⟨⟨_, hξ⟩⟩
+  have hR (t : Γ(X, U)) :
+      _root_.IsIntegral R (Y.presheaf.germ (ν ⁻¹ᵁ U) _ hξ (ν.app U t)) := by
+    have h1 : Y.presheaf.germ (ν ⁻¹ᵁ U) _ hξ (ν.app U t) =
+        e.toAlgHom (X.presheaf.germ U _ h.genericPoint_mem t) := by
+      have := congrArg (fun φ ↦ φ.hom t)
+        (Scheme.Hom.germToFunctionField_functionFieldMap ν (U := ν ⁻¹ᵁ U) (V := U) le_rfl)
+      simp only [CommRingCat.hom_comp, RingHom.comp_apply] at this
+      rw [Scheme.Hom.app_eq_appLE]
+      exact this.symm
+    rw [h1]
+    exact IsIntegral.map_adjoin e.toAlgHom (by rintro _ ⟨i, rfl⟩; exact Algebra.subset_adjoin ⟨i, rfl⟩)
+      (h.isIntegral t)
+  obtain ⟨q, hq, hqs⟩ := ν.isIntegral_app U h.isAffineOpen s
+  let ψ : Γ(X, U) →+* integralClosure R Y.functionField :=
+    ((Y.presheaf.germ _ _ hξ).hom.comp (ν.app U).hom).codRestrict
+      (integralClosure R Y.functionField) hR
+  have h2 : _root_.IsIntegral (integralClosure R Y.functionField)
+      (Y.presheaf.germ _ _ hξ s) := by
+    refine ⟨q.map ψ, hq.map ψ, ?_⟩
+    have : (algebraMap (integralClosure R Y.functionField) Y.functionField).comp ψ =
+        (Y.presheaf.germ _ _ hξ).hom.comp (ν.app U).hom := rfl
+    rw [Polynomial.eval₂_map, this, ← Polynomial.hom_eval₂, hqs, map_zero]
+  exact isIntegral_trans _ h2
+
 end AlgebraicGeometry

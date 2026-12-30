@@ -297,22 +297,23 @@ lemma exists_chartData_of_isIntegral [IsDomain S] {n d : ℕ} {x : Fin n → S}
     (hint : Algebra.IsIntegral (Algebra.adjoin k (Set.range y)) S)
     [Nonempty (basicOpen 𝒜 (y 0))] :
     letI := (Proj.toSpec 𝒜).functionFieldAlgebra
-    ∃ (U₀ : (Proj 𝒜).Opens) (_ : IsAffineOpen U₀) (_ : Nonempty U₀)
-      (v : Fin d → Γ(Proj 𝒜, U₀)),
-      AlgebraicIndependent k (fun i ↦ (Proj 𝒜).germToFunctionField U₀ (v i)) ∧
+    ∃ v : Fin d → Γ(Proj 𝒜, basicOpen 𝒜 (y 0)),
+      AlgebraicIndependent k (fun i ↦ (Proj 𝒜).germToFunctionField (basicOpen 𝒜 (y 0)) (v i)) ∧
       FiniteDimensional (IntermediateField.adjoin k
-        (Set.range fun i ↦ (Proj 𝒜).germToFunctionField U₀ (v i))) (Proj 𝒜).functionField ∧
+        (Set.range fun i ↦ (Proj 𝒜).germToFunctionField (basicOpen 𝒜 (y 0)) (v i)))
+        (Proj 𝒜).functionField ∧
       (∀ s, _root_.IsIntegral (Algebra.adjoin k
-        (Set.range fun i ↦ (Proj 𝒜).germToFunctionField U₀ (v i)))
-        ((Proj 𝒜).germToFunctionField U₀ s)) ∧
+        (Set.range fun i ↦ (Proj 𝒜).germToFunctionField (basicOpen 𝒜 (y 0)) (v i)))
+        ((Proj 𝒜).germToFunctionField (basicOpen 𝒜 (y 0)) s)) ∧
       ((∀ j, IsSeparable (IntermediateField.adjoin k (Set.range fun l ↦ awayToFunctionField (y 0)
           (Away.mk 𝒜 (hy 0) 1 (y l) (Away.mk_mem_one_smul 𝒜 (hy l)))))
           (awayToFunctionField (y 0) (Away.mk 𝒜 (hy 0) 1 (x j) (Away.mk_mem_one_smul 𝒜 (hx j))))) →
         Algebra.IsSeparable (IntermediateField.adjoin k
-          (Set.range fun i ↦ (Proj 𝒜).germToFunctionField U₀ (v i))) (Proj 𝒜).functionField) ∧
+          (Set.range fun i ↦ (Proj 𝒜).germToFunctionField (basicOpen 𝒜 (y 0)) (v i)))
+          (Proj 𝒜).functionField) ∧
       ∀ i₀, ∃ (U₁ : (Proj 𝒜).Opens) (_ : IsAffineOpen U₁) (_ : Nonempty U₁),
         ∀ s, _root_.IsIntegral (Algebra.adjoin k (Set.range
-          (chartCoord (fun i ↦ (Proj 𝒜).germToFunctionField U₀ (v i)) i₀)))
+          (chartCoord (fun i ↦ (Proj 𝒜).germToFunctionField (basicOpen 𝒜 (y 0)) (v i)) i₀)))
           ((Proj 𝒜).germToFunctionField U₁ s) := by
   classical
   let K := (Proj 𝒜).functionField
@@ -334,8 +335,7 @@ lemma exists_chartData_of_isIntegral [IsDomain S] {n d : ℕ} {x : Fin n → S}
     refine Fin.cases ?_ (fun i ↦ ?_) j
     · exact hv₀0 ▸ one_mem _
     · exact Algebra.subset_adjoin ⟨i, rfl⟩
-  refine ⟨basicOpen 𝒜 (y 0), isAffineOpen_basicOpen 𝒜 _ (hy 0) one_pos, inferInstance,
-    fun i ↦ awayToSection 𝒜 (y 0) (v₀ i.succ), hu,
+  refine ⟨fun i ↦ awayToSection 𝒜 (y 0) (v₀ i.succ), hu,
     finiteDimensional_of_isIntegral (hy 0) hx hxtop u hint₀, fun s ↦ ?_, fun hsep ↦ ?_,
     fun i₀ ↦ ?_⟩
   · obtain ⟨z, hz⟩ := exists_awayToFunctionField_eq (hy 0) one_pos s
@@ -424,9 +424,8 @@ lemma exists_chartData [Infinite k] [IsDomain S] [Algebra.FiniteType k S]
   obtain ⟨d, rfl⟩ : ∃ d, m = d + 1 :=
     ⟨m - 1, (Nat.succ_pred_eq_of_ne_zero (ne_zero_of_isIntegral hx hxtop hy hint)).symm⟩
   have := nonempty_basicOpen (hy 0) one_pos (hind.ne_zero 0)
-  obtain ⟨U₀, hU₀, hne, v, h₁, h₂, h₃, -, h₄⟩ :=
-    exists_chartData_of_isIntegral hx hxtop hy hind hint
-  exact ⟨d, U₀, hU₀, hne, v, h₁, h₂, h₃, h₄⟩
+  obtain ⟨v, h₁, h₂, h₃, -, h₄⟩ := exists_chartData_of_isIntegral hx hxtop hy hind hint
+  exact ⟨d, _, isAffineOpen_basicOpen 𝒜 _ (hy 0) one_pos, inferInstance, v, h₁, h₂, h₃, h₄⟩
 
 /-- **Separable chart data of projective varieties.** Over an infinite perfect field, the chart
 data of `AlgebraicGeometry.Proj.exists_chartData` can be chosen with the function field `K`
@@ -460,11 +459,10 @@ lemma exists_chartData_isSeparable [Infinite k] [PerfectField k] [IsDomain S]
     ⟨m - 1, (Nat.succ_pred_eq_of_ne_zero (ne_zero_of_isIntegral hx hxtop hy hint')).symm⟩
   have := nonempty_basicOpen (hy 0) one_pos (hind.ne_zero 0)
   let := (Proj.toSpec 𝒜).functionFieldAlgebra
-  obtain ⟨U₀, hU₀, hne, v, h₁, h₂, h₃, h₄, h₅⟩ :=
-    exists_chartData_of_isIntegral hx hxtop hy hind hint'
+  obtain ⟨v, h₁, h₂, h₃, h₄, h₅⟩ := exists_chartData_of_isIntegral hx hxtop hy hind hint'
   let ψ₀ : Away 𝒜 (y 0) →ₐ[k] (Proj 𝒜).functionField :=
     { awayToFunctionField (y 0) with commutes' := awayToFunctionField_algebraMap (hy 0) one_pos }
-  exact ⟨d, U₀, hU₀, hne, v, h₁, h₂, h₄ fun j ↦ hsep (y 0) (hy 0) (hind.ne_zero 0) _ ψ₀
+  exact ⟨d, _, isAffineOpen_basicOpen 𝒜 _ (hy 0) one_pos, inferInstance, v, h₁, h₂, h₄ fun j ↦ hsep (y 0) (hy 0) (hind.ne_zero 0) _ ψ₀
     (awayToFunctionField_injective (hy 0) one_pos) j, h₃, h₅⟩
 
 /-- **Finiteness of regular differentials of projective varieties.** Let `S` be a graded domain
