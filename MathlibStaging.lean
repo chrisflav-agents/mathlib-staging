@@ -52,6 +52,7 @@ import MathlibStaging.AlgebraicGeometry.Group.HeightOneQuotientGroup
 import MathlibStaging.AlgebraicGeometry.Group.HeightOneQuotientGroupExamples
 import MathlibStaging.AlgebraicGeometry.Group.Image
 import MathlibStaging.AlgebraicGeometry.Group.InvariantDerivation
+import MathlibStaging.AlgebraicGeometry.Group.InvariantDerivationRegular
 import MathlibStaging.AlgebraicGeometry.Group.InvariantDifferential
 import MathlibStaging.AlgebraicGeometry.Group.InvariantDifferentialPullback
 import MathlibStaging.AlgebraicGeometry.Group.LimitDescent
