@@ -53,6 +53,32 @@ universe u
 
 variable {k : Type u} [Field k]
 
+namespace HeightOneQuotient
+
+variable {X : Scheme.{u}} [IsIntegral X] {p : ℕ} [Fact p.Prime] [CharP X.functionField p]
+  (E : Subfield X.functionField) (hE : ∀ x : X.functionField, x ^ p ∈ E) (hp : (p : Γ(X, ⊤)) = 0)
+
+/-- **The Frobenius factors through every height one quotient**: the morphism `X / E ⟶ X`
+induced by the absolute Frobenius `F_X`, since `E` contains the `p`-th powers. -/
+noncomputable def frobeniusLift : heightOneQuotient E hE ⟶ X :=
+  lift E hE (X.frobenius p hp) fun _ s ↦ pow_mem_subring E hE s
+
+@[reassoc (attr := simp)]
+lemma toHeightOneQuotient_frobeniusLift :
+    toHeightOneQuotient E hE ≫ frobeniusLift E hE hp = X.frobenius p hp :=
+  toHeightOneQuotient_lift _ _ _ _
+
+/-- `X / E ⟶ X` lies over the Frobenius of the base. -/
+@[reassoc]
+lemma frobeniusLift_comp {S : Scheme.{u}} (hS : (p : Γ(S, ⊤)) = 0) (r : X ⟶ S)
+    (r' : heightOneQuotient E hE ⟶ S) (h : toHeightOneQuotient E hE ≫ r' = r) :
+    frobeniusLift E hE hp ≫ r = r' ≫ S.frobenius p hS :=
+  hom_ext E hE (by
+    rw [toHeightOneQuotient_frobeniusLift_assoc, reassoc_of% h,
+      Scheme.Hom.comp_frobenius p r hp hS])
+
+end HeightOneQuotient
+
 namespace Over
 
 variable (X : Over (Spec (.of k))) [IsIntegral X.left]
@@ -74,6 +100,15 @@ lemma mem_frobeniusField {f : X.left.functionField} :
       ∀ D : Derivation k X.left.functionField X.left.functionField, D f = 0 := by
   let := X.hom.stalkAlgebra (genericPoint X.left)
   exact ⟨fun h D ↦ h D trivial, fun h D _ ↦ h D⟩
+
+/-- Serre's condition `R(V)^p ∩ 𝒪_P = 𝒪_P^p` (exposé 10, Remarque 1), on affine opens: a
+rational function whose `p`-th power is a section over a nonempty affine open is a section. It
+holds for normal schemes, e.g. for normalizations
+(`AlgebraicGeometry.Scheme.exists_germToFunctionField_normalization_eq_of_pow`). -/
+def IsPowClosed (p : ℕ) : Prop :=
+  ∀ ⦃U : X.left.Opens⦄, IsAffineOpen U → ∀ [Nonempty U] ⦃t : X.left.functionField⦄
+    ⦃s : Γ(X.left, U)⦄, X.left.germToFunctionField U s = t ^ p →
+      ∃ s' : Γ(X.left, U), X.left.germToFunctionField U s' = t
 
 variable (p : ℕ) [Fact p.Prime] [CharP X.left.functionField p]
 
@@ -160,37 +195,23 @@ lemma natCast_appTop_eq_zero : (p : Γ(X.left, ⊤)) = 0 := by
 /-- **The Frobenius factors through the Frobenius quotient**: the morphism `X / E ⟶ X` induced
 by the absolute Frobenius `F_X`, since `p`-th powers are killed by all derivations. -/
 noncomputable def fromFrobeniusQuotient : (frobeniusQuotient X p).left ⟶ X.left :=
-  HeightOneQuotient.lift (frobeniusField X) (pow_mem_frobeniusField X p)
-    (X.left.frobenius p (natCast_appTop_eq_zero X p))
-    fun _ s ↦ HeightOneQuotient.pow_mem_subring _ (pow_mem_frobeniusField X p) s
+  HeightOneQuotient.frobeniusLift (frobeniusField X) (pow_mem_frobeniusField X p)
+    (natCast_appTop_eq_zero X p)
 
 @[reassoc (attr := simp)]
 lemma toFrobeniusQuotient_fromFrobeniusQuotient :
     (toFrobeniusQuotient X p).left ≫ fromFrobeniusQuotient X p =
       X.left.frobenius p (natCast_appTop_eq_zero X p) :=
-  HeightOneQuotient.toHeightOneQuotient_lift _ _ _ _
+  HeightOneQuotient.toHeightOneQuotient_frobeniusLift _ _ _
 
 /-- `X / E ⟶ X` lies over the Frobenius of `Spec k`. -/
 @[reassoc]
 lemma fromFrobeniusQuotient_hom :
     fromFrobeniusQuotient X p ≫ X.hom =
       (frobeniusQuotient X p).hom ≫ Spec.map (CommRingCat.ofHom (_root_.frobenius k p)) := by
-  refine HeightOneQuotient.hom_ext _ (pow_mem_frobeniusField X p) ?_
-  have h₁ := toFrobeniusQuotient_fromFrobeniusQuotient_assoc X p X.hom
-  have h₂ := Over.w (toFrobeniusQuotient X p)
-  rw [toFrobeniusQuotient_left] at h₁ h₂
-  refine h₁.trans (Eq.trans ?_ ((Category.assoc _ _ _).symm.trans
-    (congr_arg (· ≫ Spec.map (CommRingCat.ofHom (_root_.frobenius k p))) h₂)).symm)
-  rw [← Scheme.frobenius_Spec p _ (natCast_Spec_eq_zero p), Scheme.Hom.comp_frobenius]
-
-/-- Serre's condition `R(V)^p ∩ 𝒪_P = 𝒪_P^p` (exposé 10, Remarque 1), on affine opens: a
-rational function whose `p`-th power is a section over a nonempty affine open is a section. It
-holds for normal schemes, e.g. for normalizations
-(`AlgebraicGeometry.Scheme.exists_germToFunctionField_normalization_eq_of_pow`). -/
-def IsPowClosed : Prop :=
-  ∀ ⦃U : X.left.Opens⦄, IsAffineOpen U → ∀ [Nonempty U] ⦃t : X.left.functionField⦄
-    ⦃s : Γ(X.left, U)⦄, X.left.germToFunctionField U s = t ^ p →
-      ∃ s' : Γ(X.left, U), X.left.germToFunctionField U s' = t
+  rw [← Scheme.frobenius_Spec p _ (natCast_Spec_eq_zero p)]
+  exact HeightOneQuotient.frobeniusLift_comp _ _ _ _ _ _
+    (HeightOneQuotient.toHeightOneQuotient_liftSpec _ _ X.hom _)
 
 omit [IsIntegral X.left] [CharP X.left.functionField p] in
 lemma frobenius_app_injective (U : X.left.Opens) [IsReduced X.left] :
