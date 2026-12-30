@@ -1038,7 +1038,8 @@ mathlib; along route P considerably more. The largest missing foundations, in or
     `g : X ⟶ B` in characteristic 0 the pullback of invariant differentials is injective, so
     `dim_k V(g) = dim B`; Albanese morphisms exist when the differentials regular at every point
     of `X` form a finite-dimensional space. New files
-    `MathlibStaging/AlgebraicGeometry/Group/{InvariantDifferentialPullback,GeneratedDifferential}.lean`;
+    `MathlibStaging/AlgebraicGeometry/Group/InvariantDifferentialPullback.lean` and
+    `MathlibStaging/AlgebraicGeometry/Group/GeneratedDifferential.lean`;
     additions to `AlgebraicGeometry/Kaehler.lean` (stalk lemmas derived from mathlib's
     `smoothLocus` and `LocallyOfFiniteType.stalkMap`, equations instead of inseparability
     hypotheses) and `Group/InvariantDifferential.lean` (descriptive names, transitivity of
@@ -1411,8 +1412,8 @@ mathlib; along route P considerably more. The largest missing foundations, in or
     upstreamable, in the new file `FieldTheory/PurelyInseparable/Jacobson.lean`: the constants
     `IntermediateField.constants S` of a set of derivations, the derivations
     `IntermediateField.derivations E` vanishing on `E` (a `K`-subspace of `Der_k(K)`), the
-    predicate `Derivation.IsRestrictedLieSubmodule p 𝔤`, and for intermediate fields with `K^p ⊆ E` and
-    `[K : E]` finite and finite-dimensional restricted `𝔤`: `K^{Der_E(K)} = E`
+    predicate `Derivation.IsRestrictedLieSubmodule p 𝔤`, and for intermediate fields with
+    `K^p ⊆ E` and `[K : E]` finite and finite-dimensional restricted `𝔤`: `K^{Der_E(K)} = E`
     (`IntermediateField.constants_derivations`), `Der_{K^𝔤}(K) = 𝔤`
     (`Derivation.IsRestrictedLieSubmodule.derivations_constants`), the degree formula
     `[K : K^𝔤] = p^{dim_K 𝔤}` (`Derivation.IsRestrictedLieSubmodule.finrank_constants`,
@@ -1426,8 +1427,10 @@ mathlib; along route P considerably more. The largest missing foundations, in or
     for `pullbackAt_cartier_eq_zero` and `pairing_cartier_pow`. Next: A4c-2, A4d, A4f, A8.
 
 34. **Characteristic `p`, fifth stage: the height one quotient, first part (§7A, A4c-2) (done,
-    ~1050 lines added, ~730 of them in the new file `AlgebraicGeometry/Group/HeightOneQuotient.lean`;
-    estimate for all of A4c-2 was 1500–3000).** For an abelian variety `A` over `k = k̄` of
+    ~1050 lines added, ~730 of them in the new file
+    `AlgebraicGeometry/Group/HeightOneQuotient.lean`; estimate for all of A4c-2 was
+    1500–3000).** (The declaration names below are those of stage 34; stage 35 generalizes the
+    construction and renames them.) For an abelian variety `A` over `k = k̄` of
     characteristic `p` and a `k`-subspace `n` of `t_A` stable under the `p`-map:
     - *the field `E = k(A)^n`*: `k`-independent invariant derivations are `k(A)`-independent
       (`InvariantDerivation.linearIndependent_val`, by the coordinates `⟨D, ωᵢ⟩` in the basis
@@ -1468,11 +1471,65 @@ mathlib; along route P considerably more. The largest missing foundations, in or
     `RingTheory/Derivation/Lie.lean`, `IntermediateField.mem_bot_iff_mem`, `constants_bot`
     proved directly. Next: the rest of A4c-2 (group law, see A4c-2 in §7A), A4d, A4f, A8.
 
+35. **Characteristic `p`, sixth stage: the height one quotient, second part (§7A, A4c-2, steps 0–2
+    of the plan there and part of step 5) (done, ~590 net lines: ~1190 added, ~600 moved or
+    removed; ~850 in the new file `AlgebraicGeometry/HeightOneQuotient.lean`; the estimate for
+    steps 1 and 2 was 700–1200).**
+    - *Generalization*: the construction of stage 34 now works for any integral scheme `X` whose
+      function field `K` has characteristic `p` and any subfield `E ⊆ K` containing `K^p`
+      (`AlgebraicGeometry.heightOneQuotient E hE`, `toHeightOneQuotient E hE : X ⟶ X / E`, with
+      `HeightOneQuotient.subring E U` = `Γ(X, U)^E`, `HeightOneQuotient.presheaf`, `frobenius`,
+      `glueData`, the charts `HeightOneQuotient.chart E hE hU : Spec Γ(X, U)^E ⟶ X / E`; the
+      argument order is always `E hE`, with `p` implicit). The abelian variety case is the
+      specialization to `E = k(A)^n` (`InvariantDerivation.heightOneQuotient A n p :
+      Over (Spec k)`, `InvariantDerivation.toHeightOneQuotient n p`), with less generic names
+      `InvariantDerivation.functionFieldSpan`, `constantsField`, `invariantCoordinates`
+      (were `span`, `constants`, `coordinates`) and a local `CharP` instance
+      `InvariantDerivation.charP_functionField`.
+    - *Structure (step 1)*: the preimage of the chart `Spec Γ(X, U)^E` is `U`, as a pullback
+      square (`HeightOneQuotient.isPullback`, from `toBase ∘ π` being the identity on points);
+      so local-at-target properties of `π` reduce to `Spec Γ(U) ⟶ Spec Γ(U)^E`
+      (`HeightOneQuotient.of_SpecMap_presheafι`): `π` is integral, hence a homeomorphism
+      (`HeightOneQuotient.isHomeomorph`), and finite as soon as `X` is locally of finite type over
+      a base that `X / E` maps to (`HeightOneQuotient.isFinite`). `X / E` is locally of finite
+      type over a noetherian `R` if `X` is (Artin–Tate, mathlib's `fg_of_fg_of_fg`;
+      `HeightOneQuotient.locallyOfFiniteType_liftSpec`). On sections, `π` is injective
+      (`HeightOneQuotient.app_injective`) with image in the sections with germs in `E`
+      (`HeightOneQuotient.app_mem_subring`, from `functionFieldMap_mem`: `k(X / E) ⟶ K` lands in
+      `E`). Not done: surjectivity onto `Γ(π⁻¹ W)^E` for opens `W` other than the charts (not
+      needed so far).
+    - *Universal property (step 2)*: a morphism `g : X ⟶ Y` to a separated scheme such that the
+      functions `g^* s` have germs in `E` factors uniquely through `π`
+      (`HeightOneQuotient.lift`, `toHeightOneQuotient_lift`, `lift_unique`, `hom_ext`; for affine
+      `Y` without separatedness: `HeightOneQuotient.liftSpec`). The construction glues
+      `Spec Γ(U)^E ⟶ Spec Γ(Y, V) ⟶ Y` over the charts with `U ⊆ g⁻¹ V`
+      (`HeightOneQuotient.LiftIndex`, `liftCover`); agreement on overlaps is checked after base
+      change along the surjective `π` (`HeightOneQuotient.IsLift`, `IsLift.ext`, `IsLift.comp`,
+      by mathlib's `ext_of_isDominant_of_isSeparated`). The condition is also necessary
+      (`HeightOneQuotient.comp_app_mem_subring`). The plan's "separated" is made precise as:
+      targets are separated schemes (`Y.IsSeparated`; over `k`, `IsSeparated Y.hom`).
+    - *Separated and proper (part of step 5)*: `X / E` is separated over every base over which
+      `X` is (`HeightOneQuotient.isSeparated`: the diagonal of `X / E` is the image of the
+      diagonal of `X` under the universally closed `π ×_S π`, mathlib's
+      `MorphismProperty.pullbackMap`), and proper if moreover locally of finite type
+      (`HeightOneQuotient.isProper`). For an abelian variety: `A / n` is proper and of finite type
+      over `k`, `A ⟶ A / n` is finite and a homeomorphism of degree `p^{dim_k n}`, and morphisms
+      over `k` to separated `k`-schemes factor (`InvariantDerivation.lift`,
+      `InvariantDerivation.hom_ext`).
+    - #71 review nits: `Scheme.Hom.isDominant_of_isOpenImmersion` is an instance (open
+      immersions with nonempty source into irreducible schemes), so
+      `Scheme.Hom.degree_eq_one_of_isOpenImmersion` has no `IsDominant` hypothesis;
+      `degree_SpecMap` is now `Scheme.Hom.degree_SpecMap_eq_finrank` (after mathlib's
+      `Scheme.Hom.finrank_SpecMap_eq_finrank`); a docstring for `Scheme.Hom.degree_congr`;
+      `@[simp]` on `IntermediateField.mem_bot_iff_mem`; blueprint lines over 100 characters
+      wrapped. Next: steps 3–5 of A4c-2 (products, group law, abelian variety and tangent
+      kernel), A4d, A4f, A8.
+
 Next: T for morphisms out of projective varieties in characteristic 0 is now proved. Remaining for
 T: rational maps and non-projective `X` (Weil's extension theorem L6, Chow's lemma or differentials
 of the first kind on a normal compactification), positive characteristic (§7A: Serre's Th. 3, A4,
 for the normalization; A5–A7 are done in stage 30, A4e and A4a in stage 31, A4b in stage 32,
-A4c-1 in stage 33, the first part of A4c-2 in stage 34, and the isogeny bound L10 is
+A4c-1 in stage 33, the first two parts of A4c-2 in stages 34 and 35, and the isogeny bound L10 is
 characteristic-free), and general base fields
 (§7B).
 
@@ -1642,10 +1699,11 @@ Nodes (statement — reference — dependencies — status — size of the missi
   since maximal implies radiciellement maximal): then `γ^*` is injective on invariant forms. This
   discharges the hypothesis `hinj` of A3 / A7 directly. — Th. 3, exposé 6. — A4a–A4f. —
   **missing** apart from A4e, A4a (stage 31), A4b (stage 32), A4c-1 (stage 33) and the first
-  part of A4c-2 (stage 34), ~2500–4300
-  left. Lean target (file `AlgebraicGeometry/AlgClosed/SerreCriterion.lean`):
+  two parts of A4c-2 (stages 34 and 35), ~2050–3800 left. Lean target (file
+  `AlgebraicGeometry/AlgClosed/SerreCriterion.lean`):
   `InvariantDifferential.injective_pullbackAt_of_isIsogenyMaximal (γ : X ⟶ C)
-  (hγ : Over.IsIsogenyMaximal γ) (hX : ∀ U, IsAffineOpen U → ∀ t : k(X), t ^ p ∈ Γ(X, U) → t ∈ Γ(X, U))`
+  (hγ : Over.IsIsogenyMaximal γ)
+  (hX : ∀ U, IsAffineOpen U → ∀ t : k(X), t ^ p ∈ Γ(X, U) → t ∈ Γ(X, U))`
   for `X` geometrically integral of finite type over `k = k̄` of characteristic `p`; the
   hypothesis `hX` is Serre's Rem. 1 (`R(V)^p ∩ 𝒪_P = 𝒪_P^p`, here on affine opens). Plan, in this
   order (each a stage of its own except A4e and A4f):
@@ -1723,7 +1781,8 @@ Nodes (statement — reference — dependencies — status — size of the missi
       (stage 33, ~640 lines in the new file `FieldTheory/PurelyInseparable/Jacobson.lean`;
       estimate was 2000–3500): for `K` of characteristic `p`, `k ⊆ K`, intermediate fields `E`
       with `K^p ⊆ E` and `[K : E]` finite, and finite-dimensional restricted `𝔤 ⊆ Der_k(K)`
-      (`Derivation.IsRestrictedLieSubmodule p 𝔤`: a `K`-subspace stable under `⁅·,·⁆` and `D ↦ D^p`),
+      (`Derivation.IsRestrictedLieSubmodule p 𝔤`: a `K`-subspace stable under `⁅·,·⁆` and
+      `D ↦ D^p`),
       `IntermediateField.constants_derivations` (`K^{Der_E(K)} = E`, from
       `IntermediateField.exists_mem_derivations_apply_eq_one`),
       `Derivation.IsRestrictedLieSubmodule.derivations_constants` (`Der_{K^𝔤}(K) = 𝔤`),
@@ -1731,8 +1790,9 @@ Nodes (statement — reference — dependencies — status — size of the missi
       `IntermediateField.finrank_eq_pow_finrank_derivations` (`[K : E] = p^{dim_K Der_E(K)}`),
       `IntermediateField.finiteDimensional_derivations`, the order isomorphisms
       `IntermediateField.jacobsonOrderIso` and
-      `IntermediateField.jacobsonOrderIsoOfFiniteDimensional` (all intermediate fields, for finite `K / k` with `K^p ⊆ k`), and the antitone Galois
-      connection `IntermediateField.gc_derivations_constants`. No `p`-bases and no
+      `IntermediateField.jacobsonOrderIsoOfFiniteDimensional` (all intermediate fields, for
+      finite `K / k` with `K^p ⊆ k`), and the antitone Galois connection
+      `IntermediateField.gc_derivations_constants`. No `p`-bases and no
       Jacobson–Bourbaki theorem: `Der_{K^𝔤}(K) = 𝔤` and the degree formula are proved together by
       induction on `dim_K 𝔤`. For `D₀ ∈ 𝔤` with `D₀ x = 1`, `𝔥 = {D ∈ 𝔤 | D x = 0}` is restricted
       of codimension one, `D₀` preserves `F = K^𝔥` (as `⁅D₀, 𝔥⁆ ⊆ 𝔥`), `D₀^p ∈ 𝔥` vanishes on `F`,
@@ -1748,48 +1808,71 @@ Nodes (statement — reference — dependencies — status — size of the missi
     - **A4c-2. The height-one quotient.** The quotient `B` with its group law and `A ⟶ B` (new
       file `AlgebraicGeometry/Group/HeightOneQuotient.lean`). — **staging, first part** (stage
       34, ~730 lines in the new file and ~100 of general lemmas): the field `E = k(A)^n`
-      (`InvariantDerivation.constants`) with `dim_K (K·n) = dim_k n`
-      (`InvariantDerivation.finrank_span`), `[K : E] = p^{dim_k n}`, `Der_E(K) = K·n`,
-      translation invariance and injectivity of `n ↦ E`; the scheme `B`
-      (`InvariantDerivation.quotientScheme`, glued from `Spec Γ(A, U)^n` over the affine opens
-      `U` of `A`, as a quasi-coherent algebra over `A` through the Frobenius), over `k`
-      (`InvariantDerivation.quotient`), the quotient morphism `InvariantDerivation.toQuotient`,
-      bijective on points, `B` integral, `Frac Γ(A, U)^n = E`, and
-      `deg(A ⟶ B) = p^{dim_k n}` (`InvariantDerivation.degree_toQuotientScheme`). The route
-      is not the normalization of `A^{(p)}` in `E`: that needs `A` normal (mathlib has no
-      normality of smooth or regular schemes) and Frobenius twists. Left (~1500–2500), in order:
-      1. *structure of `B`* (~300–500): `Γ(B, ι_U(Spec Γ(U)^n)) = Γ(U)^n`, the preimage of the
-         chart `ι_U` under `A ⟶ B` is `U`, and `A ⟶ B` is finite (`Γ(U)` is integral over
-         `Γ(U)^n` and of finite type over `k`) and a homeomorphism (finite and bijective), so
-         `B` is of finite type over `k` (Artin–Tate: `Γ(U)^n` is a finitely generated
-         `k`-algebra since `Γ(U)` is finite over it) and `O_B = π_*(O_A^n)`.
-      2. *universal property* (~400–700): a morphism `g : A ⟶ Y` such that `g^*` maps functions
-         into functions with constant germs factors uniquely through `A ⟶ B` (on spaces
-         `g ∘ π⁻¹`, on sheaves from `O_B = π_*(O_A^n)`).
-      3. *products* (~400–700): `B ×_k B` is the height one quotient of `A ×_k A` by `n ⊕ n`
-         (`(R ⊗_k S)^{n ⊕ n} = R^n ⊗_k S^n`, by flatness over `k` of the kernels of the
-         derivations), using `prodDerivation` of stage 31 for the derivations of `k(A × A)`.
-      4. *group law* (~300–500): `μ_A` and the translations preserve constants (invariance of
-         `n`, `prodDerivation_mul`), so by 2 and 3 they descend to `μ_B`, `η_B`, `ι_B`; the
-         axioms follow from uniqueness in 2 (`A ⟶ B` is an epimorphism).
-      5. *abelian variety and kernel* (~200–400): `B` is proper (image of proper `A` under the
-         surjective `A ⟶ B`, separated by 1) and smooth (`smooth_of_grpObj`, `B` reduced), so an
-         abelian variety, and `A ⟶ B` is a homomorphism with kernel `n` on tangent spaces.
-      For A4d: the quotient by `n = t_A` has function field `k(A)^p · k`, which may replace the
-      Frobenius twist `A^{(p)}` there.
+      (`InvariantDerivation.constantsField`) with `dim_K (K·n) = dim_k n`
+      (`InvariantDerivation.finrank_functionFieldSpan`), `[K : E] = p^{dim_k n}`,
+      `Der_E(K) = K·n`, translation invariance and injectivity of `n ↦ E`; the scheme `B`,
+      glued from `Spec Γ(A, U)^n` over the affine opens `U` of `A`, as a quasi-coherent algebra
+      over `A` through the Frobenius, over `k`, the quotient morphism, bijective on points, `B`
+      integral, `Frac Γ(A, U)^n = E`, and `deg(A ⟶ B) = p^{dim_k n}`. The route is not the
+      normalization of `A^{(p)}` in `E`: that needs `A` normal (mathlib has no normality of
+      smooth or regular schemes) and Frobenius twists. — **staging, second part** (stage 35, ~590 net lines,
+      mostly in the new file `AlgebraicGeometry/HeightOneQuotient.lean`): the construction for
+      any integral `X` and subfield `E ⊇ k(X)^p` (`AlgebraicGeometry.heightOneQuotient E hE`,
+      specialized to `InvariantDerivation.heightOneQuotient A n p`) and steps 0–2 below, with
+      part of 5. Steps, with status:
+      1. *structure of `B`* — **done** (stage 35): the preimage of the chart `Spec Γ(U)^n` under
+         `π : A ⟶ B` is `U` (`HeightOneQuotient.isPullback`); `π` is integral, a homeomorphism
+         (`HeightOneQuotient.isHomeomorph`) and finite; `B` is of finite type over `k`
+         (Artin–Tate, `HeightOneQuotient.locallyOfFiniteType_liftSpec`); `π^♯` is injective
+         with image in the sections with germs in `E` (`HeightOneQuotient.app_injective`,
+         `app_mem_subring`), with equality on the charts. Left: equality
+         `Γ(B, W) = Γ(π⁻¹ W)^n` for all opens `W` (only if needed, ~100–200).
+      2. *universal property* — **done** (stage 35): a morphism `g : X ⟶ Y` to a separated
+         scheme whose functions `g^* s` have germs in `E` factors uniquely through `π`
+         (`HeightOneQuotient.lift`, `hom_ext`), and the condition is necessary
+         (`comp_app_mem_subring`); for abelian varieties `InvariantDerivation.lift`.
+      3. *products* (~600–1000, was 400–700): `B ×_k B` is the height one quotient of `A ×_k A`
+         by the constants `E₂ ⊆ k(A × A)` of `n ⊕ n` (`prodDerivation` of stage 31). Needed:
+         `Γ(A × A, U × V) = Γ(U) ⊗_k Γ(V)` and the derivations `D ⊗ 1`, `1 ⊗ D` there versus
+         `prodDerivation` on `k(A × A)`; `(R ⊗_k S)^{n ⊕ n} = R^n ⊗_k S^n` (flatness over `k`:
+         `ker (φ ⊗ 1) = ker φ ⊗ S` for `φ : R → R^{dim n}`, and
+         `(R^n ⊗ S) ⊓ (R ⊗ S^n) = R^n ⊗ S^n` over a field); `B ×_k B` integral (`k = k̄`); then
+         the comparison `(A × A) / E₂ ⟶ B × B` from `lift` (its functions have germs in `E₂` by
+         `functionFieldMap_mem` and `prodDerivation`) is an isomorphism chart by chart.
+      4. *group law* (~300–500): `μ_A`, `ι_A` and the unit preserve constants (invariance of
+         `n`, `prodDerivation_mul`), so by 2 and 3 they descend to `μ_B`, `η_B`, `ι_B` (target
+         `B` separated, step 5); the axioms follow from `hom_ext` (`A ⟶ B` and
+         `A × A ⟶ B × B` are epimorphisms onto separated targets), and `π` is a homomorphism.
+      5. *abelian variety and kernel*: `B` is separated and proper over `k` — **done** (stage
+         35, `HeightOneQuotient.isSeparated`, `isProper`: the diagonal of `B` is the image of
+         that of `A` under the universally closed `π ×_k π`). Left (~350–700, was 200–400):
+         geometrically integral (`B` integral of finite type over `k = k̄`, which is perfect and
+         separably closed in `k(B)`) and smooth (`smooth_of_grpObj`, `B` geometrically reduced),
+         so an abelian variety; `ker (t_A ⟶ t_B) = n`: `n` dies since
+         `n` kills `E = k(B)`, and `dim t_B = dim B = dim A` with `t_A ⟶ t_B` of rank
+         `dim A − dim n` by `Der_E(k(A)) = k(A)·n` (A4c-1), which needs the tangent map of an
+         isogeny on invariant derivations (not yet in staging, the bulk of the estimate).
+      For A4d: the quotient by `n = t_A` has function field `k(A)^p · k`; more generally, for
+      any integral `X` the quotient `X ⟶ X / (k(X)^p · k)` with its universal property may
+      replace the Frobenius twist `X^{(p)}` there.
 
     *mathlib:* `Scheme.Normalization` (`AlgebraicGeometry/Normalization.lean`; stage 30 adds the
     normalization of an integral scheme in its function field and its birationality), no Jacobson
     correspondence (now in staging, A4c-1), no quotients by finite group schemes.
   - **A4d. Zero tangent map factors through Frobenius.** If `h ∘ γ` pulls back all differentials
     to `0`, then `k(B)` maps into `k(X)^p · k`, so `h ∘ γ` factors rationally through
-    `B^{1/p} ⟶ B`. Under `hX` the factor is a morphism, because `B^{1/p} ⟶ B` is finite and the
-    `p`-th roots of sections are sections. This needs Frobenius twists `X⁽ᵖ⁾` over a perfect field.
-    New file `AlgebraicGeometry/Frobenius.lean`. The field-theoretic step (`df = 0` for all
+    `B^{1/p} ⟶ B`. (Since stage 35 the height one quotient `X ⟶ X / (k(X)^p · k)` of any integral
+    `X` exists with its universal property: `h ∘ γ` factors through it as soon as its pullbacks
+    of functions have germs in `k(X)^p · k`, a condition on the function field only; this may
+    replace the Frobenius twists below, with `hX` identifying `X / (k(X)^p · k)` with `X⁽ᵖ⁾`
+    only if A4f needs it.) Under `hX` the factor is a morphism, because `B^{1/p} ⟶ B` is finite
+    and the `p`-th roots of sections are sections. This needs Frobenius twists `X⁽ᵖ⁾` over a
+    perfect field. New file `AlgebraicGeometry/Frobenius.lean`. The field-theoretic step (`df = 0` for all
     `k`-derivations implies `f ∈ k(X)^p · k`) is `IntermediateField.constants_derivations` of
     A4c-1 for `E = k(X)^p · k`, once `[k(X) : k(X)^p · k]` is shown finite (for `k(X)` finitely
     generated over `k`). *mathlib:* `frobenius` for rings, `ZariskisMainTheorem.lean`, no
-    Frobenius twists of schemes. ~600–1000 (was 800–1200; `hX` for `X^ν` is A4e).
+    Frobenius twists of schemes. ~400–800 (was 600–1000; `hX` for `X^ν` is A4e, and the
+    factorization is the universal property of stage 35).
   - **A4f. Assembly of Th. 3, b-2.** Radicial maximality of `γ` forces `B^{1/p} ⟶ A` to be an
     isomorphism, so `n = t_A` and `n* = 0` (`pullbackOrthogonal_eq_top_iff`). File
     `AlgebraicGeometry/AlgClosed/SerreCriterion.lean`. Isogeny-maximal `γ` is generating but not
@@ -1867,10 +1950,12 @@ Nodes (statement — reference — dependencies — status — size of the missi
   ~100. Then the characteristic-`p` versions of TB1 and TB2 over any field follow from the
   existing base change machinery (stages 16–29, see the list of what is left in §7B).
 
-Total for (A): ~7000–12000 lines estimated before stage 30, dominated by A4c; ~4800 done in
-stages 15 and 30–34 (A1–A3 ~200, A5–A7 ~1450, A4e and A4a ~720, A4b ~740, A4c-1 ~640, first
-part of A4c-2 ~1050); ~2600–4400 left, all in A4 (rest of A4c-2 ~1500–2500, A4d ~600–1000 since
-A4e provides `hX`, A4f ~400–800) and A8 (~100); the per-node estimates add up to this total.
+Total for (A): ~7000–12000 lines estimated before stage 30, dominated by A4c; ~5400 done in
+stages 15 and 30–35 (A1–A3 ~200, A5–A7 ~1450, A4e and A4a ~720, A4b ~740, A4c-1 ~640, first two
+parts of A4c-2 ~1640); ~2150–3900 left, all in A4 (rest of A4c-2 ~1250–2200: products
+~600–1000, group law ~300–500, abelian variety and tangent kernel ~350–700; A4d ~400–800 since
+A4e provides `hX` and stage 35 the factorization; A4f ~400–800) and A8 (~100); the per-node
+estimates add up to this total.
 
 ### 7B. Base fields that are not algebraically closed
 
@@ -2110,7 +2195,8 @@ possibly without a `k`-point.
     finite Galois `L/k` (the residue field of a closed point is finite and separable;
     `exists_fromSpec_isGalois_of_perfectField`); over any field, so does every nonempty
     geometrically reduced `X` locally of finite type (stage 29,
-    `exists_fromSpec_isGalois_of_geometricallyReduced`: its smooth locus is dense). Over `L`, `P_L = A_L` with `α_L = δ_L(-, x₀)`. For
+    `exists_fromSpec_isGalois_of_geometricallyReduced`: its smooth locus is dense). Over `L`,
+    `P_L = A_L` with `α_L = δ_L(-, x₀)`. For
     `σ ∈ Gal(L/k)`, the descent datum is `σ^*`-twisting composed with translation by
     `δ_L(x₀, x₀^σ)`; the cocycle condition is the cocycle identity of `δ`. Then `P` is the descent
     of `A_L` with this datum. *mathlib:* descent data in the abstract
@@ -2317,8 +2403,8 @@ possibly without a `k`-point.
     generating morphisms out of the normalization `X^ν` of `X_{k̄}` pull back invariant
     differentials injectively
     (`Over.exists_isAlbaneseHom_of_iso_proj_of_injective_normalization`), which is A4 for `X^ν`
-    (Serre's Th. 3, b-2, with Rem. 1 for `X^ν`, A4e; A4a, A4b, A4c-1 and the first part of
-    A4c-2 done), ~2500–4300;
+    (Serre's Th. 3, b-2, with Rem. 1 for `X^ν`, A4e; A4a, A4b, A4c-1 and the first two parts
+    of A4c-2 done), ~2050–3800;
     nothing about `k` (perfect or not) is needed beyond it for TB2-diff and TB2.
   - *Imperfect `k`*: (i) a point of `X` over a finite separable extension, for the torsor step
     (the extension must lie in `kˢ`, since `k̄/k` is not Galois). — **staging** (stage 29):
