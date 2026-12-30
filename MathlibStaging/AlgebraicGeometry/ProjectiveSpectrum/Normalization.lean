@@ -228,6 +228,110 @@ lemma Scheme.Hom.IsIntegralChart.comap {Y : Scheme.{u}} [IsIntegral Y] (ν : Y �
     rw [Polynomial.eval₂_map, this, ← Polynomial.hom_eval₂, hqs, map_zero]
   exact isIntegral_trans _ h2
 
+variable {p} in
+/-- The images of the coordinates of an integral chart under an integral birational morphism are
+again sections, if the coordinates are sections. -/
+lemma Scheme.Hom.IsIntegralChart.comap_mem_range {Y : Scheme.{u}} [IsIntegral Y] (ν : Y ⟶ X)
+    [IsIntegralHom ν] [IsDominant ν] [IsIso ν.functionFieldMap] {U : X.Opens} {σ : Type*}
+    {w : σ → X.functionField} (h : p.IsIntegralChart U w)
+    (hw : ∀ i, w i ∈ Set.range (X.presheaf.germ U _ h.genericPoint_mem)) (i : σ) :
+    ν.functionFieldMap (w i) ∈
+      Set.range (Y.presheaf.germ (ν ⁻¹ᵁ U) _ (h.comap ν).genericPoint_mem) := by
+  obtain ⟨t, ht⟩ := hw i
+  have : Nonempty U := ⟨⟨_, h.genericPoint_mem⟩⟩
+  have : Nonempty (ν ⁻¹ᵁ U) := ⟨⟨_, (h.comap ν).genericPoint_mem⟩⟩
+  refine ⟨ν.app U t, ?_⟩
+  have := congrArg (fun φ ↦ φ.hom t)
+    (Scheme.Hom.germToFunctionField_functionFieldMap ν (U := ν ⁻¹ᵁ U) (V := U) le_rfl)
+  simp only [CommRingCat.hom_comp, RingHom.comp_apply] at this
+  rw [Scheme.Hom.app_eq_appLE, ← ht]
+  exact this.symm
+
+open scoped IntermediateField.algebraAdjoinAdjoin in
+variable {p} in
+/-- **Sections over integral charts are of finite type.** If the coordinates `w` of an integral
+chart `U` are sections over `U`, then `Γ(X, U)` is a finitely generated `k`-algebra: it lies in the
+integral closure of `k[w]` in `K`, which is a finite `k[w]`-module since `K` is finite separable
+over `k(w)` (`IsIntegralClosure.finite`). -/
+lemma Scheme.Hom.IsIntegralChart.finiteType {U : X.Opens} {σ : Type*} [Finite σ]
+    {w : σ → X.functionField} (h : p.IsIntegralChart U w)
+    (hw : ∀ i, w i ∈ Set.range (X.presheaf.germ U _ h.genericPoint_mem)) :
+    letI := p.sectionsAlgebra U
+    Algebra.FiniteType k Γ(X, U) := by
+  let := p.sectionsAlgebra U
+  let := p.functionFieldAlgebra
+  have : Nonempty U := ⟨⟨_, h.genericPoint_mem⟩⟩
+  have := p.isScalarTower_sectionsAlgebra U
+  set R := Algebra.adjoin k (Set.range w)
+  set F := IntermediateField.adjoin k (Set.range w)
+  have := h.finiteDimensional
+  have := h.isSeparable
+  have : IsIntegrallyClosed R :=
+    IsIntegrallyClosed.of_equiv h.algebraicIndependent.aevalEquiv.toRingEquiv
+  have : IsNoetherianRing R :=
+    isNoetherianRing_of_ringEquiv _ h.algebraicIndependent.aevalEquiv.toRingEquiv
+  have : Module.Finite R (integralClosure R X.functionField) :=
+    IsIntegralClosure.finite R F X.functionField (integralClosure R X.functionField)
+  let ψ : Γ(X, U) →ₐ[k] X.functionField := IsScalarTower.toAlgHom k Γ(X, U) X.functionField
+  have hψ : Function.Injective ψ := germ_injective_of_isIntegral X _ h.genericPoint_mem
+  set S := ψ.range
+  have hRS : R ≤ S := Algebra.adjoin_le <| by
+    rintro _ ⟨i, rfl⟩
+    obtain ⟨t, ht⟩ := hw i
+    exact ⟨t, ht⟩
+  -- `S` is a finitely generated `R`-module
+  have hfg : (Submodule.span R (S : Set X.functionField)).FG := by
+    refine Submodule.FG.of_le ((Module.Finite.iff_fg).mp inferInstance) (T :=
+      Subalgebra.toSubmodule (integralClosure R X.functionField)) (Submodule.span_le.mpr ?_)
+    rintro _ ⟨t, rfl⟩
+    exact h.isIntegral t
+  have hspan (x : X.functionField) (hx : x ∈ Submodule.span R (S : Set X.functionField)) : x ∈ S := by
+    induction hx using Submodule.span_induction with
+    | mem x hx => exact hx
+    | zero => exact zero_mem _
+    | add x y _ _ hx hy => exact add_mem hx hy
+    | smul r x _ hx => exact mul_mem (hRS r.2) hx
+  obtain ⟨T, hT⟩ := hfg
+  have hTS : (T : Set X.functionField) ⊆ S := fun t ht ↦ hspan _ (hT ▸ Submodule.subset_span ht)
+  have hS : S = Algebra.adjoin k (Set.range w ∪ T) := by
+    refine le_antisymm (fun x hxS ↦ ?_) (Algebra.adjoin_le (Set.union_subset
+      ((Algebra.subset_adjoin).trans hRS) hTS))
+    have hx' : x ∈ Submodule.span R (T : Set X.functionField) := hT ▸ Submodule.subset_span hxS
+    clear hxS
+    induction hx' using Submodule.span_induction with
+    | mem x hx => exact Algebra.subset_adjoin (Or.inr hx)
+    | zero => exact zero_mem _
+    | add x y _ _ hx hy => exact add_mem hx hy
+    | smul r x _ hx =>
+      exact mul_mem (Algebra.adjoin_mono Set.subset_union_left r.2) hx
+  have : Algebra.FiniteType k S := by
+    rw [← Subalgebra.fg_iff_finiteType, hS]
+    exact Subalgebra.fg_def.mpr ⟨_, (Set.finite_range w).union T.finite_toSet, rfl⟩
+  exact this.equiv (AlgEquiv.ofInjective ψ hψ).symm
+
+/-- **Covers by integral charts give finite type.** If every point of `X` lies in an integral
+chart whose coordinates are sections over it, then `X` is locally of finite type over `k`. -/
+lemma Scheme.Hom.locallyOfFiniteType_of_isIntegralChart
+    (h : ∀ x : X, ∃ (U : X.Opens) (σ : Type) (_ : Finite σ) (w : σ → X.functionField)
+      (hU : p.IsIntegralChart U w), x ∈ U ∧
+        ∀ i, w i ∈ Set.range (X.presheaf.germ U _ hU.genericPoint_mem)) :
+    LocallyOfFiniteType p := by
+  rw [HasRingHomProperty.iff_exists_appLE (P := @LocallyOfFiniteType)
+    (RingHom.finiteType_stableUnderComposition.stableUnderCompositionWithLocalizationAway
+      RingHom.finiteType_holdsForLocalizationAway).1]
+  intro x
+  obtain ⟨U, σ, _, w, hU, hx, hw⟩ := h x
+  refine ⟨⟨⊤, isAffineOpen_top _⟩, ⟨U, hU.isAffineOpen⟩, hx, le_top, ?_⟩
+  have hft := hU.finiteType hw
+  let := p.sectionsAlgebra U
+  have e : (p.appLE ⊤ U le_top).hom =
+      (algebraMap k Γ(X, U)).comp (Scheme.ΓSpecIso (.of k)).hom.hom := by
+    rw [RingHom.algebraMap_toAlgebra, ← CommRingCat.hom_comp, Iso.hom_inv_id_assoc]
+    rfl
+  rw [e]
+  exact RingHom.FiniteType.comp (RingHom.finiteType_algebraMap.mpr hft)
+    (.of_surjective _ (Scheme.ΓSpecIso (.of k)).commRingCatIsoToRingEquiv.surjective)
+
 /-- **Finiteness of regular differentials from two integral charts.** -/
 theorem Over.finiteDimensional_regularForms_of_isIntegralChart (A : Over (Spec (.of k)))
     [IsIntegral A.left] {σ : Type*} [Finite σ] [DecidableEq σ] {u : σ → A.left.functionField}
