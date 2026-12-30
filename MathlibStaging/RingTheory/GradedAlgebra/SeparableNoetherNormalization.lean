@@ -154,3 +154,168 @@ theorem exists_aeval_pderiv_ne_zero [PerfectField k] [Fintype ι] {x : ι → S}
   exact ⟨i, fun h ↦ (HF _ hpd h).not_gt hlt⟩
 
 end MvPolynomial
+
+namespace GradedAlgebra
+
+open HomogeneousLocalization
+
+variable {S : Type*} [CommRing S] {k : Type*} [Field k] [Algebra k S] (𝒜 : ℕ → Submodule k S)
+  [GradedAlgebra 𝒜]
+
+/-- Algebraically dependent elements of degree `1` have a nonzero homogeneous relation of minimal
+total degree among all their relations. -/
+lemma exists_isHomogeneous_forall_totalDegree_le {ι : Type*} {x : ι → S} (hx : ∀ i, x i ∈ 𝒜 1)
+    (hind : ¬ AlgebraicIndependent k x) :
+    ∃ (F : MvPolynomial ι k) (e : ℕ), F.IsHomogeneous e ∧ F ≠ 0 ∧ aeval x F = 0 ∧
+      ∀ F' : MvPolynomial ι k, F' ≠ 0 → aeval x F' = 0 → F.totalDegree ≤ F'.totalDegree := by
+  classical
+  have hex : ∃ e, ∃ F : MvPolynomial ι k, F ≠ 0 ∧ aeval x F = 0 ∧ F.totalDegree = e := by
+    by_contra! h
+    exact hind (algebraicIndependent_iff.mpr fun p hp ↦ by_contra fun hp' ↦ h _ p hp' hp rfl)
+  obtain ⟨F₀, hF₀, hF₀x, hF₀d⟩ := Nat.find_spec hex
+  have hF0 : homogeneousComponent (Nat.find hex) F₀ ≠ 0 := by
+    rw [← hF₀d]; exact homogeneousComponent_totalDegree_ne_zero hF₀
+  refine ⟨homogeneousComponent (Nat.find hex) F₀, Nat.find hex,
+    homogeneousComponent_isHomogeneous _ _, hF0, ?_, fun F' hF' hF'x ↦ ?_⟩
+  · rw [← MvPolynomial.decompose_aeval 𝒜 hx, hF₀x, DirectSum.decompose_zero]; rfl
+  · rw [(homogeneousComponent_isHomogeneous _ _).totalDegree hF0]
+    exact Nat.find_min' hex ⟨F', hF', hF'x, rfl⟩
+
+universe v
+
+variable [Infinite k] [PerfectField k] [IsDomain S]
+
+/-- **Separable graded Noether normalization**, for generators indexed by `Fin n`. Over an
+infinite perfect field `k`, elements `x` of degree `1` of a graded domain are integral over `k[y]`
+for algebraically independent elements `y` of degree `1`, and for every nonzero `f` of degree `1`
+the elements `xᵢ / f` of `S_(f)` are separable over `k(y / f)` (in any field containing `S_(f)`). -/
+theorem exists_algebraicIndependent_forall_isIntegral_isSeparable (n : ℕ) (x : Fin n → S)
+    (hx : ∀ i, x i ∈ 𝒜 1) :
+    ∃ (m : ℕ) (y : Fin m → S) (hy : ∀ i, y i ∈ 𝒜 1), AlgebraicIndependent k y ∧
+      (∀ i, IsIntegral (Algebra.adjoin k (Set.range y)) (x i)) ∧
+      ∀ (f : S) (hf : f ∈ 𝒜 1), f ≠ 0 → ∀ (K : Type v) [Field K] [Algebra k K]
+        (ψ : Away 𝒜 f →ₐ[k] K), Function.Injective ψ → ∀ i,
+        IsSeparable (IntermediateField.adjoin k (Set.range fun l ↦
+          ψ (Away.mk 𝒜 hf 1 (y l) (Away.mk_mem_one_smul 𝒜 (hy l)))))
+          (ψ (Away.mk 𝒜 hf 1 (x i) (Away.mk_mem_one_smul 𝒜 (hx i)))) := by
+  classical
+  induction n with
+  | zero => exact ⟨0, Fin.elim0, fun i ↦ i.elim0, algebraicIndependent_empty_type,
+      fun i ↦ i.elim0, fun _ _ _ _ _ _ _ _ i ↦ i.elim0⟩
+  | succ n ih =>
+  by_cases hind : AlgebraicIndependent k x
+  · refine ⟨n + 1, x, hx, hind, fun i ↦ isIntegral_algebraMap (x := (⟨x i,
+      Algebra.subset_adjoin ⟨i, rfl⟩⟩ : Algebra.adjoin k (Set.range x))),
+      fun f hf _ K _ _ ψ _ i ↦ ?_⟩
+    exact isSeparable_algebraMap (⟨_, IntermediateField.subset_adjoin _ _ ⟨i, rfl⟩⟩ :
+      IntermediateField.adjoin k (Set.range fun l ↦
+        ψ (Away.mk 𝒜 hf 1 (x l) (Away.mk_mem_one_smul 𝒜 (hx l)))))
+  -- a homogeneous relation `F` of minimal degree `e`, with `(∂ᵢ₀F)(x) ≠ 0`
+  obtain ⟨F, e, hF, hF0, hFx, HF⟩ := exists_isHomogeneous_forall_totalDegree_le 𝒜 hx hind
+  obtain ⟨i₀, hi₀⟩ := exists_aeval_pderiv_ne_zero hF0 hFx HF
+  set s : Fin (n + 1) → S := fun i ↦ aeval x (pderiv i F)
+  have hs (i : Fin (n + 1)) : s i ∈ 𝒜 ((e - 1) • 1) :=
+    Away.mk_mem_one_smul 𝒜 (hF.pderiv.aeval_mem 𝒜 hx)
+  -- a point `a` with `F(a) ≠ 0` and `∑ aᵢ (∂ᵢF)(x) ≠ 0`
+  obtain ⟨a, ha⟩ := exists_eval_algebraMap_ne_zero (R := S) (k := k)
+    (P := map (algebraMap k S) F * ∑ i, MvPolynomial.C (s i) * X i) <| by
+    refine mul_ne_zero ((MvPolynomial.map_injective _ (algebraMap k S).injective).ne_iff' (map_zero _) |>.mpr
+      hF0) fun h ↦ hi₀ ?_
+    have := congrArg (pderiv i₀) h
+    simpa [pderiv_C_mul, pderiv_X, Pi.single_apply] using this
+  have hev : eval (algebraMap k S ∘ a) (map (algebraMap k S) F) = algebraMap k S (eval a F) := by
+    rw [MvPolynomial.eval_map, MvPolynomial.eval, coe_eval₂Hom, eval₂_comp_left, RingHom.comp_id]
+  simp only [map_mul, hev, map_sum, MvPolynomial.eval_C, MvPolynomial.eval_X, Function.comp_apply] at ha
+  have ha₁ : eval a F ≠ 0 := fun h ↦ ha (by rw [h, map_zero, zero_mul])
+  have ha₂ : ∑ i, a i • s i ≠ 0 := by
+    intro h
+    apply ha
+    simp only [Algebra.smul_def] at h
+    rw [Finset.sum_congr rfl fun i _ ↦ mul_comm (s i) _, h, mul_zero]
+  obtain ⟨j, hj⟩ : ∃ j, a j ≠ 0 := by
+    by_contra! h
+    exact ha₂ (Finset.sum_eq_zero fun i _ ↦ by rw [h i, zero_smul])
+  set c := (a j)⁻¹ • a
+  have hc : eval c F ≠ 0 := by
+    rw [hF.eval_smul]
+    exact mul_ne_zero (pow_ne_zero _ (inv_ne_zero hj)) ha₁
+  have hcs : ∑ i, c i • s i ≠ 0 := by
+    simp only [c, Pi.smul_apply, smul_eq_mul, mul_smul, ← Finset.smul_sum]
+    exact smul_ne_zero (inv_ne_zero hj) ha₂
+  have hcj : c j = 1 := by simp [c, hj]
+  -- induction for `zᵢ = x_{j.succAbove i} - c_{j.succAbove i} x_j`
+  set z : Fin n → S := fun i ↦ x (j.succAbove i) - c (j.succAbove i) • x j
+  have hz₁ (i : Fin n) : z i ∈ 𝒜 1 := sub_mem (hx _) (Submodule.smul_mem _ _ (hx j))
+  obtain ⟨m, y, hy, hyind, hz, hzsep⟩ := ih z hz₁
+  refine ⟨m, y, hy, hyind, ?_, ?_⟩
+  · set C := integralClosure (Algebra.adjoin k (Set.range y)) S
+    have hw (i : Fin (n + 1)) : x i - c i • x j ∈ C := by
+      rcases Fin.eq_self_or_eq_succAbove j i with rfl | ⟨i, rfl⟩
+      · rw [hcj, one_smul, sub_self]; exact zero_mem _
+      · exact hz i
+    have hjC : IsIntegral C (x j) :=
+      isIntegral_of_isHomogeneous hF hFx hc j (fun i ↦ ⟨_, hw i⟩) fun _ ↦ rfl
+    have hj' : IsIntegral (Algebra.adjoin k (Set.range y)) (x j) := isIntegral_trans _ hjC
+    intro i
+    rcases Fin.eq_self_or_eq_succAbove j i with rfl | ⟨i, rfl⟩
+    · exact hj'
+    · have : x (j.succAbove i) = z i + c (j.succAbove i) • x j := by simp [z]
+      rw [this]
+      exact (hz i).add (hj'.smul _)
+  -- separability: `t j` is a simple root of `F(t - c t_j + c T)`
+  intro f hf hf0 K _ _ ψ hψ
+  set t : Fin (n + 1) → K := fun i ↦ ψ (Away.mk 𝒜 hf 1 (x i) (Away.mk_mem_one_smul 𝒜 (hx i)))
+  set F₀ := IntermediateField.adjoin k (Set.range fun l ↦
+    ψ (Away.mk 𝒜 hf 1 (y l) (Away.mk_mem_one_smul 𝒜 (hy l))))
+  set M := separableClosure F₀ K
+  have : IsScalarTower k M K := IsScalarTower.of_algebraMap_eq fun _ ↦ rfl
+  have hkM (r : k) : ((algebraMap k M r : M) : K) = algebraMap k K r := rfl
+  have hcM (r : k) : algebraMap k K r ∈ M := by
+    rw [IsScalarTower.algebraMap_apply k F₀ K]; exact algebraMap_mem _ _
+  have hwM (i : Fin (n + 1)) : t i - c i • t j ∈ M := by
+    rcases Fin.eq_self_or_eq_succAbove j i with rfl | ⟨l, rfl⟩
+    · rw [hcj, one_smul, sub_self]; exact zero_mem _
+    · have h : ψ (Away.mk 𝒜 hf 1 (z l) (Away.mk_mem_one_smul 𝒜 (hz₁ l))) =
+          t (j.succAbove l) - c (j.succAbove l) • t j := by
+        rw [← map_smul, ← map_sub, ← Away.mk_smul, ← Away.mk_sub]
+      rw [← h]
+      exact mem_separableClosure_iff.mpr (hzsep f hf hf0 K ψ hψ l)
+  have hsepj : IsSeparable F₀ (t j) := by
+    let g : Fin (n + 1) → M[X] := fun i ↦
+      Polynomial.C ⟨_, hwM i⟩ + Polynomial.C (algebraMap k M (c i)) * Polynomial.X
+    have hg (i : Fin (n + 1)) : Polynomial.aeval (t j) (g i) = t i := by
+      simp [g, Algebra.smul_def, hkM]
+    have hcomp (Q : MvPolynomial (Fin (n + 1)) k) :
+        Polynomial.aeval (t j) (aeval g Q) = aeval t Q := by
+      rw [← AlgHom.restrictScalars_apply k, comp_aeval_apply]
+      simp only [AlgHom.restrictScalars_apply, hg]
+    have htF (Q : MvPolynomial (Fin (n + 1)) k) {d : ℕ} (hQ : Q.IsHomogeneous d) :
+        aeval t Q = ψ (Away.mk 𝒜 hf d (aeval x Q) (Away.mk_mem_one_smul 𝒜 (hQ.aeval_mem 𝒜 hx))) := by
+      rw [Away.mk_aeval 𝒜 hf hx hQ, comp_aeval_apply]
+    refine IsSeparable.of_algebra_isSeparable_of_isSeparable F₀
+      (IsSeparable.of_aeval_derivative_ne_zero (p := aeval g F) ?_ ?_)
+    · rw [hcomp, htF F hF, Away.mk_eq_mk 𝒜 hf rfl hFx, Away.mk_zero, map_zero]
+    · have hdg (i : Fin (n + 1)) : derivative (g i) = Polynomial.C (algebraMap k M (c i)) := by
+        simp [g]
+      have hsum : ∑ i, ψ (Away.mk 𝒜 hf (e - 1) (s i) (hs i)) * algebraMap k K (c i) =
+          ψ (Away.mk 𝒜 hf (e - 1) (∑ i, c i • s i)
+            (Submodule.sum_mem _ fun i _ ↦ Submodule.smul_mem _ _ (hs i))) := by
+        rw [← Away.sum_mk 𝒜 hf _ _ fun i ↦ Submodule.smul_mem _ _ (hs i), map_sum]
+        refine Finset.sum_congr rfl fun i _ ↦ ?_
+        rw [Away.mk_smul, map_smul, Algebra.smul_def, mul_comm]
+      rw [derivative_aeval, map_sum]
+      simp only [map_mul, hcomp, hdg, Polynomial.aeval_C, htF _ hF.pderiv,
+        ← IsScalarTower.algebraMap_apply]
+      rw [hsum]
+      exact fun h ↦ Away.mk_ne_zero 𝒜 hf hf0 _ hcs (hψ (h.trans (map_zero ψ).symm))
+  intro i
+  rcases Fin.eq_self_or_eq_succAbove j i with rfl | ⟨l, rfl⟩
+  · exact hsepj
+  · have : t (j.succAbove l) = (t (j.succAbove l) - c (j.succAbove l) • t j) +
+        algebraMap k K (c (j.succAbove l)) * t j := by
+      rw [← Algebra.smul_def]; abel
+    refine mem_separableClosure_iff.mp (?_ : t (j.succAbove l) ∈ M)
+    rw [this]
+    exact add_mem (hwM _) (mul_mem (hcM _) (mem_separableClosure_iff.mpr hsepj))
+
+end GradedAlgebra
