@@ -98,6 +98,7 @@ import MathlibStaging.RingTheory.GradedAlgebra.HomogeneousLocalization
 import MathlibStaging.RingTheory.GradedAlgebra.NoetherNormalization
 import MathlibStaging.RingTheory.GradedAlgebra.SeparableNoetherNormalization
 import MathlibStaging.RingTheory.IntegralClosure.Algebra.Basic
+import MathlibStaging.RingTheory.IntegralClosure.IntegrallyClosed
 import MathlibStaging.RingTheory.Kaehler.JacobiZariski
 import MathlibStaging.RingTheory.Kaehler.ProjectiveCharts
 import MathlibStaging.RingTheory.KrullDimension.FiniteType
