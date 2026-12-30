@@ -195,6 +195,30 @@ theorem Over.exists_isAlbaneseHom_of_finiteDimensional_regularForms_of_injective
   exact InvariantDifferential.topologicalKrullDim_le_finrank_regularForms_of_injective γ
     (hinj C γ hγ)
 
+/-- **Albanese morphisms from a dominant cover.** Over an algebraically closed field, let
+`ν : X' ⟶ X` be a dominant morphism of geometrically integral schemes of finite type, e.g. the
+normalization of `X`. If the differentials of `X'` regular at every point form a finite-dimensional
+space and isogeny-maximal generating morphisms `γ : X' ⟶ C` pull back invariant differentials
+injectively, then `X` has an Albanese morphism: for `g : X ⟶ B` generating, `ν ≫ g` generates
+`B` (`AlgebraicGeometry.Over.IsGenerating.comp_of_isDominant`), so `dim B ≤ dim_k Ω¹_reg(X')`.
+Serre's Théorème 3 gives the injectivity for normal `X'`, which is why `X'` is the normalization
+of `X` in characteristic `p`. -/
+theorem Over.exists_isAlbaneseHom_of_isDominant_of_injective (X : Over (Spec (.of k)))
+    [GeometricallyIntegral X.hom] [LocallyOfFiniteType X.hom] [QuasiCompact X.hom]
+    [IsAlgClosed k] {X' : Over (Spec (.of k))} [GeometricallyIntegral X'.hom]
+    [LocallyOfFiniteType X'.hom] [QuasiCompact X'.hom] (ν : X' ⟶ X) [IsDominant ν.left]
+    [FiniteDimensional k (Over.regularForms X')]
+    (hinj : ∀ (C : Over (Spec (.of k))) [GrpObj C] [IsAbelianVariety C] (γ : X' ⟶ C),
+      Over.IsIsogenyMaximal γ →
+        Function.Injective (InvariantDifferential.pullbackAt γ (genericPoint X'.left))) :
+    ∃ (A : Over (Spec (.of k))) (_ : GrpObj A) (α : X ⟶ A), IsAlbaneseHom α := by
+  refine exists_isAlbaneseHom_of_forall_topologicalKrullDim_le X
+    ⟨Module.finrank k (Over.regularForms X'), fun B _ _ g hg ↦ ?_⟩
+  obtain ⟨C, _, _, γ, q, _, _, hγ, -, hC⟩ := (hg.comp_of_isDominant ν).exists_isIsogenyMaximal
+  rw [← hC]
+  exact InvariantDifferential.topologicalKrullDim_le_finrank_regularForms_of_injective γ
+    (hinj C γ hγ)
+
 /-- **Albanese morphisms from two integral charts.** Over an algebraically closed field of
 characteristic zero, a geometrically integral scheme `X` of finite type with two nonempty affine
 opens whose rings of sections are integral over the coordinate rings `k[u]` and

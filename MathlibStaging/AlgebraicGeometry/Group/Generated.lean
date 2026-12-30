@@ -564,6 +564,14 @@ lemma IsGenerating.isDominant_sumDiffHom_of_le (hg : IsGenerating g) {n : ℕ}
   exact Set.eq_univ_of_univ_subset (hg ▸ h)
 
 variable {g} in
+/-- Precomposing a generating morphism with a dominant morphism gives a generating morphism. -/
+lemma IsGenerating.comp_of_isDominant (hg : IsGenerating g) {U' : Over (Spec (.of K))}
+    [GeometricallyIntegral U'.hom] [LocallyOfFiniteType U'.hom] [QuasiCompact U'.hom] (e : U' ⟶ U)
+    [IsDominant e.left] : IsGenerating (e ≫ g) := by
+  rw [IsGenerating, range_generatedι_comp]
+  exact hg
+
+variable {g} in
 /-- If `g` generates `B`, the sums of differences `sumDiffHom g N` are dense in `B`. -/
 lemma IsGenerating.isDominant_sumDiffHom (hg : IsGenerating g) :
     IsDominant (sumDiffHom g (generatedIndex g)).left :=
