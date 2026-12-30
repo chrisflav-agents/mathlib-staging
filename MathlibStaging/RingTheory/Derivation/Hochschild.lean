@@ -395,8 +395,8 @@ be a derivation of `B` with `Δ ∘ φ = ∑ᵢ cᵢ φ ∘ Dᵢ`. Then
 theorem iterate_apply_ringHom_eq (p : ℕ) [Fact p.Prime] [CharP B p] (a : A) :
     (⇑Δ)^[p] (φ a) =
       ∑ i, c i ^ p * φ ((⇑(D i))^[p] a) + ∑ i, (⇑Δ)^[p - 1] (c i) * φ (D i a) := by
-  rw [iterate_apply_eq_symbolApplyAt hD φ hΔ, iterate_add_mul_one, iterate_mvPolynomialMapCoeffs_sum,
-    sum_pow_char, map_add, map_sum, map_sum]
+  rw [iterate_apply_eq_symbolApplyAt hD φ hΔ, iterate_add_mul_one,
+    iterate_mvPolynomialMapCoeffs_sum, sum_pow_char, map_add, map_sum, map_sum]
   congr 1
   · refine Finset.sum_congr rfl fun i _ ↦ ?_
     rw [mul_pow, ← map_pow, C_mul_X_pow_eq_monomial, symbolApplyAt_monomial, mvIterate_single,
