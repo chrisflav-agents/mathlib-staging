@@ -42,6 +42,7 @@ The general case reduces to the rank one identity: the iterates `Δ^m ∘ φ` ar
 coefficientwise derivation `D` of `B[ξ]` (`Derivation.mvPolynomialMapCoeffs`) and
 `s = ∑ᵢ cᵢ ξᵢ`.
 -/
+
 @[expose] public section
 
 namespace Derivation

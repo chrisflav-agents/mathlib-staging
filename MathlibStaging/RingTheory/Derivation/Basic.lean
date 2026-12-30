@@ -5,6 +5,7 @@ Authors: Christian Merten
 -/
 module
 
+public import MathlibStaging.Init
 public import Mathlib.RingTheory.Derivation.Basic
 public import Mathlib.RingTheory.Derivation.Lie
 public import MathlibStaging.Algebra.CharP.Lemmas
@@ -41,6 +42,17 @@ lemma iterate_smul (c : R) (n : ℕ) (a : A) : (⇑(c • D))^[n] a = c ^ n • 
   | zero => simp
   | succ n ih => rw [Function.iterate_succ_apply', ih, Function.iterate_succ_apply', smul_apply,
       map_smul, smul_smul, pow_succ']
+
+lemma iterate_mul_of_apply_eq_zero {c : A} (hc : D c = 0) (n : ℕ) (a : A) :
+    (⇑D)^[n] (a * c) = (⇑D)^[n] a * c := by
+  induction n generalizing a with
+  | zero => rfl
+  | succ n ih => rw [Function.iterate_succ_apply, Function.iterate_succ_apply, leibniz, hc,
+      smul_zero, zero_add, smul_eq_mul, mul_comm, ih]
+
+lemma iterate_mul_algebraMap (n : ℕ) (a : A) (r : R) :
+    (⇑D)^[n] (a * algebraMap R A r) = (⇑D)^[n] a * algebraMap R A r :=
+  D.iterate_mul_of_apply_eq_zero (D.map_algebraMap r) n a
 
 variable (p : ℕ) [ExpChar A p]
 

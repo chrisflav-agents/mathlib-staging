@@ -216,16 +216,6 @@ lemma kaehlerStalkPairing_iterateExpChar_kaehlerStalkMap
       exact this)
   exact (DFunLike.congr_fun hFG ξ).trans (hG ξ)
 
-omit [Fact p.Prime] [CharP k p] [IsAlgClosed k] in
-lemma iterate_mul_algebraMap
-    (Δ : Derivation k (X.left.presheaf.stalk x) (X.left.presheaf.stalk x)) (n : ℕ)
-    (y : X.left.presheaf.stalk x) (a : k) :
-    (⇑Δ)^[n] (y * algebraMap k _ a) = (⇑Δ)^[n] y * algebraMap k _ a := by
-  induction n generalizing y with
-  | zero => rfl
-  | succ n ih => rw [Function.iterate_succ_apply, Function.iterate_succ_apply, Derivation.leibniz,
-      Derivation.map_algebraMap, smul_zero, zero_add, smul_eq_mul, mul_comm, ih]
-
 /-- **The kernel of `γ^*` is stable under the Cartier operator.** If a dominant morphism
 `γ : X ⟶ A` from an integral scheme kills an invariant differential `ω` at the generic point,
 it kills `C ω`. -/
@@ -249,7 +239,7 @@ theorem pullbackAt_cartier_eq_zero [IsIntegral X.left]
   simp only [hω, map_zero, hφ] at h₁
   -- `⟨Δ^p, γ^* ω⟩ = ∑ᵢ cᵢ^p ⟨Dᵢ^p, ω⟩ + Δ^{p-1} ⟨Δ, γ^* ω⟩ = 0`
   have h₂ := kaehlerStalkPairing_iterateExpChar_kaehlerStalkMap γ (specializes_of_eq hγ) p Δ ω.val
-  simp only [hω, map_zero, hφ, ← iterate_mul_algebraMap] at h₂
+  simp only [hω, map_zero, hφ, ← Derivation.iterate_mul_algebraMap] at h₂
   simp_rw [← Derivation.coeFn_coe (M := X.left.presheaf.stalk (genericPoint X.left)) Δ,
     ← pow_apply_eq_iterate] at h₂
   rw [← map_sum, ← h₁, map_zero, add_zero] at h₂
@@ -263,7 +253,7 @@ end kernel
 
 section orthogonal
 
-variable {X : Over (Spec (.of k))} [IsIntegral X.left] (γ : X ⟶ A)
+variable {X : Over (Spec (.of k))} [IrreducibleSpace X.left] (γ : X ⟶ A)
 
 /-- The invariant derivations orthogonal to the kernel `n* ⊆ s_A` of the pullback `γ^*` of
 invariant differentials at the generic point of `X`: Serre's restricted Lie subalgebra
@@ -297,7 +287,7 @@ variable (p : ℕ) [Fact p.Prime] [CharP k p]
 /-- **The orthogonal of the kernel of `γ^*` is stable under the `p`-map** (Serre, *Groupes
 algébriques et corps de classes*, exposé 10, proof of Théorème 3, using Lemme 4): for a dominant
 `γ : X ⟶ A` from an integral scheme, `n = (ker γ^*)^⊥` is a restricted Lie subalgebra of `t_A`. -/
-theorem pMap_mem_pullbackOrthogonal
+theorem pMap_mem_pullbackOrthogonal [IsIntegral X.left]
     (hγ : γ.left (genericPoint X.left) = genericPoint A.left) {D : invariant A}
     (hD : D ∈ pullbackOrthogonal γ) : pMap A p D ∈ pullbackOrthogonal γ := by
   rw [mem_pullbackOrthogonal_iff] at hD ⊢
