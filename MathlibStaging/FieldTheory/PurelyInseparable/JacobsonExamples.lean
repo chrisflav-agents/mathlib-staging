@@ -26,7 +26,7 @@ example (E : IntermediateField k K) (hE : ∀ x : K, x ^ p ∈ E) [FiniteDimensi
 
 /-- A finite-dimensional restricted `K`-subspace `𝔤` of `Der_k(K)` is `Der_{K^𝔤}(K)`, and
 `[K : K^𝔤] = p ^ dim_K 𝔤`. -/
-example (𝔤 : Submodule K (Derivation k K K)) (h𝔤 : 𝔤.IsRestrictedLie p)
+example (𝔤 : Submodule K (Derivation k K K)) (h𝔤 : Derivation.IsRestrictedLieSubmodule p 𝔤)
     [FiniteDimensional K 𝔤] :
     derivations (constants (𝔤 : Set (Derivation k K K))) = 𝔤 ∧
       finrank (constants (𝔤 : Set (Derivation k K K))) K = p ^ finrank K 𝔤 :=
@@ -54,9 +54,9 @@ the same constants. This is the form in which a commutative restricted Lie algeb
 enters (for instance the Lie algebra of an abelian variety, acting on its function field). -/
 example (S : Set (Derivation k K K)) (hS : ∀ D ∈ S, ∀ D' ∈ S, ⁅D, D'⁆ = 0)
     (hpS : ∀ D ∈ S, D.iterateExpChar p ∈ Submodule.span K S) :
-    (Submodule.span K S).IsRestrictedLie p ∧
+    Derivation.IsRestrictedLieSubmodule p (Submodule.span K S) ∧
       constants (Submodule.span K S : Set (Derivation k K K)) = constants S :=
-  ⟨Submodule.isRestrictedLie_span p hS hpS, constants_span S⟩
+  ⟨Derivation.isRestrictedLieSubmodule_span p hS hpS, constants_span S⟩
 
 /-- A simple extension by a `p`-th root has degree `p`. -/
 example {F L : Type*} [Field F] [Field L] [Algebra F L] [CharP L p] {x : L} {a : F}
