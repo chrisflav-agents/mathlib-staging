@@ -8,6 +8,7 @@ module
 public import MathlibStaging.AlgebraicGeometry.Group.CartierKernel
 public import MathlibStaging.FieldTheory.PurelyInseparable.Jacobson
 public import Mathlib.LinearAlgebra.LinearIndependent.BaseChange
+public import Mathlib.AlgebraicGeometry.Sites.SmallAffineZariski
 
 /-!
 # The function field of a height one quotient of an abelian variety
@@ -243,6 +244,174 @@ theorem constants_injective {n m : Submodule k (invariant A)}
   le_antisymm ((constants_le_constants_iff p hm).mp h.ge) ((constants_le_constants_iff p hn).mp h.le)
 
 end constants
+
+section quotient
+
+variable (n : Submodule k (invariant A))
+
+variable (A) in
+/-- The `k`-algebra structure map `k → Γ(A, U)`. -/
+noncomputable abbrev sectionsMap (U : A.left.Opens) : CommRingCat.of k ⟶ Γ(A.left, U) :=
+  (Scheme.ΓSpecIso (.of k)).inv ≫ A.hom.appTop ≫ A.left.presheaf.map (homOfLE le_top).op
+
+omit [IsAlgClosed k] in
+lemma germ_sectionsMap {U : A.left.Opens} (h : genericPoint A.left ∈ U) (c : k) :
+    A.left.presheaf.germ U _ h (sectionsMap A U c) =
+      algebraMap k (A.left.presheaf.stalk (genericPoint A.left)) c := by
+  rw [sectionsMap, CommRingCat.comp_apply, CommRingCat.comp_apply,
+    TopCat.Presheaf.germ_res_apply, Over.stalkAlgebra, Scheme.Hom.stalkAlgebra_algebraMap]
+  rfl
+
+variable (A) in
+/-- The sections of `A` over `U` whose germ at the generic point is a constant of `n`: the
+sections of the height one quotient `A / n` over `U`. -/
+def constantsSubring (U : A.left.Opens) : Subring Γ(A.left, U) where
+  carrier := {f | ∀ h : genericPoint A.left ∈ U, A.left.presheaf.germ U _ h f ∈ constants A n}
+  mul_mem' {f g} hf hg h := by rw [map_mul]; exact mul_mem (hf h) (hg h)
+  one_mem' h := by rw [map_one]; exact one_mem _
+  add_mem' {f g} hf hg h := by rw [map_add]; exact add_mem (hf h) (hg h)
+  zero_mem' h := by rw [map_zero]; exact zero_mem _
+  neg_mem' {f} hf h := by rw [map_neg]; exact neg_mem (hf h)
+
+omit [IsAlgClosed k] in
+lemma mem_constantsSubring {U : A.left.Opens} {f : Γ(A.left, U)} :
+    f ∈ constantsSubring A n U ↔
+      ∀ h : genericPoint A.left ∈ U, A.left.presheaf.germ U _ h f ∈ constants A n :=
+  Iff.rfl
+
+omit [IsAlgClosed k] in
+lemma map_mem_constantsSubring {U V : A.left.Opens} (i : V ⟶ U) {f : Γ(A.left, U)}
+    (hf : f ∈ constantsSubring A n U) : A.left.presheaf.map i.op f ∈ constantsSubring A n V :=
+  fun h ↦ by rw [TopCat.Presheaf.germ_res_apply]; exact hf _
+
+omit [IsAlgClosed k] in
+lemma sectionsMap_mem_constantsSubring (U : A.left.Opens) (c : k) :
+    sectionsMap A U c ∈ constantsSubring A n U :=
+  fun h ↦ by rw [germ_sectionsMap h]; exact algebraMap_mem _ c
+
+omit [IsAlgClosed k] in
+/-- The inverse of a unit of `Γ(A, U)` with constant germ has constant germ. -/
+lemma inv_mem_constantsSubring {U : A.left.Opens} {f : Γ(A.left, U)ˣ}
+    (hf : f.val ∈ constantsSubring A n U) : f.inv ∈ constantsSubring A n U := fun h ↦ by
+  have : A.left.presheaf.germ U _ h f.inv = (A.left.presheaf.germ U _ h f.val)⁻¹ :=
+    eq_inv_of_mul_eq_one_right (by rw [← map_mul, f.val_inv, map_one])
+  rw [this]
+  exact inv_mem (hf h)
+
+variable (A) in
+/-- The presheaf of sections of `A` with constant germs. -/
+noncomputable def constantsPresheaf : A.left.Opensᵒᵖ ⥤ CommRingCat where
+  obj U := .of (constantsSubring A n U.unop)
+  map {U V} i := CommRingCat.ofHom ((A.left.presheaf.map i).hom.restrict _ _
+    fun _ hf ↦ map_mem_constantsSubring n i.unop hf)
+  map_id U := by
+    ext f
+    exact ConcreteCategory.congr_hom (A.left.presheaf.map_id U) f.val
+  map_comp i j := by
+    ext f
+    exact ConcreteCategory.congr_hom (A.left.presheaf.map_comp i j) f.val
+
+variable (A) in
+/-- The inclusion of the sections with constant germs into the structure presheaf. -/
+noncomputable def constantsPresheafι : constantsPresheaf A n ⟶ A.left.presheaf where
+  app U := CommRingCat.ofHom (constantsSubring A n U.unop).subtype
+  naturality _ _ _ := rfl
+
+variable (p : ℕ) [Fact p.Prime] [CharP k p]
+
+omit [GrpObj A] [IsAbelianVariety A] [IsAlgClosed k] [Fact p.Prime] in
+lemma natCast_eq_zero (U : A.left.Opens) : (p : Γ(A.left, U)) = 0 := by
+  rw [← map_natCast (sectionsMap A U).hom, CharP.cast_eq_zero, map_zero]
+
+omit [IsAlgClosed k] [Fact p.Prime] in
+lemma pow_mem_constantsSubring {U : A.left.Opens} (f : Γ(A.left, U)) :
+    f ^ p ∈ constantsSubring A n U :=
+  fun h ↦ by rw [map_pow]; exact pow_mem_constants p n _
+
+variable (A) in
+/-- The Frobenius `f ↦ f ^ p` from the structure presheaf of `A` to the sections with constant
+germs. It makes the sheaf of constants a quasi-coherent algebra over `A`. -/
+noncomputable def frobeniusConstants : A.left.presheaf ⟶ constantsPresheaf A n where
+  app U := CommRingCat.ofHom ((frobeniusOfNatCastEqZero _ p (natCast_eq_zero p U.unop)).codRestrict
+    _ (pow_mem_constantsSubring n p))
+  naturality _ _ i := by
+    ext f
+    apply Subtype.ext
+    exact (map_pow (A.left.presheaf.map i).hom f p).symm
+
+omit [IsAlgClosed k] in
+/-- **The constants form a quasi-coherent algebra.** For an affine open `U` and `r ∈ Γ(A, U)`,
+the sections with constant germs over `D(r)` are the localization of those over `U` away from
+`r ^ p`. -/
+lemma isLocalizationAway_constantsSubring {U : A.left.Opens} (hU : IsAffineOpen U)
+    (r : Γ(A.left, U)) :
+    letI := ((constantsPresheaf A n).map (homOfLE (A.left.basicOpen_le r)).op).hom.toAlgebra
+    IsLocalization.Away ((frobeniusConstants A n p).app (.op U) r)
+      ((constantsPresheaf A n).obj (.op (A.left.basicOpen r))) := by
+  let := ((constantsPresheaf A n).map (homOfLE (A.left.basicOpen_le r)).op).hom.toAlgebra
+  have hloc := hU.isLocalization_basicOpen r
+  have hp := (Fact.out : p.Prime)
+  let res := (A.left.presheaf.map (homOfLE (A.left.basicOpen_le r)).op).hom
+  have halg (x : Γ(A.left, U)) :
+      algebraMap Γ(A.left, U) Γ(A.left, A.left.basicOpen r) x = res x := rfl
+  have halg' (x : (constantsPresheaf A n).obj (.op U)) :
+      (algebraMap _ ((constantsPresheaf A n).obj (.op (A.left.basicOpen r))) x).val =
+        res x.val :=
+    rfl
+  have hgerm (h : genericPoint A.left ∈ A.left.basicOpen r) (x : Γ(A.left, U)) :
+      A.left.presheaf.germ _ _ h (res x) =
+        A.left.presheaf.germ U _ (A.left.basicOpen_le r h) x :=
+    TopCat.Presheaf.germ_res_apply _ _ _ _ _
+  refine (isLocalization_iff _ _).mpr ⟨?_, ?_, ?_⟩
+  · rintro ⟨_, m, rfl⟩
+    obtain ⟨u, hu⟩ := IsLocalization.map_units Γ(A.left, A.left.basicOpen r)
+      (⟨r ^ (p * m), p * m, rfl⟩ : Submonoid.powers r)
+    have hval : u.val ∈ constantsSubring A n (A.left.basicOpen r) := by
+      rw [hu, halg]
+      refine map_mem_constantsSubring n _ ?_
+      change r ^ (p * m) ∈ _
+      rw [pow_mul']
+      exact pow_mem_constantsSubring n p _
+    refine ⟨⟨⟨u.val, hval⟩, ⟨u.inv, inv_mem_constantsSubring n hval⟩, Subtype.ext u.val_inv,
+      Subtype.ext u.inv_val⟩, Subtype.ext ?_⟩
+    change u.val = _
+    rw [hu]
+    change res (r ^ (p * m)) = res ((r ^ p) ^ m)
+    rw [pow_mul]
+  · intro z
+    obtain ⟨⟨y, _, m, rfl⟩, hy⟩ := IsLocalization.surj (Submonoid.powers r) z.val
+    have h2 : 2 * (m + 1) ≤ p * (m + 1) := Nat.mul_le_mul_right _ hp.two_le
+    have hm : m + (p * (m + 1) - m) = p * (m + 1) := by omega
+    have he : p * (m + 1) - m ≠ 0 := by omega
+    refine ⟨⟨⟨y * r ^ (p * (m + 1) - m), fun h ↦ ?_⟩,
+      ⟨(frobeniusConstants A n p).app (.op U) r ^ (m + 1), m + 1, rfl⟩⟩, Subtype.ext ?_⟩
+    · rw [map_mul, map_pow]
+      by_cases hη : genericPoint A.left ∈ A.left.basicOpen r
+      · have := congr_arg (A.left.presheaf.germ _ _ hη) hy
+        rw [halg, halg, map_mul, hgerm, hgerm, map_pow] at this
+        rw [← this, _root_.mul_assoc, ← pow_add, hm, pow_mul']
+        exact mul_mem (z.property hη) (pow_mem_constants p n _)
+      · have h0 : A.left.presheaf.germ U _ h r = 0 := by
+          by_contra h0
+          exact hη ((A.left.mem_basicOpen r _ h).mpr (Ne.isUnit h0))
+        rw [h0, zero_pow he, mul_zero]
+        exact zero_mem _
+    · change z.val * res ((r ^ p) ^ (m + 1)) = res (y * r ^ (p * (m + 1) - m))
+      rw [show (r ^ p) ^ (m + 1) = r ^ m * r ^ (p * (m + 1) - m) by
+          rw [← pow_mul, ← pow_add, hm], map_mul, map_mul, ← _root_.mul_assoc, ← halg y, ← hy,
+        halg]
+  · intro a b h
+    obtain ⟨⟨_, m, rfl⟩, hc⟩ := IsLocalization.exists_of_eq (M := Submonoid.powers r)
+      (S := Γ(A.left, A.left.basicOpen r)) (x := a.val) (y := b.val) (by
+        rw [halg, halg, ← halg' a, ← halg' b, h])
+    refine ⟨⟨(frobeniusConstants A n p).app (.op U) r ^ m, m, rfl⟩, Subtype.ext ?_⟩
+    have : (r ^ p) ^ m = r ^ (p * m - m) * r ^ m := by
+      rw [← pow_mul, ← pow_add, Nat.sub_add_cancel (Nat.le_mul_of_pos_left m hp.pos)]
+    change (r ^ p) ^ m * a.val = (r ^ p) ^ m * b.val
+    rw [this, _root_.mul_assoc, _root_.mul_assoc]
+    exact congr_arg _ hc
+
+end quotient
 
 end InvariantDerivation
 
