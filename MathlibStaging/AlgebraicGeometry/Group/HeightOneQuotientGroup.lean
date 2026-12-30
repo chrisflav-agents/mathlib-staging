@@ -43,6 +43,9 @@ commute with tensor products over a field.
   homomorphism**. The group axioms are checked after composing with products of the quotient
   morphism, which are epimorphisms: surjective and scheme-theoretically dominant, since these
   properties are stable under flat base change (`epi_of_isSchemeTheoreticallyDominant`).
+* `AlgebraicGeometry.InvariantDerivation.pairing_pullbackAt_toHeightOneQuotient_eq_zero_iff`:
+  **the kernel of the tangent map `t_A ⟶ t_B` is `n`**, in the form: an invariant derivation pairs
+  trivially with the pullbacks of all invariant differentials of `B` if and only if it lies in `n`.
 -/
 
 @[expose] public section
@@ -695,6 +698,79 @@ instance : GeometricallyIntegral (heightOneQuotient A n p).hom :=
 instance : IsAbelianVariety (heightOneQuotient A n p) where
 
 end group
+
+section tangent
+
+variable (n : Submodule k (invariant A)) (p : ℕ) [Fact p.Prime] [CharP k p]
+
+omit [IsAlgClosed k] in
+lemma toHeightOneQuotient_genericPoint :
+    (toHeightOneQuotient n p).left (genericPoint A.left) =
+      genericPoint (heightOneQuotient A n p).left :=
+  (toHeightOneQuotient n p).left.genericPoint_eq_of_isDominant
+
+/-- **The kernel of the tangent map of `A ⟶ A / n` is `n`.** An invariant derivation `D` of
+`k(A)` pairs trivially with the pullbacks of all invariant differentials of `A / n` (that is, it
+lies in the kernel of the tangent map `t_A ⟶ t_{A / n}`, the transpose of the pullback
+`s_{A / n} ⟶ s_A`) if and only if `D ∈ n`.
+
+Since the invariant differentials of `A / n` form a basis of its differentials over `k(A / n)`,
+the condition says that `D` kills `k(A / n)`, which is `k(A)^n`; and the invariant derivations
+vanishing on `k(A)^n` are those in `n`, by Jacobson's correspondence. -/
+theorem pairing_pullbackAt_toHeightOneQuotient_eq_zero_iff (hn : ∀ D ∈ n, pMap A p D ∈ n)
+    (D : invariant A) :
+    (∀ ω : InvariantDifferential.invariant (heightOneQuotient A n p),
+      Over.kaehlerStalkPairing D.val
+        (pullbackAt (toHeightOneQuotient n p) (genericPoint A.left) ω) = 0) ↔ D ∈ n := by
+  have h := specializes_of_eq (toHeightOneQuotient_genericPoint n p)
+  -- `D` kills the pullbacks of all functions on `A / n` iff it pairs trivially with the
+  -- pullbacks of all differentials
+  have key := Over.forall_derivation_stalkMap_iff (toHeightOneQuotient n p) h D.val 0
+  simp only [zero_apply, map_zero, LinearMap.zero_apply] at key
+  have hpb (ω : InvariantDifferential.invariant (heightOneQuotient A n p)) :
+      pullbackAt (toHeightOneQuotient n p) (genericPoint A.left) ω =
+        Over.kaehlerStalkMap (toHeightOneQuotient n p) h ω :=
+    pullbackAt_of_eq_genericPoint _ (toHeightOneQuotient_genericPoint n p) ω
+  -- the pullbacks of functions on `A / n` lie in `k(A)^n`
+  have hmem (f : (heightOneQuotient A n p).left.presheaf.stalk
+      (genericPoint (heightOneQuotient A n p).left)) :
+      ((toHeightOneQuotient n p).left.stalkMapOfSpecializes h).hom f ∈ constantsField A n := by
+    obtain ⟨W, hW, t, rfl⟩ := TopCat.Presheaf.exists_germ_eq _ f
+    rw [← ConcreteCategory.comp_apply, Scheme.Hom.germ_stalkMapOfSpecializes,
+      ConcreteCategory.comp_apply]
+    exact HeightOneQuotient.app_mem_subring _ (pow_mem_constantsField p n) W t _
+  refine ⟨fun H ↦ ?_, fun hD ω ↦ ?_⟩
+  · rw [← val_mem_derivations_constantsField_iff p hn, IntermediateField.mem_derivations]
+    have H' := key.mpr fun ω ↦ (semilinearMap_eq_of_invariantBasis
+      (G := heightOneQuotient A n p)
+      ((Over.kaehlerStalkPairing D.val).comp (Over.kaehlerStalkMap _ h)) 0 (fun i ↦ by
+        rw [LinearMap.comp_apply, LinearMap.zero_apply, map_zero]
+        have := H (invariantBasisElem _ i)
+        rw [hpb] at this
+        exact this) ω).trans (by rw [LinearMap.zero_apply, map_zero])
+    intro e he
+    obtain ⟨W, hW, s, t, hst, ht⟩ := HeightOneQuotient.exists_germ_app_eq_mul
+      (constantsField A n).toSubfield (pow_mem_constantsField p n) he
+    have hD (s : Γ((heightOneQuotient A n p).left, W)) :
+        D.val ((A.left.presheaf.germ _ _ hW) ((AlgebraicGeometry.toHeightOneQuotient
+          (constantsField A n).toSubfield (pow_mem_constantsField p n)).app W s)) = 0 := by
+      have hηW : genericPoint (heightOneQuotient A n p).left ∈ W :=
+        (toHeightOneQuotient_genericPoint n p) ▸ hW
+      have e := ConcreteCategory.congr_hom
+        (Scheme.Hom.germ_stalkMapOfSpecializes (toHeightOneQuotient n p).left h W hηW) s
+      rw [ConcreteCategory.comp_apply, ConcreteCategory.comp_apply] at e
+      rw [show A.left.presheaf.germ _ _ hW ((AlgebraicGeometry.toHeightOneQuotient
+        (constantsField A n).toSubfield (pow_mem_constantsField p n)).app W s) = _ from e.symm]
+      exact H' _
+    have h2 := (congr_arg D.val hst).symm.trans (hD s)
+    rw [Derivation.leibniz, smul_eq_mul, smul_eq_mul] at h2
+    have h3 := (congr_arg (e * ·) (hD t)).trans (mul_zero e)
+    have h4 := (eq_neg_of_add_eq_zero_right h2).trans ((congr_arg Neg.neg h3).trans neg_zero)
+    exact (mul_eq_zero.mp h4).resolve_left ht
+  · rw [hpb]
+    exact key.mp (fun f ↦ mem_constantsField.mp (hmem f) D hD) ω
+
+end tangent
 
 end InvariantDerivation
 

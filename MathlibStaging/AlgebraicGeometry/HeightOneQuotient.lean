@@ -895,6 +895,41 @@ lemma appRingEquiv_apply (W : (heightOneQuotient E hE).Opens) (t : Γ(heightOneQ
     (appRingEquiv E hE W t).val = (toHeightOneQuotient E hE).app W t :=
   rfl
 
+/-- **Every element of `E` is a quotient of functions on `X / E`**: for `e ∈ E` there are
+sections `s` and `t` of `X / E` over a common open, with `t` nonzero at the generic point, such
+that `π^* s = e · π^* t` at the generic point of `X`. -/
+theorem exists_germ_app_eq_mul {e : X.functionField} (he : e ∈ E) :
+    ∃ (W : (heightOneQuotient E hE).Opens) (h : genericPoint X ∈ toHeightOneQuotient E hE ⁻¹ᵁ W)
+      (s t : Γ(heightOneQuotient E hE, W)),
+      X.presheaf.germ _ _ h ((toHeightOneQuotient E hE).app W s) =
+        e * X.presheaf.germ _ _ h ((toHeightOneQuotient E hE).app W t) ∧
+      X.presheaf.germ _ _ h ((toHeightOneQuotient E hE).app W t) ≠ 0 := by
+  obtain ⟨U, hU, hη⟩ : ∃ U : X.Opens, IsAffineOpen U ∧ genericPoint X ∈ U := by
+    obtain ⟨_, ⟨U, hU, rfl⟩, hx, -⟩ := X.isBasis_affineOpens.exists_subset_of_mem_open
+      (Set.mem_univ (genericPoint X)) isOpen_univ
+    exact ⟨U, hU, hx⟩
+  have : Nonempty U := ⟨⟨_, hη⟩⟩
+  let := (germ E hη).toAlgebra
+  have := isFractionRing_subring E hE hU hη
+  obtain ⟨a, b, hb, hab⟩ := IsFractionRing.div_surjective (A := subring E U) (⟨e, he⟩ : E)
+  have hb0 : X.presheaf.germ U _ hη b.val ≠ 0 := fun h0 ↦
+    nonZeroDivisors.coe_ne_zero ⟨b, hb⟩ (germ_injective E hη (Subtype.ext
+      (h0.trans (congr_arg Subtype.val (map_zero (germ E hη))).symm)))
+  have h : genericPoint X ∈ toHeightOneQuotient E hE ⁻¹ᵁ (chart E hE hU) ''ᵁ ⊤ := by
+    rw [preimage_image_top_chart]; exact hη
+  have hgerm (c : subring E U) : X.presheaf.germ _ _ h
+      ((toHeightOneQuotient E hE).app _ (chartSection E hE hU c)) =
+        X.presheaf.germ U _ hη c.val := by
+    rw [← appLE_chartSection E hE hU c, Scheme.Hom.appLE, ConcreteCategory.comp_apply,
+      TopCat.Presheaf.germ_res_apply]
+  refine ⟨_, h, chartSection E hE hU a, chartSection E hE hU b, ?_, ?_⟩
+  · rw [hgerm, hgerm]
+    have := congr_arg Subtype.val hab
+    simp only [Subfield.coe_div, RingHom.algebraMap_toAlgebra, germ_apply] at this
+    rw [← this, div_mul_cancel₀ _ hb0]
+  · rw [hgerm]
+    exact hb0
+
 /-- **The quotient morphism `X ⟶ X / E` is an epimorphism** of schemes: it is surjective and
 injective on sections. -/
 instance : Epi (toHeightOneQuotient E hE) :=
