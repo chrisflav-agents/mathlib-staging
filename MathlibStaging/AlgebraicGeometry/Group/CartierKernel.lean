@@ -185,6 +185,47 @@ lemma kaehlerStalkPairing_iterateExpChar_kaehlerStalkMap
       exact this)
   exact (DFunLike.congr_fun hFG ξ).trans (hG ξ)
 
+omit [Fact p.Prime] [CharP k p] [IsAlgClosed k] in
+lemma iterate_mul_algebraMap
+    (Δ : Derivation k (X.left.presheaf.stalk x) (X.left.presheaf.stalk x)) (n : ℕ)
+    (y : X.left.presheaf.stalk x) (a : k) :
+    (⇑Δ)^[n] (y * algebraMap k _ a) = (⇑Δ)^[n] y * algebraMap k _ a := by
+  induction n generalizing y with
+  | zero => rfl
+  | succ n ih => rw [Function.iterate_succ_apply, Function.iterate_succ_apply, Derivation.leibniz,
+      Derivation.map_algebraMap, smul_zero, zero_add, smul_eq_mul, mul_comm, ih]
+
+/-- **The kernel of `γ^*` is stable under the Cartier operator.** If a dominant morphism
+`γ : X ⟶ A` from an integral scheme kills an invariant differential `ω` at the generic point,
+it kills `C ω`. -/
+theorem pullbackAt_cartier_eq_zero [IsIntegral X.left]
+    (hγ : γ.left (genericPoint X.left) = genericPoint A.left) {ω : InvariantDifferential.invariant A}
+    (hω : pullbackAt γ (genericPoint X.left) ω = 0) :
+    pullbackAt γ (genericPoint X.left) (cartier p ω) = 0 := by
+  have : CharP (X.left.presheaf.stalk (genericPoint X.left)) p :=
+    charP_of_injective_algebraMap (algebraMap k _).injective p
+  have hφ (D : invariant A) (ω' : InvariantDifferential.invariant A) :
+      (γ.left.stalkMapOfSpecializes (specializes_of_eq hγ)).hom
+        (Over.kaehlerStalkPairing D.val ω'.val) = algebraMap k _ (pairing A D ω') := by
+    rw [← algebraMap_pairing, Over.stalkMapOfSpecializes_algebraMap]
+  rw [pullbackAt_of_eq_genericPoint _ hγ] at hω ⊢
+  refine (Module.forall_dual_apply_eq_zero_iff (X.left.presheaf.stalk (genericPoint X.left)) _).mp fun l ↦ ?_
+  obtain ⟨Δ, rfl⟩ := Over.kaehlerStalkPairing.surjective l
+  -- `⟨Δ, γ^* ω⟩ = ∑ᵢ cᵢ ⟨Dᵢ, ω⟩ = 0`, where `cᵢ = ⟨Δ, γ^* ωᵢ⟩`
+  have h₁ := kaehlerStalkPairing_kaehlerStalkMap γ (specializes_of_eq hγ) Δ ω.val
+  simp only [hω, map_zero, hφ] at h₁
+  -- `⟨Δ^p, γ^* ω⟩ = ∑ᵢ cᵢ^p ⟨Dᵢ^p, ω⟩ + Δ^{p-1} ⟨Δ, γ^* ω⟩ = 0`
+  have h₂ := kaehlerStalkPairing_iterateExpChar_kaehlerStalkMap γ (specializes_of_eq hγ) p Δ ω.val
+  simp only [hω, map_zero, hφ, ← iterate_mul_algebraMap] at h₂
+  simp_rw [← Derivation.coeFn_coe (M := X.left.presheaf.stalk (genericPoint X.left)) Δ,
+    ← pow_apply_eq_iterate] at h₂
+  rw [← map_sum, ← h₁, map_zero, add_zero] at h₂
+  -- `⟨Δ, γ^* C ω⟩^p = ∑ᵢ cᵢ^p ⟨Dᵢ, C ω⟩^p = ∑ᵢ cᵢ^p ⟨Dᵢ^p, ω⟩ = 0`
+  rw [kaehlerStalkPairing_kaehlerStalkMap γ (specializes_of_eq hγ) Δ (cartier p ω).val]
+  refine pow_eq_zero_iff (Fact.out : p.Prime).ne_zero |>.mp ?_
+  simp_rw [hφ, sum_pow_char, mul_pow, ← map_pow, pairing_cartier_pow]
+  exact h₂.symm
+
 end kernel
 
 end InvariantDerivation
