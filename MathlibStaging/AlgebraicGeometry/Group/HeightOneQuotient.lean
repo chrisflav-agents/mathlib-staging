@@ -340,6 +340,31 @@ noncomputable def frobeniusConstants : A.left.presheaf ⟶ constantsPresheaf A n
     exact (map_pow (A.left.presheaf.map i).hom f p).symm
 
 omit [IsAlgClosed k] in
+@[simp]
+lemma frobeniusConstants_app_val (U : A.left.Opensᵒᵖ) (f : Γ(A.left, U.unop)) :
+    ((frobeniusConstants A n p).app U f).val = f ^ p :=
+  rfl
+
+omit [IsAlgClosed k] [Fact p.Prime] [CharP k p] in
+@[simp]
+lemma constantsPresheaf_map_val {U V : A.left.Opensᵒᵖ} (i : U ⟶ V)
+    (f : (constantsPresheaf A n).obj U) :
+    ((constantsPresheaf A n).map i f).val = A.left.presheaf.map i f.val :=
+  rfl
+
+omit [IsAlgClosed k] [Fact p.Prime] [CharP k p] in
+@[simp]
+lemma constantsPresheaf_mul_val {U : A.left.Opensᵒᵖ} (f g : (constantsPresheaf A n).obj U) :
+    (f * g).val = f.val * g.val :=
+  rfl
+
+omit [IsAlgClosed k] [Fact p.Prime] [CharP k p] in
+@[simp]
+lemma constantsPresheaf_pow_val {U : A.left.Opensᵒᵖ} (f : (constantsPresheaf A n).obj U)
+    (m : ℕ) : (f ^ m).val = f.val ^ m :=
+  rfl
+
+omit [IsAlgClosed k] in
 /-- **The constants form a quasi-coherent algebra.** For an affine open `U` and `r ∈ Γ(A, U)`,
 the sections with constant germs over `D(r)` are the localization of those over `U` away from
 `r ^ p`. -/
@@ -368,16 +393,12 @@ lemma isLocalizationAway_constantsSubring {U : A.left.Opens} (hU : IsAffineOpen 
       (⟨r ^ (p * m), p * m, rfl⟩ : Submonoid.powers r)
     have hval : u.val ∈ constantsSubring A n (A.left.basicOpen r) := by
       rw [hu, halg]
-      refine map_mem_constantsSubring n _ ?_
-      change r ^ (p * m) ∈ _
-      rw [pow_mul']
-      exact pow_mem_constantsSubring n p _
+      exact map_mem_constantsSubring n _ (by
+        simpa only [pow_mul'] using pow_mem_constantsSubring n p (r ^ m))
     refine ⟨⟨⟨u.val, hval⟩, ⟨u.inv, inv_mem_constantsSubring n hval⟩, Subtype.ext u.val_inv,
       Subtype.ext u.inv_val⟩, Subtype.ext ?_⟩
-    change u.val = _
-    rw [hu]
-    change res (r ^ (p * m)) = res ((r ^ p) ^ m)
-    rw [pow_mul]
+    simp only [halg', frobeniusConstants_app_val, constantsPresheaf_pow_val] at hu ⊢
+    rw [hu, halg, pow_mul]
   · intro z
     obtain ⟨⟨y, _, m, rfl⟩, hy⟩ := IsLocalization.surj (Submonoid.powers r) z.val
     have h2 : 2 * (m + 1) ≤ p * (m + 1) := Nat.mul_le_mul_right _ hp.two_le
@@ -396,10 +417,13 @@ lemma isLocalizationAway_constantsSubring {U : A.left.Opens} (hU : IsAffineOpen 
           exact hη ((A.left.mem_basicOpen r _ h).mpr (Ne.isUnit h0))
         rw [h0, zero_pow he, mul_zero]
         exact zero_mem _
-    · change z.val * res ((r ^ p) ^ (m + 1)) = res (y * r ^ (p * (m + 1) - m))
+    · simp only [constantsPresheaf_mul_val, halg', constantsPresheaf_pow_val,
+        frobeniusConstants_app_val]
+      refine Eq.trans ?_ (halg' _).symm
+      simp only [halg] at hy
       rw [show (r ^ p) ^ (m + 1) = r ^ m * r ^ (p * (m + 1) - m) by
-          rw [← pow_mul, ← pow_add, hm], map_mul, map_mul, ← _root_.mul_assoc, ← halg y, ← hy,
-        halg]
+          rw [← pow_mul, ← pow_add, hm], map_mul, ← _root_.mul_assoc]
+      exact (congr_arg (· * res (r ^ _)) hy).trans (map_mul res _ _).symm
   · intro a b h
     obtain ⟨⟨_, m, rfl⟩, hc⟩ := IsLocalization.exists_of_eq (M := Submonoid.powers r)
       (S := Γ(A.left, A.left.basicOpen r)) (x := a.val) (y := b.val) (by
@@ -407,7 +431,7 @@ lemma isLocalizationAway_constantsSubring {U : A.left.Opens} (hU : IsAffineOpen 
     refine ⟨⟨(frobeniusConstants A n p).app (.op U) r ^ m, m, rfl⟩, Subtype.ext ?_⟩
     have : (r ^ p) ^ m = r ^ (p * m - m) * r ^ m := by
       rw [← pow_mul, ← pow_add, Nat.sub_add_cancel (Nat.le_mul_of_pos_left m hp.pos)]
-    change (r ^ p) ^ m * a.val = (r ^ p) ^ m * b.val
+    simp only [constantsPresheaf_mul_val, constantsPresheaf_pow_val, frobeniusConstants_app_val]
     rw [this, _root_.mul_assoc, _root_.mul_assoc]
     exact congr_arg _ hc
 
