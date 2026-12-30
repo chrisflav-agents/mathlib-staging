@@ -17,6 +17,7 @@ import MathlibStaging.AlgebraicGeometry.AlgClosed.Basic
 import MathlibStaging.AlgebraicGeometry.AlgClosed.Isogeny
 import MathlibStaging.AlgebraicGeometry.AlgClosed.MaximalIsogeny
 import MathlibStaging.AlgebraicGeometry.AlgClosed.Rigidity
+import MathlibStaging.AlgebraicGeometry.AlgClosed.SerreCriterion
 import MathlibStaging.AlgebraicGeometry.Birational.RationalMap
 import MathlibStaging.AlgebraicGeometry.ChartBaseChange
 import MathlibStaging.AlgebraicGeometry.Degree

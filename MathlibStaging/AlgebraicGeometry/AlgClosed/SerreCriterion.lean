@@ -184,6 +184,42 @@ theorem app_mem_subring_frobeniusField (φ : X ⟶ G)
 
 end InvariantDerivation
 
+namespace InvariantDerivation
+
+variable [IsAlgClosed k] {C : Over (Spec (.of k))} [GrpObj C] [IsAbelianVariety C] (p : ℕ)
+  [Fact p.Prime] [CharP k p]
+
+/-- The factorization `C / n ⟶ C / t_C` of `C ⟶ C / t_C`, which exists since `k(C)^{t_C}` is
+contained in `k(C)^n`. -/
+noncomputable def toHeightOneQuotientTop (n : Submodule k (invariant C)) :
+    heightOneQuotient C n p ⟶ heightOneQuotient C ⊤ p :=
+  have : CharP C.left.functionField p := Over.charP_functionField C p
+  lift n p (toHeightOneQuotient ⊤ p) fun V s h ↦ mem_constantsField.mpr fun D _ ↦
+    mem_constantsField.mp (HeightOneQuotient.app_mem_subring _ (pow_mem_constantsField p ⊤) V s h)
+      D Submodule.mem_top
+
+omit [IsAlgClosed k] in
+@[reassoc (attr := simp)]
+lemma toHeightOneQuotient_toHeightOneQuotientTop (n : Submodule k (invariant C)) :
+    toHeightOneQuotient n p ≫ toHeightOneQuotientTop p n = toHeightOneQuotient ⊤ p :=
+  toHeightOneQuotient_lift _ _ _ _
+
+/-- **The degree count.** If `C ⟶ C / t_C` factors through `C ⟶ C / n` by a morphism of degree
+one, then `n = t_C`: the degrees are `p ^ dim C = 1 · p ^ dim n`. -/
+lemma eq_top_of_degree_eq_one {n : Submodule k (invariant C)} (hn : ∀ D ∈ n, pMap C p D ∈ n)
+    (q : heightOneQuotient C n p ⟶ heightOneQuotient C ⊤ p)
+    (hπq : toHeightOneQuotient n p ≫ q = toHeightOneQuotient ⊤ p) [IsDominant q.left]
+    (hq : q.left.degree = 1) : n = ⊤ := by
+  have hd := Scheme.Hom.degree_comp (toHeightOneQuotient n p).left q.left
+  rw [hq, _root_.one_mul,
+    Scheme.Hom.degree_congr (g := (toHeightOneQuotient ⊤ p).left) (by rw [← Over.comp_left, hπq]),
+    degree_toHeightOneQuotient ⊤ p (fun _ _ ↦ Submodule.mem_top),
+    degree_toHeightOneQuotient n p hn] at hd
+  exact Submodule.eq_top_of_finrank_eq
+    ((Nat.pow_right_injective (Fact.out : p.Prime).two_le hd).symm.trans (finrank_top _ _))
+
+end InvariantDerivation
+
 namespace InvariantDifferential
 
 open InvariantDerivation
@@ -204,14 +240,10 @@ theorem injective_pullbackAt_of_isIsogenyMaximal [IsAlgClosed k] (p : ℕ) [Fact
   let n := (pullbackOrthogonal γ).toSubmodule
   have hn : ∀ D ∈ n, pMap C p D ∈ n := fun D hD ↦ pMap_mem_pullbackOrthogonal γ p hD
   let π := InvariantDerivation.toHeightOneQuotient n p
-  let π' := InvariantDerivation.toHeightOneQuotient (⊤ : Submodule k (InvariantDerivation.invariant C)) p
-  -- `C ⟶ C / t_C` factors as `C ⟶ C / n ⟶ C / t_C`
-  have hq (V : (InvariantDerivation.heightOneQuotient C ⊤ p).left.Opens) (s) : π'.left.app V s ∈
-      HeightOneQuotient.subring (constantsField C n).toSubfield (π'.left ⁻¹ᵁ V) := fun h ↦
-    mem_constantsField.mpr fun D _ ↦ mem_constantsField.mp
-      (HeightOneQuotient.app_mem_subring _ (pow_mem_constantsField p ⊤) V s h) D Submodule.mem_top
-  let q := InvariantDerivation.lift n p π' hq
-  have hπq : π ≫ q = π' := InvariantDerivation.toHeightOneQuotient_lift n p π' hq
+  let π' := InvariantDerivation.toHeightOneQuotient
+    (⊤ : Submodule k (InvariantDerivation.invariant C)) p
+  let q := toHeightOneQuotientTop p n
+  have hπq : π ≫ q = π' := toHeightOneQuotient_toHeightOneQuotientTop p n
   -- the Frobenius `C / t_C ⟶ C`
   have hpC := Over.natCast_appTop_eq_zero C p
   let Φ : (InvariantDerivation.heightOneQuotient C ⊤ p).left ⟶ C.left :=
@@ -226,7 +258,8 @@ theorem injective_pullbackAt_of_isIsogenyMaximal [IsAlgClosed k] (p : ℕ) [Fact
     (Scheme.frobenius_Spec p (CommRingCat.of k) _).symm
   have hΦe : Φ ≫ C.hom = (InvariantDerivation.heightOneQuotient C ⊤ p).hom ≫ e := by
     rw [he]
-    exact HeightOneQuotient.frobeniusLift_comp _ _ _ _ _ _ (InvariantDerivation.toHeightOneQuotient_hom ⊤ p)
+    exact HeightOneQuotient.frobeniusLift_comp _ _ _ _ _ _
+      (InvariantDerivation.toHeightOneQuotient_hom ⊤ p)
   -- the composite `X ⟶ C ⟶ C / n` factors through the Frobenius quotient `X / k(X)^p`
   have hg := app_mem_subring_frobeniusField (γ ≫ π)
     (pullbackAt_comp_toHeightOneQuotient_eq_zero γ p)
@@ -301,16 +334,9 @@ theorem injective_pullbackAt_of_isIsogenyMaximal [IsAlgClosed k] (p : ℕ) [Fact
   have : IsIso (q.left ≫ Φ) := (Over.forget _).map_isIso q''
   have hd₁ := Scheme.Hom.degree_eq_one_of_isOpenImmersion (q.left ≫ Φ)
   rw [Scheme.Hom.degree_comp] at hd₁
-  have hd₂ := Scheme.Hom.degree_comp π.left q.left
-  have hq₁ : q.left.degree = 1 := Nat.dvd_one.mp ⟨Φ.degree, by rw [mul_comm]; exact hd₁.symm⟩
-  rw [hq₁, _root_.one_mul,
-    Scheme.Hom.degree_congr (g := π'.left) (by rw [← Over.comp_left, hπq]),
-    InvariantDerivation.degree_toHeightOneQuotient ⊤ p (fun _ _ ↦ Submodule.mem_top),
-    InvariantDerivation.degree_toHeightOneQuotient n p hn] at hd₂
-  have hfin : finrank k n = finrank k (InvariantDerivation.invariant C) :=
-    ((Nat.pow_right_injective (Fact.out : p.Prime).two_le hd₂).symm).trans (finrank_top _ _)
-  exact (pullbackOrthogonal_eq_top_iff γ).mp
-    ((LieSubalgebra.toSubmodule_eq_top _).mp (Submodule.eq_top_of_finrank_eq hfin))
+  exact (pullbackOrthogonal_eq_top_iff γ).mp ((LieSubalgebra.toSubmodule_eq_top _).mp
+    (eq_top_of_degree_eq_one p hn q hπq
+      (Nat.dvd_one.mp ⟨Φ.degree, by rw [mul_comm]; exact hd₁.symm⟩)))
 
 end InvariantDifferential
 
