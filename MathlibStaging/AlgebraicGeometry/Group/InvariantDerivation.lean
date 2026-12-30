@@ -8,6 +8,7 @@ module
 public import MathlibStaging.AlgebraicGeometry.Group.InvariantDifferentialPullback
 public import MathlibStaging.RingTheory.Derivation.Basic
 public import Mathlib.Algebra.Lie.Abelian
+public import Mathlib.LinearAlgebra.PerfectPairing.Basic
 
 /-!
 # Invariant derivations of abelian varieties
@@ -76,10 +77,10 @@ noncomputable def kaehlerStalkDerivationEquiv (x : X.left) :
   KaehlerDifferential.linearMapEquivDerivation k _
 
 /-- The `𝒪_{X,x}`-linear functional on `Ω[𝒪_{X,x}⁄k]` given by a `k`-derivation of `𝒪_{X,x}`. -/
-noncomputable def kaehlerStalkPairing {x : X.left}
-    (D : Derivation k (X.left.presheaf.stalk x) (X.left.presheaf.stalk x)) :
-    X.hom.KaehlerStalk x →ₗ[X.left.presheaf.stalk x] X.left.presheaf.stalk x :=
-  (kaehlerStalkDerivationEquiv x).symm D
+noncomputable def kaehlerStalkPairing {x : X.left} :
+    Derivation k (X.left.presheaf.stalk x) (X.left.presheaf.stalk x) ≃ₗ[X.left.presheaf.stalk x]
+      (X.hom.KaehlerStalk x →ₗ[X.left.presheaf.stalk x] X.left.presheaf.stalk x) :=
+  (kaehlerStalkDerivationEquiv x).symm
 
 @[simp]
 lemma kaehlerStalkPairing_D {x : X.left}
@@ -90,7 +91,7 @@ lemma kaehlerStalkPairing_D {x : X.left}
 
 lemma kaehlerStalkPairing_injective {x : X.left} :
     Function.Injective (kaehlerStalkPairing (X := X) (x := x)) :=
-  (kaehlerStalkDerivationEquiv x).symm.injective
+  kaehlerStalkPairing.injective
 
 @[simp]
 lemma kaehlerStalkPairing_zero {x : X.left} :
@@ -102,6 +103,7 @@ lemma kaehlerStalkPairing_add {x : X.left}
     kaehlerStalkPairing (D + E) = kaehlerStalkPairing D + kaehlerStalkPairing E :=
   map_add _ D E
 
+@[simp]
 lemma stalkMapOfSpecializes_algebraMap (φ : X ⟶ Y) {x : X.left} {y : Y.left}
     (h : φ.left x ⤳ y) (c : k) :
     (φ.left.stalkMapOfSpecializes h).hom (algebraMap k _ c) = algebraMap k _ c := by
@@ -208,10 +210,8 @@ lemma semilinearMap_eq_of_invariantBasis {L : Type*} [CommRing L]
     (P : G.hom.KaehlerStalk (genericPoint G.left) →ₗ[G.left.presheaf.stalk (genericPoint G.left)]
       G.left.presheaf.stalk (genericPoint G.left))
     (h : ∀ i, F (invariantBasis G i) = σ (P (invariantBasis G i))) (ω) :
-    F ω = σ (P ω) := by
-  conv_lhs => rw [← (invariantBasis G).sum_repr ω]
-  conv_rhs => rw [← (invariantBasis G).sum_repr ω]
-  simp only [map_sum, LinearMap.map_smulₛₗ, h, map_smul, smul_eq_mul, map_mul]
+    F ω = σ (P ω) :=
+  LinearMap.congr_fun ((invariantBasis G).ext (f₂ := σ.toSemilinearMap.comp P) h) ω
 
 lemma prodDerivation_fst
     (v : Fin (dim G) ⊕ Fin (dim G) → (G ⊗ G).left.presheaf.stalk (genericPoint (G ⊗ G).left))
@@ -378,8 +378,7 @@ lemma kaehlerStalkPairing_smul (c : k)
     (ω : G.hom.KaehlerStalk (genericPoint G.left)) :
     Over.kaehlerStalkPairing (c • D) ω = algebraMap k _ c * Over.kaehlerStalkPairing D ω := by
   rw [← algebraMap_smul (G.left.presheaf.stalk (genericPoint G.left)) c D,
-    Over.kaehlerStalkPairing, map_smul, LinearMap.smul_apply, smul_eq_mul]
-  rfl
+    map_smul, LinearMap.smul_apply, smul_eq_mul]
 
 /-- Invariant differentials are the `k`-linear combinations of `invariantBasis G`. -/
 lemma exists_eq_sum_invariantBasis {ω : G.hom.KaehlerStalk (genericPoint G.left)}
@@ -470,6 +469,9 @@ noncomputable def pairingEquiv :
 
 instance : FiniteDimensional k (invariant G) :=
   LinearEquiv.finiteDimensional (pairingEquiv G).symm
+
+instance : (pairing G).IsPerfPair :=
+  .of_bijective _ (pairingEquiv G).bijective
 
 /-- The invariant derivations of an abelian variety `G` form a `k`-vector space of dimension
 `dim G`. -/

@@ -1,5 +1,6 @@
 import MathlibStaging.Algebra.Category.ModuleCat.Sheaf.Annihilator
 import MathlibStaging.Algebra.Category.Ring.FinitePresentation
+import MathlibStaging.Algebra.CharP.Lemmas
 import MathlibStaging.Algebra.MvPolynomial.PDeriv
 import MathlibStaging.AlgebraicGeometry.AffineScheme
 import MathlibStaging.AlgebraicGeometry.AffineTransitionLimit
