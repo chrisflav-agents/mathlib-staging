@@ -228,4 +228,72 @@ lemma Scheme.Hom.IsIntegralChart.comap {Y : Scheme.{u}} [IsIntegral Y] (ν : Y �
     rw [Polynomial.eval₂_map, this, ← Polynomial.hom_eval₂, hqs, map_zero]
   exact isIntegral_trans _ h2
 
+/-- **Finiteness of regular differentials from two integral charts.** -/
+theorem Over.finiteDimensional_regularForms_of_isIntegralChart (A : Over (Spec (.of k)))
+    [IsIntegral A.left] {σ : Type*} [Finite σ] [DecidableEq σ] {u : σ → A.left.functionField}
+    (i₀ : σ) {U₀ U₁ : A.left.Opens} (h₀ : A.hom.IsIntegralChart U₀ u)
+    (h₁ : A.hom.IsIntegralChart U₁ (chartCoord u i₀)) :
+    FiniteDimensional k (Over.regularForms A) :=
+  Over.finiteDimensional_regularForms_of_charts A u i₀ h₀.isAffineOpen h₁.isAffineOpen
+    h₀.genericPoint_mem h₁.genericPoint_mem h₀.algebraicIndependent h₀.finiteDimensional
+    h₀.isSeparable h₀.isIntegral h₁.isIntegral
+
+namespace Over
+
+variable (X : Over (Spec (.of k))) [IsIntegral X.left]
+
+/-- The normalization `X^ν` of an integral scheme `X` over `k`, as a scheme over `k`. -/
+noncomputable def normalization : Over (Spec (.of k)) :=
+  Over.mk (X.left.fromNormalization ≫ X.hom)
+
+/-- The normalization morphism `X^ν ⟶ X` over `k`. -/
+noncomputable def fromNormalization : (normalization X) ⟶ X :=
+  Over.homMk X.left.fromNormalization rfl
+
+instance : IsIntegral (normalization X).left :=
+  inferInstanceAs (IsIntegral X.left.normalization)
+
+instance : IsIntegralHom (fromNormalization X).left :=
+  inferInstanceAs (IsIntegralHom X.left.fromNormalization)
+
+instance : IsDominant (fromNormalization X).left :=
+  inferInstanceAs (IsDominant X.left.fromNormalization)
+
+instance : IsIso (fromNormalization X).left.functionFieldMap :=
+  inferInstanceAs (IsIso X.left.fromNormalization.functionFieldMap)
+
+instance [QuasiCompact X.hom] : QuasiCompact (normalization X).hom :=
+  inferInstanceAs (QuasiCompact (X.left.fromNormalization ≫ X.hom))
+
+/-- The normalization of a geometrically integral scheme over `k` is geometrically integral: it
+contains the spectrum of the function field as a scheme-theoretically dense subscheme. -/
+instance [GeometricallyIntegral X.hom] : GeometricallyIntegral (normalization X).hom := by
+  have : IsSchemeTheoreticallyDominant
+      (X.left.fromSpecStalk (genericPoint X.left)).toNormalization := .of_isDominant _
+  have : GeometricallyIntegral ((X.left.fromSpecStalk (genericPoint X.left)).toNormalization ≫
+      (normalization X).hom) := by
+    have e : (normalization X).hom = X.left.fromNormalization ≫ X.hom := rfl
+    rw [e, ← Category.assoc, Scheme.toNormalization_fromNormalization]
+    exact GeometricallyIntegral.fromSpecStalk_genericPoint X.hom
+  exact GeometricallyIntegral.of_isSchemeTheoreticallyDominant
+    (X.left.fromSpecStalk (genericPoint X.left)).toNormalization (normalization X).hom
+
+/-- **Finiteness of regular differentials of the normalization from two integral charts.** The
+preimages in `X^ν` of two integral charts of `X` are integral charts of `X^ν`. -/
+theorem finiteDimensional_regularForms_normalization {σ : Type*} [Finite σ] [DecidableEq σ]
+    {u : σ → X.left.functionField} (i₀ : σ) {U₀ U₁ : X.left.Opens}
+    (h₀ : X.hom.IsIntegralChart U₀ u) (h₁ : X.hom.IsIntegralChart U₁ (chartCoord u i₀)) :
+    FiniteDimensional k (Over.regularForms (normalization X)) := by
+  have h₀' := h₀.comap X.left.fromNormalization
+  have h₁' := h₁.comap X.left.fromNormalization
+  have hc : (fun i ↦ X.left.fromNormalization.functionFieldMap (chartCoord u i₀ i)) =
+      chartCoord (fun i ↦ X.left.fromNormalization.functionFieldMap (u i)) i₀ := by
+    ext i
+    simp only [chartCoord, map_mul, map_inv₀]
+    rw [Function.apply_update (fun _ ↦ X.left.fromNormalization.functionFieldMap), map_one]
+  rw [hc] at h₁'
+  exact finiteDimensional_regularForms_of_isIntegralChart (normalization X) i₀ h₀' h₁'
+
+end Over
+
 end AlgebraicGeometry
