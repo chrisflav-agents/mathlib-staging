@@ -1,5 +1,6 @@
 import MathlibStaging.Algebra.Category.ModuleCat.Sheaf.Annihilator
 import MathlibStaging.Algebra.Category.Ring.FinitePresentation
+import MathlibStaging.Algebra.MvPolynomial.PDeriv
 import MathlibStaging.AlgebraicGeometry.AffineScheme
 import MathlibStaging.AlgebraicGeometry.AffineTransitionLimit
 import MathlibStaging.AlgebraicGeometry.AlgClosed.AbelianVariety
@@ -85,6 +86,7 @@ import MathlibStaging.FieldTheory.FinTrdeg
 import MathlibStaging.FieldTheory.Galois.Descent
 import MathlibStaging.FieldTheory.Galois.DescentExamples
 import MathlibStaging.FieldTheory.Galois.Profinite
+import MathlibStaging.FieldTheory.Separable
 import MathlibStaging.FieldTheory.SeparablyGenerated
 import MathlibStaging.Init
 import MathlibStaging.LinearAlgebra.Basis.Basic
@@ -105,6 +107,8 @@ import MathlibStaging.RingTheory.Kaehler.JacobiZariski
 import MathlibStaging.RingTheory.Kaehler.ProjectiveCharts
 import MathlibStaging.RingTheory.KrullDimension.FiniteType
 import MathlibStaging.RingTheory.KrullDimension.Integral
+import MathlibStaging.RingTheory.Localization.BaseChange
+import MathlibStaging.RingTheory.MvPolynomial.Homogeneous
 import MathlibStaging.RingTheory.Nilpotent.GeometricallyReduced
 import MathlibStaging.RingTheory.Smooth.Field
 import MathlibStaging.RingTheory.Smooth.SeparablePoints

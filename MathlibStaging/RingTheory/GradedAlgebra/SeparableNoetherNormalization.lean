@@ -6,6 +6,8 @@ Authors: Christian Merten
 module
 
 public import MathlibStaging.RingTheory.GradedAlgebra.HomogeneousLocalization
+public import MathlibStaging.FieldTheory.Separable
+public import MathlibStaging.Algebra.MvPolynomial.PDeriv
 public import Mathlib.FieldTheory.SeparablyGenerated
 public import Mathlib.FieldTheory.Perfect
 public import Mathlib.RingTheory.MvPolynomial.EulerIdentity
@@ -29,13 +31,11 @@ minimal degree. Since `k` is perfect, some partial derivative `∂ᵢF` does not
 Choose `c ∈ kⁿ⁺¹` with `F(c) ≠ 0`, `c_j = 1` and `∑ cᵢ (∂ᵢF)(x) ≠ 0`. Then `x_j` is a root of
 `G(T) = F(x - c x_j + c T)`, whose leading coefficient is `F(c)` and whose derivative at `x_j` is
 `∑ cᵢ (∂ᵢF)(x) ≠ 0`. So `x_j` is integral and separable over `k[xᵢ - cᵢ x_j]`, and the induction
-continues with the elements `xᵢ - cᵢ x_j`.
+continues with the elements `xᵢ - cᵢ x_j`. Finite fields are excluded, since the point `c` need
+not exist over them.
 
 ## Main results
 
-* `IsSeparable.of_aeval_derivative_ne_zero`: a simple root of a polynomial is separable.
-* `MvPolynomial.derivative_aeval`: the chain rule for evaluations of multivariate polynomials at
-  polynomials.
 * `MvPolynomial.exists_aeval_pderiv_ne_zero`: over a perfect field, a relation of minimal degree
   has a partial derivative that does not vanish.
 * `GradedAlgebra.exists_algebraicIndependent_forall_isIntegral_isSeparable`: separable graded
@@ -46,35 +46,7 @@ continues with the elements `xᵢ - cᵢ x_j`.
 
 open MvPolynomial Polynomial
 
-/-- A simple root of a polynomial is separable. -/
-theorem IsSeparable.of_aeval_derivative_ne_zero {F K : Type*} [Field F] [Field K] [Algebra F K]
-    {x : K} {p : F[X]} (hp : aeval x p = 0) (hp' : aeval x (derivative p) ≠ 0) :
-    IsSeparable F x := by
-  have hp0 : p ≠ 0 := by rintro rfl; simp at hp'
-  have hx : _root_.IsIntegral F x := IsAlgebraic.isIntegral ⟨p, hp0, hp⟩
-  obtain ⟨q, rfl⟩ := minpoly.dvd F x hp
-  rw [derivative_mul, map_add, map_mul, map_mul, minpoly.aeval, zero_mul, add_zero] at hp'
-  exact (separable_iff_derivative_ne_zero (minpoly.irreducible hx)).mpr fun h ↦
-    hp' (by rw [h, map_zero, zero_mul])
-
 namespace MvPolynomial
-
-/-- **Chain rule.** The derivative of `F(g₁, …, gₙ)` for polynomials `gᵢ` is
-`∑ (∂ᵢF)(g) gᵢ'`. -/
-theorem derivative_aeval {σ R T : Type*} [CommSemiring R] [CommSemiring T] [Algebra R T]
-    [Fintype σ] (g : σ → T[X]) (F : MvPolynomial σ R) :
-    derivative (aeval g F) = ∑ i, aeval g (pderiv i F) * derivative (g i) := by
-  classical
-  induction F using MvPolynomial.induction_on with
-  | C a => simp [Polynomial.algebraMap_apply]
-  | add p q hp hq => simp [hp, hq, add_mul, Finset.sum_add_distrib]
-  | mul_X p i h =>
-    simp only [map_mul, aeval_X, derivative_mul, h, pderiv_mul, pderiv_X, Pi.single_apply,
-      map_add, add_mul, Finset.sum_add_distrib, Finset.sum_mul, apply_ite (aeval g), map_zero,
-      mul_ite, mul_one, mul_zero, ite_mul, zero_mul, Finset.sum_ite_eq, Finset.mem_univ,
-      ↓reduceIte]
-    congr 1
-    exact Finset.sum_congr rfl fun l _ ↦ by ring
 
 /-- A nonzero polynomial over a domain containing an infinite field `k` does not vanish at some
 point with coordinates in `k`. -/
@@ -223,7 +195,14 @@ variable [Infinite k] [PerfectField k] [IsDomain S]
 /-- **Separable graded Noether normalization**, for generators indexed by `Fin n`. Over an
 infinite perfect field `k`, elements `x` of degree `1` of a graded domain are integral over `k[y]`
 for algebraically independent elements `y` of degree `1`, and for every nonzero `f` of degree `1`
-the elements `xᵢ / f` of `S_(f)` are separable over `k(y / f)` (in any field containing `S_(f)`). -/
+the elements `xᵢ / f` of `S_(f)` are separable over `k(y / f)` (in any field containing `S_(f)`).
+
+Finite fields are excluded, also when perfect: the projection point `c` with `F(c) ≠ 0` and
+`∑ cᵢ (∂ᵢF)(x) ≠ 0` need not exist with coordinates in a finite field, since a nonzero polynomial
+can vanish on all of `𝔽_qⁿ`, and then no linear projection defined over `k` need be separable. For
+the Albanese variety this is no restriction, since the statement is used over an algebraically
+closed field. Over a finite field one applies it over the algebraic closure, or over an infinite
+algebraic extension, and descends; this is not formalized. -/
 theorem exists_algebraicIndependent_forall_isIntegral_isSeparable (n : ℕ) (x : Fin n → S)
     (hx : ∀ i, x i ∈ 𝒜 1) :
     ∃ (m : ℕ) (y : Fin m → S) (hy : ∀ i, y i ∈ 𝒜 1), AlgebraicIndependent k y ∧

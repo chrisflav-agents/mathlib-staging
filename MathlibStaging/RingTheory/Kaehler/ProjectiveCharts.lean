@@ -289,6 +289,14 @@ lemma chartCoord_self : chartCoord u i₀ i₀ = (u i₀)⁻¹ := by
 lemma chartCoord_of_ne {i : ι} (h : i ≠ i₀) : chartCoord u i₀ i = u i * (u i₀)⁻¹ := by
   simp [chartCoord, h]
 
+omit [Algebra k K] in
+lemma map_chartCoord {L : Type*} [Field L] (φ : K →+* L) (u : ι → K) (i₀ : ι) :
+    (fun i ↦ φ (chartCoord u i₀ i)) = chartCoord (φ ∘ u) i₀ := by
+  ext i
+  simp only [chartCoord, map_mul, map_inv₀, Function.comp_apply]
+  rw [Function.apply_update (fun _ ↦ φ), map_one]
+  rfl
+
 /-- The ring `k[chartCoord u i₀]` contains `u i / u i₀` for every `i`. -/
 lemma mul_inv_mem_adjoin_chartCoord (i : ι) :
     u i * (u i₀)⁻¹ ∈ Algebra.adjoin k (range (chartCoord u i₀)) := by

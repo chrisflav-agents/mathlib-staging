@@ -38,6 +38,13 @@ subalgebra `t_G` of `Der_k(K)`, the Lie algebra of `G`. We show:
 * `AlgebraicGeometry.InvariantDerivation.finrank_invariant`: `dim_k t_G = dim G`.
 * `AlgebraicGeometry.InvariantDerivation.lie_eq_zero`: invariant derivations commute.
 * `AlgebraicGeometry.InvariantDerivation.pMap`: the `p`-map `D ↦ D^p`.
+
+## Implementation notes
+
+The `k`-algebra structure on the stalks of a scheme over `k` is not an instance
+(`AlgebraicGeometry.Scheme.Hom.stalkAlgebra` depends on the structure morphism). For `X` over
+`Spec k` it is the local instance `AlgebraicGeometry.Over.stalkAlgebra` in this file; to use the
+statements elsewhere, declare `attribute [local instance] AlgebraicGeometry.Over.stalkAlgebra`.
 -/
 
 @[expose] public section

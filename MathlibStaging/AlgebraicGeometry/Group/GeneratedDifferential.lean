@@ -43,7 +43,9 @@ Serre's Théorème 3 (Séminaire Chevalley 1958/59, exposé 10) for normal `U`.
   the same in every characteristic, assuming that isogeny-maximal generating morphisms pull back
   invariant differentials injectively.
 * `AlgebraicGeometry.Over.exists_isAlbaneseHom_of_charts`: in particular, an Albanese morphism
-  exists when `U` has two affine opens integral over two standard charts of projective space.
+  exists when `U` has two affine opens integral over two standard charts of projective space;
+  `AlgebraicGeometry.Over.exists_isAlbaneseHom_of_charts_of_isSeparable` is the version in every
+  characteristic, given separability and injectivity of the pullback of invariant differentials.
 -/
 
 @[expose] public section
@@ -219,12 +221,41 @@ theorem Over.exists_isAlbaneseHom_of_isDominant_of_injective (X : Over (Spec (.o
   exact InvariantDifferential.topologicalKrullDim_le_finrank_regularForms_of_injective γ
     (hinj C γ hγ)
 
+/-- **Albanese morphisms from two separable integral charts.** Over an algebraically closed
+field of any characteristic, let `X` be geometrically integral of finite type with two nonempty
+affine opens whose rings of sections are integral over the coordinate rings `k[u]` and
+`k[chartCoord u i₀]` of two standard charts of projective space, with `k(X)` finite and separable
+over `k(u)`. If isogeny-maximal generating morphisms out of `X` pull back invariant differentials
+injectively, then `X` has an Albanese morphism. -/
+theorem Over.exists_isAlbaneseHom_of_charts_of_isSeparable (X : Over (Spec (.of k)))
+    [GeometricallyIntegral X.hom] [LocallyOfFiniteType X.hom] [QuasiCompact X.hom]
+    [IsAlgClosed k] {σ : Type*} [Finite σ] [DecidableEq σ]
+    (u : σ → X.left.functionField) (i₀ : σ) {U₀ U₁ : X.left.Opens} (hU₀ : IsAffineOpen U₀)
+    (hU₁ : IsAffineOpen U₁) (hξ₀ : genericPoint X.left ∈ U₀) (hξ₁ : genericPoint X.left ∈ U₁)
+    (hinj : ∀ (C : Over (Spec (.of k))) [GrpObj C] [IsAbelianVariety C] (γ : X ⟶ C),
+      Over.IsIsogenyMaximal γ →
+        Function.Injective (InvariantDifferential.pullbackAt γ (genericPoint X.left))) :
+    letI := X.hom.stalkAlgebra (genericPoint X.left)
+    AlgebraicIndependent k u →
+    FiniteDimensional (IntermediateField.adjoin k (Set.range u)) X.left.functionField →
+    Algebra.IsSeparable (IntermediateField.adjoin k (Set.range u)) X.left.functionField →
+    (∀ s, _root_.IsIntegral (Algebra.adjoin k (Set.range u)) (X.left.presheaf.germ U₀ _ hξ₀ s)) →
+    (∀ s, _root_.IsIntegral (Algebra.adjoin k (Set.range (chartCoord u i₀)))
+      (X.left.presheaf.germ U₁ _ hξ₁ s)) →
+    ∃ (A : Over (Spec (.of k))) (_ : GrpObj A) (α : X ⟶ A), IsAlbaneseHom α := by
+  let := X.hom.stalkAlgebra (genericPoint X.left)
+  intro hu _ hsep h₀ h₁
+  have : FiniteDimensional k (Over.regularForms X) :=
+    Over.finiteDimensional_regularForms_of_charts X u i₀ hU₀ hU₁ hξ₀ hξ₁ hu ‹_› hsep h₀ h₁
+  exact Over.exists_isAlbaneseHom_of_finiteDimensional_regularForms_of_injective X hinj
+
 /-- **Albanese morphisms from two integral charts.** Over an algebraically closed field of
 characteristic zero, a geometrically integral scheme `X` of finite type with two nonempty affine
 opens whose rings of sections are integral over the coordinate rings `k[u]` and
 `k[chartCoord u i₀]` of two standard charts of projective space (with `k(X)` finite over `k(u)`)
 has an Albanese morphism. For a projective variety, a finite linear projection to projective
-space provides such charts. -/
+space provides such charts. In positive characteristic, see
+`AlgebraicGeometry.Over.exists_isAlbaneseHom_of_charts_of_isSeparable`. -/
 theorem Over.exists_isAlbaneseHom_of_charts (X : Over (Spec (.of k)))
     [GeometricallyIntegral X.hom] [LocallyOfFiniteType X.hom] [QuasiCompact X.hom]
     [IsAlgClosed k] [CharZero k] {σ : Type*} [Finite σ] [DecidableEq σ]

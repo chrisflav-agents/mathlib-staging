@@ -8,7 +8,8 @@ module
 public import MathlibStaging.AlgebraicGeometry.Normalization
 public import MathlibStaging.AlgebraicGeometry.Geometrically.Integral
 public import MathlibStaging.AlgebraicGeometry.ProjectiveSpectrum.RegularForms
-public import Mathlib.RingTheory.MvPolynomial.Ideal
+public import MathlibStaging.RingTheory.MvPolynomial.Homogeneous
+public import MathlibStaging.RingTheory.Localization.BaseChange
 
 /-!
 # Normalization of projective varieties
@@ -52,61 +53,14 @@ description of `X^ν` as `Proj` of a graded ring is needed.
 * `AlgebraicGeometry.Over.exists_isAlbaneseHom_of_iso_proj_of_injective_normalization`: a
   projective variety over an algebraically closed field of any characteristic has an Albanese
   morphism, provided that isogeny-maximal generating morphisms from its normalization pull back
-  invariant differentials injectively.
+  invariant differentials injectively;
+  `AlgebraicGeometry.Over.exists_isAlbaneseHom_of_iso_proj_of_injective_normalization'` is the
+  same statement without the instance `LocallyOfFiniteType (Over.normalization X).hom`.
 -/
 
 @[expose] public section
 
 open CategoryTheory Limits TensorProduct
-
-/-- If `K` is the fraction field of a domain `A` over a field `k` and `A ⊗[k] L` is a domain,
-then so is `K ⊗[k] L`: every element of `K ⊗[k] L` is `(a ⊗ 1)⁻¹ t` for some `t ∈ A ⊗[k] L`. -/
-theorem isDomain_tensorProduct_of_isFractionRing {k A K L : Type*} [Field k] [CommRing A]
-    [IsDomain A] [Field K] [Field L] [Algebra k A] [Algebra k K] [Algebra k L] [Algebra A K]
-    [IsScalarTower k A K] [IsFractionRing A K] [IsDomain (A ⊗[k] L)] : IsDomain (K ⊗[k] L) := by
-  let ι : A ⊗[k] L →ₐ[k] K ⊗[k] L :=
-    Algebra.TensorProduct.map (IsScalarTower.toAlgHom k A K) (AlgHom.id k L)
-  have hι : Function.Injective ι :=
-    Module.Flat.rTensor_preserves_injective_linearMap (M := L)
-      (IsScalarTower.toAlgHom k A K).toLinearMap (IsFractionRing.injective A K)
-  have hunit (a : A) (ha : a ≠ 0) : IsUnit (algebraMap A K a ⊗ₜ[k] (1 : L)) :=
-    (IsUnit.mk0 _ ((map_ne_zero_iff _ (IsFractionRing.injective A K)).mpr ha)).map
-      (Algebra.TensorProduct.includeLeft (R := k) (S := k) (B := L))
-  have hden (z : K ⊗[k] L) : ∃ a : A, a ≠ 0 ∧ ∃ t, ι t = (algebraMap A K a ⊗ₜ[k] 1) * z := by
-    induction z using TensorProduct.inductionOn with
-    | tmul c l =>
-      obtain ⟨⟨x, s⟩, hs⟩ := IsLocalization.surj (nonZeroDivisors A) c
-      refine ⟨s, nonZeroDivisors.ne_zero s.property, x ⊗ₜ l, ?_⟩
-      simp only [ι, Algebra.TensorProduct.map_tmul, IsScalarTower.coe_toAlgHom', AlgHom.coe_id,
-        id_eq, Algebra.TensorProduct.tmul_mul_tmul, one_mul]
-      rw [mul_comm, hs]
-    | add z w hz hw =>
-      obtain ⟨a, ha, t, ht⟩ := hz
-      obtain ⟨b, hb, t', ht'⟩ := hw
-      refine ⟨a * b, mul_ne_zero ha hb, (b ⊗ₜ 1) * t + (a ⊗ₜ 1) * t', ?_⟩
-      simp only [map_add, map_mul, ht, ht', ι, Algebra.TensorProduct.map_tmul,
-        IsScalarTower.coe_toAlgHom', AlgHom.coe_id, id_eq, map_mul]
-      rw [show (algebraMap A K a * algebraMap A K b) ⊗ₜ[k] (1 : L) =
-          (algebraMap A K a ⊗ₜ[k] 1) * (algebraMap A K b ⊗ₜ[k] 1) by
-        rw [Algebra.TensorProduct.tmul_mul_tmul, one_mul]]
-      ring
-  have : Nontrivial (K ⊗[k] L) := by
-    refine ⟨⟨0, 1, fun h ↦ ?_⟩⟩
-    exact zero_ne_one (hι (by rw [map_zero, map_one, h]))
-  have : NoZeroDivisors (K ⊗[k] L) := by
-    refine ⟨fun {z w} hzw ↦ ?_⟩
-    obtain ⟨a, ha, t, ht⟩ := hden z
-    obtain ⟨b, hb, t', ht'⟩ := hden w
-    have : ι (t * t') = 0 := by
-      rw [map_mul, ht, ht', mul_mul_mul_comm, hzw, mul_zero]
-    rcases mul_eq_zero.mp (hι (this.trans (map_zero ι).symm)) with h | h
-    · left
-      rw [h, map_zero, eq_comm, (hunit a ha).mul_right_eq_zero] at ht
-      exact ht
-    · right
-      rw [h, map_zero, eq_comm, (hunit b hb).mul_right_eq_zero] at ht'
-      exact ht'
-  exact NoZeroDivisors.to_isDomain _
 
 namespace AlgebraicGeometry
 
@@ -432,12 +386,7 @@ theorem finiteDimensional_regularForms_normalization {σ : Type*} [Finite σ] [D
     FiniteDimensional k (Over.regularForms (normalization X)) := by
   have h₀' := h₀.comap X.left.fromNormalization
   have h₁' := h₁.comap X.left.fromNormalization
-  have hc : (fun i ↦ X.left.fromNormalization.functionFieldMap (chartCoord u i₀ i)) =
-      chartCoord (fun i ↦ X.left.fromNormalization.functionFieldMap (u i)) i₀ := by
-    ext i
-    simp only [chartCoord, map_mul, map_inv₀]
-    rw [Function.apply_update (fun _ ↦ X.left.fromNormalization.functionFieldMap), map_one]
-  rw [hc] at h₁'
+  rw [map_chartCoord X.left.fromNormalization.functionFieldMap.hom] at h₁'
   exact finiteDimensional_regularForms_of_isIntegralChart (normalization X) i₀ h₀' h₁'
 
 end Over
@@ -445,26 +394,6 @@ end Over
 section Proj
 
 variable {S : Type u} [CommRing S] [Algebra k S] {𝒜 : ℕ → Submodule k S} [GradedAlgebra 𝒜]
-
-/-- A homogeneous polynomial of positive degree, evaluated at elements of an ideal, lies in the
-ideal. -/
-lemma _root_.MvPolynomial.IsHomogeneous.aeval_mem_ideal {σ R A : Type*} [CommRing R]
-    [CommRing A] [Algebra R A] {Q : MvPolynomial σ R} {e : ℕ} (hQ : Q.IsHomogeneous e)
-    (he : e ≠ 0) {y : σ → A} {I : Ideal A} (hy : ∀ i, y i ∈ I) : MvPolynomial.aeval y Q ∈ I := by
-  classical
-  have hQ' : Q ∈ Ideal.span (MvPolynomial.X '' Set.univ : Set (MvPolynomial σ R)) := by
-    refine MvPolynomial.mem_ideal_span_X_image.mpr fun m hm ↦ ?_
-    by_contra! h
-    have hm0 : m = 0 := Finsupp.ext fun i ↦ h i trivial
-    have := hQ (MvPolynomial.mem_support_iff.mp hm)
-    rw [hm0] at this
-    simp only [map_zero] at this
-    exact he this.symm
-  have := Ideal.mem_map_of_mem (MvPolynomial.aeval y : MvPolynomial σ R →ₐ[R] A).toRingHom hQ'
-  rw [Ideal.map_span, ← Set.image_comp] at this
-  refine Ideal.span_le.mpr ?_ this
-  rintro _ ⟨i, -, rfl⟩
-  simpa using hy i
 
 /-- If a graded algebra generated in degree `1` is integral over `k[y]` for elements `y` of
 degree `1`, the charts `D₊(yᵢ)` cover `Proj S`. -/
@@ -554,10 +483,7 @@ lemma Proj.exists_isIntegralChart [Infinite k] [PerfectField k] [IsDomain S]
   obtain ⟨n, x, hx, hxtop⟩ := GradedAlgebra.exists_fin_adjoin_eq_top 𝒜 h𝒜
   obtain ⟨m, y, hy, hind, hint, hsep⟩ :=
     GradedAlgebra.exists_algebraicIndependent_forall_isIntegral_isSeparable 𝒜 n x hx
-  have hint' : Algebra.IsIntegral (Algebra.adjoin k (Set.range y)) S := ⟨fun s ↦
-    (Algebra.adjoin_le (S := (integralClosure (Algebra.adjoin k (Set.range y)) S).restrictScalars k)
-      (Set.range_subset_iff.mpr hint))
-      (hxtop ▸ Algebra.mem_top : s ∈ Algebra.adjoin k (Set.range x))⟩
+  have hint' := Algebra.IsIntegral.of_adjoin_range_eq_top _ hxtop hint
   obtain ⟨d, rfl⟩ : ∃ d, m = d + 1 :=
     ⟨m - 1, (Nat.succ_pred_eq_of_ne_zero (ne_zero_of_isIntegral hx hxtop hy hint')).symm⟩
   let := (Proj.toSpec 𝒜).functionFieldAlgebra
@@ -614,15 +540,10 @@ theorem Over.locallyOfFiniteType_normalization_of_iso_proj
     (X : Over (Spec (.of k))) [IsIntegral X.left] [Infinite k] [PerfectField k] [IsDomain S]
     [Algebra.FiniteType k S] (h𝒜 : Algebra.adjoin k (𝒜 1 : Set S) = ⊤) (e : X ≅ Proj.over 𝒜) :
     LocallyOfFiniteType (Over.normalization X).hom := by
-  have : Nonempty (Proj.over 𝒜).left := ⟨e.hom.left (Classical.arbitrary X.left)⟩
-  have : IsIso e.inv.left := ⟨e.hom.left, Over.left_comp_eq_id e.inv_hom_id,
-    Over.left_comp_eq_id e.hom_inv_id⟩
-  have : IsIntegral (Proj.over 𝒜).left := isIntegral_of_isOpenImmersion e.inv.left
-  have : IsIntegral (Proj 𝒜) := this
+  have := Over.isIntegral_proj_of_iso 𝒜 X e
   obtain ⟨d, U₀, u, -, -, hcov⟩ := Proj.exists_isIntegralChart h𝒜
   let f : X.left ⟶ Proj 𝒜 := e.hom.left
-  have : IsIso f := ⟨e.inv.left, Over.left_comp_eq_id e.hom_inv_id,
-    Over.left_comp_eq_id e.inv_hom_id⟩
+  have : IsIso f := (Over.forget _).map_isIso e.hom
   have hw : f ≫ Proj.toSpec 𝒜 = X.hom := Over.w e.hom
   refine Scheme.Hom.locallyOfFiniteType_of_isIntegralChart _ fun z ↦ ?_
   obtain ⟨U, σ, _, w, hU, hz, hw'⟩ := hcov (f (X.left.fromNormalization z))
@@ -653,17 +574,10 @@ theorem Over.exists_isAlbaneseHom_of_iso_proj_of_injective_normalization
         Function.Injective
           (InvariantDifferential.pullbackAt γ (genericPoint (Over.normalization X).left))) :
     ∃ (A : Over (Spec (.of k))) (_ : GrpObj A) (α : X ⟶ A), IsAlbaneseHom α := by
-  have : IsIntegral X.left := inferInstance
-  have : Nonempty (Proj.over 𝒜).left := ⟨e.hom.left (Classical.arbitrary X.left)⟩
-  have : IsIso e.inv.left := ⟨e.hom.left, Over.left_comp_eq_id e.inv_hom_id,
-    Over.left_comp_eq_id e.hom_inv_id⟩
-  have : IsIso e.hom.left := ⟨e.inv.left, Over.left_comp_eq_id e.hom_inv_id,
-    Over.left_comp_eq_id e.inv_hom_id⟩
-  have : IsIntegral (Proj.over 𝒜).left := isIntegral_of_isOpenImmersion e.inv.left
-  have : IsIntegral (Proj 𝒜) := this
+  have := Over.isIntegral_proj_of_iso 𝒜 X e
   obtain ⟨d, U₀, u, h₀, h₁, -⟩ := Proj.exists_isIntegralChart h𝒜
   let f : X.left ⟶ Proj 𝒜 := e.hom.left
-  have : IsIso f := inferInstanceAs (IsIso e.hom.left)
+  have : IsIso f := (Over.forget _).map_isIso e.hom
   have hw : f ≫ Proj.toSpec 𝒜 = X.hom := Over.w e.hom
   set ν := X.left.fromNormalization
   -- integral charts of `X` and of `X^ν`
@@ -680,14 +594,28 @@ theorem Over.exists_isAlbaneseHom_of_iso_proj_of_injective_normalization
         Module.Finite.trans (⊥ : IntermediateField k X.left.normalization.functionField) _
       exact Over.finiteDimensional_regularForms_of_finiteDimensional (normalization X) this
     · obtain ⟨U₁, hU₁⟩ := h₁ 0
-      have hc : (fun i ↦ f.functionFieldMap (chartCoord u 0 i)) =
-          chartCoord (fun i ↦ f.functionFieldMap (u i)) 0 := by
-        ext i
-        simp only [chartCoord, map_mul, map_inv₀]
-        rw [Function.apply_update (fun _ ↦ f.functionFieldMap), map_one]
       have hU₁X := hX hU₁
-      rw [hc] at hU₁X
+      rw [map_chartCoord f.functionFieldMap.hom] at hU₁X
       exact finiteDimensional_regularForms_normalization X 0 (hX h₀) hU₁X
   exact Over.exists_isAlbaneseHom_of_isDominant_of_injective X (fromNormalization X) hinj
+
+/-- **Albanese morphisms of projective varieties via the normalization**, without the instance
+`LocallyOfFiniteType (Over.normalization X).hom`, which holds by
+`AlgebraicGeometry.Over.locallyOfFiniteType_normalization_of_iso_proj`. It is only needed to
+state the hypothesis `hinj` (`Over.IsIsogenyMaximal` is defined for sources locally of finite
+type). -/
+theorem Over.exists_isAlbaneseHom_of_iso_proj_of_injective_normalization'
+    {S : Type u} [CommRing S] [Algebra k S] {𝒜 : ℕ → Submodule k S} [GradedAlgebra 𝒜]
+    (X : Over (Spec (.of k))) [GeometricallyIntegral X.hom] [LocallyOfFiniteType X.hom]
+    [QuasiCompact X.hom] [IsAlgClosed k] [IsDomain S] [Algebra.FiniteType k S]
+    (h𝒜 : Algebra.adjoin k (𝒜 1 : Set S) = ⊤) (e : X ≅ Proj.over 𝒜)
+    (hinj : ∀ (C : Over (Spec (.of k))) [GrpObj C] [IsAbelianVariety C]
+      (γ : Over.normalization X ⟶ C),
+        haveI := Over.locallyOfFiniteType_normalization_of_iso_proj X h𝒜 e
+        Over.IsIsogenyMaximal γ → Function.Injective
+          (InvariantDifferential.pullbackAt γ (genericPoint (Over.normalization X).left))) :
+    ∃ (A : Over (Spec (.of k))) (_ : GrpObj A) (α : X ⟶ A), IsAlbaneseHom α :=
+  have := Over.locallyOfFiniteType_normalization_of_iso_proj X h𝒜 e
+  Over.exists_isAlbaneseHom_of_iso_proj_of_injective_normalization X h𝒜 e hinj
 
 end AlgebraicGeometry
