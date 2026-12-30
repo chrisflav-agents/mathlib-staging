@@ -47,6 +47,7 @@ import MathlibStaging.AlgebraicGeometry.Group.Generated
 import MathlibStaging.AlgebraicGeometry.Group.GeneratedDifferential
 import MathlibStaging.AlgebraicGeometry.Group.HeightOneQuotient
 import MathlibStaging.AlgebraicGeometry.Group.HeightOneQuotientExamples
+import MathlibStaging.AlgebraicGeometry.Group.HeightOneQuotientGroup
 import MathlibStaging.AlgebraicGeometry.Group.Image
 import MathlibStaging.AlgebraicGeometry.Group.InvariantDerivation
 import MathlibStaging.AlgebraicGeometry.Group.InvariantDifferential
@@ -119,6 +120,7 @@ import MathlibStaging.RingTheory.Kaehler.JacobiZariski
 import MathlibStaging.RingTheory.Kaehler.ProjectiveCharts
 import MathlibStaging.RingTheory.KrullDimension.FiniteType
 import MathlibStaging.RingTheory.KrullDimension.Integral
+import MathlibStaging.RingTheory.Flat.Equalizer
 import MathlibStaging.RingTheory.Localization.BaseChange
 import MathlibStaging.RingTheory.MvPolynomial.Homogeneous
 import MathlibStaging.RingTheory.Nilpotent.GeometricallyReduced
