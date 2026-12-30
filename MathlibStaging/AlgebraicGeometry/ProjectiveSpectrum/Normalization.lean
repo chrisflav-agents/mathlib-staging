@@ -8,6 +8,7 @@ module
 public import MathlibStaging.AlgebraicGeometry.Normalization
 public import MathlibStaging.AlgebraicGeometry.Geometrically.Integral
 public import MathlibStaging.AlgebraicGeometry.ProjectiveSpectrum.RegularForms
+public import Mathlib.RingTheory.MvPolynomial.Ideal
 
 /-!
 # Normalization of projective varieties
@@ -399,5 +400,101 @@ theorem finiteDimensional_regularForms_normalization {σ : Type*} [Finite σ] [D
   exact finiteDimensional_regularForms_of_isIntegralChart (normalization X) i₀ h₀' h₁'
 
 end Over
+
+section Proj
+
+variable {S : Type u} [CommRing S] [Algebra k S] {𝒜 : ℕ → Submodule k S} [GradedAlgebra 𝒜]
+
+/-- A homogeneous polynomial of positive degree, evaluated at elements of an ideal, lies in the
+ideal. -/
+lemma _root_.MvPolynomial.IsHomogeneous.aeval_mem_ideal {σ R A : Type*} [CommRing R]
+    [CommRing A] [Algebra R A] {Q : MvPolynomial σ R} {e : ℕ} (hQ : Q.IsHomogeneous e)
+    (he : e ≠ 0) {y : σ → A} {I : Ideal A} (hy : ∀ i, y i ∈ I) : MvPolynomial.aeval y Q ∈ I := by
+  classical
+  have hQ' : Q ∈ Ideal.span (MvPolynomial.X '' Set.univ : Set (MvPolynomial σ R)) := by
+    refine MvPolynomial.mem_ideal_span_X_image.mpr fun m hm ↦ ?_
+    by_contra! h
+    have hm0 : m = 0 := Finsupp.ext fun i ↦ h i trivial
+    have := hQ (MvPolynomial.mem_support_iff.mp hm)
+    rw [hm0] at this
+    simp only [map_zero] at this
+    exact he this.symm
+  have := Ideal.mem_map_of_mem (MvPolynomial.aeval y : MvPolynomial σ R →ₐ[R] A).toRingHom hQ'
+  rw [Ideal.map_span, ← Set.image_comp] at this
+  refine Ideal.span_le.mpr ?_ this
+  rintro _ ⟨i, -, rfl⟩
+  simpa using hy i
+
+/-- If a graded algebra generated in degree `1` is integral over `k[y]` for elements `y` of
+degree `1`, the charts `D₊(yᵢ)` cover `Proj S`. -/
+lemma Proj.iSup_basicOpen_eq_top_of_isIntegral {n m : ℕ} {x : Fin n → S}
+    (hx : ∀ i, x i ∈ 𝒜 1) (hxtop : Algebra.adjoin k (Set.range x) = ⊤) {y : Fin m → S}
+    (hy : ∀ i, y i ∈ 𝒜 1) (hint : Algebra.IsIntegral (Algebra.adjoin k (Set.range y)) S) :
+    ⨆ i, Proj.basicOpen 𝒜 (y i) = ⊤ := by
+  have htop : Algebra.adjoin (𝒜 0) (Set.range x) = ⊤ := by
+    have : IsScalarTower k (𝒜 0) S :=
+      IsScalarTower.of_algebraMap_eq (R := k) (S := 𝒜 0) (A := S) fun c ↦
+        (SetLike.GradeZero.coe_algebraMap 𝒜 c).symm
+    rw [eq_top_iff]
+    intro z _
+    have hz : z ∈ Algebra.adjoin k (Set.range x) := hxtop ▸ Algebra.mem_top
+    exact Algebra.adjoin_le (S := (Algebra.adjoin (𝒜 0) (Set.range x)).restrictScalars k)
+      Algebra.subset_adjoin hz
+  rw [eq_top_iff, ← Proj.iSup_basicOpen_eq_top' 𝒜 x (fun i ↦ ⟨1, hx i⟩) htop]
+  refine iSup_le fun j q hq ↦ ?_
+  by_contra hq'
+  simp only [TopologicalSpace.Opens.mem_iSup, Proj.mem_basicOpen, not_exists,
+    not_not] at hq'
+  rw [Proj.mem_basicOpen] at hq
+  obtain ⟨N, Q, hQ, heq⟩ :=
+    GradedAlgebra.exists_aeval_isHomogeneous_eq_zero 𝒜 hy (hx j) (hint.isIntegral (x j))
+  have hQq (l : ℕ) (hl : l ∈ Finset.range N) :
+      MvPolynomial.aeval y (Q l) ∈ q.asHomogeneousIdeal.toIdeal := by
+    refine (hQ l).aeval_mem_ideal ?_ hq'
+    rw [one_mul]
+    exact (Nat.sub_pos_of_lt (Finset.mem_range.mp hl)).ne'
+  have : x j ^ N ∈ q.asHomogeneousIdeal.toIdeal := by
+    rw [eq_neg_of_add_eq_zero_left heq]
+    exact neg_mem (Ideal.sum_mem _ fun l hl ↦ Ideal.mul_mem_right _ _ (hQq l hl))
+  exact hq (q.isPrime.mem_of_pow_mem N this)
+
+variable [IsIntegral (Proj 𝒜)]
+
+open HomogeneousLocalization in
+/-- **Integral charts of projective varieties.** Let `S` be integral over `k[y₀, …, y_d]` for
+algebraically independent `y` of degree `1`, with `k(X)` separable over `k(y / y₀)`. Then the chart
+`D₊(y₀)` with coordinates `yᵢ₊₁ / y₀` is an integral chart of `Proj S`, and so is the second chart
+`D₊(yᵢ₀₊₁)` with the coordinates `chartCoord u i₀`. -/
+lemma Proj.isIntegralChart_basicOpen [IsDomain S] {n d : ℕ} {x : Fin n → S}
+    (hx : ∀ i, x i ∈ 𝒜 1) (hxtop : Algebra.adjoin k (Set.range x) = ⊤) {y : Fin (d + 1) → S}
+    (hy : ∀ i, y i ∈ 𝒜 1) (hind : AlgebraicIndependent k y)
+    (hint : Algebra.IsIntegral (Algebra.adjoin k (Set.range y)) S)
+    [Nonempty (basicOpen 𝒜 (y 0))]
+    (hsep : letI := (Proj.toSpec 𝒜).functionFieldAlgebra
+      ∀ j, IsSeparable (IntermediateField.adjoin k (Set.range fun l ↦ awayToFunctionField (y 0)
+        (Away.mk 𝒜 (hy 0) 1 (y l) (Away.mk_mem_one_smul 𝒜 (hy l)))))
+        (awayToFunctionField (y 0) (Away.mk 𝒜 (hy 0) 1 (x j) (Away.mk_mem_one_smul 𝒜 (hx j))))) :
+    ∃ v : Fin d → Γ(Proj 𝒜, basicOpen 𝒜 (y 0)),
+      (Proj.toSpec 𝒜).IsIntegralChart (basicOpen 𝒜 (y 0))
+        (fun i ↦ (Proj 𝒜).germToFunctionField _ (v i)) ∧
+      (∀ i, (Proj 𝒜).germToFunctionField _ (v i) ∈ Set.range ((Proj 𝒜).presheaf.germ _ _
+        (((genericPoint_spec (Proj 𝒜)).mem_open_set_iff (basicOpen 𝒜 (y 0)).isOpen).mpr
+          (by simpa using ‹Nonempty (basicOpen 𝒜 (y 0))›)))) ∧
+      ∀ i₀, ∃ U₁ : (Proj 𝒜).Opens, (Proj.toSpec 𝒜).IsIntegralChart U₁
+        (chartCoord (fun i ↦ (Proj 𝒜).germToFunctionField _ (v i)) i₀) := by
+  let := (Proj.toSpec 𝒜).functionFieldAlgebra
+  have hξ (U : (Proj 𝒜).Opens) [Nonempty U] : genericPoint (Proj 𝒜) ∈ U :=
+    ((genericPoint_spec (Proj 𝒜)).mem_open_set_iff U.isOpen).mpr (by simpa using ‹Nonempty U›)
+  obtain ⟨v, h₁, h₂, h₃, h₄, h₅⟩ := exists_chartData_of_isIntegral hx hxtop hy hind hint
+  refine ⟨v, ⟨isAffineOpen_basicOpen 𝒜 _ (hy 0) one_pos, hξ _, h₁, h₂, h₄ hsep, h₃⟩,
+    fun i ↦ ⟨v i, rfl⟩, fun i₀ ↦ ?_⟩
+  obtain ⟨U₁, hU₁, _, hint₁⟩ := h₅ i₀
+  have := h₂
+  have hc := adjoin_range_chartCoord (i₀ := i₀) h₁
+  refine ⟨U₁, ⟨hU₁, hξ U₁, algebraicIndependent_chartCoord h₁, ?_, ?_, hint₁⟩⟩
+  · rw [hc]; exact h₂
+  · rw [hc]; exact h₄ hsep
+
+end Proj
 
 end AlgebraicGeometry
