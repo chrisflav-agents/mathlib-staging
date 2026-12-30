@@ -487,7 +487,7 @@ theorem degree_toHeightOneQuotient :
   have : IsFractionRing ((presheaf E).obj (.op U)) E := isFractionRing_subring E hE hU hη
   have := functionField_isFractionRing_of_isAffineOpen X U hU
   rw [← h₁, Scheme.Hom.degree_congr hcomp, h₂,
-    Scheme.Hom.degree_SpecMap_eq_finrank _ E X.functionField fun _ ↦ rfl]
+    degree_SpecMap_eq_finrank _ E X.functionField fun _ ↦ rfl]
 
 
 namespace HeightOneQuotient

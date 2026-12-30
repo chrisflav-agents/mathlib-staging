@@ -9,6 +9,7 @@ public import MathlibStaging.AlgebraicGeometry.Group.CartierKernel
 public import MathlibStaging.FieldTheory.PurelyInseparable.Jacobson
 public import Mathlib.LinearAlgebra.LinearIndependent.BaseChange
 public import MathlibStaging.AlgebraicGeometry.HeightOneQuotient
+public import MathlibStaging.AlgebraicGeometry.Morphisms.Separated
 
 /-!
 # The height one quotient of an abelian variety
@@ -85,7 +86,7 @@ attribute [local instance] charP_functionField
 section span
 
 variable (A) in
-/-- The invariantCoordinates `D ↦ (⟨D, ωᵢ⟩)ᵢ` of a derivation of `k(A)` with respect to the basis
+/-- The coordinates `D ↦ (⟨D, ωᵢ⟩)ᵢ` of a derivation of `k(A)` with respect to the basis
 `invariantBasis A` of `Ω[k(A)⁄k]`. -/
 noncomputable def invariantCoordinates :
     Derivation k (A.left.presheaf.stalk (genericPoint A.left))
@@ -353,14 +354,9 @@ instance : IsProper (heightOneQuotient A n p).hom := by
   exact @HeightOneQuotient.isProper _ _ _ _ _ _ _ _ _ this
     (inferInstance : LocallyOfFiniteType (heightOneQuotient A n p).hom)
 
-omit [IsAlgClosed k] [GrpObj A] [IsAbelianVariety A] [Fact p.Prime] [CharP k p] in
-/-- A scheme separated over `k` is separated. -/
-lemma isSeparated_left {Y : Over (Spec (.of k))} [IsSeparated Y.hom] : Y.left.IsSeparated :=
-  ⟨by rw [← terminal.comp_from Y.hom]; infer_instance⟩
-
 omit [IsAlgClosed k] in
 instance : (heightOneQuotient A n p).left.IsSeparated :=
-  isSeparated_left
+  Scheme.isSeparated_of_isSeparated (heightOneQuotient A n p).hom
 
 /-- **The universal property of the height one quotient `A / n`.** A morphism `g : A ⟶ Y` over
 `k` to a separated `k`-scheme such that the functions `g^* s` have germs in `k(A)^n` factors
@@ -369,7 +365,7 @@ noncomputable def lift {Y : Over (Spec (.of k))} [IsSeparated Y.hom] (g : A ⟶ 
     (hg : ∀ (V : Y.left.Opens) (s : Γ(Y.left, V)),
       g.left.app V s ∈ HeightOneQuotient.subring (constantsField A n).toSubfield (g.left ⁻¹ᵁ V)) :
     heightOneQuotient A n p ⟶ Y :=
-  have : Y.left.IsSeparated := isSeparated_left
+  have : Y.left.IsSeparated := Scheme.isSeparated_of_isSeparated Y.hom
   Over.homMk (HeightOneQuotient.lift _ (pow_mem_constantsField p n) g.left hg)
     (HeightOneQuotient.hom_ext _ (pow_mem_constantsField p n)
       ((HeightOneQuotient.toHeightOneQuotient_lift_assoc _ _ g.left hg Y.hom).trans
@@ -381,7 +377,7 @@ lemma toHeightOneQuotient_lift {Y : Over (Spec (.of k))} [IsSeparated Y.hom] (g 
     (hg : ∀ (V : Y.left.Opens) (s : Γ(Y.left, V)),
       g.left.app V s ∈ HeightOneQuotient.subring (constantsField A n).toSubfield (g.left ⁻¹ᵁ V)) :
     toHeightOneQuotient n p ≫ lift n p g hg = g := by
-  have : Y.left.IsSeparated := isSeparated_left
+  have : Y.left.IsSeparated := Scheme.isSeparated_of_isSeparated Y.hom
   ext1
   exact HeightOneQuotient.toHeightOneQuotient_lift _ _ g.left hg
 
@@ -390,7 +386,7 @@ omit [IsAlgClosed k] in
 `A ⟶ A / n`. -/
 lemma hom_ext {Y : Over (Spec (.of k))} [IsSeparated Y.hom] {f₁ f₂ : heightOneQuotient A n p ⟶ Y}
     (h : toHeightOneQuotient n p ≫ f₁ = toHeightOneQuotient n p ≫ f₂) : f₁ = f₂ := by
-  have : Y.left.IsSeparated := isSeparated_left
+  have : Y.left.IsSeparated := Scheme.isSeparated_of_isSeparated Y.hom
   ext1
   exact HeightOneQuotient.hom_ext _ _ (congr_arg CommaMorphism.left h)
 

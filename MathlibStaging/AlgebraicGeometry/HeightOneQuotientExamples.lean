@@ -97,4 +97,4 @@ example {R S : CommRingCat.{u}} [IsDomain R] [IsDomain S] (φ : R ⟶ S) [IsDomi
     [IsFractionRing S L] [Algebra K L]
     (h : ∀ x : R, algebraMap K L (algebraMap R K x) = algebraMap S L (φ x)) :
     (Spec.map φ).degree = finrank K L :=
-  Scheme.Hom.degree_SpecMap_eq_finrank φ K L h
+  degree_SpecMap_eq_finrank φ K L h
