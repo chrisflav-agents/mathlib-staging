@@ -11,7 +11,8 @@ public import MathlibStaging.AlgebraicGeometry.Group.HeightOneQuotientGroup
 # Examples: the group structure on the height one quotient of an abelian variety
 
 Usage examples (tests) for `MathlibStaging.AlgebraicGeometry.Group.HeightOneQuotientGroup` and
-`MathlibStaging.AlgebraicGeometry.HeightOneQuotientProduct`.
+the general lemmas it uses from `MathlibStaging.RingTheory.Flat.Equalizer` and
+`MathlibStaging.RingTheory.Localization.BaseChange`.
 -/
 
 noncomputable section
@@ -50,6 +51,14 @@ example (hn : ∀ D ∈ n, pMap A p D ∈ n) (D : invariant A) :
           0) ↔ D ∈ n :=
   pairing_pullbackAt_toHeightOneQuotient_eq_zero_iff n p hn D
 
+/-- The invariant derivations in `n` pair trivially with the pullbacks of the invariant
+differentials of `A / n`, even if `n` is not restricted. -/
+example {D : invariant A} (hD : D ∈ n)
+    (ω : InvariantDifferential.invariant (heightOneQuotient A n p)) :
+    Over.kaehlerStalkPairing D.val
+      (InvariantDifferential.pullbackAt (toHeightOneQuotient n p) (genericPoint A.left) ω) = 0 :=
+  pairing_pullbackAt_toHeightOneQuotient_eq_zero n p hD ω
+
 /-- Invariant derivations anticommute with the inverse of `A`. -/
 example {D : Derivation k (A.left.presheaf.stalk (genericPoint A.left))
     (A.left.presheaf.stalk (genericPoint A.left))} (hD : D ∈ invariant A)
@@ -62,4 +71,14 @@ example {R K S : Type*} [AddCommGroup R] [Module k R] [AddCommGroup K] [Module k
     [AddCommGroup S] [Module k S] {J : Type*} [Finite J] (f : J → R →ₗ[k] K)
     (z : R ⊗[k] S) (hz : ∀ j, (f j).rTensor S z = 0) :
     z ∈ LinearMap.range ((⨅ j, LinearMap.ker (f j)).subtype.rTensor S) :=
-  mem_range_rTensor_iInf_ker f z hz
+  LinearMap.mem_range_rTensor_iInf_ker f z hz
+
+/-- Let `K` be the fraction field of a domain `R` over `k`. A ring homomorphism out of
+`K ⊗[k] S` is injective if it is injective on `R ⊗[k] S`. -/
+example {R K S : Type*} [CommRing R] [IsDomain R] [Algebra k R] [Field K] [Algebra k K]
+    [Algebra R K] [IsScalarTower k R K] [IsFractionRing R K] [CommRing S] [Algebra k S]
+    {T : Type*} [CommRing T] [Algebra k T] (θ : K ⊗[k] S →ₐ[k] T)
+    (hθ : Function.Injective fun z : R ⊗[k] S ↦
+      θ (Algebra.TensorProduct.map (IsScalarTower.toAlgHom k R K) (AlgHom.id k S) z)) :
+    Function.Injective θ :=
+  IsFractionRing.injective_of_injective_comp_tensorProductMap (R := R) θ.toRingHom hθ

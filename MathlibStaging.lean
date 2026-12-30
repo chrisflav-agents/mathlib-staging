@@ -61,6 +61,7 @@ import MathlibStaging.AlgebraicGeometry.Group.TwistExamples
 import MathlibStaging.AlgebraicGeometry.HeightOneQuotient
 import MathlibStaging.AlgebraicGeometry.HeightOneQuotientExamples
 import MathlibStaging.AlgebraicGeometry.HeightOneQuotientProduct
+import MathlibStaging.AlgebraicGeometry.HeightOneQuotientProductExamples
 import MathlibStaging.AlgebraicGeometry.IdealSheaf.Basic
 import MathlibStaging.AlgebraicGeometry.IdealSheaf.Subscheme
 import MathlibStaging.AlgebraicGeometry.Kaehler

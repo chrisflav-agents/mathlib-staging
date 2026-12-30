@@ -66,9 +66,11 @@ theorem isDomain_tensorProduct_of_isFractionRing {k A K L : Type*} [Field k] [Co
       exact ht'
   exact NoZeroDivisors.to_isDomain _
 
+namespace IsFractionRing
+
 /-- Let `K` be the fraction field of a domain `R`. Every element of `K ⊗[k] S` becomes an element
 of `R ⊗[k] S` after multiplication by a nonzero element of `R`. -/
-lemma exists_mul_eq_map_algebraMap {k R K S : Type*} [Field k] [CommRing R] [Algebra k R]
+lemma exists_mul_tmul_one_eq_map {k R K S : Type*} [Field k] [CommRing R] [Algebra k R]
     [Field K] [Algebra k K] [Algebra R K] [IsScalarTower k R K] [IsFractionRing R K] [CommRing S]
     [Algebra k S] (w : K ⊗[k] S) :
     ∃ d ∈ nonZeroDivisors R, ∃ z : R ⊗[k] S, (algebraMap R K d ⊗ₜ[k] (1 : S)) * w =
@@ -95,7 +97,7 @@ lemma exists_mul_eq_map_algebraMap {k R K S : Type*} [Field k] [CommRing R] [Alg
 
 /-- Let `K` be the fraction field of a domain `R`. A ring homomorphism out of `K ⊗[k] S` is
 injective if it is injective on `R ⊗[k] S`. -/
-lemma injective_of_injective_comp_map_algebraMap {k R K S T : Type*} [Field k] [CommRing R]
+lemma injective_of_injective_comp_tensorProductMap {k R K S T : Type*} [Field k] [CommRing R]
     [IsDomain R] [Algebra k R] [Field K] [Algebra k K] [Algebra R K] [IsScalarTower k R K]
     [IsFractionRing R K]
     [CommRing S] [Algebra k S] [Semiring T] (θ : K ⊗[k] S →+* T)
@@ -103,7 +105,7 @@ lemma injective_of_injective_comp_map_algebraMap {k R K S T : Type*} [Field k] [
       θ (Algebra.TensorProduct.map (IsScalarTower.toAlgHom k R K) (AlgHom.id k S) z)) :
     Function.Injective θ := by
   refine (injective_iff_map_eq_zero θ).mpr fun w hw ↦ ?_
-  obtain ⟨d, hd, z, hz⟩ := exists_mul_eq_map_algebraMap (k := k) (R := R) (S := S) w
+  obtain ⟨d, hd, z, hz⟩ := exists_mul_tmul_one_eq_map (k := k) (R := R) (S := S) w
   have hunit : IsUnit (algebraMap R K d ⊗ₜ[k] (1 : S)) := by
     have hd' : algebraMap R K d ≠ 0 := IsFractionRing.to_map_ne_zero_of_mem_nonZeroDivisors hd
     refine IsUnit.of_mul_eq_one ((algebraMap R K d)⁻¹ ⊗ₜ 1) ?_
@@ -114,3 +116,5 @@ lemma injective_of_injective_comp_map_algebraMap {k R K S T : Type*} [Field k] [
     rw [← hz, map_mul, hw, mul_zero])
   rw [this, map_zero] at hz
   exact (hunit.mul_right_eq_zero).mp hz
+
+end IsFractionRing

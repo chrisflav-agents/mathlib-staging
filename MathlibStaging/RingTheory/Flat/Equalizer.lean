@@ -20,6 +20,8 @@ open TensorProduct
 variable {k R K S : Type*} [Field k] [AddCommGroup R] [Module k R] [AddCommGroup K] [Module k K]
   [AddCommGroup S] [Module k S]
 
+namespace LinearMap
+
 /-- Over a field, the kernel of a finite family of linear maps commutes with `- ⊗ S`. -/
 lemma mem_range_rTensor_iInf_ker {J : Type*} [Finite J] (f : J → R →ₗ[k] K) (z : R ⊗[k] S)
     (hz : ∀ j, (f j).rTensor S z = 0) :
@@ -57,3 +59,5 @@ lemma mem_range_lTensor_iInf_ker {J : Type*} [Finite J] (f : J → R →ₗ[k] K
   apply (TensorProduct.piRight k k S (fun _ : J ↦ K)).injective
   ext j
   rw [map_zero, Pi.zero_apply, key, hz j]
+
+end LinearMap

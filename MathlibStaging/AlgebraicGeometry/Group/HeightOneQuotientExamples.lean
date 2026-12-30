@@ -81,3 +81,7 @@ example {Y : Over (Spec (.of k))} (g : A ⟶ Y)
     toHeightOneQuotient n p ≫ lift n p g hg = g ∧ f = lift n p g hg :=
   ⟨toHeightOneQuotient_lift n p g hg,
     hom_ext n p (hf.trans (toHeightOneQuotient_lift n p g hg).symm)⟩
+
+/-- A scheme that is separated over a separated scheme is separated. -/
+example {X Y : Scheme.{u}} (f : X ⟶ Y) [IsSeparated f] [Y.IsSeparated] : X.IsSeparated :=
+  Scheme.isSeparated_of_isSeparated f
