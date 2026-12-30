@@ -117,7 +117,8 @@ omit [IsAlgClosed k] in
 lemma span_eq_span_range (n : Submodule k (invariant A)) {ιb : Type*} (b : Basis ιb k n) :
     span A n = Submodule.span _ (Set.range fun i ↦ (b i).val.val) := by
   let L : n →ₗ[k] Derivation k (A.left.presheaf.stalk (genericPoint A.left))
-      (A.left.presheaf.stalk (genericPoint A.left)) := (invariant A).toSubmodule.subtype ∘ₗ n.subtype
+      (A.left.presheaf.stalk (genericPoint A.left)) :=
+    (invariant A).toSubmodule.subtype ∘ₗ n.subtype
   refine le_antisymm (Submodule.span_le.mpr ?_)
     (Submodule.span_mono (by rintro _ ⟨i, rfl⟩; exact ⟨(b i).val, (b i).property, rfl⟩))
   rintro _ ⟨D, hD, rfl⟩
@@ -241,11 +242,14 @@ theorem constants_le_constants_iff {n m : Submodule k (invariant A)}
 theorem constants_injective {n m : Submodule k (invariant A)}
     (hn : ∀ D ∈ n, pMap A p D ∈ n) (hm : ∀ D ∈ m, pMap A p D ∈ m)
     (h : constants A n = constants A m) : n = m :=
-  le_antisymm ((constants_le_constants_iff p hm).mp h.ge) ((constants_le_constants_iff p hn).mp h.le)
+  le_antisymm ((constants_le_constants_iff p hm).mp h.ge)
+    ((constants_le_constants_iff p hn).mp h.le)
 
 end constants
 
 section quotient
+
+open Scheme.AffineZariskiSite
 
 variable (n : Submodule k (invariant A))
 
@@ -434,6 +438,117 @@ lemma isLocalizationAway_constantsSubring {U : A.left.Opens} (hU : IsAffineOpen 
     simp only [constantsPresheaf_mul_val, constantsPresheaf_pow_val, frobeniusConstants_app_val]
     rw [this, _root_.mul_assoc, _root_.mul_assoc]
     exact congr_arg _ hc
+
+omit [IsAlgClosed k] in
+lemma coequifibered_frobeniusConstants :
+    ((toOpensFunctor A.left).op.whiskerLeft
+      (frobeniusConstants A n p)).Coequifibered :=
+  Scheme.AffineZariskiSite.coequifibered_iff_forall_isLocalizationAway.mpr fun U r ↦
+    isLocalizationAway_constantsSubring n p U.property r
+
+/-- The relative gluing data of the spectra of the rings of constants over the affine opens of
+`A`. -/
+noncomputable def quotientGlueData :=
+  Scheme.AffineZariskiSite.relativeGluingData (coequifibered_frobeniusConstants n p)
+
+instance : ((quotientGlueData n p).functor ⋙ Scheme.forget).IsLocallyDirected :=
+  Scheme.Cover.RelativeGluingData.instIsLocallyDirectedI₀CompFunctorForgetOfIsThin ..
+
+/-- **The height one quotient `A / n`**, as a scheme: glued from the spectra of the rings of
+sections of `A` with constant germs over the affine opens of `A`. -/
+noncomputable def quotientScheme : Scheme.{u} :=
+  (quotientGlueData n p).glued
+
+/-- The quotient morphism `A ⟶ A / n`, glued from the morphisms `Spec Γ(A, U) ⟶ Spec Γ(A, U)^n`
+given by the inclusions of the constants. -/
+noncomputable def toQuotientScheme : A.left ⟶ quotientScheme n p :=
+  (Scheme.AffineZariskiSite.isColimitCocone A.left).desc
+    (Cocone.mk (quotientScheme n p)
+      { app U := Spec.map ((constantsPresheafι A n).app (.op ((toOpensFunctor A.left).obj U))) ≫
+          colimit.ι (quotientGlueData n p).functor U
+        naturality U V i := by
+          have key : (toOpensFunctor A.left ⋙ A.left.presheaf.rightOp ⋙
+                Scheme.Spec).map i ≫
+                Spec.map ((constantsPresheafι A n).app (.op ((toOpensFunctor A.left).obj V))) =
+              Spec.map ((constantsPresheafι A n).app (.op ((toOpensFunctor A.left).obj U))) ≫
+                (quotientGlueData n p).functor.map i := by
+            exact (Spec.map_comp _ _).symm.trans ((congr_arg Spec.map
+              ((constantsPresheafι A n).naturality
+                ((toOpensFunctor A.left).map i).op).symm).trans
+              (Spec.map_comp _ _))
+          refine ((reassoc_of% key) _).trans ?_
+          exact (congr_arg
+            (Spec.map ((constantsPresheafι A n).app (.op ((toOpensFunctor A.left).obj U))) ≫ ·)
+            (colimit.w (quotientGlueData n p).functor i)).trans (Category.comp_id _).symm })
+
+omit [IsAlgClosed k] in
+/-- The `k`-algebra structure map `k → Γ(A, U)^n` of the constants. -/
+noncomputable def constantsSectionsMap (U : A.left.Opens) :
+    CommRingCat.of k ⟶ (constantsPresheaf A n).obj (.op U) :=
+  CommRingCat.ofHom ((sectionsMap A U).hom.codRestrict _ (sectionsMap_mem_constantsSubring n U))
+
+omit [IsAlgClosed k] in
+@[reassoc (attr := simp)]
+lemma constantsSectionsMap_ι (U : A.left.Opens) :
+    constantsSectionsMap n U ≫ (constantsPresheafι A n).app (.op U) = sectionsMap A U :=
+  rfl
+
+omit [IsAlgClosed k] in
+@[reassoc (attr := simp)]
+lemma constantsSectionsMap_map {U V : A.left.Opens} (i : V ⟶ U) :
+    constantsSectionsMap n U ≫ (constantsPresheaf A n).map i.op = constantsSectionsMap n V := by
+  ext c
+  apply Subtype.ext
+  exact (ConcreteCategory.congr_hom (A.left.presheaf.map_comp (homOfLE le_top).op i.op) _).symm
+
+omit [IsAlgClosed k] in
+@[reassoc]
+lemma ι_toQuotientScheme (U : A.left.AffineZariskiSite) :
+    (cocone A.left).ι.app U ≫ toQuotientScheme n p =
+      Spec.map ((constantsPresheafι A n).app (.op ((toOpensFunctor A.left).obj U))) ≫
+        colimit.ι (quotientGlueData n p).functor U :=
+  (isColimitCocone A.left).fac _ U
+
+omit [GrpObj A] [IsAbelianVariety A] [IsAlgClosed k] in
+lemma SpecMap_sectionsMap {U : A.left.Opens} (hU : IsAffineOpen U) :
+    Spec.map (sectionsMap A U) = hU.fromSpec ≫ A.hom := by
+  rw [← IsAffineOpen.SpecMap_appLE_fromSpec A.hom (isAffineOpen_top _) hU le_top,
+    IsAffineOpen.fromSpec_top, Scheme.isoSpec_Spec_inv, ← Spec.map_comp]
+  rfl
+
+/-- The structure morphism `A / n ⟶ Spec k`. -/
+noncomputable def quotientHom : quotientScheme n p ⟶ Spec (.of k) :=
+  colimit.desc _ (Cocone.mk _
+    { app U := Spec.map (constantsSectionsMap n ((toOpensFunctor A.left).obj U))
+      naturality _ _ i := (Spec.map_comp _ _).symm.trans ((congr_arg Spec.map
+        (constantsSectionsMap_map n ((toOpensFunctor A.left).map i))).trans
+        (Category.comp_id _).symm) })
+
+omit [IsAlgClosed k] in
+@[reassoc]
+lemma ι_quotientHom (U : A.left.AffineZariskiSite) :
+    colimit.ι (quotientGlueData n p).functor U ≫ quotientHom n p =
+      Spec.map (constantsSectionsMap n ((toOpensFunctor A.left).obj U)) :=
+  colimit.ι_desc _ _
+
+variable (A) in
+/-- **The height one quotient `A / n`** of `A` by a `k`-subspace `n` of invariant derivations,
+as a scheme over `k`. -/
+noncomputable def quotient : Over (Spec (.of k)) :=
+  Over.mk (quotientHom n p)
+
+/-- **The height one quotient morphism** `A ⟶ A / n`. -/
+noncomputable def toQuotient : A ⟶ quotient A n p :=
+  Over.homMk (toQuotientScheme n p) (by
+    refine (Scheme.AffineZariskiSite.isColimitCocone A.left).hom_ext fun U ↦ ?_
+    calc (cocone A.left).ι.app U ≫ toQuotientScheme n p ≫ quotientHom n p
+        = Spec.map ((constantsPresheafι A n).app (.op ((toOpensFunctor A.left).obj U))) ≫
+            colimit.ι (quotientGlueData n p).functor U ≫ quotientHom n p :=
+          ι_toQuotientScheme_assoc n p U _
+      _ = Spec.map (sectionsMap A ((toOpensFunctor A.left).obj U)) :=
+          (congr_arg _ (ι_quotientHom n p U)).trans ((Spec.map_comp _ _).symm.trans
+            (congr_arg Spec.map (constantsSectionsMap_ι n _)))
+      _ = (cocone A.left).ι.app U ≫ A.hom := SpecMap_sectionsMap U.property)
 
 end quotient
 
