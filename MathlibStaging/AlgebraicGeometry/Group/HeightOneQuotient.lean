@@ -343,6 +343,59 @@ noncomputable def frobeniusConstants : A.left.presheaf ⟶ constantsPresheaf A n
     apply Subtype.ext
     exact (map_pow (A.left.presheaf.map i).hom f p).symm
 
+omit [IsAlgClosed k] [Fact p.Prime] [CharP k p] in
+variable (A) in
+/-- The germ at the generic point, from the sections with constant germs over `U` to the
+constants of `n`. -/
+noncomputable def constantsGerm {U : A.left.Opens} (h : genericPoint A.left ∈ U) :
+    constantsSubring A n U →+* constants A n :=
+  ((A.left.presheaf.germ U _ h).hom.comp (constantsSubring A n U).subtype).codRestrict _
+    fun f ↦ f.property h
+
+omit [IsAlgClosed k] [Fact p.Prime] [CharP k p] in
+@[simp]
+lemma constantsGerm_apply {U : A.left.Opens} (h : genericPoint A.left ∈ U)
+    (f : constantsSubring A n U) :
+    (constantsGerm A n h f).val = A.left.presheaf.germ U _ h f.val :=
+  rfl
+
+omit [IsAlgClosed k] in
+include p in
+/-- **The function field of the height one quotient.** Over a nonempty affine open `U` of `A`,
+the constants `k(A)^n` are the field of fractions of the sections with constant germs. -/
+theorem isFractionRing_constantsSubring {U : A.left.Opens} (hU : IsAffineOpen U)
+    (h : genericPoint A.left ∈ U) :
+    letI := (constantsGerm A n h).toAlgebra
+    IsFractionRing (constantsSubring A n U) (constants A n) := by
+  let := (constantsGerm A n h).toAlgebra
+  have : Nonempty U := ⟨⟨_, h⟩⟩
+  have hfr := functionField_isFractionRing_of_isAffineOpen A.left U hU
+  have hgerm := germ_injective_of_isIntegral A.left _ h
+  have hinj : Function.Injective (constantsGerm A n h) := fun a b hab ↦
+    Subtype.ext (hgerm (congr_arg Subtype.val hab))
+  refine (isLocalization_iff _ _).mpr ⟨fun y ↦ ?_, fun z ↦ ?_, fun {a b} hab ↦ ⟨1, by
+    rw [hinj hab]⟩⟩
+  · exact IsUnit.mk0 _ fun h0 ↦ nonZeroDivisors.coe_ne_zero y (hinj (h0.trans (map_zero _).symm))
+  · obtain ⟨a, b, hb, he⟩ := IsFractionRing.div_surjective (A := Γ(A.left, U)) z.val
+    have hb0 : A.left.presheaf.germ U _ h b ≠ 0 := fun h0 ↦
+      nonZeroDivisors.coe_ne_zero ⟨b, hb⟩ (hgerm (h0.trans (map_zero _).symm))
+    obtain ⟨q, hq⟩ : ∃ q, p = q + 1 := ⟨p - 1, (Nat.sub_add_cancel (Fact.out : p.Prime).pos).symm⟩
+    have he' : A.left.presheaf.germ U _ h (a * b ^ q) =
+        z.val * A.left.presheaf.germ U _ h b ^ p := by
+      have halg (x : Γ(A.left, U)) :
+          algebraMap Γ(A.left, U) _ x = A.left.presheaf.germ U _ h x := rfl
+      rw [← he, halg, halg, map_mul, map_pow, hq]
+      field_simp
+      ring
+    refine ⟨⟨⟨a * b ^ q, (mem_constantsSubring n).mpr fun _ ↦
+      he' ▸ mul_mem z.property (pow_mem_constants p n _)⟩,
+      ⟨⟨b ^ p, pow_mem_constantsSubring n p b⟩, mem_nonZeroDivisors_of_ne_zero fun h0 ↦
+        hb0 (pow_eq_zero_iff (Fact.out : p.Prime).ne_zero |>.mp
+          ((map_pow _ b p).symm.trans ((congr_arg (A.left.presheaf.germ U _ h ·)
+            (congr_arg Subtype.val h0)).trans (map_zero _))))⟩⟩, Subtype.ext ?_⟩
+    simp only [MulMemClass.coe_mul, RingHom.algebraMap_toAlgebra, constantsGerm_apply, he',
+      map_pow]
+
 omit [IsAlgClosed k] in
 @[simp]
 lemma frobeniusConstants_app_val (U : A.left.Opensᵒᵖ) (f : Γ(A.left, U.unop)) :
