@@ -132,6 +132,9 @@ lemma presheaf_pow_val {U : X.Opensᵒᵖ} (f : (presheaf E).obj U) (m : ℕ) :
     (f ^ m).val = f.val ^ m :=
   rfl
 
+instance (U : X.Opensᵒᵖ) : _root_.IsReduced ((presheaf E).obj U) :=
+  isReduced_of_injective (subring E U.unop).subtype Subtype.val_injective
+
 /-- The germ at the generic point, from the sections with germs in `E` over `U` to `E`. -/
 noncomputable def germ {U : X.Opens} (h : genericPoint X ∈ U) : subring E U →+* E :=
   ((X.presheaf.germ U _ h).hom.comp (subring E U).subtype).codRestrict _ fun f ↦ f.property h
@@ -418,11 +421,9 @@ instance surjective : Surjective (toHeightOneQuotient E hE) :=
 instance : IrreducibleSpace (heightOneQuotient E hE) :=
   (toHeightOneQuotient_surjective E hE).irreducibleSpace (toHeightOneQuotient E hE).continuous
 
-instance : IsReduced (heightOneQuotient E hE) := by
-  refine @IsReduced.of_openCover _ (glueData E hE).cover fun i ↦ ?_
-  have : _root_.IsReduced (subring E (Opposite.unop ((toOpensFunctor X).op.obj (.op i)))) :=
-    isReduced_of_injective (subring E _).subtype Subtype.val_injective
-  exact inferInstanceAs (IsReduced (Spec (.of (subring E _))))
+instance : IsReduced (heightOneQuotient E hE) :=
+  @IsReduced.of_openCover _ (glueData E hE).cover fun i ↦
+    inferInstanceAs (IsReduced (Spec ((presheaf E).obj (.op ((toOpensFunctor X).obj i)))))
 
 instance isIntegral : IsIntegral (heightOneQuotient E hE) :=
   isIntegral_of_irreducibleSpace_of_isReduced _
@@ -584,6 +585,127 @@ theorem locallyOfFiniteType_liftSpec [IsNoetherianRing R] [LocallyOfFiniteType g
   exact h
 
 end liftSpec
+
+
+section lift
+
+/-! ### The universal property -/
+
+/-- Two morphisms out of `X / E` into a separated scheme agree if they agree on `X`. -/
+lemma hom_ext {Y : Scheme.{u}} [Y.IsSeparated] {f₁ f₂ : heightOneQuotient E hE ⟶ Y}
+    (h : toHeightOneQuotient E hE ≫ f₁ = toHeightOneQuotient E hE ≫ f₂) : f₁ = f₂ :=
+  ext_of_isDominant_of_isSeparated (terminal.from Y) (terminal.hom_ext _ _) _ h
+
+variable {Y : Scheme.{u}} (g : X ⟶ Y)
+
+/-- The charts used to construct the factorization of `g : X ⟶ Y` through `X / E`: affine opens
+`U` of `X` and `V` of `Y` with `U ⊆ g⁻¹ V`. -/
+structure LiftIndex where
+  /-- The affine open of `X`. -/
+  U : X.Opens
+  /-- The affine open of `Y`. -/
+  V : Y.Opens
+  isAffineOpen_U : IsAffineOpen U
+  isAffineOpen_V : IsAffineOpen V
+  le : U ≤ g ⁻¹ᵁ V
+
+omit [IsIntegral X] in
+lemma LiftIndex.exists_mem (x : X) : ∃ i : LiftIndex g, x ∈ i.U := by
+  obtain ⟨_, ⟨V, hV, rfl⟩, hgx, -⟩ :=
+    Y.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ (g x)) isOpen_univ
+  obtain ⟨_, ⟨U, hU, rfl⟩, hx, hUV⟩ :=
+    X.isBasis_affineOpens.exists_subset_of_mem_open (a := x) hgx (g ⁻¹ᵁ V).isOpen
+  exact ⟨⟨U, V, hU, hV, hUV⟩, hx⟩
+
+variable (hg : ∀ (V : Y.Opens) (s : Γ(Y, V)), g.app V s ∈ subring E (g ⁻¹ᵁ V))
+
+/-- The ring homomorphism `Γ(Y, V) ⟶ Γ(X, U)^E` induced by `g` for `U ⊆ g⁻¹ V`. -/
+noncomputable def liftApp (i : LiftIndex g) : Γ(Y, i.V) ⟶ (presheaf E).obj (.op i.U) :=
+  CommRingCat.ofHom ((g.appLE i.V i.U i.le).hom.codRestrict _
+    fun s ↦ map_mem_subring E (homOfLE i.le) (hg _ s))
+
+/-- The factorization of `g` through `X / E` on the chart `Spec Γ(X, U)^E`. -/
+noncomputable def liftChart (i : LiftIndex g) : Spec ((presheaf E).obj (.op i.U)) ⟶ Y :=
+  Spec.map (liftApp E g hg i) ≫ i.isAffineOpen_V.fromSpec
+
+omit [Fact p.Prime] [CharP X.functionField p] in
+@[reassoc]
+lemma SpecMap_presheafι_liftChart (i : LiftIndex g) :
+    Spec.map ((presheafι E).app (.op i.U)) ≫ liftChart E g hg i = i.isAffineOpen_U.fromSpec ≫ g :=
+  (Spec.map_comp_assoc _ _ _).symm.trans
+    (IsAffineOpen.SpecMap_appLE_fromSpec g i.isAffineOpen_V i.isAffineOpen_U i.le)
+
+/-- A morphism `a : T ⟶ Y` is a lift of `g` along `c : T ⟶ X / E` if it agrees with `g` after
+base change along the quotient morphism. -/
+def IsLift {T : Scheme.{u}} (c : T ⟶ heightOneQuotient E hE) (a : T ⟶ Y) : Prop :=
+  pullback.snd (toHeightOneQuotient E hE) c ≫ a = pullback.fst (toHeightOneQuotient E hE) c ≫ g
+
+variable {E hE g} in
+lemma IsLift.ext [Y.IsSeparated] {T : Scheme.{u}} [IsReduced T] {c : T ⟶ heightOneQuotient E hE}
+    {a b : T ⟶ Y} (ha : IsLift E hE g c a) (hb : IsLift E hE g c b) : a = b :=
+  ext_of_isDominant_of_isSeparated (terminal.from Y) (terminal.hom_ext _ _)
+    (pullback.snd (toHeightOneQuotient E hE) c) (ha.trans hb.symm)
+
+variable {E hE g} in
+lemma IsLift.comp {T T' : Scheme.{u}} {c : T ⟶ heightOneQuotient E hE} {a : T ⟶ Y}
+    (ha : IsLift E hE g c a) (t : T' ⟶ T) : IsLift E hE g (t ≫ c) (t ≫ a) := by
+  let l := pullback.lift (pullback.fst (toHeightOneQuotient E hE) (t ≫ c))
+    (pullback.snd (toHeightOneQuotient E hE) (t ≫ c) ≫ t) (by rw [pullback.condition, Category.assoc])
+  calc pullback.snd _ _ ≫ t ≫ a = l ≫ pullback.snd (toHeightOneQuotient E hE) c ≫ a := by
+        rw [pullback.lift_snd_assoc, Category.assoc]
+    _ = l ≫ pullback.fst (toHeightOneQuotient E hE) c ≫ g := by rw [ha]
+    _ = pullback.fst _ _ ≫ g := pullback.lift_fst_assoc _ _ _ _
+
+lemma isLift_liftChart (i : LiftIndex g) :
+    IsLift E hE g (chart E hE i.isAffineOpen_U) (liftChart E g hg i) := by
+  have h := (isPullback E hE i.isAffineOpen_U).flip
+  rw [IsLift, ← cancel_epi h.isoPullback.hom, h.isoPullback_hom_snd_assoc,
+    h.isoPullback_hom_fst_assoc, SpecMap_presheafι_liftChart]
+
+/-- The open cover of `X / E` by the charts of `LiftIndex g`. -/
+noncomputable def liftCover : (heightOneQuotient E hE).OpenCover :=
+  Scheme.Cover.mkOfCovers (LiftIndex g) (fun i ↦ Spec ((presheaf E).obj (.op i.U)))
+    (fun i ↦ chart E hE i.isAffineOpen_U) fun b ↦ by
+      obtain ⟨x, rfl⟩ := toHeightOneQuotient_surjective E hE b
+      obtain ⟨i, hx⟩ := LiftIndex.exists_mem g x
+      obtain ⟨u, rfl⟩ : x ∈ Set.range i.isAffineOpen_U.fromSpec :=
+        i.isAffineOpen_U.range_fromSpec ▸ hx
+      exact ⟨i, Spec.map ((presheafι E).app (.op i.U)) u,
+        (congr_arg (fun f ↦ f u) (fromSpec_toHeightOneQuotient E hE i.isAffineOpen_U)).symm⟩
+
+/-- **The universal property of the height one quotient.** A morphism `g : X ⟶ Y` to a separated
+scheme such that the functions `g^* s` have germs in `E` factors through `X / E`. -/
+noncomputable def lift [Y.IsSeparated] : heightOneQuotient E hE ⟶ Y :=
+  (liftCover E hE g).glueMorphisms (liftChart E g hg) fun i j ↦ by
+    have : IsReduced (pullback (chart E hE i.isAffineOpen_U) (chart E hE j.isAffineOpen_U)) :=
+      isReduced_of_isOpenImmersion (pullback.fst _ _)
+    have hb := (isLift_liftChart E hE g hg j).comp
+      (pullback.snd (chart E hE i.isAffineOpen_U) (chart E hE j.isAffineOpen_U))
+    rw [← pullback.condition] at hb
+    exact ((isLift_liftChart E hE g hg i).comp
+      (pullback.fst (chart E hE i.isAffineOpen_U) (chart E hE j.isAffineOpen_U))).ext hb
+
+@[reassoc]
+lemma chart_lift [Y.IsSeparated] (i : LiftIndex g) :
+    chart E hE i.isAffineOpen_U ≫ lift E hE g hg = liftChart E g hg i :=
+  (liftCover E hE g).ι_glueMorphisms _ _ i
+
+@[reassoc (attr := simp)]
+lemma toHeightOneQuotient_lift [Y.IsSeparated] : toHeightOneQuotient E hE ≫ lift E hE g hg = g :=
+  Scheme.Cover.hom_ext (Scheme.Cover.mkOfCovers (LiftIndex g) (fun i ↦ Spec Γ(X, i.U))
+    (fun i ↦ i.isAffineOpen_U.fromSpec) fun x ↦ by
+      obtain ⟨i, hx⟩ := LiftIndex.exists_mem g x
+      obtain ⟨u, rfl⟩ : x ∈ Set.range i.isAffineOpen_U.fromSpec :=
+        i.isAffineOpen_U.range_fromSpec ▸ hx
+      exact ⟨i, u, rfl⟩) _ _ fun i ↦
+    (fromSpec_toHeightOneQuotient_assoc E hE i.isAffineOpen_U _).trans <|
+      (congr_arg _ (chart_lift E hE g hg i)).trans (SpecMap_presheafι_liftChart E g hg i)
+
+lemma lift_unique [Y.IsSeparated] (f : heightOneQuotient E hE ⟶ Y)
+    (hf : toHeightOneQuotient E hE ≫ f = g) : f = lift E hE g hg :=
+  hom_ext E hE (hf.trans (toHeightOneQuotient_lift E hE g hg).symm)
+
+end lift
 
 end HeightOneQuotient
 
