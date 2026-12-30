@@ -1,5 +1,6 @@
 import MathlibStaging.Algebra.Category.ModuleCat.Sheaf.Annihilator
 import MathlibStaging.Algebra.Category.Ring.FinitePresentation
+import MathlibStaging.Algebra.MvPolynomial.PDeriv
 import MathlibStaging.AlgebraicGeometry.AffineScheme
 import MathlibStaging.AlgebraicGeometry.AffineTransitionLimit
 import MathlibStaging.AlgebraicGeometry.AlgClosed.AbelianVariety
@@ -42,6 +43,7 @@ import MathlibStaging.AlgebraicGeometry.Group.GaloisDescentExamples
 import MathlibStaging.AlgebraicGeometry.Group.Generated
 import MathlibStaging.AlgebraicGeometry.Group.GeneratedDifferential
 import MathlibStaging.AlgebraicGeometry.Group.Image
+import MathlibStaging.AlgebraicGeometry.Group.InvariantDerivation
 import MathlibStaging.AlgebraicGeometry.Group.InvariantDifferential
 import MathlibStaging.AlgebraicGeometry.Group.InvariantDifferentialPullback
 import MathlibStaging.AlgebraicGeometry.Group.LimitDescent
@@ -84,6 +86,7 @@ import MathlibStaging.FieldTheory.FinTrdeg
 import MathlibStaging.FieldTheory.Galois.Descent
 import MathlibStaging.FieldTheory.Galois.DescentExamples
 import MathlibStaging.FieldTheory.Galois.Profinite
+import MathlibStaging.FieldTheory.Separable
 import MathlibStaging.FieldTheory.SeparablyGenerated
 import MathlibStaging.Init
 import MathlibStaging.LinearAlgebra.Basis.Basic
@@ -92,16 +95,20 @@ import MathlibStaging.Meta.Overrides
 import MathlibStaging.Meta.Upstreamed
 import MathlibStaging.Meta.UpstreamedExt
 import MathlibStaging.RingTheory.Adjoin.FG
+import MathlibStaging.RingTheory.Derivation.Basic
 import MathlibStaging.RingTheory.Flat.FaithfullyFlat.EffectiveDescent
 import MathlibStaging.RingTheory.Flat.FaithfullyFlat.EffectiveDescentExamples
 import MathlibStaging.RingTheory.GradedAlgebra.HomogeneousLocalization
 import MathlibStaging.RingTheory.GradedAlgebra.NoetherNormalization
 import MathlibStaging.RingTheory.GradedAlgebra.SeparableNoetherNormalization
 import MathlibStaging.RingTheory.IntegralClosure.Algebra.Basic
+import MathlibStaging.RingTheory.IntegralClosure.IntegrallyClosed
 import MathlibStaging.RingTheory.Kaehler.JacobiZariski
 import MathlibStaging.RingTheory.Kaehler.ProjectiveCharts
 import MathlibStaging.RingTheory.KrullDimension.FiniteType
 import MathlibStaging.RingTheory.KrullDimension.Integral
+import MathlibStaging.RingTheory.Localization.BaseChange
+import MathlibStaging.RingTheory.MvPolynomial.Homogeneous
 import MathlibStaging.RingTheory.Nilpotent.GeometricallyReduced
 import MathlibStaging.RingTheory.Smooth.Field
 import MathlibStaging.RingTheory.Smooth.SeparablePoints

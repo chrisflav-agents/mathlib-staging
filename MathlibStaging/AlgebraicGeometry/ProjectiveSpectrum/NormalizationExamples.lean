@@ -50,5 +50,13 @@ example [IsAlgClosed k] (X : Over (Spec (.of k))) [GeometricallyIntegral X.hom]
           (InvariantDifferential.pullbackAt γ (genericPoint (Over.normalization X).left))) :
     ∃ (A : Over (Spec (.of k))) (_ : GrpObj A) (α : X ⟶ A),
       IsAlbaneseHom α :=
-  have := Over.locallyOfFiniteType_normalization_of_iso_proj X h𝒜 e
-  Over.exists_isAlbaneseHom_of_iso_proj_of_injective_normalization X h𝒜 e hinj
+  Over.exists_isAlbaneseHom_of_iso_proj_of_injective_normalization' X h𝒜 e hinj
+
+/-- On every nonempty affine open `U` of the normalization of an integral scheme, a rational
+function whose `p`-th power is a section over `U` is a section over `U` (Serre's condition
+`R(V)^p ∩ 𝒪_P = 𝒪_P^p`). -/
+example (X : Scheme.{u}) [IsIntegral X] {U : X.normalization.Opens} (hU : IsAffineOpen U)
+    [Nonempty U] (p : ℕ) [Fact p.Prime] {t : X.normalization.functionField}
+    {s : Γ(X.normalization, U)} (hs : X.normalization.germToFunctionField U s = t ^ p) :
+    ∃ s' : Γ(X.normalization, U), X.normalization.germToFunctionField U s' = t :=
+  X.exists_germToFunctionField_normalization_eq_of_pow hU (Fact.out : p.Prime).ne_zero hs

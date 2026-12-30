@@ -451,10 +451,7 @@ lemma exists_chartData_isSeparable [Infinite k] [PerfectField k] [IsDomain S]
   obtain ⟨n, x, hx, hxtop⟩ := GradedAlgebra.exists_fin_adjoin_eq_top 𝒜 h𝒜
   obtain ⟨m, y, hy, hind, hint, hsep⟩ :=
     GradedAlgebra.exists_algebraicIndependent_forall_isIntegral_isSeparable 𝒜 n x hx
-  have hint' : Algebra.IsIntegral (Algebra.adjoin k (Set.range y)) S := ⟨fun s ↦
-    (Algebra.adjoin_le (S := (integralClosure (Algebra.adjoin k (Set.range y)) S).restrictScalars k)
-      (Set.range_subset_iff.mpr hint))
-      (hxtop ▸ Algebra.mem_top : s ∈ Algebra.adjoin k (Set.range x))⟩
+  have hint' := Algebra.IsIntegral.of_adjoin_range_eq_top _ hxtop hint
   obtain ⟨d, rfl⟩ : ∃ d, m = d + 1 :=
     ⟨m - 1, (Nat.succ_pred_eq_of_ne_zero (ne_zero_of_isIntegral hx hxtop hy hint')).symm⟩
   have := nonempty_basicOpen (hy 0) one_pos (hind.ne_zero 0)
@@ -470,7 +467,9 @@ lemma exists_chartData_isSeparable [Infinite k] [PerfectField k] [IsDomain S]
 of finite type over an infinite perfect field `k`, generated in degree `1`, with `Proj S`
 integral. Then the differentials of `Proj S` regular at every point form a finite-dimensional
 `k`-vector space. The two charts are `D₊(y₀)` and `D₊(y₁)` for a separable graded Noether
-normalization `k[y₀, …, y_d] ⊆ S`. -/
+normalization `k[y₀, …, y_d] ⊆ S`. Fields of characteristic zero are perfect and infinite; finite
+fields are excluded (see
+`GradedAlgebra.exists_algebraicIndependent_forall_isIntegral_isSeparable`). -/
 theorem finiteDimensional_regularForms [PerfectField k] [Infinite k] [IsDomain S]
     [Algebra.FiniteType k S]
     (h𝒜 : Algebra.adjoin k (𝒜 1 : Set S) = ⊤) :
@@ -515,6 +514,14 @@ theorem finiteDimensional_regularForms_pullback [CharZero k] [IsDomain S] [Algeb
 
 end Proj
 
+/-- If an integral scheme over `k` is isomorphic over `k` to `Proj S`, then `Proj S` is integral. -/
+lemma Over.isIntegral_proj_of_iso (X : Over (Spec (.of k))) [IsIntegral X.left]
+    (e : X ≅ Proj.over 𝒜) : IsIntegral (Proj 𝒜) := by
+  have : Nonempty (Proj.over 𝒜).left := ⟨e.hom.left (Classical.arbitrary X.left)⟩
+  have : IsIso e.inv.left := (Over.forget _).map_isIso e.inv
+  have : IsIntegral (Proj.over 𝒜).left := isIntegral_of_isOpenImmersion e.inv.left
+  exact this
+
 /-- **Finiteness of regular differentials of projective varieties.** Let `k` be an infinite perfect
 field and let `X` be an integral scheme over `k`, isomorphic over `k` to `Proj S` for a graded
 domain `S` of finite type over `k` generated in degree `1`. Then the differentials of `X` regular
@@ -523,11 +530,7 @@ theorem Over.finiteDimensional_regularForms_of_iso_proj (X : Over (Spec (.of k))
     [IsIntegral X.left] [PerfectField k] [Infinite k] [IsDomain S] [Algebra.FiniteType k S]
     (h𝒜 : Algebra.adjoin k (𝒜 1 : Set S) = ⊤) (e : X ≅ Proj.over 𝒜) :
     FiniteDimensional k (Over.regularForms X) := by
-  have : Nonempty (Proj.over 𝒜).left := ⟨e.hom.left (Classical.arbitrary X.left)⟩
-  have : IsIso e.inv.left := ⟨e.hom.left, Over.left_comp_eq_id e.inv_hom_id,
-    Over.left_comp_eq_id e.hom_inv_id⟩
-  have : IsIntegral (Proj.over 𝒜).left := isIntegral_of_isOpenImmersion e.inv.left
-  have : IsIntegral (Proj 𝒜) := this
+  have := Over.isIntegral_proj_of_iso 𝒜 X e
   have := Proj.finiteDimensional_regularForms h𝒜
   exact Over.finiteDimensional_regularForms_of_iso X e
 

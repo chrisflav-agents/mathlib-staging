@@ -1326,7 +1326,8 @@ mathlib; along route P considerably more. The largest missing foundations, in or
     imports and each other only).
 
 30. **Characteristic `p`, first stage: separable Noether normalization and normalization (§7A,
-    A5, A6, A7) (done, ~1450 lines, estimate was 800–1700).** A5:
+    A5, A6, A7) (done, ~1450 lines, estimate was 800–1700; A7 alone ~850 against its estimate
+    of 200–500).** A5:
     `GradedAlgebra.exists_algebraicIndependent_forall_isIntegral_isSeparable` (new file
     `RingTheory/GradedAlgebra/SeparableNoetherNormalization.lean`; a relation of minimal degree has
     a nonvanishing partial derivative over a perfect field, so a generic projection point makes the
@@ -1346,19 +1347,57 @@ mathlib; along route P considerably more. The largest missing foundations, in or
     `Over.IsGenerating.comp_of_isDominant`. Next stages: A4e, A4a, A4b, A4c-1, A4c-2, A4d, A4f,
     A8, in this order (§7A).
 
+31. **Characteristic `p`, second stage: Rem. 1 for the normalization and the Lie algebra of an
+    abelian variety (§7A, A4e, A4a) (done, ~1000 lines added, ~720 of them new material and the rest
+    moved; estimate was 650–1100).** A4e (new material in the mirror
+    `AlgebraicGeometry/Normalization.lean`): the sections of a relative normalization over the
+    preimage of an affine open are integrally closed when those of the source are
+    (`Scheme.Hom.isIntegrallyClosed_normalization_preimage`); the normalization of an integral
+    scheme has integrally closed stalks (`Scheme.isIntegrallyClosed_stalk_normalization`) and
+    integrally closed sections over every nonempty affine open
+    (`Scheme.isIntegrallyClosed_normalization_of_isAffineOpen`, via
+    `IsAffineOpen.isIntegrallyClosed_of_isIntegrallyClosed_stalk`); Serre's Rem. 1 for `X^ν`
+    (`Scheme.exists_germToFunctionField_normalization_eq_of_pow`, from
+    `IsAffineOpen.exists_germToFunctionField_eq_of_pow`). A4a: in the new mirror
+    `RingTheory/Derivation/Basic.lean`, the Leibniz rule for iterates (`Derivation.iterate_map_mul`)
+    and the `p`-th power of a derivation in exponential characteristic `p`
+    (`Derivation.iterateExpChar`, with `iterateExpChar_smul` and `iterateExpChar_add` for commuting
+    derivations); in the new file `AlgebraicGeometry/Group/InvariantDerivation.lean`, the Lie
+    algebra `InvariantDerivation.invariant G` of translation-invariant derivations of `k(G)`, the
+    pairing with invariant differentials (`Over.kaehlerStalkPairing`, constant on invariant pairs:
+    `exists_algebraMap_eq_kaehlerStalkPairing`), its perfectness (`pairingEquiv : t_G ≃ (s_G)^*`),
+    `finrank_invariant` (`dim t_G = dim G`), Serre's Lemme 2 (`lie_eq_zero`, instance
+    `IsLieAbelian`), stability under `D ↦ D^p` (`iterateExpChar_mem`) and the Frobenius-semilinear
+    `p`-map (`pMap`). The proof of Lemme 2 needs no `Ω²`: on `k(G × G)` the derivations `D₁`, `E₂`
+    acting on one factor each (`prodDerivation`, defined on the basis of pullbacks of invariant
+    differentials) commute, and the additivity `μ^* ω = pr₁^* ω + pr₂^* ω` makes them `μ`-related to
+    `D` and `E` (`prodDerivation_mul`). Also: the general lemmas of stage 30 moved to mirrors
+    (`isDomain_tensorProduct_of_isFractionRing` to `RingTheory/Localization/BaseChange`,
+    `MvPolynomial.IsHomogeneous.aeval_mem_ideal` to `RingTheory/MvPolynomial/Homogeneous`,
+    `IsSeparable.of_aeval_derivative_ne_zero` to `FieldTheory/Separable`,
+    `MvPolynomial.derivative_aeval` to `Algebra/MvPolynomial/PDeriv`); shared helpers
+    `Over.isIntegral_proj_of_iso`, `Algebra.IsIntegral.of_adjoin_range_eq_top`, `map_chartCoord`;
+    `Over.exists_isAlbaneseHom_of_iso_proj_of_injective_normalization'` (without the instance
+    `LocallyOfFiniteType (Over.normalization X).hom`);
+    `Over.exists_isAlbaneseHom_of_charts_of_isSeparable` (the chart criterion without `[CharZero
+    k]`). Finite fields are excluded from A5 (the docstring of
+    `GradedAlgebra.exists_algebraicIndependent_forall_isIntegral_isSeparable` says why and how to
+    recover them). Next: A4b, A4c-1, A4c-2, A4d, A4f, A8.
+
 Next: T for morphisms out of projective varieties in characteristic 0 is now proved. Remaining for
 T: rational maps and non-projective `X` (Weil's extension theorem L6, Chow's lemma or differentials
 of the first kind on a normal compactification), positive characteristic (§7A: Serre's Th. 3, A4,
-for the normalization; A5–A7 are done in stage 30 and the isogeny bound L10 is
-characteristic-free), and general base fields (§7B). Over a field `k` of characteristic 0, for `X` projective over `k` or
-with `X_{k̄}` projective, TB1, TB2-diff (the Albanese variety and the universal difference
-morphism without a rational point), TB2 (the Albanese torsor `Alb¹(X)` with its universal
-property, by Galois descent, C4) and their compatibility with base change to finite Galois
-extensions and to `k̄` (C6) are proved. The torsor step works over any field (stage 29): in every
-characteristic, an Albanese morphism of `X_{k̄}` gives TB2-diff and TB2 for `X`
-(`Over.exists_isAlbaneseTorsor_of_pullback`). What is left is characteristic `p` (the dimension
-bound of §7A, which gives the Albanese morphism over `k̄`) and, for imperfect `k`, the purely
-inseparable base change `k̄/kˢ` (§7B, status of TB1, TB2 and C6).
+for the normalization; A5–A7 are done in stage 30, A4e and A4a in stage 31, and the isogeny bound
+L10 is characteristic-free), and general base fields (§7B).
+
+Over a field `k` of characteristic 0, for `X` projective over `k` or with `X_{k̄}` projective, TB1,
+TB2-diff (the Albanese variety and the universal difference morphism without a rational point), TB2
+(the Albanese torsor `Alb¹(X)` with its universal property, by Galois descent, C4) and their
+compatibility with base change to finite Galois extensions and to `k̄` (C6) are proved. The torsor
+step works over any field (stage 29): in every characteristic, an Albanese morphism of `X_{k̄}`
+gives TB2-diff and TB2 for `X` (`Over.exists_isAlbaneseTorsor_of_pullback`). What is left is
+characteristic `p` (the dimension bound of §7A, which gives the Albanese morphism over `k̄`) and,
+for imperfect `k`, the purely inseparable base change `k̄/kˢ` (§7B, status of TB1, TB2 and C6).
 
 ## 6. Open points to settle with the original text
 
@@ -1509,12 +1548,14 @@ Nodes (statement — reference — dependencies — status — size of the missi
   `Over.exists_isAlbaneseHom_of_iso_proj_of_injective_normalization` (hypothesis `hinj` for
   isogeny-maximal `γ : X^ν ⟶ C` out of the normalization, plus the instance
   `LocallyOfFiniteType (Over.normalization X).hom`, which
-  `Over.locallyOfFiniteType_normalization_of_iso_proj` provides). **The only open hypothesis of the
+  `Over.locallyOfFiniteType_normalization_of_iso_proj` provides; stage 31:
+  `Over.exists_isAlbaneseHom_of_iso_proj_of_injective_normalization'` without that instance).
+  **The only open hypothesis of the
   projective case in characteristic `p` is this `hinj` for `X^ν`, i.e. A4 for `X^ν`.**
 - **A4. Th. 3, b-2.** `X` normal (or Rem. 1), `γ` radiciellement maximal (isogeny-maximal suffices,
   since maximal implies radiciellement maximal): then `γ^*` is injective on invariant forms. This
   discharges the hypothesis `hinj` of A3 / A7 directly. — Th. 3, exposé 6. — A4a–A4f. —
-  **missing**, ~6000–10000 in total. Lean target (file
+  **missing** apart from A4e and A4a (stage 31), ~5500–9500 left. Lean target (file
   `AlgebraicGeometry/AlgClosed/SerreCriterion.lean`):
   `InvariantDifferential.injective_pullbackAt_of_isIsogenyMaximal (γ : X ⟶ C)
   (hγ : Over.IsIsogenyMaximal γ) (hX : ∀ U, IsAffineOpen U → ∀ t : k(X), t ^ p ∈ Γ(X, U) → t ∈ Γ(X, U))`
@@ -1522,17 +1563,38 @@ Nodes (statement — reference — dependencies — status — size of the missi
   hypothesis `hX` is Serre's Rem. 1 (`R(V)^p ∩ 𝒪_P = 𝒪_P^p`, here on affine opens). Plan, in this
   order (each a stage of its own except A4e and A4f):
   - **A4e. Rem. 1 for the normalization.** For `X^ν`, `Γ(X^ν, U)` is integrally closed in
-    `k(X)` for every affine open `U` (so `hX` holds: `t` is a root of `T^p - t^p`): the sections of
-    `X^ν` over `ν⁻¹ V` are the integral closure of `Γ(X, V)` in `k(X)`
-    (`Scheme.Hom.normalizationObjIso`), and affine opens of `X^ν` are covered by basic opens of
-    those. File: the mirror `AlgebraicGeometry/Normalization.lean`. *mathlib:* no normal schemes.
-    ~150–300. Independent of the rest; do it first.
+    `k(X)` for every nonempty affine open `U` (so `hX` holds: `t` is a root of `T^p - t^p`). —
+    **staging** (stage 31, ~130 lines in the mirror `AlgebraicGeometry/Normalization.lean`;
+    estimate was 150–300). The route is through stalks rather than basic opens: the sections of
+    `X^ν` over `ν⁻¹ V` are the integral closure of `Γ(X, V)` in the field `Γ(Spec k(X), ⊤)`
+    (`Scheme.Hom.normalizationObjIso`), hence integrally closed
+    (`Scheme.Hom.isIntegrallyClosed_normalization_preimage`); so the stalks of `X^ν` are
+    integrally closed (`Scheme.isIntegrallyClosed_stalk_normalization`), and a domain is
+    integrally closed if its localizations at maximal ideals are
+    (`IsAffineOpen.isIntegrallyClosed_of_isIntegrallyClosed_stalk`,
+    `Scheme.isIntegrallyClosed_normalization_of_isAffineOpen`). The form of `hX` proved:
+    `Scheme.exists_germToFunctionField_normalization_eq_of_pow` (`t ^ n` a section, `n ≠ 0`,
+    implies `t` a section). The Lean target of A4 should take `hX` in this form, or better the
+    hypothesis `∀ U, IsAffineOpen U → Nonempty U → IsIntegrallyClosed Γ(X, U)`.
   - **A4a. Lie algebra and `p`-operation.** `t_A` = translation-invariant derivations of `k(A)`
-    (dual to `s_A`, D6), commutative (Lemme 2), stable under `X ↦ X^p`, which is semilinear.
-    New file `AlgebraicGeometry/Group/InvariantDerivation.lean`, with the ring-theoretic part
-    (`D^p` is a derivation in characteristic `p`, by the Leibniz formula for `D^p`) in a mirror of
-    `RingTheory/Derivation/Basic.lean`. *mathlib:* `Derivation` with its Lie bracket; no
-    restricted (`p`-)Lie algebras, nothing for group schemes. ~500–800.
+    (dual to `s_A`, D6), commutative (Lemme 2), stable under `X ↦ X^p`, which is semilinear. —
+    **staging** (stage 31, ~590 lines; estimate was 500–800): the new mirror
+    `RingTheory/Derivation/Basic.lean` (`Derivation.iterate_map_mul`,
+    `Derivation.iterateExpChar`, `Derivation.iterateExpChar_smul`,
+    `Derivation.iterateExpChar_add`, `ExpChar.sum_antidiagonal_choose_nsmul`) and the new file
+    `AlgebraicGeometry/Group/InvariantDerivation.lean`: `InvariantDerivation.invariant G`
+    (a `LieSubalgebra k (Derivation k K K)`), `Over.kaehlerStalkPairing` (derivations of a stalk
+    as functionals on its differentials) with `Over.forall_derivation_stalkMap_iff`
+    (`Δ ∘ φ^* = φ^* ∘ D` iff `⟨Δ, φ^* ω⟩ = φ^* ⟨D, ω⟩`), `mem_invariant_iff`,
+    `exists_algebraMap_eq_kaehlerStalkPairing` (the pairing of invariant derivations and
+    invariant differentials is constant), `pairing`, `pairingEquiv` (perfect duality
+    `t_G ≃ₗ[k] Module.Dual k s_G`), `finrank_invariant`, `lie_eq_zero` and `IsLieAbelian`
+    (Lemme 2), `iterateExpChar_mem`, `pMap : t_G →ₛₗ[frobenius k p] t_G`. Lemme 2 is proved with
+    derivations of `k(G × G)` acting on one factor (`prodDerivation`, `prodDerivation_fst`,
+    `prodDerivation_snd`, `prodDerivation_mul`, from the additivity `pullbackAt_mul`), so
+    neither `Ω²` nor triple products are needed. For A4b: the pairing is
+    `Over.kaehlerStalkPairing` restricted to `t_G × s_G`, and `exists_eq_sum_invariantBasis`
+    (invariant differentials are the `k`-combinations of `invariantBasis G`).
   - **A4b. Kernel stable under the Cartier operator.** `n* = ker(γ^* : s_A → Ω[k(X)⁄k])` gives a
     `p`-Lie subalgebra `n = (n*)^⊥ ⊆ t_A`. Avoid the de Rham complex (mathlib has no `Ω²` with `d`
     on schemes): for fields, `ker(Ω[F⁄k] ⊗ K → Ω[K⁄k])` is spanned by `d(F ∩ K^p)` (`p`-basis
@@ -1540,7 +1602,10 @@ Nodes (statement — reference — dependencies — status — size of the missi
     `RingTheory/Kaehler/PBasis.lean` (`p`-bases of field extensions; the MacLane material of
     `FieldTheory/SeparablyGenerated.lean` and of stage 30's
     `MvPolynomial.exists_aeval_pderiv_ne_zero` is the starting point) and
-    `AlgebraicGeometry/Group/CartierKernel.lean`. *mathlib:* no `p`-bases. ~800–1200.
+    `AlgebraicGeometry/Group/CartierKernel.lean`. *mathlib:* no `p`-bases. ~700–1100 (A4a
+    provides the pairing and the `p`-map; what is left is Lemme 4 `⟨X^p, ω⟩ = ⟨X, Cω⟩^p` in the
+    `p`-basis form and the kernel statement; since `t_A` is commutative, every subspace of
+    `t_A` is a Lie subalgebra, so only closure under `X ↦ X^p` has to be shown).
   - **A4c. Height-one isogenies from `p`-Lie subalgebras.** Jacobson's correspondence between
     intermediate fields `K^p k ⊆ E ⊆ K` and restricted Lie subalgebras of `Der_k(K)` that are
     `K`-subspaces, with `K = k(A)`. Translation-invariant `E` give `B` = the normalization of `A` in
@@ -1558,7 +1623,8 @@ Nodes (statement — reference — dependencies — status — size of the missi
     `B^{1/p} ⟶ B`. Under `hX` the factor is a morphism, because `B^{1/p} ⟶ B` is finite and the
     `p`-th roots of sections are sections. This needs Frobenius twists `X⁽ᵖ⁾` over a perfect field.
     New file `AlgebraicGeometry/Frobenius.lean`. *mathlib:* `frobenius` for rings,
-    `ZariskisMainTheorem.lean`, no Frobenius twists of schemes. ~800–1200.
+    `ZariskisMainTheorem.lean`, no Frobenius twists of schemes. ~600–1000 (was 800–1200; `hX`
+    for `X^ν` is A4e).
   - **A4f. Assembly of Th. 3, b-2.** Radicial maximality of `γ` forces `B^{1/p} ⟶ A` to be an
     isomorphism, so `n = t_A` and `n* = 0`. File `AlgebraicGeometry/AlgClosed/SerreCriterion.lean`.
     ~200–400.
@@ -1589,8 +1655,9 @@ Nodes (statement — reference — dependencies — status — size of the missi
   `[PerfectField k]`.
 - **A7. Normality.** A4 needs `X` normal, but `Proj S` with `S` a graded domain need not be.
   Replace `X` by its normalization `ν : X^ν ⟶ X` in its function field. — **staging** (stage 30,
-  ~800 lines in the new file `AlgebraicGeometry/ProjectiveSpectrum/Normalization.lean` and the new
-  mirror `AlgebraicGeometry/Normalization.lean`; estimate was 200–500). Done:
+  ~850 lines in the new file `AlgebraicGeometry/ProjectiveSpectrum/Normalization.lean`, its
+  examples and the new mirror `AlgebraicGeometry/Normalization.lean`; estimate was 200–500).
+  Done:
   - *transfer of the bound* (A7a): for a dominant `ν : X' ⟶ X`, `ν ≫ g` generates whatever `g`
     generates (`Over.IsGenerating.comp_of_isDominant`, from `Over.range_generatedι_comp`), so
     `Over.exists_isAlbaneseHom_of_isDominant_of_injective` bounds `dim B` by `dim Ω¹_reg(X')`.
@@ -1614,18 +1681,21 @@ Nodes (statement — reference — dependencies — status — size of the missi
   - *projective varieties* (A7d): `Proj.iSup_basicOpen_eq_top_of_isIntegral` (the `D₊(yᵢ)` cover),
     `Proj.isIntegralChart_basicOpen`, `Proj.exists_isIntegralChart`,
     `Over.locallyOfFiniteType_normalization_of_iso_proj`, and the assembly
-    `Over.exists_isAlbaneseHom_of_iso_proj_of_injective_normalization`.
+    `Over.exists_isAlbaneseHom_of_iso_proj_of_injective_normalization` (stage 31: and its
+    corollary `...'` without the instance `LocallyOfFiniteType (Over.normalization X).hom`).
 
-  Not done: normality of `X^ν` (needed only by A4, moved there as A4e); `ν` finite as a morphism
-  (not needed).
+  Not done: normality of `X^ν` (needed only by A4, moved there as A4e, done in stage 31); `ν`
+  finite as a morphism (not needed).
 - **A8. Assembly in characteristic `p`.** `Over.exists_isAlbaneseHom_of_iso_proj` with
   `[IsAlgClosed k]` and no characteristic hypothesis:
   `Over.exists_isAlbaneseHom_of_iso_proj_of_injective_normalization` + A4 for `X^ν` (with A4e).
   ~100. Then the characteristic-`p` versions of TB1 and TB2 over any field follow from the
   existing base change machinery (stages 16–29, see the list of what is left in §7B).
 
-Total for (A): ~7000–12000 lines estimated before stage 30, dominated by A4c; ~1300 done in
-stages 15 and 30 (A1–A3, A5–A7); ~6000–10000 left, all in A4.
+Total for (A): ~7000–12000 lines estimated before stage 30, dominated by A4c; ~2400 done in
+stages 15, 30 and 31 (A1–A3 ~200, A5–A7 ~1450, A4e and A4a ~720); ~5500–9500 left, all in
+A4 (A4b ~700–1100, A4c-1 ~2500–4000, A4c-2 ~1500–3000, A4d ~600–1000 since A4e provides `hX`,
+A4f ~200–400) and A8 (~100).
 
 ### 7B. Base fields that are not algebraically closed
 

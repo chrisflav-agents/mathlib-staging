@@ -48,3 +48,11 @@ lemma IsIntegral.map_adjoin {A B : Type*} [CommRing A] [CommRing B] [Algebra k A
   let g : Algebra.adjoin k s →+* t :=
     ((φ.comp (Algebra.adjoin k s).val).codRestrict t fun a ↦ hle a.property).toRingHom
   exact IsIntegral.map_of_comp_eq g φ.toRingHom (by ext; rfl) hx
+
+/-- An algebra generated over `k` by elements integral over a subalgebra `R` is integral over
+`R`. -/
+lemma Algebra.IsIntegral.of_adjoin_range_eq_top {ι : Type*} (R : Subalgebra k S) {x : ι → S}
+    (hx : Algebra.adjoin k (Set.range x) = ⊤) (h : ∀ i, _root_.IsIntegral R (x i)) :
+    Algebra.IsIntegral R S :=
+  ⟨fun s ↦ (Algebra.adjoin_le (S := (integralClosure R S).restrictScalars k)
+    (Set.range_subset_iff.mpr h)) (hx ▸ Algebra.mem_top : s ∈ Algebra.adjoin k (Set.range x))⟩
