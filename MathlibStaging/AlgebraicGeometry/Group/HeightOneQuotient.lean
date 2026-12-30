@@ -666,6 +666,22 @@ lemma toQuotientScheme_surjective : Function.Surjective (toQuotientScheme n p) :
   exact ⟨V.property.fromSpec ⟨Q, hQ⟩, (congr_arg (fun f ↦ f ⟨Q, hQ⟩)
     (ι_toQuotientScheme n p V)).trans (congr_arg (colimit.ι (quotientGlueData n p).functor V) h)⟩
 
+omit [IsAlgClosed k] in
+instance : IrreducibleSpace (quotientScheme n p) :=
+  (toQuotientScheme_surjective n p).irreducibleSpace (toQuotientScheme n p).continuous
+
+omit [IsAlgClosed k] in
+instance : IsReduced (quotientScheme n p) := by
+  refine @IsReduced.of_openCover _ (quotientGlueData n p).cover fun i ↦ ?_
+  have : _root_.IsReduced
+      (constantsSubring A n (Opposite.unop ((toOpensFunctor A.left).op.obj (Opposite.op i)))) :=
+    isReduced_of_injective (constantsSubring A n _).subtype Subtype.val_injective
+  exact inferInstanceAs (IsReduced (Spec (.of (constantsSubring A n _))))
+
+omit [IsAlgClosed k] in
+instance : IsIntegral (quotientScheme n p) :=
+  isIntegral_of_irreducibleSpace_of_isReduced _
+
 end quotient
 
 end InvariantDerivation
