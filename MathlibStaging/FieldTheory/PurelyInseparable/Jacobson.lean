@@ -13,7 +13,53 @@ public import Mathlib.Algebra.Polynomial.Derivation
 public import Mathlib.Algebra.CharP.Algebra
 
 /-!
-# Jacobson's correspondence
+# Jacobson's Galois correspondence for purely inseparable extensions of exponent one
+
+Let `K` be a field of prime characteristic `p` and `k` a subfield. Jacobson's theorem is a Galois
+correspondence for the intermediate fields `E` of `K / k` containing `K ^ p`, with the
+derivations of `K` in place of the automorphisms: the maps `E ↦ Der_E(K)` and
+`𝔤 ↦ K^𝔤 = {x | D x = 0 for all D ∈ 𝔤}` are mutually inverse order-reversing bijections between
+the intermediate fields `K ^ p k ⊆ E ⊆ K` with `[K : E]` finite and the finite-dimensional
+`K`-subspaces of `Der_k(K)` that are restricted Lie subalgebras (stable under the bracket and under
+`D ↦ D ^ p`), and `[K : K^𝔤] = p ^ dim_K 𝔤`.
+
+## Main definitions
+
+* `IntermediateField.constants S`: the common constants `K^S` of a set `S` of derivations.
+* `IntermediateField.derivations E`: the derivations of `K` vanishing on `E`, as a `K`-subspace of
+  `Der_k(K)`.
+* `Submodule.IsRestrictedLie p 𝔤`: `𝔤` is stable under the bracket and `D ↦ D ^ p`.
+* `IntermediateField.jacobsonOrderIso`: Jacobson's correspondence, as an order isomorphism.
+* `IntermediateField.jacobsonOrderIsoOfFiniteDimensional`: the correspondence between all
+  intermediate fields and all restricted `K`-subspaces when `K / k` is finite and `K ^ p ⊆ k`.
+
+## Main results
+
+* `IntermediateField.exists_mem_derivations_apply_eq_one`: if `K ^ p ⊆ E` and `[K : E]` is finite,
+  every `y ∉ E` has a derivation `D` vanishing on `E` with `D y = 1`.
+* `IntermediateField.constants_derivations`: `K^{Der_E(K)} = E`.
+* `Submodule.IsRestrictedLie.derivations_constants`: `Der_{K^𝔤}(K) = 𝔤`.
+* `Submodule.IsRestrictedLie.finrank_constants`,
+  `IntermediateField.finrank_eq_pow_finrank_derivations`: the degree formula
+  `[K : K^𝔤] = p ^ dim_K 𝔤`.
+* `Submodule.isRestrictedLie_span`: the `K`-span of pairwise commuting derivations is restricted if
+  it contains their `p`-th powers (by Hochschild's formula).
+
+## Implementation notes
+
+The degree formula and `Der_{K^𝔤}(K) = 𝔤` are proved by induction on `dim_K 𝔤`, without
+`p`-bases or the Jacobson–Bourbaki theorem. Choose `D₀ ∈ 𝔤` and `x` with `D₀ x = 1`; then
+`𝔥 = {D ∈ 𝔤 | D x = 0}` is restricted of codimension one. `D₀` preserves `F = K^𝔥` (as
+`⁅D₀, 𝔥⁆ ⊆ 𝔥`), its constants in `F` are `K^𝔤`, and `D₀ ^ p` vanishes on `F` (as `D₀ ^ p ∈ 𝔥`).
+Peeling off the top term `(D₀^m y / m!) x^m` shows that `F = K^𝔤⟮x⟯`, of degree `p` over `K^𝔤`
+(`IntermediateField.mem_adjoin_simple_of_iterate_eq_zero`). The existence of derivations is
+proved by induction on `[K : E]`: if `K ≠ E⟮y⟯`, pass to `E⟮z⟯` for some `z ∉ E⟮y⟯`, which does
+not contain `y` by comparing degrees; if `K = E⟮y⟯ = E[X] / (X ^ p - y ^ p)`, lift `d / dX`.
+
+## References
+
+* N. Jacobson, *Galois theory of purely inseparable fields of exponent one*, Amer. J. Math. 66
+  (1944), 645–648.
 -/
 
 @[expose] public section
@@ -28,7 +74,7 @@ variable {F L : Type*} [Field F] [Field L] [Algebra F L] (p : ℕ) [Fact p.Prime
 namespace IntermediateField
 
 /-- If `x ∉ F` and `x ^ p = a ∈ F`, the minimal polynomial of `x` over `F` is `X ^ p - a`. -/
-lemma minpoly_eq_X_pow_sub_C_of_not_mem_bot (ha : algebraMap F L a = x ^ p)
+lemma minpoly_eq_X_pow_sub_C_of_notMem_bot (ha : algebraMap F L a = x ^ p)
     (hx : x ∉ (⊥ : IntermediateField F L)) : minpoly F x = X ^ p - C a := by
   have hp := (Fact.out : p.Prime)
   refine (minpoly.eq_of_irreducible_of_monic (irreducible_X_pow_sub_C_of_prime hp fun b hb ↦ hx ?_)
@@ -41,7 +87,7 @@ lemma finrank_adjoin_simple_of_pow_mem (ha : algebraMap F L a = x ^ p)
     (hx : x ∉ (⊥ : IntermediateField F L)) : finrank F F⟮x⟯ = p := by
   have hp := (Fact.out : p.Prime)
   have hint : IsIntegral F x := ⟨X ^ p - C a, monic_X_pow_sub_C a hp.ne_zero, by simp [ha]⟩
-  rw [adjoin.finrank hint, minpoly_eq_X_pow_sub_C_of_not_mem_bot p ha hx,
+  rw [adjoin.finrank hint, minpoly_eq_X_pow_sub_C_of_notMem_bot p ha hx,
     natDegree_X_pow_sub_C]
 
 /-- If `L = F⟮x⟯` with `x ∉ F` and `x ^ p ∈ F`, then there is an `F`-derivation `d / dx` of `L`
@@ -53,12 +99,13 @@ lemma exists_derivation_apply_eq_one_of_adjoin_eq_top (ha : algebraMap F L a = x
   have hint : IsIntegral F x := ⟨X ^ p - C a, monic_X_pow_sub_C a hp.ne_zero, by simp [ha]⟩
   have hsurj : Function.Surjective (aeval (R := F) x) := fun z ↦ by
     have hz : z ∈ (F⟮x⟯).toSubalgebra := htop ▸ mem_top
-    rw [adjoin_simple_toSubalgebra_of_isAlgebraic hint.isAlgebraic, Algebra.adjoin_singleton_eq_range_aeval] at hz
+    rw [adjoin_simple_toSubalgebra_of_isAlgebraic hint.isAlgebraic,
+      Algebra.adjoin_singleton_eq_range_aeval] at hz
     exact hz
   have : CharP F p := ((algebraMap F L).charP_iff_charP p).mpr ‹_›
   refine ⟨Derivation.liftOfSurjective hsurj (d := derivative') fun g hg ↦ ?_, ?_⟩
   · obtain ⟨h, rfl⟩ := minpoly.dvd F x hg
-    rw [minpoly_eq_X_pow_sub_C_of_not_mem_bot p ha hx] at hg ⊢
+    rw [minpoly_eq_X_pow_sub_C_of_notMem_bot p ha hx] at hg ⊢
     simp [derivative_X_pow, ha]
   · simpa using Derivation.liftOfSurjective_apply hsurj (d := derivative') _ X
 
@@ -118,8 +165,18 @@ lemma derivations_antitone : Antitone (derivations (k := k) (K := K)) :=
 lemma constants_antitone : Antitone (constants (k := k) (K := K)) :=
   fun _ _ h _ hx D hD ↦ hx D (h hD)
 
+lemma constants_span (S : Set (Derivation k K K)) :
+    constants (Submodule.span K S : Set (Derivation k K K)) = constants S := by
+  refine le_antisymm (constants_antitone Submodule.subset_span) fun x hx D hD ↦ ?_
+  induction hD using Submodule.span_induction with
+  | mem D hD => exact hx D hD
+  | zero => rfl
+  | add _ _ _ _ h h' => rw [add_apply, h, h', add_zero]
+  | smul c _ _ h => rw [smul_apply, h, smul_zero]
+
 @[simp]
-lemma constants_bot : constants (((⊥ : Submodule K (Derivation k K K)) : Set (Derivation k K K))) = ⊤ := by
+lemma constants_bot :
+    constants (((⊥ : Submodule K (Derivation k K K)) : Set (Derivation k K K))) = ⊤ := by
   ext x
   simp [mem_constants]
 
@@ -141,14 +198,14 @@ namespace IntermediateField
 
 variable {k K : Type*} [Field k] [Field K] [Algebra k K] (p : ℕ) [Fact p.Prime] [CharP K p]
 
-lemma not_mem_bot_of_not_mem {E : IntermediateField k K} {y : K} (hy : y ∉ E) :
+lemma notMem_bot_of_notMem {E : IntermediateField k K} {y : K} (hy : y ∉ E) :
     y ∉ (⊥ : IntermediateField E K) := by
   rintro ⟨e, rfl⟩
-  exact hy e.2
+  exact hy e.property
 
 lemma finrank_adjoin_simple_of_forall_pow_mem {E : IntermediateField k K} (hE : ∀ x : K, x ^ p ∈ E)
     {y : K} (hy : y ∉ E) : finrank E E⟮y⟯ = p :=
-  finrank_adjoin_simple_of_pow_mem p (a := ⟨y ^ p, hE y⟩) rfl (not_mem_bot_of_not_mem hy)
+  finrank_adjoin_simple_of_pow_mem p (a := ⟨y ^ p, hE y⟩) rfl (notMem_bot_of_notMem hy)
 
 /-- **Existence of derivations.** If `K ^ p ⊆ E` and `K / E` is finite, then for `y ∉ E` there is a
 derivation of `K` vanishing on `E` with `D y = 1`. -/
@@ -159,7 +216,7 @@ theorem exists_mem_derivations_apply_eq_one {E : IntermediateField k K}
   | _ n ih =>
   by_cases htop : E⟮y⟯ = ⊤
   · obtain ⟨D, hD⟩ := exists_derivation_apply_eq_one_of_adjoin_eq_top p (a := ⟨y ^ p, hE y⟩) rfl
-      (not_mem_bot_of_not_mem hy) htop
+      (notMem_bot_of_notMem hy) htop
     exact ⟨D.restrictScalars k, fun x hx ↦ D.map_algebraMap ⟨x, hx⟩, hD⟩
   obtain ⟨z, hz⟩ : ∃ z, z ∉ E⟮y⟯ := by
     by_contra! H
@@ -201,17 +258,17 @@ instance finiteDimensional_derivations (E : IntermediateField k K) [FiniteDimens
     FiniteDimensional K (derivations E) := by
   let b := Module.finBasis E K
   let Φ : derivations E →ₗ[K] (Fin (finrank E K) → K) :=
-    { toFun D i := D.1 (b i)
+    { toFun D i := D.val (b i)
       map_add' _ _ := by ext; simp
       map_smul' _ _ := by ext; simp }
   refine Module.Finite.of_injective Φ fun D D' hDD' ↦ Subtype.ext <| Derivation.ext fun z ↦ ?_
   rw [← sub_eq_zero, ← sub_apply]
-  have hb (i) : (D.1 - D'.1) (b i) = 0 := by
+  have hb (i) : (D.val - D'.val) (b i) = 0 := by
     simpa [sub_eq_zero, Φ] using congr_fun hDD' i
   rw [← b.sum_repr z, map_sum]
   refine Finset.sum_eq_zero fun i _ ↦ ?_
   rw [Algebra.smul_def, Derivation.leibniz, hb, smul_zero, zero_add, sub_apply, algebraMap_apply,
-    D.2 _ (b.repr z i).2, D'.2 _ (b.repr z i).2, sub_zero, smul_zero]
+    D.property _ (b.repr z i).property, D'.property _ (b.repr z i).property, sub_zero, smul_zero]
 
 end IntermediateField
 
@@ -343,7 +400,8 @@ private lemma jacobson_aux (n : ℕ) : ∀ 𝔤 : Submodule K (Derivation k K K)
     mem_𝔥.mpr ⟨sub_mem hD (𝔤.smul_mem _ hD₀), by simp [hD₀x]⟩
   have h𝔥 : 𝔥.IsRestrictedLie p :=
     { lie_mem := fun {D D'} hD hD' ↦ mem_𝔥.mpr ⟨h𝔤.lie_mem hD.1 hD'.1, by
-        rw [Derivation.commutator_apply, (mem_𝔥.mp hD).2, (mem_𝔥.mp hD').2, map_zero, map_zero, sub_zero]⟩
+        rw [Derivation.commutator_apply, (mem_𝔥.mp hD).2, (mem_𝔥.mp hD').2, map_zero, map_zero,
+          sub_zero]⟩
       iterateExpChar_mem := fun {D} hD ↦ mem_𝔥.mpr ⟨h𝔤.iterateExpChar_mem hD.1, by
         obtain ⟨q, hq⟩ : ∃ q, p = q + 1 := ⟨p - 1, (Nat.sub_add_cancel hp.pos).symm⟩
         rw [Derivation.iterateExpChar_apply, hq, Function.iterate_succ_apply, (mem_𝔥.mp hD).2,
@@ -373,7 +431,8 @@ private lemma jacobson_aux (n : ℕ) : ∀ 𝔤 : Submodule K (Derivation k K K)
   have hF : ∀ y ∈ F, D₀ y ∈ F := by
     intro y hy D hD
     have hlie : ⁅D₀, D⁆ ∈ 𝔥 := mem_𝔥.mpr ⟨h𝔤.lie_mem hD₀ hD.1, by
-      rw [Derivation.commutator_apply, (mem_𝔥.mp hD).2, hD₀x, map_zero, D.map_one_eq_zero, sub_zero]⟩
+      rw [Derivation.commutator_apply, (mem_𝔥.mp hD).2, hD₀x, map_zero, D.map_one_eq_zero,
+        sub_zero]⟩
     have := hy _ hlie
     rwa [Derivation.commutator_apply, hy D hD, map_zero, zero_sub, neg_eq_zero] at this
   have hFE : ∀ y ∈ F, D₀ y = 0 → y ∈ E := by
@@ -414,4 +473,170 @@ private lemma jacobson_aux (n : ℕ) : ∀ 𝔤 : Submodule K (Derivation k K K)
   simpa using add_mem hD'.1 (𝔤.smul_mem (D x) hD₀)
 
 end IntermediateField
+
+namespace Submodule.IsRestrictedLie
+
+open IntermediateField
+
+variable {k K : Type*} [Field k] [Field K] [Algebra k K] {p : ℕ} [Fact p.Prime] [CharP K p]
+  {𝔤 : Submodule K (Derivation k K K)}
+
+/-- **Jacobson's correspondence, second half.** The field of constants of a finite-dimensional
+restricted Lie subalgebra `𝔤` has finite codimension. -/
+theorem finiteDimensional_constants (h𝔤 : 𝔤.IsRestrictedLie p) [FiniteDimensional K 𝔤] :
+    FiniteDimensional (constants (𝔤 : Set (Derivation k K K))) K :=
+  (jacobson_aux p _ 𝔤 h𝔤 ‹_› rfl).1
+
+/-- **Jacobson's degree formula.** For a finite-dimensional restricted Lie subalgebra `𝔤`,
+`[K : K^𝔤] = p ^ dim_K 𝔤`. -/
+theorem finrank_constants (h𝔤 : 𝔤.IsRestrictedLie p) [FiniteDimensional K 𝔤] :
+    finrank (constants (𝔤 : Set (Derivation k K K))) K = p ^ finrank K 𝔤 :=
+  (jacobson_aux p _ 𝔤 h𝔤 ‹_› rfl).2.1
+
+/-- **Jacobson's correspondence, second half.** A finite-dimensional restricted Lie subalgebra `𝔤`
+is the space of all derivations vanishing on its field of constants `K^𝔤`. -/
+theorem derivations_constants (h𝔤 : 𝔤.IsRestrictedLie p) [FiniteDimensional K 𝔤] :
+    derivations (constants (𝔤 : Set (Derivation k K K))) = 𝔤 :=
+  (jacobson_aux p _ 𝔤 h𝔤 ‹_› rfl).2.2
+
+end Submodule.IsRestrictedLie
+
+namespace IntermediateField
+
+variable {k K : Type*} [Field k] [Field K] [Algebra k K] (p : ℕ) [Fact p.Prime] [CharP K p]
+
+/-- **Jacobson's degree formula.** If `K ^ p ⊆ E` and `K / E` is finite, then
+`[K : E] = p ^ dim_K Der_E(K)`. -/
+theorem finrank_eq_pow_finrank_derivations {E : IntermediateField k K} (hE : ∀ x : K, x ^ p ∈ E)
+    [FiniteDimensional E K] : finrank E K = p ^ finrank K (derivations E) := by
+  have := (isRestrictedLie_derivations p E).finrank_constants
+  rwa [constants_derivations p hE] at this
+
+variable (k K) in
+/-- **Jacobson's Galois correspondence** for purely inseparable extensions of exponent one:
+`E ↦ Der_E(K)` is an order-reversing bijection from the intermediate fields `E` of `K / k` with
+`K ^ p ⊆ E` and `[K : E]` finite onto the finite-dimensional restricted Lie subalgebras of the
+`k`-derivations of `K` that are `K`-subspaces. Its inverse is `𝔤 ↦ K^𝔤`. -/
+def jacobsonOrderIso :
+    {E : IntermediateField k K // (∀ x : K, x ^ p ∈ E) ∧ FiniteDimensional E K} ≃o
+      {𝔤 : Submodule K (Derivation k K K) // 𝔤.IsRestrictedLie p ∧ FiniteDimensional K 𝔤}ᵒᵈ where
+  toFun E := OrderDual.toDual ⟨derivations E.val, isRestrictedLie_derivations p E.val,
+    have := E.property.2; inferInstance⟩
+  invFun 𝔤 := ⟨constants ((OrderDual.ofDual 𝔤).val : Set (Derivation k K K)),
+    pow_mem_constants p _, have := (OrderDual.ofDual 𝔤).property.2;
+      (OrderDual.ofDual 𝔤).property.1.finiteDimensional_constants⟩
+  left_inv E := by
+    have := E.property.2
+    exact Subtype.ext (constants_derivations p E.property.1)
+  right_inv 𝔤 := by
+    have := (OrderDual.ofDual 𝔤).property.2
+    exact congrArg OrderDual.toDual
+      (Subtype.ext (OrderDual.ofDual 𝔤).property.1.derivations_constants)
+  map_rel_iff' {E E'} := by
+    have := E.property.2
+    have := E'.property.2
+    refine ⟨fun h ↦ ?_, fun h ↦ derivations_antitone h⟩
+    have := constants_antitone (k := k) (K := K) (show (derivations E'.val : Set _) ⊆
+      derivations E.val from h)
+    rwa [constants_derivations p E.property.1, constants_derivations p E'.property.1] at this
+
+@[simp]
+lemma jacobsonOrderIso_apply (E : {E : IntermediateField k K //
+    (∀ x : K, x ^ p ∈ E) ∧ FiniteDimensional E K}) :
+    (OrderDual.ofDual (jacobsonOrderIso k K p E)).val = derivations E.val := rfl
+
+@[simp]
+lemma jacobsonOrderIso_symm_apply (𝔤 : {𝔤 : Submodule K (Derivation k K K) //
+    𝔤.IsRestrictedLie p ∧ FiniteDimensional K 𝔤}ᵒᵈ) :
+    ((jacobsonOrderIso k K p).symm 𝔤).val =
+      constants ((OrderDual.ofDual 𝔤).val : Set (Derivation k K K)) := rfl
+
+omit [Fact p.Prime] [CharP K p] in
+@[simp]
+lemma derivations_bot : derivations (⊥ : IntermediateField k K) = ⊤ :=
+  eq_top_iff.mpr fun D _ x hx ↦ by
+    obtain ⟨c, rfl⟩ := mem_bot.mp hx
+    exact D.map_algebraMap c
+
+omit [Fact p.Prime] [CharP K p] in
+/-- If `K / k` is finite, then `Der_k(K)` is a finite-dimensional `K`-vector space. -/
+instance finiteDimensional_derivation [FiniteDimensional k K] :
+    FiniteDimensional K (Derivation k K K) := by
+  have := finiteDimensional_derivations (⊥ : IntermediateField k K)
+  rw [derivations_bot] at this
+  exact Module.Finite.equiv (LinearEquiv.ofTop _ rfl)
+
+variable (k K) in
+/-- **Jacobson's Galois correspondence** for a finite extension `K / k` with `K ^ p ⊆ k`:
+`E ↦ Der_E(K)` is an order-reversing bijection from the intermediate fields of `K / k` onto the
+restricted Lie subalgebras of `Der_k(K)` that are `K`-subspaces, with inverse `𝔤 ↦ K^𝔤`. -/
+def jacobsonOrderIsoOfFiniteDimensional [FiniteDimensional k K]
+    (hk : ∀ x : K, x ^ p ∈ (⊥ : IntermediateField k K)) :
+    IntermediateField k K ≃o {𝔤 : Submodule K (Derivation k K K) // 𝔤.IsRestrictedLie p}ᵒᵈ where
+  toFun E := OrderDual.toDual ⟨derivations E, isRestrictedLie_derivations p E⟩
+  invFun 𝔤 := constants ((OrderDual.ofDual 𝔤).val : Set (Derivation k K K))
+  left_inv E := constants_derivations p fun x ↦ (bot_le : ⊥ ≤ E) (hk x)
+  right_inv 𝔤 :=
+    congrArg OrderDual.toDual (Subtype.ext (OrderDual.ofDual 𝔤).property.derivations_constants)
+  map_rel_iff' {E E'} := by
+    refine ⟨fun h ↦ ?_, fun h ↦ derivations_antitone h⟩
+    have := constants_antitone (k := k) (K := K) (show (derivations E' : Set _) ⊆
+      derivations E from h)
+    rwa [constants_derivations p fun x ↦ (bot_le : ⊥ ≤ E) (hk x),
+      constants_derivations p fun x ↦ (bot_le : ⊥ ≤ E') (hk x)] at this
+
+end IntermediateField
+
+namespace Derivation
+
+variable {R A : Type*} [CommRing R] [CommRing A] [Algebra R A]
+
+lemma commutator_smul_right (D D' : Derivation R A A) (c : A) :
+    ⁅D, c • D'⁆ = c • ⁅D, D'⁆ + D c • D' := by
+  ext a
+  simp only [commutator_apply, smul_apply, smul_eq_mul, leibniz, add_apply]
+  ring
+
+lemma commutator_smul_left (D D' : Derivation R A A) (c : A) :
+    ⁅c • D, D'⁆ = c • ⁅D, D'⁆ - D' c • D := by
+  ext a
+  simp only [commutator_apply, smul_apply, smul_eq_mul, leibniz, sub_apply]
+  ring
+
+end Derivation
+
+namespace Submodule
+
+variable {k K : Type*} [Field k] [Field K] [Algebra k K] (p : ℕ) [Fact p.Prime] [CharP K p]
+
+/-- **The `K`-span of commuting derivations is restricted** if it contains their `p`-th powers.
+This uses Hochschild's formula `(∑ cᵢ Dᵢ)^p = ∑ cᵢ^p Dᵢ^p + ∑ (∑ cᵢ Dᵢ)^{p-1}(cᵢ) Dᵢ`. -/
+theorem isRestrictedLie_span {S : Set (Derivation k K K)}
+    (hS : ∀ D ∈ S, ∀ D' ∈ S, ⁅D, D'⁆ = 0) (hpS : ∀ D ∈ S, D.iterateExpChar p ∈ span K S) :
+    (span K S).IsRestrictedLie p where
+  lie_mem {D D'} hD hD' := by
+    have key : ∀ D ∈ S, ⁅D, D'⁆ ∈ span K S := by
+      intro D hD
+      induction hD' using span_induction with
+      | mem D' hD' => rw [hS D hD D' hD']; exact zero_mem _
+      | zero => rw [lie_zero]; exact zero_mem _
+      | add _ _ _ _ h h' => rw [lie_add]; exact add_mem h h'
+      | smul c D' hD' h =>
+        rw [Derivation.commutator_smul_right]
+        exact add_mem (smul_mem _ c h) (smul_mem _ _ hD')
+    induction hD using span_induction with
+    | mem D hD => exact key D hD
+    | zero => rw [zero_lie]; exact zero_mem _
+    | add _ _ _ _ h h' => rw [add_lie]; exact add_mem h h'
+    | smul c D hD h =>
+      rw [Derivation.commutator_smul_left]
+      exact sub_mem (smul_mem _ c h) (smul_mem _ _ hD)
+  iterateExpChar_mem {D} hD := by
+    obtain ⟨n, c, D, rfl⟩ := mem_span_set'.mp hD
+    rw [Derivation.iterateExpChar_sum_smul (D := fun i ↦ (D i).val)
+      (fun i j ↦ hS _ (D i).property _ (D j).property) p c]
+    exact add_mem (sum_mem fun i _ ↦ smul_mem _ _ (hpS _ (D i).property))
+      (sum_mem fun i _ ↦ smul_mem _ _ (subset_span (D i).property))
+
+end Submodule
 
