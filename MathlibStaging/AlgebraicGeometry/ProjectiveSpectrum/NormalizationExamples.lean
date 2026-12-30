@@ -70,5 +70,7 @@ example (X : Over (Spec (.of k))) [IsIntegral X.left] {U : (Over.normalization X
     (hs : (Over.normalization X).left.germToFunctionField U s = t ^ p) :
     ∃ s' : Γ((Over.normalization X).left, U),
       (Over.normalization X).left.germToFunctionField U s' = t :=
-  @Scheme.exists_germToFunctionField_normalization_eq_of_pow X.left _ U hU ‹_› p
-    (Fact.out : p.Prime).ne_zero t s hs
+  let V : X.left.normalization.Opens := U
+  have : Nonempty V := ‹Nonempty U›
+  Scheme.exists_germToFunctionField_normalization_eq_of_pow X.left (U := V) hU
+    (Fact.out : p.Prime).ne_zero hs

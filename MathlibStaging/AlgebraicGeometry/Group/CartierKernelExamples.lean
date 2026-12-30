@@ -24,6 +24,31 @@ variable {k : Type u} [Field k] [IsAlgClosed k] (p : ℕ) [Fact p.Prime] [CharP 
   {A X : Over (Spec (.of k))} [GrpObj A] [IsAbelianVariety A] [IsIntegral X.left] (γ : X ⟶ A)
   (hγ : γ.left (genericPoint X.left) = genericPoint A.left)
 
+/-- Serre's Lemme 4: the Cartier operator is the transpose of the `p`-map,
+`⟨D, C ω⟩^p = ⟨D^p, ω⟩`. -/
+example (D : invariant A) (ω : InvariantDifferential.invariant A) :
+    pairing A D (cartier p ω) ^ p = pairing A (pMap A p D) ω :=
+  pairing_cartier_pow p D ω
+
+include hγ in
+/-- For a dominant `γ : X ⟶ A`, the kernel of `γ^*` on invariant differentials is stable under
+the Cartier operator. -/
+example (ω : InvariantDifferential.invariant A)
+    (hω : InvariantDifferential.pullbackAt γ (genericPoint X.left) ω = 0) :
+    InvariantDifferential.pullbackAt γ (genericPoint X.left) (cartier p ω) = 0 :=
+  pullbackAt_cartier_eq_zero γ p hγ hω
+
+/-- The orthogonal `n` only needs an irreducible source. -/
+example {Y : Over (Spec (.of k))} [IrreducibleSpace Y.left] (δ : Y ⟶ A) :
+    pullbackOrthogonal δ = ⊤ ↔
+      Function.Injective (InvariantDifferential.pullbackAt δ (genericPoint Y.left)) :=
+  pullbackOrthogonal_eq_top_iff δ
+
+/-- The iterates of a derivation are linear over its constants. -/
+example {R : Type*} [CommRing R] (D : Derivation ℤ R R) {c : R} (hc : D c = 0) (n : ℕ) (a : R) :
+    (⇑D)^[n] (a * c) = (⇑D)^[n] a * c :=
+  D.iterate_mul_of_apply_eq_zero hc n a
+
 include hγ in
 /-- For a dominant `γ : X ⟶ A`, the orthogonal `n` of the kernel of `γ^*` is a restricted Lie
 subalgebra of the Lie algebra of `A`: it is stable under the bracket and the `p`-map. -/
