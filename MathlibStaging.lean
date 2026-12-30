@@ -110,6 +110,7 @@ import MathlibStaging.RingTheory.Adjoin.FG
 import MathlibStaging.RingTheory.Derivation.Basic
 import MathlibStaging.RingTheory.Derivation.Hochschild
 import MathlibStaging.RingTheory.Derivation.Lie
+import MathlibStaging.RingTheory.Flat.Equalizer
 import MathlibStaging.RingTheory.Flat.FaithfullyFlat.EffectiveDescent
 import MathlibStaging.RingTheory.Flat.FaithfullyFlat.EffectiveDescentExamples
 import MathlibStaging.RingTheory.GradedAlgebra.HomogeneousLocalization
@@ -121,7 +122,6 @@ import MathlibStaging.RingTheory.Kaehler.JacobiZariski
 import MathlibStaging.RingTheory.Kaehler.ProjectiveCharts
 import MathlibStaging.RingTheory.KrullDimension.FiniteType
 import MathlibStaging.RingTheory.KrullDimension.Integral
-import MathlibStaging.RingTheory.Flat.Equalizer
 import MathlibStaging.RingTheory.Localization.BaseChange
 import MathlibStaging.RingTheory.MvPolynomial.Homogeneous
 import MathlibStaging.RingTheory.Nilpotent.GeometricallyReduced

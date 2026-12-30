@@ -190,13 +190,11 @@ noncomputable def sndAlgHom : A.left.presheaf.stalk (genericPoint A.left) →ₐ
   { sndMap A with commutes' := Over.stalkMapOfSpecializes_algebraMap (snd A A) _ }
 
 omit [IsAlgClosed k] in
-@[simp]
 lemma fstAlgHom_apply (f : A.left.presheaf.stalk (genericPoint A.left)) :
     fstAlgHom A f = fstMap A f :=
   rfl
 
 omit [IsAlgClosed k] in
-@[simp]
 lemma sndAlgHom_apply (f : A.left.presheaf.stalk (genericPoint A.left)) :
     sndAlgHom A f = sndMap A f :=
   rfl

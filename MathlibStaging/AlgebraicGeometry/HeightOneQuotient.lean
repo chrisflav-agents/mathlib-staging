@@ -1167,7 +1167,6 @@ lemma bijective_lift_app {W : Z.Opens} (hinj : Function.Injective (h.app W))
     rw [key, hs]
     exact hinv e _
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Recognizing the height one quotient.** Let `h : X ⟶ Z` be a morphism whose functions have
 germs in `E`, and suppose that `Z` is covered by affine opens `W` with affine preimage on which `h`
 is injective on sections, with image the sections with germs in `E`. Then the induced morphism
@@ -1179,23 +1178,30 @@ theorem isIso_lift {ι : Type*} (W : ι → Z.Opens) (hW : iSup W = ⊤)
     IsIso (lift E hE h hh) := by
   let ℓ := lift E hE h hh
   have hπℓ : toHeightOneQuotient E hE ≫ ℓ = h := toHeightOneQuotient_lift E hE h hh
-  refine HasAffineProperty.of_iSup_eq_top (P := MorphismProperty.isomorphisms Scheme)
-    (Q := fun X _ f _ ↦ IsAffine X ∧ IsIso f.appTop)
-    (fun i ↦ ⟨W i, hWa i⟩) hW fun i ↦ ⟨?_, ?_⟩
-  · have hpre : ℓ ⁻¹ᵁ W i = (chart E hE (hU i)) ''ᵁ ⊤ := by
+  refine IsZariskiLocalAtTarget.of_iSup_eq_top (P := MorphismProperty.isomorphisms Scheme) W hW
+    fun i ↦ ?_
+  have : IsAffine (ℓ ⁻¹ᵁ W i) := by
+    have hpre : ℓ ⁻¹ᵁ W i = (chart E hE (hU i)) ''ᵁ ⊤ := by
       refine preimage_injective E hE ?_
       rw [preimage_image_top_chart, ← Scheme.Hom.comp_preimage, hπℓ]
     have := (isAffineOpen_opensRange (chart E hE (hU i)))
     rw [← Scheme.Hom.image_top_eq_opensRange, ← hpre] at this
     exact this
-  · have hb (W' : Z.Opens) (hW' : W' = W i) : Function.Bijective (ℓ.app W') := by
+  have : IsAffine (W i) := hWa i
+  have : IsIso (ℓ ∣_ W i).appTop := by
+    have hb (W' : Z.Opens) (hW' : W' = W i) : Function.Bijective (ℓ.app W') := by
       subst hW'
       exact bijective_lift_app E hE h hh (hinj i) (hrange i)
+    have hmap {V V' : (heightOneQuotient E hE).Opens} (e : V = V') :
+        Function.Bijective ((heightOneQuotient E hE).presheaf.map (eqToHom e).op) := by
+      subst e
+      rw [eqToHom_refl, op_id, CategoryTheory.Functor.map_id]
+      exact Function.bijective_id
+    refine (ConcreteCategory.isIso_iff_bijective _).mpr ?_
     rw [morphismRestrict_appTop]
-    have : IsIso (ℓ.app ((W i).ι ''ᵁ ⊤)) := (ConcreteCategory.isIso_iff_bijective _).mpr
-      (hb _ (Scheme.Opens.ι_image_top _))
-    infer_instance
-
+    exact (hmap _).comp (hb _ (Scheme.Opens.ι_image_top _))
+  exact ((MorphismProperty.isomorphisms _).arrow_mk_iso_iff
+    (arrowIsoSpecΓOfIsAffine (ℓ ∣_ W i))).mpr (inferInstanceAs (IsIso (Spec.map _)))
 
 end recognition
 
