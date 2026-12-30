@@ -55,15 +55,53 @@ example {R : CommRingCat.{u}} (g : X ⟶ Spec R)
     toHeightOneQuotient E hE ≫ HeightOneQuotient.liftSpec E hE g hg = g :=
   HeightOneQuotient.toHeightOneQuotient_liftSpec E hE g hg
 
-/-- **The universal property.** A morphism from `X` to a separated scheme whose functions have
-germs in `E` factors uniquely through `X ⟶ X / E`. -/
-example {Y : Scheme.{u}} [Y.IsSeparated] (g : X ⟶ Y)
+/-- **The universal property.** A morphism from `X` whose functions have germs in `E` factors
+uniquely through `X ⟶ X / E`; no separatedness of the target is needed. -/
+example {Y : Scheme.{u}} (g : X ⟶ Y)
     (hg : ∀ (V : Y.Opens) (s : Γ(Y, V)), g.app V s ∈ HeightOneQuotient.subring E (g ⁻¹ᵁ V))
     (f : heightOneQuotient E hE ⟶ Y) (hf : toHeightOneQuotient E hE ≫ f = g) :
     toHeightOneQuotient E hE ≫ HeightOneQuotient.lift E hE g hg = g ∧
       f = HeightOneQuotient.lift E hE g hg :=
   ⟨HeightOneQuotient.toHeightOneQuotient_lift E hE g hg,
     HeightOneQuotient.lift_unique E hE g hg f hf⟩
+
+/-- **The structure sheaf of `X / E`.** The sections of `X / E` over `W` are exactly the sections
+of `X` over the preimage of `W` with germs in `E`. -/
+example (W : (heightOneQuotient E hE).Opens) :
+    ((toHeightOneQuotient E hE).app W).hom.range =
+      HeightOneQuotient.subring E (toHeightOneQuotient E hE ⁻¹ᵁ W) :=
+  HeightOneQuotient.range_app E hE W
+
+/-- The quotient morphism `X ⟶ X / E` is an epimorphism of schemes. -/
+example : Epi (toHeightOneQuotient E hE) :=
+  inferInstance
+
+/-- Every element of `E` is a quotient of pullbacks of functions on `X / E`. -/
+example {e : X.functionField} (he : e ∈ E) :
+    ∃ (W : (heightOneQuotient E hE).Opens) (h : genericPoint X ∈ toHeightOneQuotient E hE ⁻¹ᵁ W)
+      (s t : Γ(heightOneQuotient E hE, W)),
+      X.presheaf.germ _ _ h ((toHeightOneQuotient E hE).app W s) =
+        e * X.presheaf.germ _ _ h ((toHeightOneQuotient E hE).app W t) ∧
+      X.presheaf.germ _ _ h ((toHeightOneQuotient E hE).app W t) ≠ 0 :=
+  HeightOneQuotient.exists_germ_app_eq_mul E hE he
+
+/-- **Recognizing the height one quotient.** A morphism `h : X ⟶ Z` whose functions have germs in
+`E` and which, over an affine open cover of `Z` with affine preimages, is injective on sections
+with image the sections with germs in `E` induces `X / E ≅ Z`. -/
+example {Z : Scheme.{u}} (h : X ⟶ Z)
+    (hh : ∀ (V : Z.Opens) (s : Γ(Z, V)), h.app V s ∈ HeightOneQuotient.subring E (h ⁻¹ᵁ V))
+    {ι : Type*} (W : ι → Z.Opens) (hW : iSup W = ⊤) (hWa : ∀ i, IsAffineOpen (W i))
+    (hU : ∀ i, IsAffineOpen (h ⁻¹ᵁ W i)) (hinj : ∀ i, Function.Injective (h.app (W i)))
+    (hrange : ∀ i, ∀ f ∈ HeightOneQuotient.subring E (h ⁻¹ᵁ W i), ∃ s, h.app (W i) s = f) :
+    IsIso (HeightOneQuotient.lift E hE h hh) :=
+  HeightOneQuotient.isIso_lift E hE h hh W hW hWa hU hinj hrange
+
+/-- Over a field, the height one quotient of a geometrically integral scheme is geometrically
+integral; the quotient morphism is scheme-theoretically dominant. -/
+example {k : Type u} [Field k] (q : heightOneQuotient E hE ⟶ Spec (.of k))
+    [GeometricallyIntegral (toHeightOneQuotient E hE ≫ q)] :
+    GeometricallyIntegral q ∧ IsSchemeTheoreticallyDominant (toHeightOneQuotient E hE) :=
+  ⟨HeightOneQuotient.geometricallyIntegral E hE q, inferInstance⟩
 
 /-- **The converse.** Functions pulled back along a morphism factoring through `X / E` have germs
 in `E`, and the sections of `X / E` are sections of `X`. -/
@@ -97,4 +135,4 @@ example {R S : CommRingCat.{u}} [IsDomain R] [IsDomain S] (φ : R ⟶ S) [IsDomi
     [IsFractionRing S L] [Algebra K L]
     (h : ∀ x : R, algebraMap K L (algebraMap R K x) = algebraMap S L (φ x)) :
     (Spec.map φ).degree = finrank K L :=
-  Scheme.Hom.degree_SpecMap_eq_finrank φ K L h
+  degree_SpecMap_eq_finrank φ K L h

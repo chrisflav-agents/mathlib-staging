@@ -41,4 +41,9 @@ lemma IsAffineOpen.iInf_of_le (hU : IsAffineOpen U) {ι : Sort*} [Finite ι] [No
     (fun _ h _ h' ↦ ⟨hU.inf_of_le h.1 h'.1 h.2 h'.2, inf_le_left.trans h.2⟩)
     fun i ↦ ⟨hV i, hVU i⟩).1
 
+/-- A scheme that is separated over a separated scheme is separated. -/
+lemma Scheme.isSeparated_of_isSeparated {X Y : Scheme.{u}} (f : X ⟶ Y) [IsSeparated f]
+    [Y.IsSeparated] : X.IsSeparated :=
+  ⟨by rw [← CategoryTheory.Limits.terminal.comp_from f]; infer_instance⟩
+
 end AlgebraicGeometry

@@ -47,6 +47,8 @@ import MathlibStaging.AlgebraicGeometry.Group.Generated
 import MathlibStaging.AlgebraicGeometry.Group.GeneratedDifferential
 import MathlibStaging.AlgebraicGeometry.Group.HeightOneQuotient
 import MathlibStaging.AlgebraicGeometry.Group.HeightOneQuotientExamples
+import MathlibStaging.AlgebraicGeometry.Group.HeightOneQuotientGroup
+import MathlibStaging.AlgebraicGeometry.Group.HeightOneQuotientGroupExamples
 import MathlibStaging.AlgebraicGeometry.Group.Image
 import MathlibStaging.AlgebraicGeometry.Group.InvariantDerivation
 import MathlibStaging.AlgebraicGeometry.Group.InvariantDifferential
@@ -57,6 +59,7 @@ import MathlibStaging.AlgebraicGeometry.Group.Twist
 import MathlibStaging.AlgebraicGeometry.Group.TwistExamples
 import MathlibStaging.AlgebraicGeometry.HeightOneQuotient
 import MathlibStaging.AlgebraicGeometry.HeightOneQuotientExamples
+import MathlibStaging.AlgebraicGeometry.HeightOneQuotientProduct
 import MathlibStaging.AlgebraicGeometry.IdealSheaf.Basic
 import MathlibStaging.AlgebraicGeometry.IdealSheaf.Subscheme
 import MathlibStaging.AlgebraicGeometry.Kaehler
@@ -107,6 +110,7 @@ import MathlibStaging.RingTheory.Adjoin.FG
 import MathlibStaging.RingTheory.Derivation.Basic
 import MathlibStaging.RingTheory.Derivation.Hochschild
 import MathlibStaging.RingTheory.Derivation.Lie
+import MathlibStaging.RingTheory.Flat.Equalizer
 import MathlibStaging.RingTheory.Flat.FaithfullyFlat.EffectiveDescent
 import MathlibStaging.RingTheory.Flat.FaithfullyFlat.EffectiveDescentExamples
 import MathlibStaging.RingTheory.GradedAlgebra.HomogeneousLocalization

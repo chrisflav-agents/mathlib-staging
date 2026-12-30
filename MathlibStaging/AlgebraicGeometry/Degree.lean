@@ -28,7 +28,7 @@ as the degree `[k(X) : k(Y)]` of this field extension (`0` if the extension is i
 * `AlgebraicGeometry.Scheme.Hom.degree_comp`: the degree is multiplicative.
 * `AlgebraicGeometry.Scheme.Hom.degree_eq_one_of_isOpenImmersion`: open immersions have degree
   one.
-* `AlgebraicGeometry.Scheme.Hom.degree_SpecMap_eq_finrank`: the degree of `Spec S ⟶ Spec R` for
+* `AlgebraicGeometry.degree_SpecMap_eq_finrank`: the degree of `Spec S ⟶ Spec R` for
   an extension of domains `R ⟶ S` is the degree of the extension of fraction fields.
 * `AlgebraicGeometry.Scheme.Hom.degree_pos`: a dominant morphism of integral schemes locally of
   finite type over a field, whose source has at most the dimension of its target, has positive
@@ -225,7 +225,7 @@ lemma functionFieldMap_SpecMap_algebraMap {R S : CommRingCat.{u}} [IsDomain R] [
 
 /-- The degree of `Spec S ⟶ Spec R` for an extension of domains `R ⟶ S` is the degree of the
 extension of their fraction fields. -/
-lemma Scheme.Hom.degree_SpecMap_eq_finrank {R S : CommRingCat.{u}} [IsDomain R] [IsDomain S]
+lemma degree_SpecMap_eq_finrank {R S : CommRingCat.{u}} [IsDomain R] [IsDomain S]
     (φ : R ⟶ S) [IsDominant (Spec.map φ)] (K L : Type*) [Field K] [Field L] [Algebra R K]
     [Algebra S L] [IsFractionRing R K] [IsFractionRing S L] [Algebra K L]
     (h : ∀ x : R, algebraMap K L (algebraMap R K x) = algebraMap S L (φ x)) :
