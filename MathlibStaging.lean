@@ -92,6 +92,7 @@ import MathlibStaging.Meta.Overrides
 import MathlibStaging.Meta.Upstreamed
 import MathlibStaging.Meta.UpstreamedExt
 import MathlibStaging.RingTheory.Adjoin.FG
+import MathlibStaging.RingTheory.Derivation.Basic
 import MathlibStaging.RingTheory.Flat.FaithfullyFlat.EffectiveDescent
 import MathlibStaging.RingTheory.Flat.FaithfullyFlat.EffectiveDescentExamples
 import MathlibStaging.RingTheory.GradedAlgebra.HomogeneousLocalization
