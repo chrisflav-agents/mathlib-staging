@@ -495,6 +495,70 @@ lemma Proj.isIntegralChart_basicOpen [IsDomain S] {n d : ℕ} {x : Fin n → S}
   · rw [hc]; exact h₂
   · rw [hc]; exact h₄ hsep
 
+open HomogeneousLocalization in
+/-- **Integral charts of projective varieties over infinite perfect fields.** Let `S` be a graded
+domain of finite type over an infinite perfect field `k`, generated in degree `1`. A separable graded
+Noether normalization `k[y₀, …, y_d] ⊆ S` gives two integral charts `D₊(y₀)` and `D₊(yᵢ₀₊₁)` of
+`Proj S` with coordinates `u` and `chartCoord u i₀`, and the integral charts `D₊(yᵢ)` cover
+`Proj S`. -/
+lemma Proj.exists_isIntegralChart [Infinite k] [PerfectField k] [IsDomain S]
+    [Algebra.FiniteType k S] (h𝒜 : Algebra.adjoin k (𝒜 1 : Set S) = ⊤) :
+    ∃ (d : ℕ) (U₀ : (Proj 𝒜).Opens) (u : Fin d → (Proj 𝒜).functionField),
+      (Proj.toSpec 𝒜).IsIntegralChart U₀ u ∧
+      (∀ i₀, ∃ U₁ : (Proj 𝒜).Opens, (Proj.toSpec 𝒜).IsIntegralChart U₁ (chartCoord u i₀)) ∧
+      ∀ z : Proj 𝒜, ∃ (U : (Proj 𝒜).Opens) (σ : Type) (_ : Finite σ)
+        (w : σ → (Proj 𝒜).functionField) (hU : (Proj.toSpec 𝒜).IsIntegralChart U w), z ∈ U ∧
+          ∀ i, w i ∈ Set.range ((Proj 𝒜).presheaf.germ U _ hU.genericPoint_mem) := by
+  classical
+  obtain ⟨n, x, hx, hxtop⟩ := GradedAlgebra.exists_fin_adjoin_eq_top 𝒜 h𝒜
+  obtain ⟨m, y, hy, hind, hint, hsep⟩ :=
+    GradedAlgebra.exists_algebraicIndependent_forall_isIntegral_isSeparable 𝒜 n x hx
+  have hint' : Algebra.IsIntegral (Algebra.adjoin k (Set.range y)) S := ⟨fun s ↦
+    (Algebra.adjoin_le (S := (integralClosure (Algebra.adjoin k (Set.range y)) S).restrictScalars k)
+      (Set.range_subset_iff.mpr hint))
+      (hxtop ▸ Algebra.mem_top : s ∈ Algebra.adjoin k (Set.range x))⟩
+  obtain ⟨d, rfl⟩ : ∃ d, m = d + 1 :=
+    ⟨m - 1, (Nat.succ_pred_eq_of_ne_zero (ne_zero_of_isIntegral hx hxtop hy hint')).symm⟩
+  let := (Proj.toSpec 𝒜).functionFieldAlgebra
+  -- the chart `D₊(y (τ 0))`, for a permutation `τ` of the coordinates
+  have key (τ : Equiv.Perm (Fin (d + 1))) :
+      ∃ (_ : Nonempty (basicOpen 𝒜 (y (τ 0)))) (v : Fin d → Γ(Proj 𝒜, basicOpen 𝒜 (y (τ 0)))),
+        (Proj.toSpec 𝒜).IsIntegralChart (basicOpen 𝒜 (y (τ 0)))
+          (fun i ↦ (Proj 𝒜).germToFunctionField _ (v i)) ∧
+        (∀ i, (Proj 𝒜).germToFunctionField _ (v i) ∈ Set.range ((Proj 𝒜).presheaf.germ _ _
+          (((genericPoint_spec (Proj 𝒜)).mem_open_set_iff (basicOpen 𝒜 (y (τ 0))).isOpen).mpr
+            (by simpa using ‹Nonempty (basicOpen 𝒜 (y (τ 0)))›)))) ∧
+        ∀ i₀, ∃ U₁ : (Proj 𝒜).Opens, (Proj.toSpec 𝒜).IsIntegralChart U₁
+          (chartCoord (fun i ↦ (Proj 𝒜).germToFunctionField _ (v i)) i₀) := by
+    set y' := y ∘ τ
+    have hy' (j : Fin (d + 1)) : y' j ∈ 𝒜 1 := hy _
+    have hind' : AlgebraicIndependent k y' := hind.comp τ τ.injective
+    have hrange : Set.range y' = Set.range y := τ.surjective.range_comp y
+    have hint'' : Algebra.IsIntegral (Algebra.adjoin k (Set.range y')) S := hrange ▸ hint'
+    have : Nonempty (basicOpen 𝒜 (y' 0)) := nonempty_basicOpen (hy' 0) one_pos (hind'.ne_zero 0)
+    let ψ : Away 𝒜 (y' 0) →ₐ[k] (Proj 𝒜).functionField :=
+      { awayToFunctionField (y' 0) with commutes' := awayToFunctionField_algebraMap (hy' 0) one_pos }
+    have hsep' := hsep (y' 0) (hy' 0) (hind'.ne_zero 0) _ ψ
+      (awayToFunctionField_injective (hy' 0) one_pos)
+    have heq : IntermediateField.adjoin k (Set.range fun l ↦ awayToFunctionField (y' 0)
+        (Away.mk 𝒜 (hy' 0) 1 (y' l) (Away.mk_mem_one_smul 𝒜 (hy' l)))) =
+        IntermediateField.adjoin k (Set.range fun l ↦
+          ψ (Away.mk 𝒜 (hy' 0) 1 (y l) (Away.mk_mem_one_smul 𝒜 (hy l)))) := by
+      congr 1
+      exact τ.surjective.range_comp (fun l ↦
+        ψ (Away.mk 𝒜 (hy' 0) 1 (y l) (Away.mk_mem_one_smul 𝒜 (hy l))))
+    obtain ⟨v, hU, hw, h₁⟩ := isIntegralChart_basicOpen hx hxtop hy' hind' hint''
+      (fun j ↦ heq ▸ hsep' j)
+    exact ⟨this, v, hU, hw, h₁⟩
+  obtain ⟨_, v, hU₀, -, h₁⟩ := key 1
+  refine ⟨d, _, _, hU₀, h₁, fun z ↦ ?_⟩
+  have hz : z ∈ ⨆ i, basicOpen 𝒜 (y i) := by
+    rw [iSup_basicOpen_eq_top_of_isIntegral hx hxtop hy hint']; trivial
+  obtain ⟨i, hi⟩ := TopologicalSpace.Opens.mem_iSup.mp hz
+  obtain ⟨_, v', hU, hw, -⟩ := key (Equiv.swap 0 i)
+  refine ⟨_, Fin d, inferInstance, _, hU, ?_, hw⟩
+  rwa [Equiv.swap_apply_left]
+
 end Proj
 
 end AlgebraicGeometry
