@@ -272,16 +272,14 @@ lemma algebraicIndependent_functionFieldMap_pullbackFst (hU : IsAffineOpen U) {�
 
 end BaseChange
 
-/-- Over a field of characteristic zero, an integral scheme whose function field is finite over
-`k` has no nonzero rational differentials, so its regular differentials form a
-finite-dimensional space. -/
-theorem Over.finiteDimensional_regularForms_of_finiteDimensional [CharZero k]
+/-- Over a perfect field, an integral scheme whose function field is finite over `k` has no
+nonzero rational differentials, so its regular differentials form a finite-dimensional space. -/
+theorem Over.finiteDimensional_regularForms_of_finiteDimensional [PerfectField k]
     (A : Over (Spec (.of k))) [IsIntegral A.left] :
     letI := A.hom.stalkAlgebra (genericPoint A.left)
     FiniteDimensional k A.left.functionField → FiniteDimensional k (Over.regularForms A) := by
   let := A.hom.stalkAlgebra (genericPoint A.left)
   intro _
-  have : Algebra.IsSeparable k A.left.functionField := Algebra.IsSeparable.of_integral _ _
   have : Algebra.FormallyUnramified k A.left.functionField :=
     Algebra.FormallyUnramified.of_isSeparable k _
   have : Subsingleton Ω[A.left.functionField⁄k] := inferInstance

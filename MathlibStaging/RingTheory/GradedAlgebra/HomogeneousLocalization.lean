@@ -249,6 +249,25 @@ lemma Away.mk_mul_self {n : ℕ} {a : A} (ha : a ∈ 𝒜 (n • 1)) :
       Away.mk 𝒜 hf n a ha := by
   rw [← Away.mk_mul 𝒜 hf ha (Away.mk_mem_one_smul 𝒜 hf), Away.mk_self, mul_one]
 
+lemma Away.mk_smul {n : ℕ} (c : R) {a : A} (ha : a ∈ 𝒜 (n • 1)) :
+    Away.mk 𝒜 hf n (c • a) (Submodule.smul_mem _ c ha) = c • Away.mk 𝒜 hf n a ha := by
+  ext
+  simp [Localization.smul_mk]
+
+lemma Away.mk_sub {n : ℕ} {a b : A} (ha : a ∈ 𝒜 (n • 1)) (hb : b ∈ 𝒜 (n • 1)) :
+    Away.mk 𝒜 hf n (a - b) (sub_mem ha hb) = Away.mk 𝒜 hf n a ha - Away.mk 𝒜 hf n b hb :=
+  eq_sub_of_add_eq ((Away.mk_add 𝒜 hf (sub_mem ha hb) hb).trans
+    (Away.mk_eq_mk 𝒜 hf rfl (sub_add_cancel a b) _))
+
+/-- In a domain, `a / fⁿ ≠ 0` for `a ≠ 0` and `f ≠ 0`. -/
+lemma Away.mk_ne_zero [IsDomain A] (hf0 : f ≠ 0) {n : ℕ} {a : A} (ha : a ∈ 𝒜 (n • 1))
+    (ha0 : a ≠ 0) : Away.mk 𝒜 hf n a ha ≠ 0 := by
+  intro h
+  have h' := congrArg val h
+  rw [Away.val_mk, val_zero, Localization.mk_eq_mk', IsLocalization.mk'_eq_zero_iff] at h'
+  obtain ⟨⟨_, m, rfl⟩, hm⟩ := h'
+  exact ha0 ((mul_eq_zero.mp hm).resolve_left (pow_ne_zero _ hf0))
+
 /-- In a domain, the homogeneous localization at a nonzero element is a domain. -/
 theorem Away.isDomain [IsDomain A] (hf0 : f ≠ 0) : IsDomain (Away 𝒜 f) :=
   have : IsDomain (Localization.Away f) :=
