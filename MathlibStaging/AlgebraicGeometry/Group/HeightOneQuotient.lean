@@ -603,6 +603,69 @@ noncomputable def toQuotient : A ⟶ quotient A n p :=
             (congr_arg Spec.map (constantsSectionsMap_ι n _)))
       _ = (cocone A.left).ι.app U ≫ A.hom := SpecMap_sectionsMap U.property)
 
+omit [IsAlgClosed k] in
+@[reassoc]
+lemma ι_quotientToBase (U : A.left.AffineZariskiSite) :
+    colimit.ι (quotientGlueData n p).functor U ≫ (quotientGlueData n p).toBase =
+      Spec.map ((frobeniusConstants A n p).app (.op ((toOpensFunctor A.left).obj U))) ≫
+        U.property.fromSpec :=
+  ((quotientGlueData n p).ι_toBase U).trans (Category.assoc _ _ _)
+
+omit [GrpObj A] [IsAbelianVariety A] [IsAlgClosed k] in
+/-- The Frobenius `x ↦ x ^ p` of `R` induces the identity on the points of `Spec R`. -/
+lemma SpecMap_frobeniusOfNatCastEqZero_apply (R : CommRingCat.{u}) (h : (p : R) = 0)
+    (x : Spec R) : Spec.map (CommRingCat.ofHom (frobeniusOfNatCastEqZero R p h)) x = x := by
+  exact PrimeSpectrum.ext (Ideal.ext fun r ↦ x.isPrime.pow_mem_iff_mem p (Fact.out : p.Prime).pos)
+
+omit [IsAlgClosed k] in
+/-- The quotient morphism `A ⟶ A / n` followed by the structure morphism `A / n ⟶ A` of the
+relative gluing (the Frobenius on sections) is the identity on points. -/
+lemma toBase_toQuotientScheme_apply (x : A.left) :
+    (quotientGlueData n p).toBase (toQuotientScheme n p x) = x := by
+  obtain ⟨U, hU, hx⟩ : ∃ U : A.left.Opens, IsAffineOpen U ∧ x ∈ U := by
+    obtain ⟨_, ⟨U, hU, rfl⟩, hx, -⟩ :=
+      A.left.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ x) isOpen_univ
+    exact ⟨U, hU, hx⟩
+  let V : A.left.AffineZariskiSite := ⟨U, hU⟩
+  have key : hU.fromSpec ≫ toQuotientScheme n p ≫ (quotientGlueData n p).toBase =
+      Spec.map (CommRingCat.ofHom (frobeniusOfNatCastEqZero _ p (natCast_eq_zero p U))) ≫
+        hU.fromSpec :=
+    (ι_toQuotientScheme_assoc n p V _).trans <|
+      (congr_arg (Spec.map ((constantsPresheafι A n).app (.op ((toOpensFunctor A.left).obj V))) ≫ ·)
+        (ι_quotientToBase n p V)).trans <| (Spec.map_comp_assoc _ _ _).symm.trans rfl
+  obtain ⟨y, rfl⟩ : x ∈ Set.range hU.fromSpec := hU.range_fromSpec ▸ hx
+  exact (congr_arg (fun f ↦ f y) key).trans
+    (congr_arg hU.fromSpec (SpecMap_frobeniusOfNatCastEqZero_apply p _ _ y))
+
+omit [IsAlgClosed k] in
+/-- **The quotient morphism `A ⟶ A / n` is injective** on points. -/
+lemma toQuotientScheme_injective : Function.Injective (toQuotientScheme n p) := fun x y h ↦ by
+  rw [← toBase_toQuotientScheme_apply n p x, h, toBase_toQuotientScheme_apply]
+
+omit [IsAlgClosed k] in
+/-- `Γ(A, U)` is integral over the sections with constant germs: `f` is a root of
+`X ^ p - f ^ p`. -/
+instance (U : A.left.Opens) : Algebra.IsIntegral (constantsSubring A n U) Γ(A.left, U) :=
+  ⟨fun f ↦ ⟨Polynomial.X ^ p - Polynomial.C ⟨f ^ p, pow_mem_constantsSubring n p f⟩,
+    Polynomial.monic_X_pow_sub_C _ (Fact.out : p.Prime).ne_zero, by simp; exact sub_self _⟩⟩
+
+omit [IsAlgClosed k] in
+/-- **The quotient morphism `A ⟶ A / n` is surjective** on points, since `Γ(A, U)` is integral
+over the sections with constant germs. -/
+lemma toQuotientScheme_surjective : Function.Surjective (toQuotientScheme n p) := by
+  intro y
+  obtain ⟨V, z, rfl⟩ := Scheme.IsLocallyDirected.ι_jointly_surjective
+    (quotientGlueData n p).functor y
+  let P : Ideal (constantsSubring A n ((toOpensFunctor A.left).obj V)) := z.asIdeal
+  have : P.IsPrime := z.isPrime
+  obtain ⟨Q, -, hQ, hQz⟩ := Ideal.exists_ideal_over_prime_of_isIntegral
+    (S := Γ(A.left, (toOpensFunctor A.left).obj V)) P ⊥
+    (Ideal.comap_bot_le_of_injective _ Subtype.val_injective)
+  have h : Spec.map ((constantsPresheafι A n).app (.op ((toOpensFunctor A.left).obj V)))
+      ⟨Q, hQ⟩ = z := PrimeSpectrum.ext hQz
+  exact ⟨V.property.fromSpec ⟨Q, hQ⟩, (congr_arg (fun f ↦ f ⟨Q, hQ⟩)
+    (ι_toQuotientScheme n p V)).trans (congr_arg (colimit.ι (quotientGlueData n p).functor V) h)⟩
+
 end quotient
 
 end InvariantDerivation
