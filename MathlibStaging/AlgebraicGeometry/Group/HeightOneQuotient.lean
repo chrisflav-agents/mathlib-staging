@@ -9,6 +9,7 @@ public import MathlibStaging.AlgebraicGeometry.Group.CartierKernel
 public import MathlibStaging.FieldTheory.PurelyInseparable.Jacobson
 public import Mathlib.LinearAlgebra.LinearIndependent.BaseChange
 public import Mathlib.AlgebraicGeometry.Sites.SmallAffineZariski
+public import MathlibStaging.AlgebraicGeometry.Degree
 
 /-!
 # The function field of a height one quotient of an abelian variety
@@ -53,6 +54,64 @@ namespace AlgebraicGeometry
 universe u
 
 variable {k : Type u} [Field k]
+
+section degree
+
+variable {X Y : Scheme.{u}}
+
+/-- An open immersion with nonempty source into an irreducible scheme is dominant. -/
+lemma Scheme.Hom.isDominant_of_isOpenImmersion [IrreducibleSpace Y] [Nonempty X] (f : X ⟶ Y)
+    [IsOpenImmersion f] : IsDominant f :=
+  ⟨f.isOpenEmbedding.isOpen_range.dense (Set.range_nonempty _)⟩
+
+/-- Open immersions of irreducible schemes induce isomorphisms of function fields. -/
+lemma Scheme.Hom.isIso_functionFieldMap_of_isOpenImmersion [IrreducibleSpace X]
+    [IrreducibleSpace Y] (f : X ⟶ Y) [IsOpenImmersion f] [IsDominant f] :
+    IsIso f.functionFieldMap := by
+  have : IsIso (Y.presheaf.stalkSpecializes
+      (Inseparable.of_eq f.genericPoint_eq_of_isDominant).specializes) :=
+    (Y.presheaf.stalkCongr (Inseparable.of_eq f.genericPoint_eq_of_isDominant).symm).isIso_hom
+  rw [Scheme.Hom.functionFieldMap]
+  infer_instance
+
+/-- Open immersions of integral schemes have degree one. -/
+lemma Scheme.Hom.degree_eq_one_of_isOpenImmersion [IsIntegral X] [IsIntegral Y] (f : X ⟶ Y)
+    [IsOpenImmersion f] [IsDominant f] : f.degree = 1 := by
+  have := f.isIso_functionFieldMap_of_isOpenImmersion
+  exact f.degree_eq_one_iff.mpr (ConcreteCategory.bijective_of_isIso _)
+
+/-- The function field map of `Spec S ⟶ Spec R` extends the ring homomorphism `R ⟶ S`. -/
+lemma functionFieldMap_SpecMap_algebraMap {R S : CommRingCat.{u}} [IsDomain R] [IsDomain S]
+    (φ : R ⟶ S) [IsDominant (Spec.map φ)] (x : R) :
+    (Spec.map φ).functionFieldMap (algebraMap R (Spec R).functionField x) =
+      algebraMap S (Spec S).functionField (φ x) :=
+  (congr_arg ((Spec.map φ).stalkMap (genericPoint (Spec S))).hom
+    (StructureSheaf.toStalk_stalkSpecializes_apply _ x)).trans
+    (stalkMap_toStalk_apply φ (genericPoint (Spec S)) x)
+
+/-- The degree of `Spec S ⟶ Spec R` for an extension of domains `R ⟶ S` is the degree of the
+extension of their fraction fields. -/
+lemma degree_SpecMap {R S : CommRingCat.{u}} [IsDomain R] [IsDomain S] (φ : R ⟶ S)
+    [IsDominant (Spec.map φ)] (K L : Type*) [Field K] [Field L] [Algebra R K] [Algebra S L]
+    [IsFractionRing R K] [IsFractionRing S L] [Algebra K L]
+    (h : ∀ x : R, algebraMap K L (algebraMap R K x) = algebraMap S L (φ x)) :
+    (Spec.map φ).degree = Module.finrank K L := by
+  let := (Spec.map φ).functionFieldMapAlgebra
+  let e₀ : K ≃ₐ[R] (Spec R).functionField := IsLocalization.algEquiv (nonZeroDivisors R) K _
+  let e : L ≃ₐ[S] (Spec S).functionField := IsLocalization.algEquiv (nonZeroDivisors S) L _
+  refine (Algebra.finrank_eq_of_equiv_equiv e₀.toRingEquiv e.toRingEquiv
+    (IsLocalization.ringHom_ext (nonZeroDivisors R) (RingHom.ext fun x ↦ ?_))).symm
+  have h₁ : e₀.toRingEquiv (algebraMap R K x) = algebraMap R _ x := e₀.commutes x
+  have h₂ : e.toRingEquiv (algebraMap S L (φ x)) = algebraMap S _ (φ x) := e.commutes _
+  simp only [RingHom.comp_apply, RingHom.algebraMap_toAlgebra, h]
+  exact ((congr_arg _ h₁).trans (functionFieldMap_SpecMap_algebraMap φ x)).trans h₂.symm
+
+lemma Scheme.Hom.degree_congr [IsIntegral X] [IsIntegral Y] {f g : X ⟶ Y} (h : f = g)
+    [IsDominant f] [IsDominant g] : f.degree = g.degree := by
+  subst h
+  rfl
+
+end degree
 
 attribute [local instance] Over.stalkAlgebra
 
@@ -681,6 +740,45 @@ instance : IsReduced (quotientScheme n p) := by
 omit [IsAlgClosed k] in
 instance : IsIntegral (quotientScheme n p) :=
   isIntegral_of_irreducibleSpace_of_isReduced _
+
+omit [IsAlgClosed k] in
+instance : Surjective (toQuotientScheme n p) :=
+  ⟨toQuotientScheme_surjective n p⟩
+
+/-- **The degree of the height one quotient.** The quotient morphism `A ⟶ A / n` by a
+`k`-subspace `n` of invariant derivations stable under the `p`-map has degree `p ^ dim_k n`. -/
+theorem degree_toQuotientScheme (hn : ∀ D ∈ n, pMap A p D ∈ n) :
+    (toQuotientScheme n p).degree = p ^ finrank k n := by
+  obtain ⟨U, hU, hη⟩ : ∃ U : A.left.Opens, IsAffineOpen U ∧ genericPoint A.left ∈ U := by
+    obtain ⟨_, ⟨U, hU, rfl⟩, hx, -⟩ := A.left.isBasis_affineOpens.exists_subset_of_mem_open
+      (Set.mem_univ (genericPoint A.left)) isOpen_univ
+    exact ⟨U, hU, hx⟩
+  let V : A.left.AffineZariskiSite := ⟨U, hU⟩
+  have : Nonempty U := ⟨⟨_, hη⟩⟩
+  have : IsDomain ((constantsPresheaf A n).obj (.op U)) :=
+    inferInstanceAs (IsDomain (constantsSubring A n U))
+  let incl := (constantsPresheafι A n).app (.op U)
+  let j : Spec ((constantsPresheaf A n).obj (.op U)) ⟶ quotientScheme n p :=
+    colimit.ι (quotientGlueData n p).functor V
+  have hcomp : hU.fromSpec ≫ toQuotientScheme n p = Spec.map incl ≫ j := ι_toQuotientScheme n p V
+  have : IsOpenImmersion j := (quotientGlueData n p).cover.map_prop V
+  have : IsDominant hU.fromSpec := Scheme.Hom.isDominant_of_isOpenImmersion _
+  have : IsDominant j := Scheme.Hom.isDominant_of_isOpenImmersion _
+  have : IsDominant (Spec.map incl) := by
+    have : IsDominant (Spec.map incl ≫ j) := hcomp ▸ inferInstance
+    exact IsDominant.of_comp_of_isOpenImmersion _ j
+  have h₁ := Scheme.Hom.degree_comp hU.fromSpec (toQuotientScheme n p)
+  have h₂ := Scheme.Hom.degree_comp (Spec.map incl) j
+  rw [Scheme.Hom.degree_eq_one_of_isOpenImmersion hU.fromSpec, _root_.mul_one] at h₁
+  rw [Scheme.Hom.degree_eq_one_of_isOpenImmersion j, _root_.one_mul] at h₂
+  let _ : Algebra ((constantsPresheaf A n).obj (.op U)) (constants A n) :=
+    (constantsGerm A n hη).toAlgebra
+  have : IsFractionRing ((constantsPresheaf A n).obj (.op U)) (constants A n) :=
+    isFractionRing_constantsSubring n p hU hη
+  have := functionField_isFractionRing_of_isAffineOpen A.left U hU
+  rw [← h₁, Scheme.Hom.degree_congr hcomp, h₂, degree_SpecMap _ (constants A n)
+    (A.left.presheaf.stalk (genericPoint A.left)) fun _ ↦ rfl]
+  exact finrank_constants p hn
 
 end quotient
 
