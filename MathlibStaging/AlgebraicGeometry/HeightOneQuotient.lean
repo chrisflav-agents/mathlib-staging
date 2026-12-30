@@ -9,6 +9,7 @@ public import Mathlib.AlgebraicGeometry.Sites.SmallAffineZariski
 public import Mathlib.AlgebraicGeometry.Morphisms.Finite
 public import Mathlib.AlgebraicGeometry.Morphisms.Immersion
 public import Mathlib.AlgebraicGeometry.Morphisms.Proper
+public import Mathlib.AlgebraicGeometry.Morphisms.IsIso
 public import MathlibStaging.Algebra.CharP.Lemmas
 public import MathlibStaging.AlgebraicGeometry.Degree
 
@@ -62,6 +63,9 @@ morphism `X ⟶ X / E`.
   (`HeightOneQuotient.app_mem_subring`, `HeightOneQuotient.exists_app_eq`). So the condition in
   `lift` is also necessary (`HeightOneQuotient.comp_app_mem_subring`), and the quotient morphism is
   an epimorphism of schemes, being surjective and injective on sections.
+* `AlgebraicGeometry.HeightOneQuotient.isIso_lift`: **recognizing the height one quotient**. If
+  `h : X ⟶ Z` is injective on sections over the members of an affine open cover of `Z`, with
+  affine preimages and image the sections with germs in `E`, then `h` induces `X / E ≅ Z`.
 -/
 
 @[expose] public section
@@ -898,6 +902,35 @@ theorem comp_app_mem_subring {Y : Scheme.{u}} (f : heightOneQuotient E hE ⟶ Y)
       subring E ((toHeightOneQuotient E hE ≫ f) ⁻¹ᵁ V) :=
   app_mem_subring E hE (f ⁻¹ᵁ V) (f.app V s)
 
+/-- The germ condition for the functions pulled back along `h : X ⟶ Z` holds over all opens once
+it holds over the members of an affine open cover of `Z`. -/
+lemma app_mem_subring_of_iSup_eq_top {Z : Scheme.{u}} (h : X ⟶ Z) {ι : Type*}
+    (W : ι → Z.Opens) (hW : iSup W = ⊤) (hWa : ∀ i, IsAffineOpen (W i))
+    (hmem : ∀ i (s : Γ(Z, W i)), h.app (W i) s ∈ subring E (h ⁻¹ᵁ W i)) (V : Z.Opens)
+    (s : Γ(Z, V)) : h.app V s ∈ subring E (h ⁻¹ᵁ V) := fun hη ↦ by
+  obtain ⟨i, hi⟩ : ∃ i, h (genericPoint X) ∈ W i :=
+    TopologicalSpace.Opens.mem_iSup.mp (hW.symm ▸ trivial : h (genericPoint X) ∈ iSup W)
+  let := TopCat.Presheaf.algebra_section_stalk Z.presheaf (⟨_, hi⟩ : W i)
+  have := (hWa i).isLocalization_stalk ⟨_, hi⟩
+  obtain ⟨⟨a, b⟩, hab⟩ := IsLocalization.mk'_surjective
+    ((hWa i).primeIdealOf ⟨_, hi⟩).asIdeal.primeCompl (Z.presheaf.germ V _ hη s)
+  have hspec := IsLocalization.mk'_spec (Z.presheaf.stalk (h (genericPoint X))) a b
+  have hunit := IsLocalization.map_units (Z.presheaf.stalk (h (genericPoint X))) b
+  rw [show IsLocalization.mk' _ a b = _ from hab] at hspec
+  have halg (c : Γ(Z, W i)) : algebraMap Γ(Z, W i) (Z.presheaf.stalk (h (genericPoint X))) c =
+      Z.presheaf.germ (W i) _ hi c := rfl
+  rw [halg, halg] at hspec
+  rw [halg] at hunit
+  have hspec' := congr_arg (h.stalkMap (genericPoint X)) hspec
+  rw [map_mul, Scheme.Hom.germ_stalkMap_apply, Scheme.Hom.germ_stalkMap_apply,
+    Scheme.Hom.germ_stalkMap_apply h V _ hη s] at hspec'
+  have hunit' := (hunit.map (h.stalkMap (genericPoint X)).hom)
+  rw [Scheme.Hom.germ_stalkMap_apply] at hunit'
+  have hb : X.presheaf.germ (h ⁻¹ᵁ W i) _ hi (h.app (W i) b) ≠ 0 := hunit'.ne_zero
+  rw [eq_div_iff hb |>.mpr hspec']
+  exact div_mem (hmem i a hi) (hmem i b hi)
+
+
 section lift
 
 /-! ### The universal property -/
@@ -1018,6 +1051,86 @@ lemma lift_unique (f : heightOneQuotient E hE ⟶ Y)
   hom_ext E hE (hf.trans (toHeightOneQuotient_lift E hE g hg).symm)
 
 end lift
+
+section recognition
+
+/-! ### Recognizing the height one quotient -/
+
+omit [Fact p.Prime] [CharP X.functionField p] in
+lemma presheaf_map_mem_subring_iff {U V : X.Opens} (e : V = U) (f : Γ(X, U)) :
+    X.presheaf.map (eqToHom e).op f ∈ subring E V ↔ f ∈ subring E U := by
+  subst e
+  rw [eqToHom_refl, op_id, X.presheaf.map_id]
+  rfl
+
+/-- Taking preimages of opens along the quotient morphism is injective, since it is surjective. -/
+lemma preimage_injective {W W' : (heightOneQuotient E hE).Opens}
+    (h : toHeightOneQuotient E hE ⁻¹ᵁ W = toHeightOneQuotient E hE ⁻¹ᵁ W') : W = W' :=
+  TopologicalSpace.Opens.ext ((toHeightOneQuotient_surjective E hE).preimage_injective
+    (congr_arg SetLike.coe h))
+
+variable {Z : Scheme.{u}} (h : X ⟶ Z)
+  (hh : ∀ (V : Z.Opens) (s : Γ(Z, V)), h.app V s ∈ subring E (h ⁻¹ᵁ V))
+
+/-- If `h : X ⟶ Z` is injective on the sections over `W`, with image the sections with germs in
+`E`, then the induced morphism `X / E ⟶ Z` is bijective on the sections over `W`. -/
+lemma bijective_lift_app {W : Z.Opens} (hinj : Function.Injective (h.app W))
+    (hrange : ∀ f ∈ subring E (h ⁻¹ᵁ W), ∃ s, h.app W s = f) :
+    Function.Bijective ((lift E hE h hh).app W) := by
+  let π := toHeightOneQuotient E hE
+  let ℓ := lift E hE h hh
+  have hπℓ : π ≫ ℓ = h := toHeightOneQuotient_lift E hE h hh
+  have e : (π ≫ ℓ) ⁻¹ᵁ W = h ⁻¹ᵁ W := by rw [hπℓ]
+  have key (s : Γ(Z, W)) : π.app (ℓ ⁻¹ᵁ W) (ℓ.app W s) =
+      X.presheaf.map (eqToHom e).op (h.app W s) := by
+    rw [← ConcreteCategory.comp_apply, ← Scheme.Hom.comp_app, Scheme.Hom.congr_app hπℓ W]
+    rfl
+  refine ⟨fun s s' hs ↦ hinj ?_, fun t ↦ ?_⟩
+  · have := congr_arg (π.app (ℓ ⁻¹ᵁ W)) hs
+    rw [key, key] at this
+    exact (ConcreteCategory.bijective_of_isIso (X.presheaf.map (eqToHom e).op)).1 this
+  · have ht : X.presheaf.map (eqToHom e.symm).op (π.app (ℓ ⁻¹ᵁ W) t) ∈ subring E (h ⁻¹ᵁ W) :=
+      (presheaf_map_mem_subring_iff E e.symm _).mpr (app_mem_subring E hE (ℓ ⁻¹ᵁ W) t)
+    obtain ⟨s, hs⟩ := hrange _ ht
+    refine ⟨s, app_injective E hE _ ?_⟩
+    have hinv {A B : X.Opens} (e : A = B) (x : Γ(X, A)) :
+        X.presheaf.map (eqToHom e).op (X.presheaf.map (eqToHom e.symm).op x) = x := by
+      subst e
+      simp
+    rw [key, hs]
+    exact hinv e _
+
+set_option backward.isDefEq.respectTransparency false in
+/-- **Recognizing the height one quotient.** Let `h : X ⟶ Z` be a morphism whose functions have
+germs in `E`, and suppose that `Z` is covered by affine opens `W` with affine preimage on which `h`
+is injective on sections, with image the sections with germs in `E`. Then the induced morphism
+`X / E ⟶ Z` is an isomorphism. -/
+theorem isIso_lift {ι : Type*} (W : ι → Z.Opens) (hW : iSup W = ⊤)
+    (hWa : ∀ i, IsAffineOpen (W i))
+    (hU : ∀ i, IsAffineOpen (h ⁻¹ᵁ W i)) (hinj : ∀ i, Function.Injective (h.app (W i)))
+    (hrange : ∀ i, ∀ f ∈ subring E (h ⁻¹ᵁ W i), ∃ s, h.app (W i) s = f) :
+    IsIso (lift E hE h hh) := by
+  let ℓ := lift E hE h hh
+  have hπℓ : toHeightOneQuotient E hE ≫ ℓ = h := toHeightOneQuotient_lift E hE h hh
+  refine HasAffineProperty.of_iSup_eq_top (P := MorphismProperty.isomorphisms Scheme)
+    (Q := fun X _ f _ ↦ IsAffine X ∧ IsIso f.appTop)
+    (fun i ↦ ⟨W i, hWa i⟩) hW fun i ↦ ⟨?_, ?_⟩
+  · have hpre : ℓ ⁻¹ᵁ W i = (chart E hE (hU i)) ''ᵁ ⊤ := by
+      refine preimage_injective E hE ?_
+      rw [preimage_image_top_chart, ← Scheme.Hom.comp_preimage, hπℓ]
+    have := (isAffineOpen_opensRange (chart E hE (hU i)))
+    rw [← Scheme.Hom.image_top_eq_opensRange, ← hpre] at this
+    exact this
+  · have hb (W' : Z.Opens) (hW' : W' = W i) : Function.Bijective (ℓ.app W') := by
+      subst hW'
+      exact bijective_lift_app E hE h hh (hinj i) (hrange i)
+    rw [morphismRestrict_appTop]
+    have : IsIso (ℓ.app ((W i).ι ''ᵁ ⊤)) := (ConcreteCategory.isIso_iff_bijective _).mpr
+      (hb _ (Scheme.Opens.ι_image_top _))
+    infer_instance
+
+
+end recognition
 
 end HeightOneQuotient
 
