@@ -24,7 +24,8 @@ space is separable.
 The proof refines the induction of `GradedAlgebra.exists_algebraicIndependent_forall_isIntegral`.
 If the generators `x` are algebraically dependent, choose a nonzero homogeneous relation `F` of
 minimal degree. Since `k` is perfect, some partial derivative `∂ᵢF` does not vanish at `x`
-(otherwise `F` is a `p`-th power, `MvPolynomial.exists_mem_support_not_dvd_of_forall_totalDegree_le`).
+(otherwise `F` is a `p`-th power,
+`MvPolynomial.exists_mem_support_not_dvd_of_forall_totalDegree_le`).
 Choose `c ∈ kⁿ⁺¹` with `F(c) ≠ 0`, `c_j = 1` and `∑ cᵢ (∂ᵢF)(x) ≠ 0`. Then `x_j` is a root of
 `G(T) = F(x - c x_j + c T)`, whose leading coefficient is `F(c)` and whose derivative at `x_j` is
 `∑ cᵢ (∂ᵢF)(x) ≠ 0`. So `x_j` is integral and separable over `k[xᵢ - cᵢ x_j]`, and the induction
@@ -123,11 +124,12 @@ lemma exists_eval_ne_zero_and_sum_smul_ne_zero [Infinite k] [Fintype ι] {F : Mv
 /-- **Relations of minimal degree are not `p`-th powers.** Over a perfect field `k`, let `F` be a
 nonzero relation of minimal total degree among elements `x` of a domain. Then some partial
 derivative `∂ᵢF` does not vanish at `x`. -/
-theorem exists_aeval_pderiv_ne_zero [PerfectField k] [Fintype ι] {x : ι → S}
+theorem exists_aeval_pderiv_ne_zero [PerfectField k] [Finite ι] {x : ι → S}
     {F : MvPolynomial ι k} (hF0 : F ≠ 0) (hFx : aeval x F = 0)
     (HF : ∀ F' : MvPolynomial ι k, F' ≠ 0 → aeval x F' = 0 → F.totalDegree ≤ F'.totalDegree) :
     ∃ i, aeval x (pderiv i F) ≠ 0 := by
   classical
+  have := Fintype.ofFinite ι
   -- a monomial of `F` whose `i`-th exponent is nonzero in `k`
   obtain ⟨i, σ, hσ, hσi⟩ : ∃ i, ∃ σ ∈ F.support, (σ i : k) ≠ 0 := by
     obtain _ | ⟨p, hp, hpk⟩ := CharP.exists' k
@@ -147,12 +149,14 @@ theorem exists_aeval_pderiv_ne_zero [PerfectField k] [Fintype ι] {x : ι → S}
       have : CharP K p := .of_ringHom_of_ne_zero (algebraMap k K) p hp.out.ne_zero
       have H (s : Finset K) (hs : LinearIndepOn k _root_.id (s : Set K)) :
           LinearIndepOn k (· ^ p) (s : Set K) := by
-        apply hs.map_of_injective_injective (frobeniusEquiv k p).symm
-          (frobenius K p).toAddMonoidHom <;>
-          simp [frobenius, Algebra.smul_def]
-        intro r m
-        have hr : (frobeniusEquiv k p).symm r ^ p = r := (frobeniusEquiv k p).apply_symm_apply r
-        exact .inl ((map_pow (algebraMap k K) _ p).symm.trans (congrArg (algebraMap k K) hr))
+        have hr (r : k) : algebraMap k K ((frobeniusEquiv k p).symm r) ^ p = algebraMap k K r := by
+          rw [← map_pow]
+          exact congrArg _ ((frobeniusEquiv k p).apply_symm_apply r)
+        refine hs.map_of_injective_injective (frobeniusEquiv k p).symm
+          (frobenius K p).toAddMonoidHom (by simp) (by simp [frobenius]) fun r m ↦ ?_
+        simp only [frobenius, Algebra.smul_def, map_mul, RingHom.toAddMonoidHom_eq_coe,
+          AddMonoidHom.coe_ofClass, mul_eq_mul_right_iff]
+        exact .inl (hr r)
       have hmap (P : MvPolynomial ι k) :
           aeval (algebraMap S K ∘ x) P = algebraMap S K (aeval x P) :=
         (comp_aeval_apply x (IsScalarTower.toAlgHom k S K) P).symm
@@ -296,7 +300,8 @@ theorem exists_algebraicIndependent_forall_isIntegral_isSeparable (n : ℕ) (x :
       rw [← AlgHom.restrictScalars_apply k, comp_aeval_apply]
       simp only [AlgHom.restrictScalars_apply, hg]
     have htF (Q : MvPolynomial (Fin (n + 1)) k) {d : ℕ} (hQ : Q.IsHomogeneous d) :
-        aeval t Q = ψ (Away.mk 𝒜 hf d (aeval x Q) (Away.mk_mem_one_smul 𝒜 (hQ.aeval_mem 𝒜 hx))) := by
+        aeval t Q =
+          ψ (Away.mk 𝒜 hf d (aeval x Q) (Away.mk_mem_one_smul 𝒜 (hQ.aeval_mem 𝒜 hx))) := by
       rw [Away.mk_aeval 𝒜 hf hx hQ, comp_aeval_apply]
     refine IsSeparable.of_algebra_isSeparable_of_isSeparable F₀
       (IsSeparable.of_aeval_derivative_ne_zero (p := aeval g F) ?_ ?_)

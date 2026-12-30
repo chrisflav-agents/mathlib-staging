@@ -424,15 +424,16 @@ lemma exists_chartData [Infinite k] [IsDomain S] [Algebra.FiniteType k S]
   obtain ⟨d, rfl⟩ : ∃ d, m = d + 1 :=
     ⟨m - 1, (Nat.succ_pred_eq_of_ne_zero (ne_zero_of_isIntegral hx hxtop hy hint)).symm⟩
   have := nonempty_basicOpen (hy 0) one_pos (hind.ne_zero 0)
-  obtain ⟨U₀, hU₀, hne, v, h₁, h₂, h₃, -, h₄⟩ := exists_chartData_of_isIntegral hx hxtop hy hind hint
+  obtain ⟨U₀, hU₀, hne, v, h₁, h₂, h₃, -, h₄⟩ :=
+    exists_chartData_of_isIntegral hx hxtop hy hind hint
   exact ⟨d, U₀, hU₀, hne, v, h₁, h₂, h₃, h₄⟩
 
 /-- **Separable chart data of projective varieties.** Over an infinite perfect field, the chart
 data of `AlgebraicGeometry.Proj.exists_chartData` can be chosen with the function field `K`
 separable over `k(u)`: a generic linear projection to projective space is separable
 (`GradedAlgebra.exists_algebraicIndependent_forall_isIntegral_isSeparable`). -/
-lemma exists_chartData_isSeparable [Infinite k] [PerfectField k] [IsDomain S] [Algebra.FiniteType k S]
-    (h𝒜 : Algebra.adjoin k (𝒜 1 : Set S) = ⊤) :
+lemma exists_chartData_isSeparable [Infinite k] [PerfectField k] [IsDomain S]
+    [Algebra.FiniteType k S] (h𝒜 : Algebra.adjoin k (𝒜 1 : Set S) = ⊤) :
     letI := (Proj.toSpec 𝒜).functionFieldAlgebra
     ∃ (d : ℕ) (U₀ : (Proj 𝒜).Opens) (_ : IsAffineOpen U₀) (_ : Nonempty U₀)
       (v : Fin d → Γ(Proj 𝒜, U₀)),
@@ -453,7 +454,8 @@ lemma exists_chartData_isSeparable [Infinite k] [PerfectField k] [IsDomain S] [A
     GradedAlgebra.exists_algebraicIndependent_forall_isIntegral_isSeparable 𝒜 n x hx
   have hint' : Algebra.IsIntegral (Algebra.adjoin k (Set.range y)) S := ⟨fun s ↦
     (Algebra.adjoin_le (S := (integralClosure (Algebra.adjoin k (Set.range y)) S).restrictScalars k)
-      (Set.range_subset_iff.mpr hint)) (hxtop ▸ Algebra.mem_top : s ∈ Algebra.adjoin k (Set.range x))⟩
+      (Set.range_subset_iff.mpr hint))
+      (hxtop ▸ Algebra.mem_top : s ∈ Algebra.adjoin k (Set.range x))⟩
   obtain ⟨d, rfl⟩ : ∃ d, m = d + 1 :=
     ⟨m - 1, (Nat.succ_pred_eq_of_ne_zero (ne_zero_of_isIntegral hx hxtop hy hint')).symm⟩
   have := nonempty_basicOpen (hy 0) one_pos (hind.ne_zero 0)
