@@ -1348,9 +1348,10 @@ mathlib; along route P considerably more. The largest missing foundations, in or
     A8, in this order (§7A).
 
 31. **Characteristic `p`, second stage: Rem. 1 for the normalization and the Lie algebra of an
-    abelian variety (§7A, A4e, A4a) (done, ~LINES lines, estimate was 650–1100).** A4e (new material
-    in the mirror `AlgebraicGeometry/Normalization.lean`): the sections of a relative normalization
-    over the preimage of an affine open are integrally closed when those of the source are
+    abelian variety (§7A, A4e, A4a) (done, ~1000 lines added, ~720 of them new material and the rest
+    moved; estimate was 650–1100).** A4e (new material in the mirror
+    `AlgebraicGeometry/Normalization.lean`): the sections of a relative normalization over the
+    preimage of an affine open are integrally closed when those of the source are
     (`Scheme.Hom.isIntegrallyClosed_normalization_preimage`); the normalization of an integral
     scheme has integrally closed stalks (`Scheme.isIntegrallyClosed_stalk_normalization`) and
     integrally closed sections over every nonempty affine open
@@ -1577,7 +1578,7 @@ Nodes (statement — reference — dependencies — status — size of the missi
     hypothesis `∀ U, IsAffineOpen U → Nonempty U → IsIntegrallyClosed Γ(X, U)`.
   - **A4a. Lie algebra and `p`-operation.** `t_A` = translation-invariant derivations of `k(A)`
     (dual to `s_A`, D6), commutative (Lemme 2), stable under `X ↦ X^p`, which is semilinear. —
-    **staging** (stage 31, ~LINESA lines; estimate was 500–800): the new mirror
+    **staging** (stage 31, ~590 lines; estimate was 500–800): the new mirror
     `RingTheory/Derivation/Basic.lean` (`Derivation.iterate_map_mul`,
     `Derivation.iterateExpChar`, `Derivation.iterateExpChar_smul`,
     `Derivation.iterateExpChar_add`, `ExpChar.sum_antidiagonal_choose_nsmul`) and the new file
@@ -1691,8 +1692,8 @@ Nodes (statement — reference — dependencies — status — size of the missi
   ~100. Then the characteristic-`p` versions of TB1 and TB2 over any field follow from the
   existing base change machinery (stages 16–29, see the list of what is left in §7B).
 
-Total for (A): ~7000–12000 lines estimated before stage 30, dominated by A4c; ~LINESTOT done in
-stages 15, 30 and 31 (A1–A3 ~200, A5–A7 ~1450, A4e and A4a ~LINES31); ~5500–9500 left, all in
+Total for (A): ~7000–12000 lines estimated before stage 30, dominated by A4c; ~2400 done in
+stages 15, 30 and 31 (A1–A3 ~200, A5–A7 ~1450, A4e and A4a ~720); ~5500–9500 left, all in
 A4 (A4b ~700–1100, A4c-1 ~2500–4000, A4c-2 ~1500–3000, A4d ~600–1000 since A4e provides `hX`,
 A4f ~200–400) and A8 (~100).
 

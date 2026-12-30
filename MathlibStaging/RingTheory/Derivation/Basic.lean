@@ -6,6 +6,7 @@ Authors: Christian Merten
 module
 
 public import MathlibStaging.Init
+public import Mathlib.RingTheory.Derivation.Basic
 public import Mathlib.RingTheory.Derivation.Lie
 public import Mathlib.Algebra.CharP.Lemmas
 public import Mathlib.Data.Nat.Choose.Dvd
