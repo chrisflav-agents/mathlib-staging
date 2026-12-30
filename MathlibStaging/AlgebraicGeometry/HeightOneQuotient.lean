@@ -10,6 +10,8 @@ public import Mathlib.AlgebraicGeometry.Morphisms.Finite
 public import Mathlib.AlgebraicGeometry.Morphisms.Immersion
 public import Mathlib.AlgebraicGeometry.Morphisms.Proper
 public import Mathlib.AlgebraicGeometry.Morphisms.IsIso
+public import Mathlib.AlgebraicGeometry.Morphisms.SchemeTheoreticallyDominant
+public import Mathlib.AlgebraicGeometry.Geometrically.Integral
 public import MathlibStaging.Algebra.CharP.Lemmas
 public import MathlibStaging.AlgebraicGeometry.Degree
 
@@ -63,6 +65,9 @@ morphism `X ⟶ X / E`.
   (`HeightOneQuotient.app_mem_subring`, `HeightOneQuotient.exists_app_eq`). So the condition in
   `lift` is also necessary (`HeightOneQuotient.comp_app_mem_subring`), and the quotient morphism is
   an epimorphism of schemes, being surjective and injective on sections.
+* `AlgebraicGeometry.HeightOneQuotient.geometricallyIntegral`: over a field, `X / E` is
+  geometrically integral if `X` is, since the quotient morphism is scheme-theoretically dominant
+  and so are its flat base changes.
 * `AlgebraicGeometry.HeightOneQuotient.isIso_lift`: **recognizing the height one quotient**. If
   `h : X ⟶ Z` is injective on sections over the members of an affine open cover of `Z`, with
   affine preimages and image the sections with germs in `E`, then `h` induces `X / E ≅ Z`.
@@ -894,6 +899,33 @@ lemma appRingEquiv_apply (W : (heightOneQuotient E hE).Opens) (t : Γ(heightOneQ
 injective on sections. -/
 instance : Epi (toHeightOneQuotient E hE) :=
   (toHeightOneQuotient E hE).epi_of_surjective_of_injective_app (app_injective E hE)
+
+/-- The quotient morphism `X ⟶ X / E` is scheme-theoretically dominant: it is injective on
+sections. -/
+instance : IsSchemeTheoreticallyDominant (toHeightOneQuotient E hE) :=
+  ⟨Scheme.IdealSheafData.ext (funext fun U ↦ by
+    rw [Scheme.Hom.ker_apply, (RingHom.injective_iff_ker_eq_bot _).mp (app_injective E hE U)]
+    rfl)⟩
+
+/-- **The height one quotient over a field is geometrically integral** if `X` is: the base change
+of the quotient morphism along a field extension is surjective and scheme-theoretically
+dominant, the latter by flatness. -/
+theorem geometricallyIntegral {k : Type u} [Field k] (q : heightOneQuotient E hE ⟶ Spec (.of k))
+    [GeometricallyIntegral (toHeightOneQuotient E hE ≫ q)] : GeometricallyIntegral q := by
+  refine ⟨fun K _ y Z fst snd H ↦ ?_⟩
+  have := GeometricallyIntegral.geometrically_isIntegral (f := toHeightOneQuotient E hE ≫ q) y
+    (pullback.fst _ y) (pullback.snd _ y) (.of_hasPullback _ _)
+  let h := H.lift (pullback.fst (toHeightOneQuotient E hE ≫ q) y ≫ toHeightOneQuotient E hE)
+    (pullback.snd _ y) (by rw [Category.assoc, pullback.condition])
+  have H' : IsPullback h (pullback.fst _ y) fst (toHeightOneQuotient E hE) :=
+    .of_right (t := H.flip) (by simpa [h] using (IsPullback.of_hasPullback _ y).flip) (by simp [h])
+  have : Flat fst := MorphismProperty.of_isPullback (P := @Flat) H.flip inferInstance
+  have : IsSchemeTheoreticallyDominant h := .of_isPullback H'.flip
+  have : Surjective h := MorphismProperty.of_isPullback (P := @Surjective) H'.flip inferInstance
+  have : QuasiCompact h := MorphismProperty.of_isPullback (P := @QuasiCompact) H'.flip inferInstance
+  have : IsReduced Z := IsSchemeTheoreticallyDominant.isReduced h
+  have : IrreducibleSpace Z := h.surjective.irreducibleSpace h.continuous
+  exact isIntegral_of_irreducibleSpace_of_isReduced _
 
 /-- The functions pulled back along a morphism factoring through `X / E` have germs in `E`: the
 converse of the universal property `lift`. -/

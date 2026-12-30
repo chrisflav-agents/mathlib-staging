@@ -35,6 +35,14 @@ commute with tensor products over a field.
   `U` and `V` with germs in `k(A)^n`.
 * `AlgebraicGeometry.InvariantDerivation.prodHeightOneQuotientIso`: `B ×ₖ B` is the height one
   quotient of `A ×ₖ A` by `k(A × A)^{n ⊕ n}`.
+* `AlgebraicGeometry.InvariantDerivation.tensorHom_mul`: the multiplication of `B` is descended
+  from that of `A`; the inverse is descended from that of `A` since invariant derivations
+  anticommute with the inverse (`derivation_invMap`).
+* The instances `GrpObj (heightOneQuotient A n p)`, `IsMonHom (toHeightOneQuotient n p)` and
+  `IsAbelianVariety (heightOneQuotient A n p)`: **`B` is an abelian variety and `A ⟶ B` is a
+  homomorphism**. The group axioms are checked after composing with products of the quotient
+  morphism, which are epimorphisms: surjective and scheme-theoretically dominant, since these
+  properties are stable under flat base change (`epi_of_isSchemeTheoreticallyDominant`).
 -/
 
 @[expose] public section
@@ -364,6 +372,329 @@ theorem mem_closure_of_mem_subring_prodConstantsField {n : Submodule k (invarian
     · refine germ_mem_constantsField_of_forall b fun j ↦ ?_
       exact (Submodule.mem_iInf _).mp s.property j
   | add a b ha hb => rw [map_add, map_add, map_add]; exact add_mem ha hb
+
+attribute [local instance] charP_functionField
+
+variable (A) in
+/-- The pullback `k(A) ⟶ k(A × A)` along the multiplication. -/
+noncomputable abbrev mulMap : A.left.presheaf.stalk (genericPoint A.left) →+*
+    (A ⊗ A).left.presheaf.stalk (genericPoint (A ⊗ A).left) :=
+  (μ[A].left.stalkMapOfSpecializes (specializes_of_eq (mul_genericPoint A))).hom
+
+lemma fstDerivation_mulMap {D : Derivation k (A.left.presheaf.stalk (genericPoint A.left))
+    (A.left.presheaf.stalk (genericPoint A.left))} (hD : D ∈ invariant A)
+    (f : A.left.presheaf.stalk (genericPoint A.left)) :
+    fstDerivation D (mulMap A f) = mulMap A (D f) :=
+  prodDerivation_mul _ D (fun i ↦ by
+    obtain ⟨c, hc⟩ := exists_algebraMap_eq_kaehlerStalkPairing hD (invariantBasis_mem A i)
+    rw [Sum.elim_inl, Sum.elim_inr, Pi.zero_apply, add_zero, ← hc,
+      Over.stalkMapOfSpecializes_algebraMap, Over.stalkMapOfSpecializes_algebraMap]) f
+
+lemma sndDerivation_mulMap {D : Derivation k (A.left.presheaf.stalk (genericPoint A.left))
+    (A.left.presheaf.stalk (genericPoint A.left))} (hD : D ∈ invariant A)
+    (f : A.left.presheaf.stalk (genericPoint A.left)) :
+    sndDerivation D (mulMap A f) = mulMap A (D f) :=
+  prodDerivation_mul _ D (fun i ↦ by
+    obtain ⟨c, hc⟩ := exists_algebraMap_eq_kaehlerStalkPairing hD (invariantBasis_mem A i)
+    rw [Sum.elim_inl, Sum.elim_inr, Pi.zero_apply, zero_add, ← hc,
+      Over.stalkMapOfSpecializes_algebraMap, Over.stalkMapOfSpecializes_algebraMap]) f
+
+lemma mulMap_mem_prodConstantsField {n : Submodule k (invariant A)}
+    {f : A.left.presheaf.stalk (genericPoint A.left)} (hf : f ∈ constantsField A n) :
+    mulMap A f ∈ prodConstantsField A n :=
+  mem_prodConstantsField.mpr fun D hD ↦ ⟨by
+    rw [fstDerivation_mulMap D.property, mem_constantsField.mp hf D hD, map_zero], by
+    rw [sndDerivation_mulMap D.property, mem_constantsField.mp hf D hD, map_zero]⟩
+
+lemma mul_app_mem_subring {n : Submodule k (invariant A)} (U : A.left.Opens) (a : Γ(A.left, U))
+    (ha : a ∈ HeightOneQuotient.subring (constantsField A n).toSubfield U) :
+    μ[A].left.app U a ∈
+      HeightOneQuotient.subring (prodConstantsField A n).toSubfield (μ[A].left ⁻¹ᵁ U) :=
+  fun hη ↦ by
+    have h : genericPoint A.left ∈ U := by
+      rw [← mul_genericPoint A]; exact hη
+    rw [← ConcreteCategory.comp_apply, ← Scheme.Hom.germ_stalkMapOfSpecializes _
+      (specializes_of_eq (mul_genericPoint A)) U h, ConcreteCategory.comp_apply]
+    exact mulMap_mem_prodConstantsField (ha h)
+
+omit [IsAlgClosed k] in
+lemma inv_genericPoint : ι[A].left (genericPoint A.left) = genericPoint A.left :=
+  have : IsIso ι[A].left := (Over.forget _).map_isIso ι[A]
+  ι[A].left.genericPoint_eq_of_isDominant
+
+variable (A) in
+/-- The pullback `k(A) ⟶ k(A)` along the inverse. -/
+noncomputable abbrev invMap : A.left.presheaf.stalk (genericPoint A.left) →+*
+    A.left.presheaf.stalk (genericPoint A.left) :=
+  (ι[A].left.stalkMapOfSpecializes (specializes_of_eq inv_genericPoint)).hom
+
+/-- The inverse pulls back invariant differentials to their negatives. -/
+lemma kaehlerStalkMap_inv_invariantBasis (i : Fin (dim A)) :
+    Over.kaehlerStalkMap ι[A] (specializes_of_eq inv_genericPoint) (invariantBasis A i) =
+      -invariantBasis A i := by
+  have := pullbackAt_inv (𝟙 A) (genericPoint A.left) (invariantBasisElem A i)
+  rw [Hom.inv_def, Category.id_comp, pullbackAt_of_eq_genericPoint _ inv_genericPoint,
+    pullbackAt_id, valueAt_genericPoint] at this
+  exact this
+
+/-- **Invariant derivations anticommute with the inverse**: `D ∘ ι^* = -ι^* ∘ D`. -/
+lemma derivation_invMap {D : Derivation k (A.left.presheaf.stalk (genericPoint A.left))
+    (A.left.presheaf.stalk (genericPoint A.left))} (hD : D ∈ invariant A)
+    (f : A.left.presheaf.stalk (genericPoint A.left)) :
+    D (invMap A f) = -invMap A (D f) := by
+  have key := (Over.forall_derivation_stalkMap_iff ι[A] (specializes_of_eq inv_genericPoint)
+    (-D) D).mpr (fun ω ↦ semilinearMap_eq_of_invariantBasis
+      ((Over.kaehlerStalkPairing (-D)).comp (Over.kaehlerStalkMap _ _)) _ (fun i ↦ by
+        obtain ⟨c, hc⟩ := exists_algebraMap_eq_kaehlerStalkPairing hD (invariantBasis_mem A i)
+        rw [LinearMap.comp_apply, kaehlerStalkMap_inv_invariantBasis, map_neg, ← hc,
+          Over.stalkMapOfSpecializes_algebraMap]
+        rw [show Over.kaehlerStalkPairing (-D) = -Over.kaehlerStalkPairing D from map_neg _ D,
+          LinearMap.neg_apply, neg_neg, hc]) ω) f
+  rw [neg_apply] at key
+  rw [← key, neg_neg]
+
+lemma inv_app_mem_subring {n : Submodule k (invariant A)} (U : A.left.Opens) (a : Γ(A.left, U))
+    (ha : a ∈ HeightOneQuotient.subring (constantsField A n).toSubfield U) :
+    ι[A].left.app U a ∈
+      HeightOneQuotient.subring (constantsField A n).toSubfield (ι[A].left ⁻¹ᵁ U) :=
+  fun hη ↦ by
+    have h : genericPoint A.left ∈ U := by
+      rw [← inv_genericPoint]; exact hη
+    rw [← ConcreteCategory.comp_apply, ← Scheme.Hom.germ_stalkMapOfSpecializes _
+      (specializes_of_eq inv_genericPoint) U h, ConcreteCategory.comp_apply]
+    exact mem_constantsField.mpr fun D hD ↦ by
+      rw [derivation_invMap D.property, mem_constantsField.mp (ha h) D hD, map_zero, neg_zero]
+
+section whisker
+
+variable {X Y : Over (Spec (.of k))} (f : X ⟶ Y) (T : Over (Spec (.of k)))
+
+omit [GrpObj A] [IsAbelianVariety A] [IsAlgClosed k] in
+lemma isPullback_whiskerRight_left :
+    IsPullback (pullback.fst X.hom T.hom) (f ▷ T).left f.left (pullback.fst Y.hom T.hom) := by
+  rw [Over.whiskerRight_left]
+  exact (IsPullback.of_right (t := .flip <| .of_hasPullback ..)
+    (by simpa using (IsPullback.of_hasPullback X.hom T.hom).flip) (by cat_disch)).flip
+
+omit [GrpObj A] [IsAbelianVariety A] [IsAlgClosed k] in
+lemma isPullback_whiskerLeft_left :
+    IsPullback (pullback.snd T.hom X.hom) (T ◁ f).left f.left (pullback.snd T.hom Y.hom) := by
+  rw [Over.whiskerLeft_left]
+  exact (IsPullback.of_right (t := .of_hasPullback ..)
+    (by simpa using (IsPullback.of_hasPullback T.hom X.hom)) (by cat_disch)).flip
+
+omit [GrpObj A] [IsAbelianVariety A] [IsAlgClosed k]
+
+instance [IsSchemeTheoreticallyDominant f.left] [QuasiCompact f.left] :
+    IsSchemeTheoreticallyDominant (f ▷ T).left :=
+  .of_isPullback (isPullback_whiskerRight_left f T)
+
+instance [QuasiCompact f.left] : QuasiCompact (f ▷ T).left :=
+  MorphismProperty.of_isPullback (isPullback_whiskerRight_left f T) ‹_›
+
+instance [Surjective f.left] : Surjective (f ▷ T).left :=
+  MorphismProperty.of_isPullback (isPullback_whiskerRight_left f T) ‹_›
+
+instance [IsSchemeTheoreticallyDominant f.left] [QuasiCompact f.left] :
+    IsSchemeTheoreticallyDominant (T ◁ f).left :=
+  .of_isPullback (isPullback_whiskerLeft_left f T)
+
+instance [QuasiCompact f.left] : QuasiCompact (T ◁ f).left :=
+  MorphismProperty.of_isPullback (isPullback_whiskerLeft_left f T) ‹_›
+
+instance [Surjective f.left] : Surjective (T ◁ f).left :=
+  MorphismProperty.of_isPullback (isPullback_whiskerLeft_left f T) ‹_›
+
+variable {X' Y' : Over (Spec (.of k))} (g : X' ⟶ Y')
+
+instance [IsSchemeTheoreticallyDominant f.left] [QuasiCompact f.left]
+    [IsSchemeTheoreticallyDominant g.left] [QuasiCompact g.left] :
+    IsSchemeTheoreticallyDominant (f ⊗ₘ g).left := by
+  rw [tensorHom_def, Over.comp_left]; infer_instance
+
+instance [QuasiCompact f.left] [QuasiCompact g.left] : QuasiCompact (f ⊗ₘ g).left := by
+  rw [tensorHom_def, Over.comp_left]; infer_instance
+
+instance [Surjective f.left] [Surjective g.left] : Surjective (f ⊗ₘ g).left := by
+  rw [tensorHom_def, Over.comp_left]; infer_instance
+
+/-- A surjective, quasi-compact and scheme-theoretically dominant morphism over `k` is an
+epimorphism. -/
+lemma epi_of_isSchemeTheoreticallyDominant [IsSchemeTheoreticallyDominant f.left]
+    [QuasiCompact f.left] [Surjective f.left] : Epi f :=
+  have : Epi f.left := f.left.epi_of_surjective_of_injective_app f.left.app_injective
+  Over.epi_of_epi_left f
+
+end whisker
+
+section group
+
+variable (n : Submodule k (invariant A)) (p : ℕ) [Fact p.Prime] [CharP k p]
+
+instance : IsIntegral (pullback A.hom A.hom) :=
+  inferInstanceAs (IsIntegral (A ⊗ A).left)
+
+omit [IsAlgClosed k] [Fact p.Prime] in
+lemma charP_functionField_tensor :
+    CharP ((A ⊗ A).left.presheaf.stalk (genericPoint (A ⊗ A).left)) p :=
+  (algebraMap k ((A ⊗ A).left.presheaf.stalk (genericPoint (A ⊗ A).left))).charP_iff_charP p
+    |>.mp ‹_›
+
+omit [IsAlgClosed k] [Fact p.Prime] in
+lemma charP_functionField_pullback : CharP (pullback A.hom A.hom).functionField p :=
+  charP_functionField_tensor p
+
+attribute [local instance] charP_functionField_pullback charP_functionField_tensor
+
+omit [Fact p.Prime] in
+lemma pow_mem_prodConstantsField (x : (A ⊗ A).left.presheaf.stalk (genericPoint (A ⊗ A).left)) :
+    x ^ p ∈ prodConstantsField A n :=
+  IntermediateField.pow_mem_constants p _ x
+
+/-- **`A / n ×ₖ A / n` is a height one quotient of `A ×ₖ A`**, by the constants `k(A × A)^{n ⊕ n}`
+of `n` acting on both factors. -/
+noncomputable def prodHeightOneQuotientIso :
+    AlgebraicGeometry.heightOneQuotient (prodConstantsField A n).toSubfield
+        (pow_mem_prodConstantsField n p) ≅
+      (heightOneQuotient A n p ⊗ heightOneQuotient A n p).left :=
+  HeightOneQuotient.prodIso _ (pow_mem_constantsField p n) _ (pow_mem_constantsField p n)
+    (appTop_mem_subring n) (appTop_mem_subring n) (prodConstantsField A n).toSubfield
+    (pow_mem_prodConstantsField n p)
+    fst_app_mem_subring snd_app_mem_subring
+    fun _ _ hU hV x hx ↦ mem_closure_of_mem_subring_prodConstantsField hU hV x hx
+
+lemma toHeightOneQuotient_prodHeightOneQuotientIso_hom :
+    AlgebraicGeometry.toHeightOneQuotient (prodConstantsField A n).toSubfield
+        (pow_mem_prodConstantsField n p) ≫ (prodHeightOneQuotientIso n p).hom =
+      (toHeightOneQuotient n p ⊗ₘ toHeightOneQuotient n p).left :=
+  HeightOneQuotient.toHeightOneQuotient_prodIso_hom ..
+
+instance : Epi (toHeightOneQuotient n p ⊗ₘ toHeightOneQuotient n p).left := by
+  rw [← toHeightOneQuotient_prodHeightOneQuotientIso_hom]
+  exact epi_comp _ _
+
+/-- The multiplication of `A / n` on the underlying schemes. -/
+noncomputable def mulLeft :
+    (heightOneQuotient A n p ⊗ heightOneQuotient A n p).left ⟶ (heightOneQuotient A n p).left :=
+  (prodHeightOneQuotientIso n p).inv ≫ HeightOneQuotient.lift _
+    (pow_mem_prodConstantsField n p) (μ[A].left ≫ (toHeightOneQuotient n p).left)
+    fun V s ↦ by
+      have h := mul_app_mem_subring (n := n) _ _
+        (HeightOneQuotient.app_mem_subring _ (pow_mem_constantsField p n) V s)
+      exact h
+
+@[reassoc]
+lemma tensorHom_left_mulLeft :
+    (toHeightOneQuotient n p ⊗ₘ toHeightOneQuotient n p).left ≫ mulLeft n p =
+      μ[A].left ≫ (toHeightOneQuotient n p).left := by
+  rw [← toHeightOneQuotient_prodHeightOneQuotientIso_hom, mulLeft, Category.assoc,
+    Iso.hom_inv_id_assoc]
+  exact HeightOneQuotient.toHeightOneQuotient_lift _ _ _ _
+
+/-- The multiplication of `A / n`. -/
+noncomputable def mul : heightOneQuotient A n p ⊗ heightOneQuotient A n p ⟶
+    heightOneQuotient A n p :=
+  Over.homMk (mulLeft n p)
+    ((cancel_epi (toHeightOneQuotient n p ⊗ₘ toHeightOneQuotient n p).left).mp (by
+      rw [tensorHom_left_mulLeft_assoc, Over.w, Over.w, Over.w]))
+
+@[reassoc (attr := simp)]
+lemma tensorHom_mul : (toHeightOneQuotient n p ⊗ₘ toHeightOneQuotient n p) ≫ mul n p =
+    μ[A] ≫ toHeightOneQuotient n p := by
+  ext1
+  exact tensorHom_left_mulLeft n p
+
+instance : IsSchemeTheoreticallyDominant (toHeightOneQuotient n p).left :=
+  inferInstanceAs (IsSchemeTheoreticallyDominant (AlgebraicGeometry.toHeightOneQuotient _ _))
+
+instance : QuasiCompact (toHeightOneQuotient n p).left :=
+  inferInstanceAs (QuasiCompact (AlgebraicGeometry.toHeightOneQuotient _ _))
+
+/-- The unit of `A / n`. -/
+noncomputable def quotientOne : 𝟙_ (Over (Spec (.of k))) ⟶ heightOneQuotient A n p :=
+  η[A] ≫ toHeightOneQuotient n p
+
+/-- The inverse of `A / n`. -/
+noncomputable def quotientInv : heightOneQuotient A n p ⟶ heightOneQuotient A n p :=
+  lift n p (ι[A] ≫ toHeightOneQuotient n p) fun V s ↦ by
+    have h := inv_app_mem_subring (n := n) _ _
+      (HeightOneQuotient.app_mem_subring _ (pow_mem_constantsField p n) V s)
+    exact h
+
+@[reassoc (attr := simp)]
+lemma toHeightOneQuotient_quotientInv :
+    toHeightOneQuotient n p ≫ quotientInv n p = ι[A] ≫ toHeightOneQuotient n p :=
+  toHeightOneQuotient_lift ..
+
+/-- **The group law of `A / n`**, descended from that of `A` along the quotient morphism. -/
+noncomputable instance : MonObj (heightOneQuotient A n p) where
+  one := quotientOne n p
+  mul := mul n p
+  one_mul := by
+    have := epi_of_isSchemeTheoreticallyDominant (𝟙_ (Over (Spec (.of k))) ◁
+      toHeightOneQuotient n p)
+    rw [← cancel_epi (𝟙_ _ ◁ toHeightOneQuotient n p), whisker_exchange_assoc, quotientOne,
+      comp_whiskerRight_assoc, ← tensorHom_def_assoc, tensorHom_mul, MonObj.one_mul_assoc,
+      leftUnitor_naturality]
+  mul_one := by
+    have := epi_of_isSchemeTheoreticallyDominant (toHeightOneQuotient n p ▷
+      𝟙_ (Over (Spec (.of k))))
+    rw [← cancel_epi (toHeightOneQuotient n p ▷ 𝟙_ _), ← whisker_exchange_assoc, quotientOne,
+      whiskerLeft_comp_assoc, ← tensorHom_def'_assoc, tensorHom_mul, MonObj.mul_one_assoc,
+      rightUnitor_naturality]
+  mul_assoc := by
+    have := epi_of_isSchemeTheoreticallyDominant
+      ((toHeightOneQuotient n p ⊗ₘ toHeightOneQuotient n p) ⊗ₘ toHeightOneQuotient n p)
+    rw [← cancel_epi ((toHeightOneQuotient n p ⊗ₘ toHeightOneQuotient n p) ⊗ₘ
+      toHeightOneQuotient n p), tensorHom_comp_whiskerRight_assoc, tensorHom_mul,
+      associator_naturality_assoc, tensorHom_comp_whiskerLeft_assoc, tensorHom_mul,
+      ← whiskerRight_comp_tensorHom, ← whiskerLeft_comp_tensorHom, Category.assoc, tensorHom_mul,
+      Category.assoc, tensorHom_mul, MonObj.mul_assoc_assoc]
+
+lemma one_def : η[heightOneQuotient A n p] = quotientOne n p :=
+  rfl
+
+lemma mul_def : μ[heightOneQuotient A n p] = mul n p :=
+  rfl
+
+/-- **The height one quotient morphism is a homomorphism.** -/
+instance : IsMonHom (toHeightOneQuotient n p) where
+  one_hom := rfl
+  mul_hom := (tensorHom_mul n p).symm
+
+/-- **`A / n` is a group scheme.** -/
+noncomputable instance : GrpObj (heightOneQuotient A n p) where
+  inv := quotientInv n p
+  left_inv := by
+    have := epi_of_isSchemeTheoreticallyDominant (toHeightOneQuotient n p)
+    have key : toHeightOneQuotient n p ≫ CartesianMonoidalCategory.lift (quotientInv n p) (𝟙 _) =
+        CartesianMonoidalCategory.lift ι[A] (𝟙 A) ≫
+          (toHeightOneQuotient n p ⊗ₘ toHeightOneQuotient n p) := by
+      ext <;> simp
+    rw [← cancel_epi (toHeightOneQuotient n p), reassoc_of% key, mul_def, tensorHom_mul,
+      GrpObj.left_inv_assoc, comp_toUnit_assoc, one_def, quotientOne]
+  right_inv := by
+    have := epi_of_isSchemeTheoreticallyDominant (toHeightOneQuotient n p)
+    have key : toHeightOneQuotient n p ≫ CartesianMonoidalCategory.lift (𝟙 _) (quotientInv n p) =
+        CartesianMonoidalCategory.lift (𝟙 A) ι[A] ≫
+          (toHeightOneQuotient n p ⊗ₘ toHeightOneQuotient n p) := by
+      ext <;> simp
+    rw [← cancel_epi (toHeightOneQuotient n p), reassoc_of% key, mul_def, tensorHom_mul,
+      GrpObj.right_inv_assoc, comp_toUnit_assoc, one_def, quotientOne]
+
+/-- The height one quotient `A / n` is geometrically integral over `k`. -/
+instance : GeometricallyIntegral (heightOneQuotient A n p).hom :=
+  have : GeometricallyIntegral (AlgebraicGeometry.toHeightOneQuotient
+      (constantsField A n).toSubfield (pow_mem_constantsField p n) ≫
+        (heightOneQuotient A n p).hom) := by
+    rw [toHeightOneQuotient_hom]
+    infer_instance
+  HeightOneQuotient.geometricallyIntegral _ _ _
+
+/-- **The height one quotient `A / n` is an abelian variety.** -/
+instance : IsAbelianVariety (heightOneQuotient A n p) where
+
+end group
 
 end InvariantDerivation
 
