@@ -12,6 +12,8 @@ public import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
 public import Mathlib.Algebra.Polynomial.Derivation
 public import Mathlib.Algebra.CharP.Algebra
 public import MathlibStaging.RingTheory.Derivation.Lie
+public import Mathlib.FieldTheory.IntermediateField.Adjoin.Algebra
+public import Mathlib.FieldTheory.Perfect
 
 /-!
 # Jacobson's Galois correspondence for purely inseparable extensions of exponent one
@@ -607,3 +609,58 @@ theorem isRestrictedLieSubmodule_span {S : Set (Derivation k K K)}
 
 end Derivation
 
+namespace IntermediateField
+
+section frobenius
+
+variable {k K : Type*} [Field k] [Field K] [Algebra k K] (p : ℕ) [Fact p.Prime] [CharP K p]
+
+/-- Over a perfect field `k`, the `p`-th powers of an extension field `K` form an intermediate
+field `K ^ p = K ^ p · k`. -/
+noncomputable def frobeniusRange [PerfectField k] : IntermediateField k K :=
+  { (frobenius K p).fieldRange with
+    algebraMap_mem' c := by
+      have : CharP k p := (CharP.charP_iff_prime_eq_zero Fact.out).mpr
+        ((algebraMap k K).injective (by rw [map_natCast, CharP.cast_eq_zero, map_zero]))
+      refine ⟨algebraMap k K ((frobeniusEquiv k p).symm c), ?_⟩
+      rw [frobenius_def, ← map_pow, frobeniusEquiv_symm_pow_p] }
+
+lemma mem_frobeniusRange [PerfectField k] {x : K} :
+    x ∈ frobeniusRange (k := k) p ↔ ∃ y : K, y ^ p = x :=
+  RingHom.mem_fieldRange
+
+omit [CharP K p] in
+/-- If `K` is essentially of finite type over `k`, it is finite over every intermediate field
+containing `K ^ p`. -/
+theorem finiteDimensional_of_forall_pow_mem [Algebra.EssFiniteType k K]
+    {E : IntermediateField k K} (hE : ∀ y : K, y ^ p ∈ E) : FiniteDimensional E K := by
+  obtain ⟨s, hs⟩ := fg_top (F := k) (E := K)
+  have h : adjoin E (s : Set K) = ⊤ := by
+    refine eq_top_iff.mpr fun z _ ↦ ?_
+    have hz : z ∈ adjoin k (s : Set K) := hs ▸ mem_top
+    exact (adjoin_le_iff.mpr (subset_adjoin E (s : Set K)) :
+      adjoin k (s : Set K) ≤ (adjoin E (s : Set K)).restrictScalars k) hz
+  have : FiniteDimensional E (adjoin E (s : Set K)) := finiteDimensional_adjoin fun y _ ↦
+    .of_pow (Fact.out : p.Prime).pos (isIntegral_algebraMap (x := (⟨y ^ p, hE y⟩ : E)))
+  rw [h] at this
+  exact (topEquiv (F := E) (E := K)).toLinearEquiv.finiteDimensional
+
+/-- **Functions with vanishing differential are `p`-th powers.** If `K` is essentially of finite
+type over a perfect field `k` of characteristic `p`, the elements of `K` killed by all
+`k`-derivations are the `p`-th powers. This is Jacobson's correspondence
+(`IntermediateField.constants_derivations`) for `K ^ p · k = K ^ p`, which has finite index. -/
+theorem exists_pow_eq_of_forall_derivation_apply_eq_zero [PerfectField k]
+    [Algebra.EssFiniteType k K] {x : K} (hx : ∀ D : Derivation k K K, D x = 0) :
+    ∃ y : K, y ^ p = x := by
+  have hE (y : K) : y ^ p ∈ frobeniusRange (k := k) (K := K) p :=
+    (mem_frobeniusRange p).mpr ⟨y, rfl⟩
+  have := finiteDimensional_of_forall_pow_mem p hE
+  have hxE : x ∈ constants
+      (derivations (frobeniusRange (k := k) (K := K) p) : Set (Derivation k K K)) :=
+    fun D _ ↦ hx D
+  rw [constants_derivations p hE] at hxE
+  exact (mem_frobeniusRange p).mp hxE
+
+end frobenius
+
+end IntermediateField
