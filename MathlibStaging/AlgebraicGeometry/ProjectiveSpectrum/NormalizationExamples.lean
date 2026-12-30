@@ -1,0 +1,54 @@
+/-
+Copyright (c) 2026 Christian Merten. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Christian Merten
+-/
+module
+
+public import MathlibStaging.AlgebraicGeometry.ProjectiveSpectrum.Normalization
+
+/-!
+# Examples: normalization of projective varieties in positive characteristic
+
+Usage examples (tests) for `MathlibStaging.AlgebraicGeometry.ProjectiveSpectrum.Normalization` and
+the separable graded Noether normalization behind it.
+-/
+
+noncomputable section
+
+universe u
+
+open CategoryTheory AlgebraicGeometry
+
+variable {k : Type u} [Field k] {S : Type u} [CommRing S] [IsDomain S] [Algebra k S]
+  [Algebra.FiniteType k S] (𝒜 : ℕ → Submodule k S) [GradedAlgebra 𝒜]
+  (h𝒜 : Algebra.adjoin k (𝒜 1 : Set S) = ⊤)
+
+/-- Over an infinite perfect field, e.g. `𝔽̄_p`, the regular differentials of an integral `Proj S`
+form a finite-dimensional space. -/
+example [PerfectField k] [Infinite k] [IsIntegral (Proj 𝒜)] :
+    FiniteDimensional k (Over.regularForms (Proj.over 𝒜)) :=
+  Proj.finiteDimensional_regularForms h𝒜
+
+/-- Over an infinite perfect field, the normalization of a projective variety is geometrically
+integral and of finite type. -/
+example [PerfectField k] [Infinite k] (X : Over (Spec (.of k))) [GeometricallyIntegral X.hom]
+    (e : X ≅ Proj.over 𝒜) :
+    GeometricallyIntegral (Over.normalization X).hom ∧
+      LocallyOfFiniteType (Over.normalization X).hom :=
+  ⟨inferInstance, Over.locallyOfFiniteType_normalization_of_iso_proj X h𝒜 e⟩
+
+/-- Over an algebraically closed field of any characteristic, a projective variety has an Albanese
+morphism as soon as isogeny-maximal generating morphisms from its normalization pull back invariant
+differentials injectively. -/
+example [IsAlgClosed k] (X : Over (Spec (.of k))) [GeometricallyIntegral X.hom]
+    [LocallyOfFiniteType X.hom] [QuasiCompact X.hom] (e : X ≅ Proj.over 𝒜)
+    (hinj : ∀ (C : Over (Spec (.of k))) [GrpObj C] [IsAbelianVariety C]
+      (γ : Over.normalization X ⟶ C),
+        haveI := Over.locallyOfFiniteType_normalization_of_iso_proj X h𝒜 e
+        Over.IsIsogenyMaximal γ → Function.Injective
+          (InvariantDifferential.pullbackAt γ (genericPoint (Over.normalization X).left))) :
+    ∃ (A : Over (Spec (.of k))) (_ : GrpObj A) (α : X ⟶ A),
+      IsAlbaneseHom α :=
+  have := Over.locallyOfFiniteType_normalization_of_iso_proj X h𝒜 e
+  Over.exists_isAlbaneseHom_of_iso_proj_of_injective_normalization X h𝒜 e hinj

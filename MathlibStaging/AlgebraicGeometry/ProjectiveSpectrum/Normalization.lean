@@ -13,7 +13,46 @@ public import Mathlib.RingTheory.MvPolynomial.Ideal
 /-!
 # Normalization of projective varieties
 
-TODO
+In positive characteristic, Serre's criterion for the dimension bound of the Albanese variety
+(Séminaire Chevalley 1958/59, exposé 10, Théorème 3) needs a normal variety. For a projective
+variety `X` over a field `k` we replace `X` by its normalization `ν : X^ν ⟶ X`
+(`AlgebraicGeometry.Over.normalization`, the normalization of `X` in its function field) and show
+that `X^ν` satisfies all hypotheses of the dimension bound except Serre's theorem itself:
+
+* `X^ν` is geometrically integral over `k`: it contains `Spec k(X)` as a scheme-theoretically
+  dense subscheme, and `k(X) ⊗[k] L` is a localization of the domain `Γ(X, V) ⊗[k] L`;
+* `ν` is integral, dominant and birational;
+* `X^ν` is locally of finite type over `k`, and its regular differentials form a
+  finite-dimensional space.
+
+For the last two points we use *integral charts* (`AlgebraicGeometry.Scheme.Hom.IsIntegralChart`):
+affine opens `U` with algebraically independent `w` in the function field `K`, such that `K` is
+finite separable over `k(w)` and `Γ(X, U)` is integral over `k[w]`. Integral charts pull back along
+integral birational morphisms, so the standard charts of a separable finite linear projection of
+`X` to projective space give integral charts of `X^ν`. Since `K` is separable over `k(w)`, the
+integral closure of the polynomial ring `k[w]` in `K` is a finite `k[w]`-module
+(`IsIntegralClosure.finite`), so the sections over integral charts are of finite type over `k`. No
+description of `X^ν` as `Proj` of a graded ring is needed.
+
+## Main results
+
+* `AlgebraicGeometry.GeometricallyIntegral.fromSpecStalk_genericPoint`: the spectrum of the
+  function field of a geometrically integral scheme is geometrically integral.
+* `AlgebraicGeometry.Scheme.Hom.IsIntegralChart.comap`: integral charts pull back along integral
+  birational morphisms.
+* `AlgebraicGeometry.Scheme.Hom.locallyOfFiniteType_of_isIntegralChart`: a scheme covered by
+  integral charts is locally of finite type.
+* `AlgebraicGeometry.Over.finiteDimensional_regularForms_normalization`: the regular differentials
+  of the normalization form a finite-dimensional space if `X` has two integral charts over two
+  standard charts of projective space.
+* `AlgebraicGeometry.Proj.exists_isIntegralChart`: integral charts of `Proj S` over an infinite
+  perfect field.
+* `AlgebraicGeometry.Over.locallyOfFiniteType_normalization_of_iso_proj`: the normalization of a
+  projective variety is of finite type.
+* `AlgebraicGeometry.Over.exists_isAlbaneseHom_of_iso_proj_of_injective_normalization`: a
+  projective variety over an algebraically closed field of any characteristic has an Albanese
+  morphism, provided that isogeny-maximal generating morphisms from its normalization pull back
+  invariant differentials injectively.
 -/
 
 @[expose] public section
@@ -37,7 +76,7 @@ theorem isDomain_tensorProduct_of_isFractionRing {k A K L : Type*} [Field k] [Co
     induction z using TensorProduct.inductionOn with
     | tmul c l =>
       obtain ⟨⟨x, s⟩, hs⟩ := IsLocalization.surj (nonZeroDivisors A) c
-      refine ⟨s, nonZeroDivisors.ne_zero s.2, x ⊗ₜ l, ?_⟩
+      refine ⟨s, nonZeroDivisors.ne_zero s.property, x ⊗ₜ l, ?_⟩
       simp only [ι, Algebra.TensorProduct.map_tmul, IsScalarTower.coe_toAlgHom', AlgHom.coe_id,
         id_eq, Algebra.TensorProduct.tmul_mul_tmul, one_mul]
       rw [mul_comm, hs]
@@ -215,7 +254,8 @@ lemma Scheme.Hom.IsIntegralChart.comap {Y : Scheme.{u}} [IsIntegral Y] (ν : Y �
       rw [Scheme.Hom.app_eq_appLE]
       exact this.symm
     rw [h1]
-    exact IsIntegral.map_adjoin e.toAlgHom (by rintro _ ⟨i, rfl⟩; exact Algebra.subset_adjoin ⟨i, rfl⟩)
+    exact IsIntegral.map_adjoin e.toAlgHom
+      (by rintro _ ⟨i, rfl⟩; exact Algebra.subset_adjoin ⟨i, rfl⟩)
       (h.isIntegral t)
   obtain ⟨q, hq, hqs⟩ := ν.isIntegral_app U h.isAffineOpen s
   let ψ : Γ(X, U) →+* integralClosure R Y.functionField :=
@@ -286,12 +326,13 @@ lemma Scheme.Hom.IsIntegralChart.finiteType {U : X.Opens} {σ : Type*} [Finite �
       Subalgebra.toSubmodule (integralClosure R X.functionField)) (Submodule.span_le.mpr ?_)
     rintro _ ⟨t, rfl⟩
     exact h.isIntegral t
-  have hspan (x : X.functionField) (hx : x ∈ Submodule.span R (S : Set X.functionField)) : x ∈ S := by
+  have hspan (x : X.functionField) (hx : x ∈ Submodule.span R (S : Set X.functionField)) :
+      x ∈ S := by
     induction hx using Submodule.span_induction with
     | mem x hx => exact hx
     | zero => exact zero_mem _
     | add x y _ _ hx hy => exact add_mem hx hy
-    | smul r x _ hx => exact mul_mem (hRS r.2) hx
+    | smul r x _ hx => exact mul_mem (hRS r.property) hx
   obtain ⟨T, hT⟩ := hfg
   have hTS : (T : Set X.functionField) ⊆ S := fun t ht ↦ hspan _ (hT ▸ Submodule.subset_span ht)
   have hS : S = Algebra.adjoin k (Set.range w ∪ T) := by
@@ -304,7 +345,7 @@ lemma Scheme.Hom.IsIntegralChart.finiteType {U : X.Opens} {σ : Type*} [Finite �
     | zero => exact zero_mem _
     | add x y _ _ hx hy => exact add_mem hx hy
     | smul r x _ hx =>
-      exact mul_mem (Algebra.adjoin_mono Set.subset_union_left r.2) hx
+      exact mul_mem (Algebra.adjoin_mono Set.subset_union_left r.property) hx
   have : Algebra.FiniteType k S := by
     rw [← Subalgebra.fg_iff_finiteType, hS]
     exact Subalgebra.fg_def.mpr ⟨_, (Set.finite_range w).union T.finite_toSet, rfl⟩
@@ -497,10 +538,10 @@ lemma Proj.isIntegralChart_basicOpen [IsDomain S] {n d : ℕ} {x : Fin n → S}
 
 open HomogeneousLocalization in
 /-- **Integral charts of projective varieties over infinite perfect fields.** Let `S` be a graded
-domain of finite type over an infinite perfect field `k`, generated in degree `1`. A separable graded
-Noether normalization `k[y₀, …, y_d] ⊆ S` gives two integral charts `D₊(y₀)` and `D₊(yᵢ₀₊₁)` of
-`Proj S` with coordinates `u` and `chartCoord u i₀`, and the integral charts `D₊(yᵢ)` cover
-`Proj S`. -/
+domain of finite type over an infinite perfect field `k`, generated in degree `1`. A separable
+graded Noether normalization `k[y₀, …, y_d] ⊆ S` gives two integral charts `D₊(y₀)` and
+`D₊(yᵢ₀₊₁)` of `Proj S` with coordinates `u` and `chartCoord u i₀`, and the integral charts
+`D₊(yᵢ)` cover `Proj S`. -/
 lemma Proj.exists_isIntegralChart [Infinite k] [PerfectField k] [IsDomain S]
     [Algebra.FiniteType k S] (h𝒜 : Algebra.adjoin k (𝒜 1 : Set S) = ⊤) :
     ∃ (d : ℕ) (U₀ : (Proj 𝒜).Opens) (u : Fin d → (Proj 𝒜).functionField),
@@ -537,7 +578,8 @@ lemma Proj.exists_isIntegralChart [Infinite k] [PerfectField k] [IsDomain S]
     have hint'' : Algebra.IsIntegral (Algebra.adjoin k (Set.range y')) S := hrange ▸ hint'
     have : Nonempty (basicOpen 𝒜 (y' 0)) := nonempty_basicOpen (hy' 0) one_pos (hind'.ne_zero 0)
     let ψ : Away 𝒜 (y' 0) →ₐ[k] (Proj 𝒜).functionField :=
-      { awayToFunctionField (y' 0) with commutes' := awayToFunctionField_algebraMap (hy' 0) one_pos }
+      { awayToFunctionField (y' 0) with
+        commutes' := awayToFunctionField_algebraMap (hy' 0) one_pos }
     have hsep' := hsep (y' 0) (hy' 0) (hind'.ne_zero 0) _ ψ
       (awayToFunctionField_injective (hy' 0) one_pos)
     have heq : IntermediateField.adjoin k (Set.range fun l ↦ awayToFunctionField (y' 0)
@@ -560,5 +602,100 @@ lemma Proj.exists_isIntegralChart [Infinite k] [PerfectField k] [IsDomain S]
   rwa [Equiv.swap_apply_left]
 
 end Proj
+
+instance {X Y : Scheme.{u}} [IrreducibleSpace X] [IrreducibleSpace Y] (f : X ⟶ Y) [IsIso f] :
+    IsIso f.functionFieldMap := by
+  have : IsIso (Y.presheaf.stalkSpecializes
+      (Inseparable.of_eq f.genericPoint_eq_of_isDominant).specializes) :=
+    (Y.presheaf.stalkCongr (Inseparable.of_eq f.genericPoint_eq_of_isDominant).symm).isIso_hom
+  rw [Scheme.Hom.functionFieldMap]
+  infer_instance
+
+/-- **The normalization of a projective variety is of finite type.** Let `X` be integral and
+locally of finite type over an infinite perfect field `k`, isomorphic over `k` to `Proj S` for a
+graded domain `S` of finite type over `k` generated in degree `1`. Then the normalization of `X` is
+locally of finite type over `k`: it is covered by the preimages of the standard charts of a
+separable finite linear projection, whose rings of sections are finite over polynomial rings
+(`AlgebraicGeometry.Scheme.Hom.IsIntegralChart.finiteType`). -/
+theorem Over.locallyOfFiniteType_normalization_of_iso_proj
+    {S : Type u} [CommRing S] [Algebra k S] {𝒜 : ℕ → Submodule k S} [GradedAlgebra 𝒜]
+    (X : Over (Spec (.of k))) [IsIntegral X.left] [Infinite k] [PerfectField k] [IsDomain S]
+    [Algebra.FiniteType k S] (h𝒜 : Algebra.adjoin k (𝒜 1 : Set S) = ⊤) (e : X ≅ Proj.over 𝒜) :
+    LocallyOfFiniteType (Over.normalization X).hom := by
+  have : Nonempty (Proj.over 𝒜).left := ⟨e.hom.left (Classical.arbitrary X.left)⟩
+  have : IsIso e.inv.left := ⟨e.hom.left, Over.left_comp_eq_id e.inv_hom_id,
+    Over.left_comp_eq_id e.hom_inv_id⟩
+  have : IsIntegral (Proj.over 𝒜).left := isIntegral_of_isOpenImmersion e.inv.left
+  have : IsIntegral (Proj 𝒜) := this
+  obtain ⟨d, U₀, u, -, -, hcov⟩ := Proj.exists_isIntegralChart h𝒜
+  let f : X.left ⟶ Proj 𝒜 := e.hom.left
+  have : IsIso f := ⟨e.inv.left, Over.left_comp_eq_id e.hom_inv_id,
+    Over.left_comp_eq_id e.inv_hom_id⟩
+  have hw : f ≫ Proj.toSpec 𝒜 = X.hom := Over.w e.hom
+  refine Scheme.Hom.locallyOfFiniteType_of_isIntegralChart _ fun z ↦ ?_
+  obtain ⟨U, σ, _, w, hU, hz, hw'⟩ := hcov (f (X.left.fromNormalization z))
+  have hUX : X.hom.IsIntegralChart (f ⁻¹ᵁ U) (fun i ↦ f.functionFieldMap (w i)) :=
+    hw ▸ hU.comap f
+  refine ⟨X.left.fromNormalization ⁻¹ᵁ f ⁻¹ᵁ U, σ, inferInstance, _,
+    hUX.comap X.left.fromNormalization, hz, fun i ↦ ?_⟩
+  exact hUX.comap_mem_range X.left.fromNormalization (fun i ↦ hU.comap_mem_range f hw' i) i
+
+/-- **Albanese morphisms of projective varieties via the normalization.** Let `k` be
+algebraically closed of any characteristic and let `X` be geometrically integral of finite type
+over `k`, isomorphic over `k` to `Proj S` for a graded domain `S` of finite type over `k` generated
+in degree `1`. Then `X` has an Albanese morphism, provided that isogeny-maximal generating
+morphisms `γ : X^ν ⟶ C` from the normalization of `X` pull back invariant differentials
+injectively. The normalization is geometrically integral and of finite type, its regular
+differentials form a finite-dimensional space (the preimages of the standard charts of a separable
+finite linear projection are integral charts of `X^ν`), and `X^ν ⟶ X` is dominant, so every
+abelian variety generated by `X` is generated by `X^ν`. Serre's Théorème 3 (Séminaire Chevalley
+1958/59, exposé 10) gives the injectivity for the normal scheme `X^ν`; it is not formalized. -/
+theorem Over.exists_isAlbaneseHom_of_iso_proj_of_injective_normalization
+    {S : Type u} [CommRing S] [Algebra k S] {𝒜 : ℕ → Submodule k S} [GradedAlgebra 𝒜]
+    (X : Over (Spec (.of k))) [GeometricallyIntegral X.hom] [LocallyOfFiniteType X.hom]
+    [QuasiCompact X.hom] [IsAlgClosed k] [IsDomain S] [Algebra.FiniteType k S]
+    (h𝒜 : Algebra.adjoin k (𝒜 1 : Set S) = ⊤) (e : X ≅ Proj.over 𝒜)
+    [LocallyOfFiniteType (Over.normalization X).hom]
+    (hinj : ∀ (C : Over (Spec (.of k))) [GrpObj C] [IsAbelianVariety C]
+      (γ : Over.normalization X ⟶ C), Over.IsIsogenyMaximal γ →
+        Function.Injective
+          (InvariantDifferential.pullbackAt γ (genericPoint (Over.normalization X).left))) :
+    ∃ (A : Over (Spec (.of k))) (_ : GrpObj A) (α : X ⟶ A), IsAlbaneseHom α := by
+  have : IsIntegral X.left := inferInstance
+  have : Nonempty (Proj.over 𝒜).left := ⟨e.hom.left (Classical.arbitrary X.left)⟩
+  have : IsIso e.inv.left := ⟨e.hom.left, Over.left_comp_eq_id e.inv_hom_id,
+    Over.left_comp_eq_id e.hom_inv_id⟩
+  have : IsIso e.hom.left := ⟨e.inv.left, Over.left_comp_eq_id e.hom_inv_id,
+    Over.left_comp_eq_id e.inv_hom_id⟩
+  have : IsIntegral (Proj.over 𝒜).left := isIntegral_of_isOpenImmersion e.inv.left
+  have : IsIntegral (Proj 𝒜) := this
+  obtain ⟨d, U₀, u, h₀, h₁, -⟩ := Proj.exists_isIntegralChart h𝒜
+  let f : X.left ⟶ Proj 𝒜 := e.hom.left
+  have : IsIso f := inferInstanceAs (IsIso e.hom.left)
+  have hw : f ≫ Proj.toSpec 𝒜 = X.hom := Over.w e.hom
+  set ν := X.left.fromNormalization
+  -- integral charts of `X` and of `X^ν`
+  have hX {U : (Proj 𝒜).Opens} {σ : Type} {w : σ → (Proj 𝒜).functionField}
+      (h : (Proj.toSpec 𝒜).IsIntegralChart U w) :
+      X.hom.IsIntegralChart (f ⁻¹ᵁ U) (fun i ↦ f.functionFieldMap (w i)) :=
+    hw ▸ h.comap f
+  have : FiniteDimensional k (Over.regularForms (normalization X)) := by
+    rcases d with _ | d
+    · let := (ν ≫ X.hom).functionFieldAlgebra
+      have hfin := ((hX h₀).comap ν).finiteDimensional
+      rw [Set.range_eq_empty, IntermediateField.adjoin_empty] at hfin
+      have : FiniteDimensional k X.left.normalization.functionField :=
+        Module.Finite.trans (⊥ : IntermediateField k X.left.normalization.functionField) _
+      exact Over.finiteDimensional_regularForms_of_finiteDimensional (normalization X) this
+    · obtain ⟨U₁, hU₁⟩ := h₁ 0
+      have hc : (fun i ↦ f.functionFieldMap (chartCoord u 0 i)) =
+          chartCoord (fun i ↦ f.functionFieldMap (u i)) 0 := by
+        ext i
+        simp only [chartCoord, map_mul, map_inv₀]
+        rw [Function.apply_update (fun _ ↦ f.functionFieldMap), map_one]
+      have hU₁X := hX hU₁
+      rw [hc] at hU₁X
+      exact finiteDimensional_regularForms_normalization X 0 (hX h₀) hU₁X
+  exact Over.exists_isAlbaneseHom_of_isDominant_of_injective X (fromNormalization X) hinj
 
 end AlgebraicGeometry

@@ -462,8 +462,9 @@ lemma exists_chartData_isSeparable [Infinite k] [PerfectField k] [IsDomain S]
   obtain ⟨v, h₁, h₂, h₃, h₄, h₅⟩ := exists_chartData_of_isIntegral hx hxtop hy hind hint'
   let ψ₀ : Away 𝒜 (y 0) →ₐ[k] (Proj 𝒜).functionField :=
     { awayToFunctionField (y 0) with commutes' := awayToFunctionField_algebraMap (hy 0) one_pos }
-  exact ⟨d, _, isAffineOpen_basicOpen 𝒜 _ (hy 0) one_pos, inferInstance, v, h₁, h₂, h₄ fun j ↦ hsep (y 0) (hy 0) (hind.ne_zero 0) _ ψ₀
-    (awayToFunctionField_injective (hy 0) one_pos) j, h₃, h₅⟩
+  exact ⟨d, _, isAffineOpen_basicOpen 𝒜 _ (hy 0) one_pos, inferInstance, v, h₁, h₂,
+    h₄ fun j ↦ hsep (y 0) (hy 0) (hind.ne_zero 0) _ ψ₀
+      (awayToFunctionField_injective (hy 0) one_pos) j, h₃, h₅⟩
 
 /-- **Finiteness of regular differentials of projective varieties.** Let `S` be a graded domain
 of finite type over an infinite perfect field `k`, generated in degree `1`, with `Proj S`
