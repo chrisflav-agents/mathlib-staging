@@ -65,6 +65,14 @@ example {Y : Scheme.{u}} [Y.IsSeparated] (g : X ⟶ Y)
   ⟨HeightOneQuotient.toHeightOneQuotient_lift E hE g hg,
     HeightOneQuotient.lift_unique E hE g hg f hf⟩
 
+/-- **The converse.** Functions pulled back along a morphism factoring through `X / E` have germs
+in `E`, and the sections of `X / E` are sections of `X`. -/
+example {Y : Scheme.{u}} (f : heightOneQuotient E hE ⟶ Y) (V : Y.Opens) (s : Γ(Y, V)) :
+    (toHeightOneQuotient E hE ≫ f).app V s ∈
+      HeightOneQuotient.subring E ((toHeightOneQuotient E hE ≫ f) ⁻¹ᵁ V) ∧
+    Function.Injective ((toHeightOneQuotient E hE).app (f ⁻¹ᵁ V)) :=
+  ⟨HeightOneQuotient.comp_app_mem_subring E hE f V s, HeightOneQuotient.app_injective E hE _⟩
+
 /-- The quotient morphism is a homeomorphism, and `X / E` is separated (resp. proper) over any base
 over which `X` is. -/
 example {S : Scheme.{u}} (q : heightOneQuotient E hE ⟶ S)

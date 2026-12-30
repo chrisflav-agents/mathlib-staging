@@ -32,8 +32,10 @@ morphism `X ⟶ X / E`.
 
 * `AlgebraicGeometry.heightOneQuotient E hE`: the height one quotient `X / E`.
 * `AlgebraicGeometry.toHeightOneQuotient E hE`: the quotient morphism `X ⟶ X / E`.
-* `AlgebraicGeometry.HeightOneQuotient.liftSpec E hE g hg`: a morphism `g : X ⟶ Spec R` such that
-  the functions `g^* r` have germs in `E` factors through `X / E`.
+* `AlgebraicGeometry.HeightOneQuotient.lift E hE g hg`: **the universal property**, a morphism
+  `g : X ⟶ Y` to a separated scheme such that the functions `g^* s` have germs in `E` factors
+  (uniquely, `HeightOneQuotient.hom_ext`) through `X / E`; `HeightOneQuotient.liftSpec` is the
+  case of an affine target, for which `Y` need not be separated.
 
 ## Main results
 
@@ -42,13 +44,19 @@ morphism `X ⟶ X / E`.
 * `AlgebraicGeometry.toHeightOneQuotient_injective`, `toHeightOneQuotient_surjective`: the
   quotient morphism is bijective. It is integral (`Γ(X, U)` is integral over `Γ(X, U)^E`), hence
   a homeomorphism (`AlgebraicGeometry.HeightOneQuotient.isHomeomorph`), and finite if `X` is
-  locally of finite type over some affine scheme through a map factoring over `X / E`.
+  locally of finite type over some scheme through a morphism factoring over `X / E`
+  (`HeightOneQuotient.isFinite`).
 * `AlgebraicGeometry.HeightOneQuotient.locallyOfFiniteType_liftSpec`: if `X` is locally of finite
   type over a noetherian ring `R` through a map with germs in `E`, then so is `X / E`
   (Artin–Tate).
+* `AlgebraicGeometry.HeightOneQuotient.isSeparated`, `HeightOneQuotient.isProper`: `X / E` is
+  separated (resp. proper, if it is locally of finite type) over any base over which `X` is.
 * `AlgebraicGeometry.HeightOneQuotient.isIntegral`: `X / E` is integral, with function field `E`
-  (`isFractionRing_subring`), and `X ⟶ X / E` has degree `[K : E]`
+  (`isFractionRing_subring`, `functionFieldMap_mem`), and `X ⟶ X / E` has degree `[K : E]`
   (`AlgebraicGeometry.degree_toHeightOneQuotient`).
+* `AlgebraicGeometry.HeightOneQuotient.app_injective`, `HeightOneQuotient.app_mem_subring`: the
+  sections of `X / E` over `W` are sections of `X` over the preimage of `W` with germs in `E`; so
+  the condition in `lift` is also necessary (`HeightOneQuotient.comp_app_mem_subring`).
 -/
 
 @[expose] public section
@@ -58,6 +66,29 @@ open CategoryTheory Limits Module
 namespace AlgebraicGeometry
 
 universe u
+
+/-- The function field map of `Spec Γ(X, U) ⟶ X` sends the germ of `x ∈ Γ(X, U)` to `x`. -/
+lemma IsAffineOpen.germToFunctionField_functionFieldMap_fromSpec {X : Scheme.{u}} [IsIntegral X]
+    {U : X.Opens} (hU : IsAffineOpen U) [Nonempty U] :
+    X.germToFunctionField U ≫ hU.fromSpec.functionFieldMap =
+      (Scheme.ΓSpecIso Γ(X, U)).inv ≫ (Spec Γ(X, U)).germToFunctionField ⊤ := by
+  rw [hU.fromSpec.germToFunctionField_functionFieldMap (U := ⊤) (V := U)
+    hU.fromSpec_preimage_self.ge, Scheme.Hom.appLE, hU.fromSpec_app_self, Category.assoc,
+    Category.assoc, ← Functor.map_comp_assoc, Scheme.germToFunctionField,
+    TopCat.Presheaf.germ_res']
+
+lemma IsAffineOpen.functionFieldMap_fromSpec_germToFunctionField {X : Scheme.{u}} [IsIntegral X]
+    {U : X.Opens} (hU : IsAffineOpen U) [Nonempty U] (x : Γ(X, U)) :
+    hU.fromSpec.functionFieldMap (X.germToFunctionField U x) =
+      algebraMap Γ(X, U) (Spec Γ(X, U)).functionField x :=
+  ConcreteCategory.congr_hom hU.germToFunctionField_functionFieldMap_fromSpec x
+
+/-- The function field map only depends on the morphism, not on the proof that it is dominant. -/
+lemma Scheme.Hom.functionFieldMap_congr {X Y : Scheme.{u}} [IrreducibleSpace X]
+    [IrreducibleSpace Y] {f g : X ⟶ Y} (h : f = g) [IsDominant f] [IsDominant g] :
+    f.functionFieldMap = g.functionFieldMap := by
+  subst h
+  rfl
 
 namespace HeightOneQuotient
 
@@ -621,6 +652,73 @@ theorem isProper {S : Scheme.{u}} (q : heightOneQuotient E hE ⟶ S)
     [IsProper (toHeightOneQuotient E hE ≫ q)] [LocallyOfFiniteType q] : IsProper q where
   toIsSeparated := isSeparated E hE q
   toUniversallyClosed := .of_comp_surjective (toHeightOneQuotient E hE) q
+
+/-- **The function field of `X / E` maps into `E`.** -/
+theorem functionFieldMap_mem (s : (heightOneQuotient E hE).functionField) :
+    (toHeightOneQuotient E hE).functionFieldMap s ∈ E := by
+  obtain ⟨U, hU, hη⟩ : ∃ U : X.Opens, IsAffineOpen U ∧ genericPoint X ∈ U := by
+    obtain ⟨_, ⟨U, hU, rfl⟩, hx, -⟩ := X.isBasis_affineOpens.exists_subset_of_mem_open
+      (Set.mem_univ (genericPoint X)) isOpen_univ
+    exact ⟨U, hU, hx⟩
+  have : Nonempty U := ⟨⟨_, hη⟩⟩
+  have : IsDomain ((presheaf E).obj (.op U)) := inferInstanceAs (IsDomain (subring E U))
+  let incl := (presheafι E).app (.op U)
+  have hcomp := fromSpec_toHeightOneQuotient E hE hU
+  have : IsDominant (Spec.map incl) := by
+    have : IsDominant (Spec.map incl ≫ chart E hE hU) := hcomp ▸ inferInstance
+    exact IsDominant.of_comp_of_isOpenImmersion _ (chart E hE hU)
+  have h := congr_arg (fun f ↦ f s) (Scheme.Hom.functionFieldMap_congr hcomp)
+  simp only [Scheme.Hom.functionFieldMap_comp, CommRingCat.comp_apply] at h
+  obtain ⟨a, b, hb, hab⟩ := IsFractionRing.div_surjective (A := (presheaf E).obj (.op U))
+    ((chart E hE hU).functionFieldMap s)
+  rw [← hab, map_div₀, functionFieldMap_SpecMap_algebraMap, functionFieldMap_SpecMap_algebraMap,
+    ← hU.functionFieldMap_fromSpec_germToFunctionField,
+    ← hU.functionFieldMap_fromSpec_germToFunctionField, ← map_div₀] at h
+  rw [(hU.fromSpec.functionFieldMap).hom.injective h]
+  exact div_mem (a.property hη) (b.property hη)
+
+/-- **Functions on `X / E` pull back to functions with germs in `E`.** -/
+theorem app_mem_subring (W : (heightOneQuotient E hE).Opens) (t : Γ(heightOneQuotient E hE, W)) :
+    (toHeightOneQuotient E hE).app W t ∈ subring E (toHeightOneQuotient E hE ⁻¹ᵁ W) := fun h ↦ by
+  have : Nonempty (toHeightOneQuotient E hE ⁻¹ᵁ W) := ⟨⟨_, h⟩⟩
+  have : Nonempty W := ⟨⟨_, h⟩⟩
+  have := ConcreteCategory.congr_hom
+    ((toHeightOneQuotient E hE).germToFunctionField_functionFieldMap
+      (U := toHeightOneQuotient E hE ⁻¹ᵁ W) (V := W) le_rfl) t
+  rw [CommRingCat.comp_apply, CommRingCat.comp_apply, Scheme.Hom.appLE_eq_app] at this
+  exact this ▸ functionFieldMap_mem E hE _
+
+/-- **The sections of `X / E` are functions on `X`**: the quotient morphism is injective on
+sections. -/
+theorem app_injective (W : (heightOneQuotient E hE).Opens) :
+    Function.Injective ((toHeightOneQuotient E hE).app W) := by
+  rw [injective_iff_map_eq_zero]
+  intro t ht
+  by_cases hW : genericPoint (heightOneQuotient E hE) ∈ W
+  · have h : genericPoint X ∈ toHeightOneQuotient E hE ⁻¹ᵁ W := by
+      rw [Scheme.Hom.mem_preimage, (toHeightOneQuotient E hE).genericPoint_eq_of_isDominant]
+      exact hW
+    have : Nonempty (toHeightOneQuotient E hE ⁻¹ᵁ W) := ⟨⟨_, h⟩⟩
+    have : Nonempty W := ⟨⟨_, hW⟩⟩
+    have := ConcreteCategory.congr_hom
+      ((toHeightOneQuotient E hE).germToFunctionField_functionFieldMap
+        (U := toHeightOneQuotient E hE ⁻¹ᵁ W) (V := W) le_rfl) t
+    rw [CommRingCat.comp_apply, CommRingCat.comp_apply, Scheme.Hom.appLE_eq_app, ht,
+      map_zero] at this
+    exact germ_injective_of_isIntegral _ _ hW
+      (((toHeightOneQuotient E hE).functionFieldMap).hom.injective
+        (this.trans (map_zero _).symm) |>.trans (map_zero _).symm)
+  · obtain rfl : W = ⊥ := by
+      refine eq_bot_iff.mpr fun x hx ↦ hW ?_
+      exact ((genericPoint_spec _).mem_open_set_iff W.isOpen).mpr ⟨x, trivial, hx⟩
+    exact Subsingleton.elim _ _
+
+/-- The functions pulled back along a morphism factoring through `X / E` have germs in `E`: the
+converse of the universal property `lift`. -/
+theorem comp_app_mem_subring {Y : Scheme.{u}} (f : heightOneQuotient E hE ⟶ Y) (V : Y.Opens)
+    (s : Γ(Y, V)) : (toHeightOneQuotient E hE ≫ f).app V s ∈
+      subring E ((toHeightOneQuotient E hE ≫ f) ⁻¹ᵁ V) :=
+  app_mem_subring E hE (f ⁻¹ᵁ V) (f.app V s)
 
 section lift
 
