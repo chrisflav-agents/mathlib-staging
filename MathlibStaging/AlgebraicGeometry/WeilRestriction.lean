@@ -13,6 +13,9 @@ public import Mathlib.CategoryTheory.Monoidal.Cartesian.Grp
 public import Mathlib.AlgebraicGeometry.ValuativeCriterion
 public import Mathlib.AlgebraicGeometry.Morphisms.SchemeTheoreticallyDominant
 public import Mathlib.AlgebraicGeometry.Morphisms.Flat
+public import Mathlib.AlgebraicGeometry.Morphisms.UniversallyInjective
+public import Mathlib.AlgebraicGeometry.Morphisms.Affine
+public import Mathlib.AlgebraicGeometry.Morphisms.FiniteType
 
 /-!
 # Weil restriction of schemes
@@ -791,6 +794,141 @@ lemma valuativeCriterion_uniqueness [Module.Flat K L] [IsSeparated Y.hom] :
   congr
 
 end separated
+
+section glued
+
+variable (K Y) [Module.Free K L] [Module.Finite K L]
+
+/-- The functor of points of the Weil restriction, as a Zariski sheaf. -/
+noncomputable abbrev sheaf : Sheaf Scheme.zariskiTopology (Type u) :=
+  ⟨functor K Y, (isSheaf_iff_isSheaf_of_type _ _).mpr (isSheaf_functor K Y)⟩
+
+/-- The glue data of the charts of the Weil restriction. -/
+noncomputable abbrev chartsGlueData : Scheme.GlueData :=
+  Scheme.LocalRepresentability.glueData (F := sheaf K Y) (f := fun U ↦ chartHom (K := K) (U := U))
+    fun U ↦ isOpenImmersion_chartHom (U := U)
+
+/-- The Weil restriction, glued from its affine charts. -/
+noncomputable abbrev glued : Scheme.{u} := (chartsGlueData K Y).glued
+
+/-- The open immersion of a chart into the Weil restriction. -/
+noncomputable abbrev toGlued (U : Y.left.affineOpens) : chart K Y U ⟶ glued K Y :=
+  (chartsGlueData K Y).ι U
+
+instance (U : Y.left.affineOpens) : IsOpenImmersion (toGlued K Y U) :=
+  inferInstanceAs (IsOpenImmersion (Scheme.LocalRepresentability.toGlued (F := sheaf K Y)
+    (f := fun U ↦ chartHom (K := K) (U := U)) (fun U ↦ isOpenImmersion_chartHom (U := U)) U))
+
+variable (hY : ∀ S : Set Y.left, S.Finite → ∃ U : Y.left.Opens, IsAffineOpen U ∧ S ⊆ U)
+
+/-- The glued Weil restriction represents the functor of points. -/
+noncomputable def representableByGlued : (functor K Y).RepresentableBy (glued K Y) :=
+  have := isLocallySurjective_sigmaDesc K Y hY
+  Scheme.LocalRepresentability.representableBy (F := sheaf K Y) _
+
+lemma representableByGlued_homEquiv_toGlued (U : Y.left.affineOpens) :
+    (representableByGlued K Y hY).homEquiv (toGlued K Y U) = chartPoint K U := by
+  have := isLocallySurjective_sigmaDesc K Y hY
+  exact (Scheme.LocalRepresentability.yonedaGluedToSheaf_app_toGlued
+    (F := sheaf K Y) (f := fun U ↦ chartHom (K := K) (U := U)) _).trans
+      (Equiv.apply_symm_apply _ _)
+
+variable {K Y}
+
+lemma toGlued_comp (U : Y.left.affineOpens) {T : Scheme.{u}} (t : T ⟶ chart K Y U) :
+    (representableByGlued K Y hY).homEquiv (t ≫ toGlued K Y U) =
+      (functor K Y).map t.op (chartPoint K U) := by
+  rw [(representableByGlued K Y hY).homEquiv_comp, representableByGlued_homEquiv_toGlued]
+
+include hY in
+/-- Two charts of the Weil restriction of a separated scheme intersect in the chart of the
+intersection, which is affine. -/
+lemma isAffine_pullback_toGlued [IsSeparated Y.hom] (U V : Y.left.affineOpens) :
+    IsAffine (pullback (toGlued K Y U) (toGlued K Y V)) := by
+  have : IsSeparated (terminal.from Y.left) := by
+    rw [← terminal.comp_from Y.hom]
+    infer_instance
+  let W : Y.left.affineOpens := ⟨U.val ⊓ V.val, U.property.inf V.property⟩
+  let e := representableByGlued K Y hY
+  have hW : Set.range (chartPoint K W).2.left ⊆ (W : Y.left.Opens) := range_chartPoint
+  have hWU : Set.range (chartPoint K W).2.left ⊆ (U : Y.left.Opens) :=
+    hW.trans (fun _ h ↦ h.1)
+  have hWV : Set.range (chartPoint K W).2.left ⊆ (V : Y.left.Opens) :=
+    hW.trans (fun _ h ↦ h.2)
+  obtain ⟨a, ha, -⟩ := existsUnique_chart (U := U) _ hWU
+  obtain ⟨b, hb, -⟩ := existsUnique_chart (U := V) _ hWV
+  have hab : a ≫ toGlued K Y U = b ≫ toGlued K Y V :=
+    e.homEquiv.injective (by rw [toGlued_comp, toGlued_comp, ha, hb])
+  obtain ⟨y, hy₀⟩ : ∃ y, y = (functor K Y).map
+      (pullback.fst (toGlued K Y U) (toGlued K Y V)).op (chartPoint K U) := ⟨_, rfl⟩
+  have hy : y = (functor K Y).map (pullback.snd (toGlued K Y U) (toGlued K Y V)).op
+      (chartPoint K V) := by
+    rw [hy₀, ← toGlued_comp hY, ← toGlued_comp hY, pullback.condition]
+  have hyW : Set.range y.2.left ⊆ (W : Y.left.Opens) := fun z hz ↦
+    ⟨(hy₀ ▸ ((range_functor_map_snd_left_subset _ _).trans range_chartPoint)) hz,
+      (hy ▸ ((range_functor_map_snd_left_subset _ _).trans range_chartPoint)) hz⟩
+  obtain ⟨c, hc, -⟩ := existsUnique_chart (U := W) y hyW
+  have h₁ : pullback.lift a b hab ≫ c = 𝟙 _ := chart_hom_ext (U := W) (by
+    rw [functor_map_comp_apply, hc, hy₀, ← functor_map_comp_apply, pullback.lift_fst, ha, op_id,
+      CategoryTheory.Functor.map_id]
+    rfl)
+  have h₂ : c ≫ pullback.lift a b hab = 𝟙 _ := by
+    refine pullback.hom_ext (chart_hom_ext (U := U) ?_) (chart_hom_ext (U := V) ?_)
+    · rw [Category.assoc, pullback.lift_fst, functor_map_comp_apply, ha, hc, Category.id_comp,
+        hy₀]
+    · rw [Category.assoc, pullback.lift_snd, functor_map_comp_apply, hb, hc, Category.id_comp,
+        hy]
+  have : IsIso c := ⟨⟨_, h₂, h₁⟩⟩
+  exact .of_isIso c
+
+include hY in
+lemma quasiSeparatedSpace_glued [IsSeparated Y.hom] : QuasiSeparatedSpace (glued K Y) := by
+  refine Scheme.quasiSeparatedSpace_of_isOpenCover
+    (fun U : Y.left.affineOpens ↦ (toGlued K Y U).opensRange) ?_
+    (fun U ↦ isAffineOpen_opensRange _) fun U V ↦ ?_
+  · refine TopologicalSpace.IsOpenCover.mk (eq_top_iff.mpr fun x _ ↦ ?_)
+    obtain ⟨U, y, rfl⟩ := (chartsGlueData K Y).ι_jointly_surjective x
+    exact TopologicalSpace.Opens.mem_iSup.mpr ⟨U, y, rfl⟩
+  · have := isAffine_pullback_toGlued (K := K) hY U V
+    have h := IsOpenImmersion.range_pullback_to_base_of_left (toGlued K Y U) (toGlued K Y V)
+    simp only [Scheme.Hom.coe_opensRange]
+    rw [← h]
+    exact isCompact_range (Scheme.Hom.continuous _)
+
+lemma toGlued_comp_hom (U : Y.left.affineOpens) :
+    toGlued K Y U ≫ (obj (representableByGlued K Y hY)).hom =
+      Spec.map (CommRingCat.ofHom (algebraMap K (ChartRing K Y U))) := by
+  have := congrArg Sigma.fst ((representableByGlued K Y hY).homEquiv_comp (toGlued K Y U) (𝟙 _))
+  rw [Category.comp_id, representableByGlued_homEquiv_toGlued] at this
+  exact this.symm
+
+/-- **The Weil restriction of a separated scheme is separated.** -/
+theorem isSeparated_obj [IsSeparated Y.hom] :
+    IsSeparated (obj (representableByGlued K Y hY)).hom :=
+  have := quasiSeparatedSpace_glued (K := K) hY
+  have : QuasiSeparated (obj (representableByGlued K Y hY)).hom :=
+    (quasiSeparated_iff_quasiSeparatedSpace _).mpr this
+  IsSeparated.of_valuativeCriterion _ (valuativeCriterion_uniqueness _)
+
+/-- **The Weil restriction of a scheme locally of finite type is locally of finite type.** -/
+theorem locallyOfFiniteType_obj [LocallyOfFiniteType Y.hom] :
+    LocallyOfFiniteType (obj (representableByGlued K Y hY)).hom := by
+  refine IsZariskiLocalAtSource.of_openCover (P := locallyOfFiniteType) (chartsGlueData K Y).openCover
+    fun (U : Y.left.affineOpens) ↦ ?_
+  have : LocallyOfFiniteType (Spec.map (CommRingCat.ofHom (algebraMap L (Sections Y U)))) := by
+    rw [← chartι_hom]
+    infer_instance
+  rw [HasRingHomProperty.Spec_iff (P := @LocallyOfFiniteType)] at this
+  have : Algebra.FiniteType L (Sections Y U) := RingHom.finiteType_algebraMap.mp this
+  have := (finite_generators Y U Algebra.FiniteType.out).to_subtype
+  have : Algebra.FiniteType K (ChartRing K Y U) := Algebra.WeilRestriction.finiteType
+  have : LocallyOfFiniteType (Spec.map (CommRingCat.ofHom (algebraMap K (ChartRing K Y U)))) :=
+    (HasRingHomProperty.Spec_iff (P := @LocallyOfFiniteType)).mpr
+      (RingHom.finiteType_algebraMap.mpr this)
+  rw [← toGlued_comp_hom hY U] at this
+  exact this
+
+end glued
 
 end WeilRestriction
 
