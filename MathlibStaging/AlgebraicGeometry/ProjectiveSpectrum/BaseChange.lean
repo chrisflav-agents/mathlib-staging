@@ -217,6 +217,17 @@ lemma isProper_toSpec [Nontrivial S] [Algebra.FiniteType K S]
 
 end Proj
 
+/-- A scheme over a field `K` that is isomorphic over `K` to `Proj S`, for a graded domain `S` of
+finite type over `K` generated in degree `1`, is proper over `K`. -/
+lemma Over.isProper_of_iso_proj {K S : Type u} [Field K] [CommRing S] [Algebra K S]
+    {𝒜 : ℕ → Submodule K S} [GradedAlgebra 𝒜] [Nontrivial S] [Algebra.FiniteType K S]
+    {X : Over (Spec (.of K))} (h𝒜 : Algebra.adjoin K (𝒜 1 : Set S) = ⊤) (e : X ≅ Proj.over 𝒜) :
+    IsProper X.hom := by
+  have : IsProper (Proj.over 𝒜).hom := Proj.isProper_toSpec h𝒜
+  have : IsIso e.hom.left := inferInstanceAs (IsIso ((Over.forget _).map e.hom))
+  rw [← Over.w e.hom]
+  infer_instance
+
 /-- **Projective varieties stay projective under base change.** Let `X` be geometrically integral
 over a field `K` and isomorphic to `Proj S` for a graded domain `S` generated in degree `1`. Then
 `L ⊗[K] S` is a domain for every field extension `L` of `K` (and `X_L ≅ Proj (L ⊗[K] S)`,

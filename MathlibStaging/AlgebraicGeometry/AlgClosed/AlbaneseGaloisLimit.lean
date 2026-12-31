@@ -142,14 +142,14 @@ a graded domain `S` of finite type over `K` generated in degree `1`, and `Ω/K` 
 for example a separable closure of `K`. Then the base change `δ_Ω` of an Albanese cocycle of `X` is
 an Albanese cocycle of `X_Ω`, in every characteristic and for every (possibly imperfect) `K`: every
 `X_L` is projective (`AlgebraicGeometry.Proj.pullbackOverIso`), so it has an Albanese cocycle. -/
-theorem IsAlbaneseCocycle.pullback_of_iso_proj [GeometricallyIntegral X.hom]
-    [LocallyOfFiniteType X.hom] [QuasiCompact X.hom] {S : Type u} [CommRing S] [Algebra K S]
-    {𝒜 : ℕ → Submodule K S} [GradedAlgebra 𝒜] [IsDomain S] [Algebra.FiniteType K S]
-    (h𝒜 : Algebra.adjoin K (𝒜 1 : Set S) = ⊤) (e : X ≅ Proj.over 𝒜)
+theorem IsAlbaneseCocycle.pullback_of_iso_proj [GeometricallyIntegral X.hom] {S : Type u}
+    [CommRing S] [Algebra K S] {𝒜 : ℕ → Submodule K S} [GradedAlgebra 𝒜] [IsDomain S]
+    [Algebra.FiniteType K S] (h𝒜 : Algebra.adjoin K (𝒜 1 : Set S) = ⊤) (e : X ≅ Proj.over 𝒜)
     {A : Over (Spec (.of K))} [GrpObj A] {δ : X ⊗ X ⟶ A} (hδ : IsAlbaneseCocycle δ) :
     IsAlbaneseCocycle
       (Functor.LaxMonoidal.μ (Over.pullback (Spec.map (CommRingCat.ofHom (algebraMap K Ω)))) X X ≫
         (Over.pullback (Spec.map (CommRingCat.ofHom (algebraMap K Ω)))).map δ) := by
+  have := Over.isProper_of_iso_proj h𝒜 e
   refine hδ.pullback_of_forall_finiteGaloisIntermediateField fun L ↦ ?_
   have := Over.isDomain_tensorProduct_of_iso_proj X h𝒜 e L
   have : GeometricallyIntegral ((Over.pullback (specToBase L)).obj X).hom :=
