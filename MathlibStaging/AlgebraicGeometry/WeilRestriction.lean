@@ -385,7 +385,8 @@ lemma surjective_aeval_generators :
 variable (K) [Module.Free K L] [Module.Finite K L] in
 /-- The Weil restriction of the sections of `Y` over an affine open `U`. -/
 abbrev ChartRing : Type u :=
-  Algebra.WeilRestriction (Module.Free.chooseBasis K L) (Subtype.val : generators Y U → Sections Y U)
+  Algebra.WeilRestriction (Module.Free.chooseBasis K L)
+    (Subtype.val : generators Y U → Sections Y U)
 
 variable (K) [Module.Free K L] [Module.Finite K L] in
 /-- The affine chart `R_{L/K}(U) = Spec W(Γ(Y, U))` of the Weil restriction. -/
@@ -451,8 +452,9 @@ lemma pullback_map_pullbackSpecIso_hom {A A' : Type u} [CommRing A] [Algebra K A
           AlgHom.comp_algebraMap]) (by simp) ≫ (pullbackSpecIso K A L).hom =
       (pullbackSpecIso K A' L).hom ≫
         Spec.map (CommRingCat.ofHom (Algebra.WeilRestriction.mapRight A φ).toRingHom) := by
-  have : (pullbackSpecIso K A' L).inv ≫ pullback.map (Spec.map (CommRingCat.ofHom (algebraMap K A')))
-      (specMap K L) (Spec.map (CommRingCat.ofHom (algebraMap K A))) (specMap K L)
+  have : (pullbackSpecIso K A' L).inv ≫
+      pullback.map (Spec.map (CommRingCat.ofHom (algebraMap K A'))) (specMap K L)
+      (Spec.map (CommRingCat.ofHom (algebraMap K A))) (specMap K L)
       (Spec.map (CommRingCat.ofHom φ.toRingHom)) (𝟙 _) (𝟙 _)
       (by rw [Category.comp_id, ← Spec.map_comp, ← CommRingCat.ofHom_comp,
         AlgHom.comp_algebraMap]) (by simp) =
@@ -913,7 +915,8 @@ theorem isSeparated_obj [IsSeparated Y.hom] :
 /-- **The Weil restriction of a scheme locally of finite type is locally of finite type.** -/
 theorem locallyOfFiniteType_obj [LocallyOfFiniteType Y.hom] :
     LocallyOfFiniteType (obj (representableByGlued K Y hY)).hom := by
-  refine IsZariskiLocalAtSource.of_openCover (P := locallyOfFiniteType) (chartsGlueData K Y).openCover
+  refine IsZariskiLocalAtSource.of_openCover (P := locallyOfFiniteType)
+    (chartsGlueData K Y).openCover
     fun (U : Y.left.affineOpens) ↦ ?_
   have : LocallyOfFiniteType (Spec.map (CommRingCat.ofHom (algebraMap L (Sections Y U)))) := by
     rw [← chartι_hom]
