@@ -43,12 +43,12 @@ lemma baseChange_induction {i : ι}
     (tmul : ∀ (s : S) (a : A) (ha : a ∈ 𝒜 i), motive (s ⊗ₜ a) (tmul_mem_baseChange_of_mem s ha))
     (add : ∀ x y hx hy, motive x hx → motive y hy → motive (x + y) (add_mem hx hy))
     {x : S ⊗[R] A} (hx : x ∈ (𝒜 i).baseChange S) : motive x hx := by
-  suffices h : ∀ y : S ⊗[R] 𝒜 i, motive _ ((𝒜 i).toBaseChange S y).2 by
+  suffices h : ∀ y : S ⊗[R] 𝒜 i, motive _ ((𝒜 i).toBaseChange S y).property by
     obtain ⟨y, rfl⟩ := toBaseChange_surjective' _ _ hx
     exact h y
   intro y
   induction y using TensorProduct.inductionOn with
-  | tmul s a => exact tmul s a a.2
+  | tmul s a => exact tmul s a a.property
   | add y z hy hz =>
     simp only [map_add]
     exact add _ _ _ _ hy hz
@@ -79,27 +79,33 @@ lemma _root_.GradedAlgebra.irrelevant_le_map_includeRight :
 
 variable {𝒜} {f : A} {d : ℕ} (hf : f ∈ 𝒜 d)
 
+set_option hygiene false in
+/-- The grading of the base change `S ⊗[R] A`. -/
+local notation3 "𝒜ₛ" => fun i ↦ Submodule.baseChange S (𝒜 i)
+
+
 variable (𝒜) in
 /-- The `R`-algebra structure on `(S ⊗[R] A)_(1 ⊗ f)`, through `S`. -/
 noncomputable abbrev Away.baseChangeAlgebra (f : A) :
-    Algebra R (Away (fun i ↦ (𝒜 i).baseChange S) (GradedAlgebra.includeRight (S := S) 𝒜 f)) :=
+    Algebra R (Away 𝒜ₛ (GradedAlgebra.includeRight (S := S) 𝒜 f)) :=
   Algebra.compHom _ (algebraMap R S)
 
 attribute [local instance] Away.baseChangeAlgebra
 
 lemma Away.algebraMap_baseChange (f : A) (r : R) :
-    algebraMap R (Away (fun i ↦ (𝒜 i).baseChange S) (GradedAlgebra.includeRight (S := S) 𝒜 f)) r =
+    algebraMap R (Away 𝒜ₛ (GradedAlgebra.includeRight (S := S) 𝒜 f)) r =
       algebraMap S _ (algebraMap R S r) :=
   rfl
 
-instance (f : A) : IsScalarTower R S (Away (fun i ↦ (𝒜 i).baseChange S) (GradedAlgebra.includeRight (S := S) 𝒜 f)) :=
-  ⟨fun r s z ↦ by rw [Algebra.compHom_smul_def, Algebra.smul_def, mul_smul]⟩
+instance (f : A) :
+    IsScalarTower R S (Away 𝒜ₛ (GradedAlgebra.includeRight (S := S) 𝒜 f)) :=
+  ⟨fun r s z ↦ by rw [Algebra.compHom_smul_def, Algebra.smul_def r s, mul_smul]⟩
 
 variable (𝒜) in
 /-- The map `A_(f) → (S ⊗[R] A)_(1 ⊗ f)` induced by `a ↦ 1 ⊗ a`, as an `R`-algebra
 homomorphism. -/
 noncomputable def Away.includeRight (f : A) :
-    Away 𝒜 f →ₐ[R] Away (fun i ↦ (𝒜 i).baseChange S) (GradedAlgebra.includeRight (S := S) 𝒜 f) where
+    Away 𝒜 f →ₐ[R] Away 𝒜ₛ (GradedAlgebra.includeRight (S := S) 𝒜 f) where
   __ := Away.map (GradedAlgebra.includeRight (S := S) 𝒜) f
   commutes' r := by
     ext
@@ -113,13 +119,9 @@ variable (𝒜) in
 /-- The `S`-algebra homomorphism `S ⊗[R] A_(f) → (S ⊗[R] A)_(1 ⊗ f)`. It is bijective if `S` is
 flat over `R` (`HomogeneousLocalization.Away.bijective_baseChangeHom`). -/
 noncomputable def Away.baseChangeHom (f : A) :
-    S ⊗[R] Away 𝒜 f →ₐ[S] Away (fun i ↦ (𝒜 i).baseChange S) (GradedAlgebra.includeRight (S := S) 𝒜 f) :=
+    S ⊗[R] Away 𝒜 f →ₐ[S] Away 𝒜ₛ (GradedAlgebra.includeRight (S := S) 𝒜 f) :=
   Algebra.TensorProduct.lift (Algebra.ofId _ _) (Away.includeRight 𝒜 S f)
     fun _ _ ↦ Commute.all _ _
-
-set_option hygiene false in
-/-- The grading of the base change `S ⊗[R] A`. -/
-local notation3 "𝒜ₛ" => fun i ↦ Submodule.baseChange S (𝒜 i)
 
 @[simp]
 lemma Away.baseChangeHom_tmul (s : S) (z : Away 𝒜 f) :
@@ -138,8 +140,9 @@ lemma Away.baseChangeHom_tmul_mk (s : S) (n : ℕ) (a : A) (ha : a ∈ 𝒜 (n �
         (tmul_mem_baseChange_of_mem (p := 𝒜 (n • d)) s ha) := by
   rw [baseChangeHom_tmul, includeRight_mk]
   ext
-  rw [val_mul, val_algebraMap, Away.val_mk, Away.val_mk, IsScalarTower.algebraMap_apply S (S ⊗[R] A),
-    ← Localization.mk_one_eq_algebraMap, Localization.mk_mul, one_mul]
+  rw [val_mul, val_algebraMap, Away.val_mk, Away.val_mk,
+    IsScalarTower.algebraMap_apply S (S ⊗[R] A), ← Localization.mk_one_eq_algebraMap,
+    Localization.mk_mul, one_mul]
   simp [Algebra.TensorProduct.algebraMap_apply, Algebra.TensorProduct.tmul_mul_tmul]
 
 include hf in
