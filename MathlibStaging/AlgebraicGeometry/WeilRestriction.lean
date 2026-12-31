@@ -594,6 +594,67 @@ theorem isRepresentable_functor
 
 end chart
 
+section universal
+
+variable (h : (functor K Y).IsRepresentable)
+
+/-- The point of the functor of points over the identity of the representing scheme. -/
+noncomputable abbrev universalPoint : (functor K Y).obj (op h.has_representation.choose) :=
+  h.has_representation.choose_spec.some.homEquiv (𝟙 _)
+
+/-- The Weil restriction `R_{L/K}(Y)`, as a scheme over `Spec K`. -/
+noncomputable abbrev obj : Over (Spec (.of K)) := Over.mk (universalPoint h).1
+
+/-- The counit `R_{L/K}(Y)_L ⟶ Y`. -/
+noncomputable abbrev counit : (Over.pullback (specMap K L)).obj (obj h) ⟶ Y := (universalPoint h).2
+
+lemma functor_map_universalPoint {T : Over (Spec (.of K))} (t : T ⟶ obj h) :
+    (functor K Y).map t.left.op (universalPoint h) =
+      ⟨T.hom, (Over.pullback (specMap K L)).map t ≫ counit h⟩ := by
+  refine functor_ext (Over.w t) (Eq.trans ?_ (functor_map_snd_left _ _).symm)
+  simp only [Over.comp_left, Over.pullback_map_left, ← Category.assoc]
+  congr 1
+  refine pullback.hom_ext ?_ ?_
+  · simp only [pullback.map, Category.assoc, pullback.lift_fst, Category.comp_id]
+    exact (pullback.lift_fst_assoc _ _ _ _).trans (pullback.lift_fst _ _ _).symm
+  · simp only [pullback.map, Category.assoc, pullback.lift_snd, Category.comp_id]
+    exact (pullback.lift_snd _ _ _).trans (pullback.lift_snd _ _ _).symm
+
+/-- **The universal property of the Weil restriction.** Morphisms `T_L ⟶ Y` over `Spec L` are
+uniquely of the form `t_L ≫ counit` for a morphism `t : T ⟶ R_{L/K}(Y)` over `Spec K`. -/
+lemma existsUnique_comp_counit {T : Over (Spec (.of K))}
+    (g : (Over.pullback (specMap K L)).obj T ⟶ Y) :
+    ∃! t : T ⟶ obj h, (Over.pullback (specMap K L)).map t ≫ counit h = g := by
+  let e := h.has_representation.choose_spec.some
+  let x : (functor K Y).obj (op T.left) := ⟨T.hom, g⟩
+  have he (t : T.left ⟶ h.has_representation.choose) :
+      e.homEquiv t = (functor K Y).map t.op (universalPoint h) := by
+    rw [← Category.comp_id t, e.homEquiv_comp, Category.comp_id]
+  have ht₀ : e.homEquiv.symm x ≫ (universalPoint h).1 = T.hom := by
+    have := congrArg Sigma.fst ((he _).symm.trans (e.homEquiv.apply_symm_apply x))
+    exact this
+  refine ⟨Over.homMk (e.homEquiv.symm x) ht₀, ?_, fun t ht ↦ Over.OverMorphism.ext ?_⟩
+  · have := (functor_map_universalPoint h (Over.homMk (e.homEquiv.symm x) ht₀)).symm.trans
+      ((he _).symm.trans (e.homEquiv.apply_symm_apply x))
+    exact eq_of_heq (Sigma.mk.inj this).2
+  · refine e.homEquiv.injective ((he _).trans ?_)
+    rw [functor_map_universalPoint, ht]
+    exact (e.homEquiv.apply_symm_apply x).symm
+
+/-- The Weil restriction represents `T ↦ Hom_L(T_L, Y)` on schemes over `Spec K`. -/
+noncomputable def representableBy :
+    ((Over.pullback (specMap K L)).op ⋙ yoneda.obj Y).RepresentableBy (obj h) where
+  homEquiv := Equiv.ofBijective (fun t ↦ (Over.pullback (specMap K L)).map t ≫ counit h)
+    ⟨fun t t' htt' ↦ (existsUnique_comp_counit h _).unique htt' rfl,
+      fun g ↦ (existsUnique_comp_counit h g).exists⟩
+  homEquiv_comp f g := by
+    have : (Over.pullback (specMap K L)).map (f ≫ g) ≫ counit h =
+        (Over.pullback (specMap K L)).map f ≫ (Over.pullback (specMap K L)).map g ≫ counit h := by
+      rw [Functor.map_comp, Category.assoc]
+    exact this
+
+end universal
+
 end WeilRestriction
 
 end AlgebraicGeometry
