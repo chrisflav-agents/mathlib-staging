@@ -120,6 +120,19 @@ lemma functor_map_snd_left {T T' : Scheme.{u}} (h : T' ⟶ T) (x : (functor K Y)
   simp only [functor_map_apply, Over.comp_left, Over.pullback_map_left, Over.homMk_left]
   congr 1
 
+lemma functor_map_comp_apply {T T' T'' : Scheme.{u}} (f : T'' ⟶ T') (g : T' ⟶ T)
+    (x : (functor K Y).obj (op T)) :
+    (functor K Y).map (f ≫ g).op x = (functor K Y).map f.op ((functor K Y).map g.op x) := by
+  rw [op_comp, Functor.map_comp]
+  rfl
+
+lemma range_functor_map_snd_left_subset {T T' : Scheme.{u}} (h : T' ⟶ T)
+    (x : (functor K Y).obj (op T)) :
+    Set.range ((functor K Y).map h.op x).2.left ⊆ Set.range x.2.left := by
+  rw [functor_map_snd_left]
+  rintro _ ⟨z, rfl⟩
+  exact ⟨_, (Scheme.Hom.comp_apply _ _ z).symm⟩
+
 /-- If two points of the functor of the Weil restriction become equal after pulling back along
 `a` and `b`, their morphisms to `Y` agree on compatible maps into the two base changes. -/
 lemma comp_snd_eq_of_map_eq {T T' Z W : Scheme.{u}} {x : (functor K Y).obj (op T)}
@@ -420,9 +433,91 @@ lemma functor_map_ofAlgHom {A A' : Type u} [CommRing A] [Algebra K A] [CommRing 
   · simp only [pullback.map, Category.assoc, pullback.lift_fst, pullback.lift_fst_assoc,
       Category.comp_id]
     exact (pullback.lift_fst _ _ _).symm
-  · simp only [pullback.map, Category.assoc, pullback.lift_snd, pullback.lift_snd_assoc,
+  · simp only [pullback.map, Category.assoc, pullback.lift_snd,
       Category.comp_id]
     exact ((pullback.lift_snd _ _ _).trans (Category.comp_id _)).symm
+
+variable (K U) [Module.Free K L] [Module.Finite K L] in
+/-- The universal point of the chart `R_{L/K}(U)`: the counit `R_{L/K}(U)_L ⟶ U ⊆ Y`. -/
+noncomputable def chartPoint : (functor K Y).obj (op (chart K Y U)) :=
+  ⟨Spec.map (CommRingCat.ofHom (algebraMap K (ChartRing K Y U))),
+    ofAlgHom U (ChartRing K Y U) (Algebra.WeilRestriction.homEquiv _ _ _
+      (surjective_aeval_id Y U) (AlgHom.id K _))⟩
+
+variable [Module.Free K L] [Module.Finite K L]
+
+lemma range_chartPoint : Set.range (chartPoint K U).2.left ⊆ U := by
+  have : (chartPoint K U).2.left = _ ≫ chartι Y U :=
+    (ofAlgHom_left _ _).trans (Category.assoc _ _ _).symm
+  rw [this, ← range_chartι Y U]
+  rintro _ ⟨z, rfl⟩
+  exact ⟨_, (Scheme.Hom.comp_apply _ _ z).symm⟩
+
+lemma functor_map_chartPoint (A : Type u) [CommRing A] [Algebra K A]
+    (φ : ChartRing K Y U →ₐ[K] A) :
+    (functor K Y).map (Spec.map (CommRingCat.ofHom φ.toRingHom)).op (chartPoint K U) =
+      ⟨Spec.map (CommRingCat.ofHom (algebraMap K A)), ofAlgHom U A
+        (Algebra.WeilRestriction.homEquiv _ _ _ (surjective_aeval_id Y U) φ)⟩ := by
+  rw [chartPoint, functor_map_ofAlgHom, ← Algebra.WeilRestriction.homEquiv_comp, AlgHom.comp_id]
+
+lemma existsUnique_chart_of_algebra (R : Type u) [CommRing R] [Algebra K R]
+    (x : (functor K Y).obj (op (Spec (.of R))))
+    (hs : x.1 = Spec.map (CommRingCat.ofHom (algebraMap K R))) (hx : Set.range x.2.left ⊆ U) :
+    ∃! t : Spec (.of R) ⟶ chart K Y U, (functor K Y).map t.op (chartPoint K U) = x := by
+  obtain ⟨s, g⟩ := x
+  obtain rfl : s = _ := hs
+  obtain ⟨χ, rfl⟩ := exists_ofAlgHom R g hx
+  let e := Algebra.WeilRestriction.homEquiv (Module.Free.chooseBasis K L) id R
+    (surjective_aeval_id Y U)
+  refine ⟨Spec.map (CommRingCat.ofHom (e.symm χ).toRingHom), ?_, fun t ht ↦ ?_⟩
+  · exact (functor_map_chartPoint R _).trans (by rw [Equiv.apply_symm_apply])
+  obtain ⟨ρ, rfl⟩ : ∃ ρ, Spec.map ρ = t := ⟨Spec.preimage t, Spec.map_preimage t⟩
+  have hρ : CommRingCat.ofHom (algebraMap K (ChartRing K Y U)) ≫ ρ =
+      CommRingCat.ofHom (algebraMap K R) :=
+    Spec.map_injective ((Spec.map_comp _ _).trans (congrArg Sigma.fst ht))
+  let φ : ChartRing K Y U →ₐ[K] R :=
+    { ρ.hom with commutes' := fun r ↦ congrArg (fun f ↦ f.hom r) hρ }
+  have hφ : ρ = CommRingCat.ofHom φ.toRingHom := rfl
+  rw [hφ, functor_map_chartPoint] at ht
+  rw [hφ, ← ofAlgHom_injective R (eq_of_heq (Sigma.mk.inj ht).2), Equiv.symm_apply_apply]
+
+/-- **The chart represents the morphisms landing in `U`**, on affine schemes. -/
+lemma existsUnique_chart_spec (R : CommRingCat.{u}) (x : (functor K Y).obj (op (Spec R)))
+    (hx : Set.range x.2.left ⊆ U) :
+    ∃! t : Spec R ⟶ chart K Y U, (functor K Y).map t.op (chartPoint K U) = x :=
+  letI : Algebra K R := (Spec.preimage x.1).hom.toAlgebra
+  existsUnique_chart_of_algebra R x (Spec.map_preimage x.1).symm hx
+
+/-- Morphisms to the chart are determined by the induced points. -/
+lemma chart_hom_ext {T : Scheme.{u}} {t t' : T ⟶ chart K Y U}
+    (h : (functor K Y).map t.op (chartPoint K U) = (functor K Y).map t'.op (chartPoint K U)) :
+    t = t' := by
+  refine T.affineOpenCover.openCover.hom_ext _ _ fun j ↦ ?_
+  obtain ⟨t₀, -, ht₀⟩ := existsUnique_chart_spec (U := U) (T.affineOpenCover.X j)
+    ((functor K Y).map (T.affineOpenCover.openCover.f j ≫ t).op (chartPoint K U))
+    ((range_functor_map_snd_left_subset _ _).trans (range_chartPoint (U := U)))
+  have h' : (functor K Y).map (T.affineOpenCover.openCover.f j ≫ t').op (chartPoint K U) =
+      (functor K Y).map (T.affineOpenCover.openCover.f j ≫ t).op (chartPoint K U) := by
+    rw [functor_map_comp_apply, functor_map_comp_apply, h]
+  exact (ht₀ _ rfl).trans (ht₀ _ h').symm
+
+/-- **The chart represents the morphisms landing in `U`.** -/
+lemma existsUnique_chart {T : Scheme.{u}} (x : (functor K Y).obj (op T))
+    (hx : Set.range x.2.left ⊆ U) :
+    ∃! t : T ⟶ chart K Y U, (functor K Y).map t.op (chartPoint K U) = x := by
+  let 𝓤 := T.affineOpenCover.openCover
+  have (j : 𝓤.I₀) : ∃! t : 𝓤.X j ⟶ chart K Y U,
+      (functor K Y).map t.op (chartPoint K U) = (functor K Y).map (𝓤.f j).op x :=
+    existsUnique_chart_spec (U := U) (T.affineOpenCover.X j)
+      ((functor K Y).map (𝓤.f j).op x) ((range_functor_map_snd_left_subset _ _).trans hx)
+  choose t ht _ using this
+  let t₀ := 𝓤.glueMorphisms t fun i j ↦ chart_hom_ext (U := U) (by
+    rw [functor_map_comp_apply, functor_map_comp_apply, ht, ht, ← functor_map_comp_apply,
+      ← functor_map_comp_apply, pullback.condition])
+  refine ⟨t₀, functor_ext_of_openCover 𝓤 fun j ↦ ?_, fun t' ht' ↦ 𝓤.hom_ext _ _ fun j ↦ ?_⟩
+  · rw [← functor_map_comp_apply, show 𝓤.f j ≫ t₀ = t j from 𝓤.ι_glueMorphisms _ _ j, ht]
+  · refine chart_hom_ext (U := U) ?_
+    rw [show 𝓤.f j ≫ t₀ = t j from 𝓤.ι_glueMorphisms _ _ j, ht, functor_map_comp_apply, ht']
 
 end chart
 
