@@ -26,8 +26,10 @@ Let `L` be a finite free `K`-algebra and `Y` a scheme over `Spec L`. The *Weil r
 change functor `Over (Spec K) ⥤ Over (Spec L)`.
 
 We construct it when every finite set of points of `Y` lies in an affine open (for example, if
-`Y` is a smooth group variety over a field, or if `L/K` is purely inseparable and every point of
-`Y` lies in an affine open, which always holds). The construction follows the functor of points:
+`Y` is a smooth group variety over a field, or quasi-projective over a field). For purely
+inseparable `L/K`, a map `T_L ⟶ Y` sends the fibre over a point of `T`, a single point, to a single
+point, so it should suffice that every point of `Y` lies in an affine open (always true); this
+variant is not formalised here. The construction follows the functor of points:
 * `AlgebraicGeometry.WeilRestriction.functor`: the functor `T ↦ Σ (s : T ⟶ Spec K), Hom_L(T_L, Y)`
   on all schemes, a Zariski sheaf (`AlgebraicGeometry.WeilRestriction.isSheaf_functor`);
 * for an affine open `U = Spec B` of `Y`, the subfunctor of maps landing in `U` is represented by
@@ -930,7 +932,6 @@ theorem locallyOfFiniteType_obj [LocallyOfFiniteType Y.hom] :
       (RingHom.finiteType_algebraMap.mpr this)
   rw [← toGlued_comp_hom hY U] at this
   exact this
-
 
 end glued
 

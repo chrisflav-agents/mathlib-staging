@@ -36,6 +36,14 @@ factors `C` through `A`, and the counit `R_{E/K}(B')_E ⟶ B'` gives the factori
   purely inseparable extension `E/K`, cocycles on `X_E` factor through `δ_E`.
 * `AlgebraicGeometry.IsAlbaneseCocycle.pullback_of_isPurelyInseparable`: **base change of the
   Albanese variety along purely inseparable algebraic extensions**.
+* `AlgebraicGeometry.IsAlbaneseCocycle.pullback_of_normal_of_iso_proj`: for `X ≅ Proj S` over any
+  field `K` and every normal `Ω/K`, for example an algebraic closure, `δ_Ω` is an Albanese
+  cocycle of `X_Ω`.
+* `AlgebraicGeometry.IsAlbaneseCocycle.isAlbaneseHom_pullback_of_normal_of_iso_proj`,
+  `AlgebraicGeometry.IsAlbaneseCocycle.isAlbaneseTorsor_pullback_of_normal_of_iso_proj`: the same
+  for the Albanese morphism (with a rational point) and the Albanese torsor;
+  `AlgebraicGeometry.IsAlbaneseCocycle.isAlbaneseTorsor_pullback_of_isAlgClosure_of_iso_proj`:
+  over an algebraic closure the Albanese torsor is moreover trivial.
 -/
 
 @[expose] public section
@@ -160,9 +168,8 @@ and geometrically integral over a field `K`, with an Albanese cocycle `δ : X �
 `Ω/K` be a purely inseparable algebraic extension (for example an algebraic closure of a separably
 closed field). Then the base change `δ_Ω` is an Albanese cocycle of `X_Ω`. -/
 theorem IsAlbaneseCocycle.pullback_of_isPurelyInseparable {Ω : Type u} [Field Ω] [Algebra K Ω]
-    [Algebra.IsAlgebraic K Ω] [IsPurelyInseparable K Ω] [GeometricallyIntegral X.hom]
-    [IsProper X.hom] {A : Over (Spec (.of K))} [GrpObj A] {δ : X ⊗ X ⟶ A}
-    (hδ : IsAlbaneseCocycle δ) :
+    [IsPurelyInseparable K Ω] [GeometricallyIntegral X.hom] [IsProper X.hom]
+    {A : Over (Spec (.of K))} [GrpObj A] {δ : X ⊗ X ⟶ A} (hδ : IsAlbaneseCocycle δ) :
     IsAlbaneseCocycle
       (Functor.LaxMonoidal.μ (Over.pullback (Spec.map (CommRingCat.ofHom (algebraMap K Ω)))) X X ≫
         (Over.pullback (Spec.map (CommRingCat.ofHom (algebraMap K Ω)))).map δ) := by
@@ -228,10 +235,10 @@ of `X` is an Albanese cocycle of `X_Ω`: first to the separable closure `Kˢ` of
 Galois descent (`AlgebraicGeometry.IsAlbaneseCocycle.pullback_of_iso_proj`), then along the purely
 inseparable `Ω/Kˢ` (`AlgebraicGeometry.IsAlbaneseCocycle.pullback_of_isPurelyInseparable`). -/
 theorem IsAlbaneseCocycle.pullback_of_normal_of_iso_proj {Ω : Type u} [Field Ω] [Algebra K Ω]
-    [Normal K Ω] [GeometricallyIntegral X.hom] [LocallyOfFiniteType X.hom] [QuasiCompact X.hom]
-    {S : Type u} [CommRing S] [Algebra K S] {𝒜 : ℕ → Submodule K S} [GradedAlgebra 𝒜] [IsDomain S]
-    [Algebra.FiniteType K S] (h𝒜 : Algebra.adjoin K (𝒜 1 : Set S) = ⊤) (e : X ≅ Proj.over 𝒜)
-    {A : Over (Spec (.of K))} [GrpObj A] {δ : X ⊗ X ⟶ A} (hδ : IsAlbaneseCocycle δ) :
+    [Normal K Ω] [GeometricallyIntegral X.hom] {S : Type u} [CommRing S] [Algebra K S]
+    {𝒜 : ℕ → Submodule K S} [GradedAlgebra 𝒜] [IsDomain S] [Algebra.FiniteType K S]
+    (h𝒜 : Algebra.adjoin K (𝒜 1 : Set S) = ⊤) (e : X ≅ Proj.over 𝒜) {A : Over (Spec (.of K))}
+    [GrpObj A] {δ : X ⊗ X ⟶ A} (hδ : IsAlbaneseCocycle δ) :
     IsAlbaneseCocycle
       (Functor.LaxMonoidal.μ (Over.pullback (Spec.map (CommRingCat.ofHom (algebraMap K Ω)))) X X ≫
         (Over.pullback (Spec.map (CommRingCat.ofHom (algebraMap K Ω)))).map δ) := by
@@ -239,13 +246,9 @@ theorem IsAlbaneseCocycle.pullback_of_normal_of_iso_proj {Ω : Type u} [Field Ω
   let P₁ := Over.pullback (Spec.map (CommRingCat.ofHom (algebraMap K Ks)))
   let P₂ := Over.pullback (Spec.map (CommRingCat.ofHom (algebraMap Ks Ω)))
   let P := Over.pullback (Spec.map (CommRingCat.ofHom (algebraMap K Ω)))
-  have hδ₁ := hδ.pullback_of_iso_proj (Ω := Ks) h𝒜 e
   -- `X` is proper, being isomorphic to `Proj S`, and so is `X_{Kˢ}`.
-  have : IsProper X.hom := by
-    have : IsProper (Proj.over 𝒜).hom := Proj.isProper_toSpec h𝒜
-    have : IsIso e.hom.left := inferInstanceAs (IsIso ((Over.forget _).map e.hom))
-    rw [← Over.w e.hom]
-    infer_instance
+  have := Over.isProper_of_iso_proj h𝒜 e
+  have hδ₁ := hδ.pullback_of_iso_proj (Ω := Ks) h𝒜 e
   have : IsProper (P₁.obj X).hom := inferInstanceAs (IsProper (pullback.snd X.hom _))
   have : GeometricallyIntegral (P₁.obj X).hom :=
     inferInstanceAs (GeometricallyIntegral (pullback.snd X.hom _))
@@ -277,5 +280,71 @@ theorem IsAlbaneseCocycle.pullback_of_normal_of_iso_proj {Ω : Type u} [Field Ω
       _ = _ := by rw [key]; simp [eA]
   rw [h]
   exact this
+
+section baseChange
+
+open Over
+
+variable {Ω : Type u} [Field Ω] [Algebra K Ω] [GeometricallyIntegral X.hom] {S : Type u}
+  [CommRing S] [Algebra K S] {𝒜 : ℕ → Submodule K S} [GradedAlgebra 𝒜] [IsDomain S]
+  [Algebra.FiniteType K S] (h𝒜 : Algebra.adjoin K (𝒜 1 : Set S) = ⊤) (e : X ≅ Proj.over 𝒜)
+
+/-- Base change from `K` to `Ω`. -/
+local notation3 "𝔅Ω" => Over.pullback (Spec.map (CommRingCat.ofHom (algebraMap K Ω)))
+
+include h𝒜 e
+
+/-- **Base change of the Albanese morphism to an algebraic closure, over any field.** Let `X` be
+as in `AlgebraicGeometry.IsAlbaneseCocycle.pullback_of_normal_of_iso_proj`, with a `K`-point
+`x₀`, and `Ω/K` a normal extension, for example an algebraic closure. Then the base change to `Ω`
+of the Albanese morphism `x ↦ δ(x, x₀)` of `X` is the Albanese morphism of `X_Ω`. -/
+theorem IsAlbaneseCocycle.isAlbaneseHom_pullback_of_normal_of_iso_proj [Normal K Ω]
+    {A : Over (Spec (.of K))} [GrpObj A] {δ : X ⊗ X ⟶ A} (hδ : IsAlbaneseCocycle δ)
+    (x₀ : 𝟙_ (Over (Spec (.of K))) ⟶ X) :
+    IsAlbaneseHom ((𝔅Ω).map (lift (𝟙 X) (toUnit X ≫ x₀) ≫ δ)) :=
+  have := Over.isProper_of_iso_proj h𝒜 e
+  (hδ.pullback_of_normal_of_iso_proj h𝒜 e).isAlbaneseHom_pullback_map x₀
+
+/-- **Base change of the Albanese torsor along normal extensions, over any field.** Let `X` be as
+in `AlgebraicGeometry.IsAlbaneseCocycle.pullback_of_normal_of_iso_proj`, `Ω/K` a normal extension,
+and `α : X ⟶ P` a morphism to a torsor under `A` whose differences form an Albanese cocycle. Then
+`α_Ω : X_Ω ⟶ P_Ω` is an Albanese torsor of `X_Ω`. -/
+theorem IsAlbaneseCocycle.isAlbaneseTorsor_pullback_of_normal_of_iso_proj [Normal K Ω]
+    {A P : Over (Spec (.of K))} [GrpObj A] [ModObj A P] [IsTorsor A P] {α : X ⟶ P}
+    (hα : IsAlbaneseCocycle (torsorDiffHom A α)) :
+    IsAlbaneseTorsor ((𝔅Ω).obj A) ((𝔅Ω).map α) :=
+  have := Over.isProper_of_iso_proj h𝒜 e
+  (hα.pullback_of_normal_of_iso_proj h𝒜 e).isAlbaneseTorsor_pullback_map
+
+/-- **The Albanese torsor becomes trivial over an algebraic closure, over any field.** Let `X` be
+as in `AlgebraicGeometry.IsAlbaneseCocycle.pullback_of_normal_of_iso_proj`, `Ω` an algebraic
+closure of `K`, and `α : X ⟶ P` a morphism to a torsor under `A` whose differences form an
+Albanese cocycle. Then `α_Ω : X_Ω ⟶ P_Ω` is an Albanese torsor of `X_Ω`, and `P_Ω ≅ A_Ω` by an
+isomorphism of torsors under `A_Ω` that turns `α_Ω` into an Albanese morphism of `X_Ω`. -/
+theorem IsAlbaneseCocycle.isAlbaneseTorsor_pullback_of_isAlgClosure_of_iso_proj
+    [IsAlgClosure K Ω] {A P : Over (Spec (.of K))} [GrpObj A] [ModObj A P] [IsTorsor A P]
+    {α : X ⟶ P} (hα : IsAlbaneseCocycle (torsorDiffHom A α)) :
+    IsAlbaneseTorsor ((𝔅Ω).obj A) ((𝔅Ω).map α) ∧
+      ∃ i : (𝔅Ω).obj P ≅ (𝔅Ω).obj A,
+        (letI := ModObj.regular ((𝔅Ω).obj A)
+         haveI := IsTorsor.regular ((𝔅Ω).obj A)
+         IsEquivariant (𝟙 ((𝔅Ω).obj A)) i.hom) ∧
+        IsAlbaneseHom ((𝔅Ω).map α ≫ i.hom) := by
+  have := Over.isProper_of_iso_proj h𝒜 e
+  have := IsAlgClosure.isAlgClosed (R := K) (K := Ω)
+  have hΩ := hα.pullback_of_normal_of_iso_proj (Ω := Ω) h𝒜 e
+  refine ⟨hΩ.isAlbaneseTorsor_pullback_map, ?_⟩
+  rw [← torsorDiffHom_pullback_map] at hΩ
+  have : GeometricallyIntegral ((𝔅Ω).obj X).hom :=
+    inferInstanceAs (GeometricallyIntegral (pullback.snd X.hom _))
+  have : LocallyOfFiniteType ((𝔅Ω).obj X).hom :=
+    inferInstanceAs (LocallyOfFiniteType (pullback.snd X.hom _))
+  have : QuasiCompact ((𝔅Ω).obj X).hom :=
+    inferInstanceAs (QuasiCompact (pullback.snd X.hom _))
+  obtain ⟨x₀⟩ := Over.nonempty_point ((𝔅Ω).obj X)
+  exact ⟨torsorIsoOfPoint _ (x₀ ≫ (𝔅Ω).map α), isEquivariant_torsorIsoOfPoint _,
+    hΩ.isAlbaneseHom_comp_torsorIsoOfPoint x₀⟩
+
+end baseChange
 
 end AlgebraicGeometry
