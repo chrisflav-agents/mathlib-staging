@@ -7,6 +7,7 @@ module
 
 public import Mathlib.AlgebraicGeometry.Sites.Representability
 public import Mathlib.AlgebraicGeometry.Morphisms.Finite
+public import Mathlib.AlgebraicGeometry.Morphisms.QuasiFinite
 public import MathlibStaging.RingTheory.WeilRestriction
 
 /-!
@@ -31,7 +32,7 @@ We construct it when every finite set of points of `Y` lies in an affine open (f
 
 @[expose] public section
 
-open CategoryTheory Limits Opposite
+open CategoryTheory Limits Opposite TensorProduct
 
 namespace AlgebraicGeometry
 
@@ -222,6 +223,208 @@ theorem isSheaf_functor : Presieve.IsSheaf Scheme.zariskiTopology (functor K Y) 
     exact this.symm
   exact ⟨_, hamalg, fun t ht ↦ functor_ext_of_openCover 𝓤 fun j ↦
     (ht _ (.mk j)).trans (hamalg _ (.mk j)).symm⟩
+
+section open_
+
+variable [Module.Finite K L]
+
+instance : IsFinite (specMap K L) := by
+  rw [IsFinite.SpecMap_iff]
+  exact RingHom.finite_algebraMap.mpr inferInstance
+
+/-- The open subset of `T` over which the morphism `T_L ⟶ Y` of a point lands in `U`: the
+complement of the image of the closed set of points of `T_L` not mapping to `U` under the finite
+projection `T_L ⟶ T`. -/
+noncomputable def preimageOpen {T : Scheme.{u}} (x : (functor K Y).obj (op T)) (U : Y.left.Opens) :
+    T.Opens where
+  carrier := (pullback.fst x.1 (specMap K L) '' {z | x.2.left z ∉ U})ᶜ
+  is_open' := ((pullback.fst x.1 (specMap K L)).isClosedMap _
+    (by exact (x.2.left ⁻¹ᵁ U).isOpen.isClosed_compl)).isOpen_compl
+
+lemma mem_preimageOpen {T : Scheme.{u}} {x : (functor K Y).obj (op T)} {U : Y.left.Opens}
+    {t : T} : t ∈ preimageOpen x U ↔
+      ∀ z, pullback.fst x.1 (specMap K L) z = t → x.2.left z ∈ U := by
+  refine (Iff.rfl : t ∈ preimageOpen x U ↔
+    t ∉ pullback.fst x.1 (specMap K L) '' {z | x.2.left z ∉ U}).trans ?_
+  refine ⟨fun h z hz ↦ ?_, fun h ⟨z, hzU, hz⟩ ↦ hzU (h z hz)⟩
+  by_contra hzU
+  exact h ⟨z, hzU, hz⟩
+
+/-- A pulled back point lands in `U` if and only if the pulling back morphism lands in the
+corresponding open subset. -/
+lemma range_subset_iff {T T' : Scheme.{u}} (x : (functor K Y).obj (op T)) (U : Y.left.Opens)
+    (h : T' ⟶ T) :
+    Set.range ((functor K Y).map h.op x).2.left ⊆ U ↔ Set.range h ⊆ preimageOpen x U := by
+  rw [functor_map_snd_left]
+  have sq : IsPullback (pullback.map (h ≫ x.1) (specMap K L) x.1 (specMap K L) h (𝟙 _) (𝟙 _)
+      (by simp) (by simp)) (pullback.fst _ _) (pullback.fst _ _) h :=
+    IsPullback.of_right (by simpa using (IsPullback.of_hasPullback (h ≫ x.1) (specMap K L)).flip)
+      (by simp) (IsPullback.of_hasPullback x.1 (specMap K L)).flip
+  constructor
+  · rintro hsub _ ⟨t', rfl⟩
+    refine mem_preimageOpen.mpr fun z hz ↦ ?_
+    obtain ⟨z', hz', -⟩ := Scheme.exists_preimage_of_isPullback sq z t' hz
+    exact hsub ⟨z', (Scheme.Hom.comp_apply _ _ z').trans (congrArg (fun w ↦ x.2.left w) hz')⟩
+  · rintro hsub _ ⟨z', rfl⟩
+    refine mem_preimageOpen.mp (hsub ⟨pullback.fst (h ≫ x.1) (specMap K L) z', rfl⟩) _ ?_
+    exact (Scheme.Hom.comp_apply _ _ z').symm.trans
+      ((congrArg (fun f : _ ⟶ T ↦ f z') sq.w).trans (Scheme.Hom.comp_apply _ _ z'))
+
+/-- If every finite set of points of `Y` lies in an affine open, then the open subsets
+`preimageOpen x U` for the affine opens `U` cover `T`, since the fibres of `T_L ⟶ T` are
+finite. -/
+lemma exists_mem_preimageOpen
+    (hY : ∀ S : Set Y.left, S.Finite → ∃ U : Y.left.Opens, IsAffineOpen U ∧ S ⊆ U)
+    {T : Scheme.{u}} (x : (functor K Y).obj (op T)) (t : T) :
+    ∃ U : Y.left.affineOpens, t ∈ preimageOpen x U := by
+  obtain ⟨U, hU, hS⟩ := hY _ (((pullback.fst x.1 (specMap K L)).finite_preimage_singleton
+    t).image x.2.left)
+  exact ⟨⟨U, hU⟩, mem_preimageOpen.mpr fun z hz ↦ hS ⟨z, hz, rfl⟩⟩
+
+end open_
+
+section chart
+
+variable (Y) (U : Y.left.affineOpens)
+
+/-- The sections of `Y` over an affine open `U`, as an `L`-algebra through `Spec Γ(Y, U) ⟶ Y`. -/
+def Sections : Type u := Γ(Y.left, U)
+
+noncomputable instance : CommRing (Sections Y U) := inferInstanceAs (CommRing Γ(Y.left, U))
+
+noncomputable instance : Algebra L (Sections Y U) :=
+  (Spec.preimage (U.property.fromSpec ≫ Y.hom)).hom.toAlgebra
+
+/-- The chart `Spec Γ(Y, U) ⟶ Y` of an affine open. -/
+noncomputable abbrev chartι : Spec (.of (Sections Y U)) ⟶ Y.left := U.property.fromSpec
+
+instance : IsOpenImmersion (chartι Y U) :=
+  IsAffineOpen.isOpenImmersion_fromSpec U.property
+
+lemma chartι_hom :
+    chartι Y U ≫ Y.hom = Spec.map (CommRingCat.ofHom (algebraMap L (Sections Y U))) :=
+  (Spec.map_preimage _).symm
+
+lemma range_chartι : Set.range (chartι Y U) = U := U.property.range_fromSpec
+
+lemma surjective_aeval_id :
+    Function.Surjective (MvPolynomial.aeval (R := L) (id : Sections Y U → Sections Y U)) :=
+  fun x ↦ ⟨MvPolynomial.X x, MvPolynomial.aeval_X _ _⟩
+
+variable (K) [Module.Free K L] [Module.Finite K L] in
+/-- The Weil restriction of the sections of `Y` over an affine open `U`. -/
+abbrev ChartRing : Type u :=
+  Algebra.WeilRestriction (Module.Free.chooseBasis K L) (id : Sections Y U → Sections Y U)
+
+variable (K) [Module.Free K L] [Module.Finite K L] in
+/-- The affine chart `R_{L/K}(U) = Spec W(Γ(Y, U))` of the Weil restriction. -/
+noncomputable abbrev chart : Scheme.{u} := Spec (.of (ChartRing K Y U))
+
+attribute [local instance] Algebra.TensorProduct.rightAlgebra
+
+variable {Y U}
+
+variable (U) in
+/-- The morphism `(Spec A)_L ⟶ Y` over `Spec L` given by an `L`-algebra map
+`Γ(Y, U) → A ⊗[K] L`. -/
+noncomputable def ofAlgHom (A : Type u) [CommRing A] [Algebra K A]
+    (χ : Sections Y U →ₐ[L] A ⊗[K] L) :
+    (Over.pullback (specMap K L)).obj (Over.mk (Spec.map (CommRingCat.ofHom (algebraMap K A)))) ⟶
+      Y :=
+  Over.homMk ((pullbackSpecIso K A L).hom ≫ Spec.map (CommRingCat.ofHom χ.toRingHom) ≫ chartι Y U)
+    (by
+      simp only [Over.pullback_obj_hom, Over.mk_hom, Category.assoc, chartι_hom, ← Spec.map_comp,
+        ← CommRingCat.ofHom_comp, AlgHom.comp_algebraMap]
+      exact pullbackSpecIso_hom_snd K A L)
+
+lemma ofAlgHom_left (A : Type u) [CommRing A] [Algebra K A] (χ : Sections Y U →ₐ[L] A ⊗[K] L) :
+    (ofAlgHom U A χ).left =
+      (pullbackSpecIso K A L).hom ≫ Spec.map (CommRingCat.ofHom χ.toRingHom) ≫ chartι Y U :=
+  rfl
+
+lemma ofAlgHom_injective (A : Type u) [CommRing A] [Algebra K A] :
+    Function.Injective (ofAlgHom (K := K) U A) := by
+  intro χ χ' h
+  have h' := congrArg Over.Hom.left h
+  simp only [ofAlgHom_left, Iso.cancel_iso_hom_left, cancel_mono] at h'
+  have := Spec.map_injective h'
+  exact AlgHom.ext fun b ↦ congrArg (fun f : CommRingCat.of (Sections Y U) ⟶ _ ↦ f.hom b) this
+
+lemma exists_ofAlgHom (A : Type u) [CommRing A] [Algebra K A]
+    (g : (Over.pullback (specMap K L)).obj
+      (Over.mk (Spec.map (CommRingCat.ofHom (algebraMap K A)))) ⟶ Y)
+    (hg : Set.range g.left ⊆ U) : ∃ χ, ofAlgHom U A χ = g := by
+  let g' := IsOpenImmersion.lift (chartι Y U) g.left (by rwa [range_chartι])
+  let χ₀ := Spec.preimage ((pullbackSpecIso K A L).inv ≫ g')
+  have hχ₀ : CommRingCat.ofHom (algebraMap L (Sections Y U)) ≫ χ₀ =
+      CommRingCat.ofHom (algebraMap L (A ⊗[K] L)) := by
+    refine Spec.map_injective ?_
+    rw [Spec.map_comp, Spec.map_preimage, ← chartι_hom, Category.assoc,
+      IsOpenImmersion.lift_fac_assoc, Over.w]
+    exact pullbackSpecIso_inv_snd K A L
+  refine ⟨{ χ₀.hom with commutes' := fun l ↦ congrArg (fun f ↦ f.hom l) hχ₀ },
+    Over.OverMorphism.ext ?_⟩
+  rw [ofAlgHom_left]
+  refine (congrArg (fun f ↦ (pullbackSpecIso K A L).hom ≫ f ≫ chartι Y U)
+    (Spec.map_preimage ((pullbackSpecIso K A L).inv ≫ g'))).trans ?_
+  simp [g']
+
+/-- Naturality of `pullbackSpecIso` in the first factor. -/
+@[reassoc]
+lemma pullback_map_pullbackSpecIso_hom {A A' : Type u} [CommRing A] [Algebra K A] [CommRing A']
+    [Algebra K A'] (φ : A →ₐ[K] A') :
+    pullback.map (Spec.map (CommRingCat.ofHom (algebraMap K A'))) (specMap K L)
+        (Spec.map (CommRingCat.ofHom (algebraMap K A))) (specMap K L)
+        (Spec.map (CommRingCat.ofHom φ.toRingHom)) (𝟙 _) (𝟙 _)
+        (by rw [Category.comp_id, ← Spec.map_comp, ← CommRingCat.ofHom_comp,
+          AlgHom.comp_algebraMap]) (by simp) ≫ (pullbackSpecIso K A L).hom =
+      (pullbackSpecIso K A' L).hom ≫
+        Spec.map (CommRingCat.ofHom (Algebra.WeilRestriction.mapRight A φ).toRingHom) := by
+  have : (pullbackSpecIso K A' L).inv ≫ pullback.map (Spec.map (CommRingCat.ofHom (algebraMap K A')))
+      (specMap K L) (Spec.map (CommRingCat.ofHom (algebraMap K A))) (specMap K L)
+      (Spec.map (CommRingCat.ofHom φ.toRingHom)) (𝟙 _) (𝟙 _)
+      (by rw [Category.comp_id, ← Spec.map_comp, ← CommRingCat.ofHom_comp,
+        AlgHom.comp_algebraMap]) (by simp) =
+      Spec.map (CommRingCat.ofHom (Algebra.WeilRestriction.mapRight A φ).toRingHom) ≫
+        (pullbackSpecIso K A L).inv := by
+    refine pullback.hom_ext ?_ ?_
+    · simp only [Category.assoc, pullback.lift_fst, pullbackSpecIso_inv_fst_assoc,
+        pullbackSpecIso_inv_fst, ← Spec.map_comp]
+      congr 1
+    · simp only [Category.assoc, pullback.lift_snd,
+        pullbackSpecIso_inv_snd, ← Spec.map_comp, Category.comp_id]
+      congr 1
+      ext l
+      simp
+  rw [← cancel_epi (pullbackSpecIso K A' L).inv, reassoc_of% this, Iso.inv_hom_id,
+    Iso.inv_hom_id_assoc, Category.comp_id]
+
+/-- Naturality of `ofAlgHom` in the test algebra. -/
+lemma functor_map_ofAlgHom {A A' : Type u} [CommRing A] [Algebra K A] [CommRing A']
+    [Algebra K A'] (φ : A →ₐ[K] A') (χ : Sections Y U →ₐ[L] A ⊗[K] L) :
+    (functor K Y).map (Spec.map (CommRingCat.ofHom φ.toRingHom)).op
+        ⟨Spec.map (CommRingCat.ofHom (algebraMap K A)), ofAlgHom U A χ⟩ =
+      ⟨Spec.map (CommRingCat.ofHom (algebraMap K A')),
+        ofAlgHom U A' ((Algebra.WeilRestriction.mapRight A φ).comp χ)⟩ := by
+  have h₁ : Spec.map (CommRingCat.ofHom φ.toRingHom) ≫
+      Spec.map (CommRingCat.ofHom (algebraMap K A)) =
+        Spec.map (CommRingCat.ofHom (algebraMap K A')) := by
+    rw [← Spec.map_comp, ← CommRingCat.ofHom_comp, AlgHom.comp_algebraMap]
+  refine functor_ext h₁ (Eq.trans ?_ (functor_map_snd_left _ _).symm)
+  rw [ofAlgHom_left, ofAlgHom_left, AlgHom.toRingHom_comp, CommRingCat.ofHom_comp,
+    Spec.map_comp]
+  simp only [Category.assoc]
+  rw [← pullback_map_pullbackSpecIso_hom_assoc]
+  refine Eq.trans (Category.assoc _ _ _).symm (congrArg (· ≫ ((pullbackSpecIso K A L).hom ≫
+    Spec.map (CommRingCat.ofHom χ.toRingHom) ≫ chartι Y U)) (pullback.hom_ext ?_ ?_))
+  · simp only [pullback.map, Category.assoc, pullback.lift_fst, pullback.lift_fst_assoc,
+      Category.comp_id]
+    exact (pullback.lift_fst _ _ _).symm
+  · simp only [pullback.map, Category.assoc, pullback.lift_snd, pullback.lift_snd_assoc,
+      Category.comp_id]
+    exact ((pullback.lift_snd _ _ _).trans (Category.comp_id _)).symm
+
+end chart
 
 end WeilRestriction
 
