@@ -8,6 +8,7 @@ module
 public import MathlibStaging.AlgebraicGeometry.ProjectiveSpectrum.Normalization
 public import MathlibStaging.AlgebraicGeometry.AlgClosed.SerreCriterion
 public import MathlibStaging.AlgebraicGeometry.AlgClosed.AlbaneseTorsor
+public import MathlibStaging.AlgebraicGeometry.ProjectiveSpectrum.BaseChange
 
 /-!
 # The Albanese variety of projective varieties in positive characteristic
@@ -22,7 +23,10 @@ satisfies Serre's condition `R(V)^p ∩ 𝒪_P = 𝒪_P^p`, so isogeny-maximal g
 
 With the base change machinery, this gives Albanese morphisms (with a rational point), Albanese
 cocycles and Albanese torsors over every field of characteristic `p` whose base change to an
-algebraically closed extension is projective in this sense.
+algebraically closed extension is projective in this sense. Since `Proj` commutes with base change
+and `K̄ ⊗[K] S` is again a graded domain generated in degree `1`
+(`AlgebraicGeometry.Proj.pullbackOverIso`,
+`AlgebraicGeometry.Over.isDomain_tensorProduct_of_iso_proj`), this applies to every `X ≅ Proj S` over any field `K`, in every characteristic.
 
 ## Main results
 
@@ -38,6 +42,10 @@ algebraically closed extension is projective in this sense.
   rational point), Albanese cocycles and Albanese torsors over any field of characteristic `p`,
   when the base change to an algebraically closed extension is projective;
   `Over.exists_isAlbaneseCocycle_of_pullback_iso_proj_of_isAlgClosed` in every characteristic.
+* `AlgebraicGeometry.Over.exists_isAlbaneseHom_of_point_of_iso_proj`,
+  `Over.exists_isAlbaneseCocycle_of_iso_proj`, `Over.exists_isAlbaneseTorsor_of_iso_proj`:
+  **Albanese morphisms (given a rational point), Albanese cocycles and Albanese torsors of
+  projective varieties over any field**, in every characteristic.
 -/
 
 @[expose] public section
@@ -170,6 +178,86 @@ theorem exists_isAlbaneseCocycle_of_pullback_iso_proj_of_isAlgClosed [IsAlgClose
     exact exists_isAlbaneseCocycle_of_pullback_iso_proj_of_charP 𝒜 p f X h𝒜 e
   · have := CharP.charP_to_charZero K
     exact exists_isAlbaneseCocycle_of_pullback_iso_proj 𝒜 f X h𝒜 e
+
+end Over
+
+namespace Over
+
+variable {K S : Type u} [Field K] [CommRing S] [Algebra K S] (𝒜 : ℕ → Submodule K S)
+  [GradedAlgebra 𝒜]
+
+open TensorProduct in
+/-- **Albanese morphisms of the base change of a projective variety to an algebraic closure.**
+Let `X` be geometrically integral of finite type over a field `K`, isomorphic over `K` to `Proj S`
+for a graded domain `S` of finite type over `K` generated in degree `1`. Then `X_{K̄}` is
+isomorphic to `Proj (K̄ ⊗[K] S)`, again a graded domain of finite type generated in degree `1`, so
+it has an Albanese morphism. -/
+theorem exists_isAlbaneseHom_pullback_of_iso_proj (X : Over (Spec (.of K)))
+    [GeometricallyIntegral X.hom] [LocallyOfFiniteType X.hom] [QuasiCompact X.hom] [IsDomain S]
+    [Algebra.FiniteType K S] (h𝒜 : Algebra.adjoin K (𝒜 1 : Set S) = ⊤) (e : X ≅ Proj.over 𝒜) :
+    ∃ (A : Over (Spec (.of (AlgebraicClosure K)))) (_ : GrpObj A)
+      (α : (Over.pullback (Spec.map (CommRingCat.ofHom (algebraMap K (AlgebraicClosure K))))).obj X
+        ⟶ A), IsAlbaneseHom α := by
+  let f := Spec.map (CommRingCat.ofHom (algebraMap K (AlgebraicClosure K)))
+  have := isDomain_tensorProduct_of_iso_proj X h𝒜 e (AlgebraicClosure K)
+  have : GeometricallyIntegral ((Over.pullback f).obj X).hom :=
+    inferInstanceAs (GeometricallyIntegral (pullback.snd X.hom _))
+  have : LocallyOfFiniteType ((Over.pullback f).obj X).hom :=
+    inferInstanceAs (LocallyOfFiniteType (pullback.snd X.hom _))
+  have : QuasiCompact ((Over.pullback f).obj X).hom :=
+    inferInstanceAs (QuasiCompact (pullback.snd X.hom _))
+  exact exists_isAlbaneseHom_of_iso_proj_of_isAlgClosed
+    (fun i ↦ (𝒜 i).baseChange (AlgebraicClosure K)) ((Over.pullback f).obj X)
+    (Proj.adjoin_baseChange_eq_top 𝒜 _ h𝒜)
+    ((Over.pullback f).mapIso e ≪≫ Proj.pullbackOverIso 𝒜 (AlgebraicClosure K))
+
+/-- **Albanese morphisms of projective varieties** (TB1). Let `X` be a geometrically integral
+scheme of finite type over a field `K` with a `K`-point `x₀`, isomorphic over `K` to `Proj S` for a
+graded domain `S` of finite type over `K` generated in degree `1`. Then `X` has an Albanese morphism
+`α` with `α(x₀) = 0`. No assumption on `K` (characteristic, perfectness) is needed. -/
+theorem exists_isAlbaneseHom_of_point_of_iso_proj (X : Over (Spec (.of K)))
+    [GeometricallyIntegral X.hom] [LocallyOfFiniteType X.hom] [QuasiCompact X.hom]
+    (x₀ : 𝟙_ (Over (Spec (.of K))) ⟶ X) [IsDomain S] [Algebra.FiniteType K S]
+    (h𝒜 : Algebra.adjoin K (𝒜 1 : Set S) = ⊤) (e : X ≅ Proj.over 𝒜) :
+    ∃ (A : Over (Spec (.of K))) (_ : GrpObj A) (α : X ⟶ A), IsAlbaneseHom α ∧ x₀ ≫ α = η[A] :=
+  exists_isAlbaneseHom_of_pullback _ X x₀ (exists_isAlbaneseHom_pullback_of_iso_proj 𝒜 X h𝒜 e)
+
+/-- **Albanese cocycles of projective varieties** (TB2-diff). Let `X` be a geometrically integral
+scheme of finite type over a field `K`, isomorphic over `K` to `Proj S` for a graded domain `S` of
+finite type over `K` generated in degree `1`. Then `X` has an Albanese cocycle `δ : X ⊗ X ⟶ A`: the
+differences `(x, y) ↦ β x - β y` of every morphism `β` from `X` to a torsor under an abelian
+variety `B` factor uniquely through `δ`, by a homomorphism `A ⟶ B`
+(`AlgebraicGeometry.IsAlbaneseCocycle.existsUnique_torsor`). `X` need not have a `K`-point; if it
+has one, `x₀`, then `x ↦ δ(x, x₀)` is an Albanese morphism
+(`AlgebraicGeometry.IsAlbaneseCocycle.isAlbaneseHom`). -/
+theorem exists_isAlbaneseCocycle_of_iso_proj (X : Over (Spec (.of K)))
+    [GeometricallyIntegral X.hom] [LocallyOfFiniteType X.hom] [QuasiCompact X.hom] [IsDomain S]
+    [Algebra.FiniteType K S] (h𝒜 : Algebra.adjoin K (𝒜 1 : Set S) = ⊤) (e : X ≅ Proj.over 𝒜) :
+    ∃ (A : Over (Spec (.of K))) (_ : GrpObj A) (δ : X ⊗ X ⟶ A), IsAlbaneseCocycle δ := by
+  let f := Spec.map (CommRingCat.ofHom (algebraMap K (AlgebraicClosure K)))
+  have : IsIntegral ((Over.pullback f).obj X).left :=
+    GeometricallyIntegral.isIntegral_of_subsingleton ((Over.pullback f).obj X).hom
+  exact exists_isAlbaneseCocycle_of_pullback f X (nonempty_point _).some
+    (exists_isAlbaneseHom_pullback_of_iso_proj 𝒜 X h𝒜 e)
+
+/-- **The Albanese torsor of a projective variety** (TB2). Let `X` be a geometrically integral
+scheme of finite type over a field `K`, isomorphic over `K` to `Proj S` for a graded domain `S` of
+finite type over `K` generated in degree `1`. Then `X` has an Albanese torsor: a torsor `P` under
+an abelian variety `A` with a morphism `α : X ⟶ P` such that every morphism `β : X ⟶ T` to a
+torsor under an abelian variety `B` is `α ≫ u` for a unique `u : P ⟶ T` equivariant along a
+homomorphism `A ⟶ B`. `X` need not have a `K`-point. `P` is constructed by Galois descent from a
+point of `X` over a finite Galois extension of `K`, which exists since `X` is geometrically
+reduced (`AlgebraicGeometry.IsAlbaneseCocycle.exists_isAlbaneseTorsor_of_geometricallyReduced`). -/
+theorem exists_isAlbaneseTorsor_of_iso_proj (X : Over (Spec (.of K)))
+    [GeometricallyIntegral X.hom] [LocallyOfFiniteType X.hom] [QuasiCompact X.hom] [IsDomain S]
+    [Algebra.FiniteType K S] (h𝒜 : Algebra.adjoin K (𝒜 1 : Set S) = ⊤) (e : X ≅ Proj.over 𝒜) :
+    ∃ (A P : Over (Spec (.of K))) (_ : GrpObj A) (_ : ModObj A P) (α : X ⟶ P),
+      IsAlbaneseTorsor A α := by
+  let f := Spec.map (CommRingCat.ofHom (algebraMap K (AlgebraicClosure K)))
+  have : IsIntegral ((Over.pullback f).obj X).left :=
+    GeometricallyIntegral.isIntegral_of_subsingleton ((Over.pullback f).obj X).hom
+  exact exists_isAlbaneseTorsor_of_pullback f X (nonempty_point _).some
+    (exists_isAlbaneseHom_pullback_of_iso_proj 𝒜 X h𝒜 e)
 
 end Over
 
