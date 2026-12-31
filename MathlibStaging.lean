@@ -98,6 +98,7 @@ import MathlibStaging.AlgebraicGeometry.Restrict
 import MathlibStaging.AlgebraicGeometry.SeparablePoints
 import MathlibStaging.AlgebraicGeometry.SeparablePointsExamples
 import MathlibStaging.AlgebraicGeometry.SpreadingOut
+import MathlibStaging.AlgebraicGeometry.WeilRestriction
 import MathlibStaging.CategoryTheory.Comma.Over.Pullback
 import MathlibStaging.CategoryTheory.Filtered.Basic
 import MathlibStaging.CategoryTheory.Monoidal.Cartesian.Grp
