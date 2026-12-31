@@ -22,6 +22,10 @@ stabilises; let `N` be the first index with `Z_N = Z_{N+1}`, so that `N ≤ dim 
 of `B` restricts to `Z_N`, and `Z_N` is an abelian variety, the smallest abelian subvariety of `B`
 containing all differences `g x - g y`.
 
+The construction only uses that `B` is a commutative separated group scheme of finite type over
+`K`; then `Z_N` is a closed subgroup scheme, and it is an abelian variety if `B` is one, or if `U`
+is universally closed (for example proper) over `K`.
+
 The group law is constructed without taking reduced induced subschemes, which would not work over
 imperfect fields: everything is obtained by factoring morphisms through the closed immersion
 `Z_N ⟶ B` after precomposing with scheme-theoretically dominant morphisms. The only reducedness
@@ -45,6 +49,9 @@ used is that of the geometrically integral `Wₙ`.
 
 * `AlgebraicGeometry.Over.generated.grpObj`, `AlgebraicGeometry.Over.generated.isAbelianVariety`:
   `generated g` is an abelian variety, and `generatedι g` is a homomorphism.
+* `AlgebraicGeometry.Over.generated.isAbelianVariety_of_universallyClosed`: for `U` universally
+  closed, `generated g` is an abelian variety for any commutative separated group scheme `B` of
+  finite type.
 * `AlgebraicGeometry.Over.generatedIndex_add_le`: the chain stabilises at an index `N` with
   `N + dim Z₀ ≤ dim B`, where `Z₀` is the closure of the set of differences.
 * `AlgebraicGeometry.Over.range_diffHom_subset`: `generated g` contains all `g x - g y`.
