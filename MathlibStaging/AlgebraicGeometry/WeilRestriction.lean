@@ -519,6 +519,79 @@ lemma existsUnique_chart {T : Scheme.{u}} (x : (functor K Y).obj (op T))
   · refine chart_hom_ext (U := U) ?_
     rw [show 𝓤.f j ≫ t₀ = t j from 𝓤.ι_glueMorphisms _ _ j, ht, functor_map_comp_apply, ht']
 
+/-- The morphism of presheaves `yoneda R_{L/K}(U) ⟶ functor` of the chart. -/
+noncomputable abbrev chartHom : yoneda.obj (chart K Y U) ⟶ functor K Y :=
+  yonedaEquiv.symm (chartPoint K U)
+
+/-- The morphism of a chart into the functor of points is an open immersion of presheaves: the
+base change along a point `x` of `T` is the open subscheme `preimageOpen x U` of `T`. -/
+lemma isOpenImmersion_chartHom : IsOpenImmersion.presheaf (chartHom (K := K) (U := U)) := by
+  refine MorphismProperty.relative.of_exists fun T g ↦ ?_
+  let x := yonedaEquiv g
+  let V := preimageOpen x U
+  obtain ⟨r, hr, -⟩ := existsUnique_chart (U := U) ((functor K Y).map V.ι.op x)
+    ((range_subset_iff x U V.ι).mpr (by rw [Scheme.Opens.range_ι]))
+  refine ⟨V, yoneda.map r, V.ι, IsPullback.of_forall_isPullback_app fun Z ↦ ?_, inferInstance⟩
+  have hg (k : Z.unop ⟶ T) : g.app Z k = (functor K Y).map k.op x :=
+    (congrArg (fun φ ↦ φ.app Z k) (Equiv.symm_apply_apply yonedaEquiv g)).symm
+  rw [Types.isPullback_iff]
+  refine ⟨?_, fun k k' ⟨_, h⟩ ↦ (cancel_mono V.ι).mp h,
+    fun (t : Z.unop ⟶ chart K Y U) (k : Z.unop ⟶ T) htk ↦ ?_⟩
+  · ext k
+    have e : (functor K Y).map (k ≫ r).op (chartPoint K U) = g.app Z (k ≫ V.ι) := by
+      rw [hg, functor_map_comp_apply, hr, ← functor_map_comp_apply]
+    exact e
+  · replace htk : (functor K Y).map t.op (chartPoint K U) = (functor K Y).map k.op x :=
+      htk.trans (hg k)
+    have hk : Set.range k ⊆ (V : Set T) := by
+      rw [← range_subset_iff, ← htk]
+      exact (range_functor_map_snd_left_subset _ _).trans (range_chartPoint (U := U))
+    refine ⟨IsOpenImmersion.lift V.ι k (by rwa [Scheme.Opens.range_ι]), ?_,
+      IsOpenImmersion.lift_fac _ _ _⟩
+    refine chart_hom_ext (U := U) ?_
+    have e : (functor K Y).map (IsOpenImmersion.lift V.ι k
+        (by rwa [Scheme.Opens.range_ι]) ≫ r).op (chartPoint K U) =
+          (functor K Y).map t.op (chartPoint K U) := by
+      rw [functor_map_comp_apply, hr, ← functor_map_comp_apply, IsOpenImmersion.lift_fac, htk]
+    exact e
+
+variable (K Y) in
+/-- If every finite set of points of `Y` lies in an affine open, the charts cover the functor of
+points of the Weil restriction. -/
+lemma isLocallySurjective_sigmaDesc
+    (hY : ∀ S : Set Y.left, S.Finite → ∃ U : Y.left.Opens, IsAffineOpen U ∧ S ⊆ U) :
+    Presheaf.IsLocallySurjective Scheme.zariskiTopology
+      (Sigma.desc fun U : Y.left.affineOpens ↦ chartHom (K := K) (U := U)) where
+  imageSieve_mem {T} x := by
+    let 𝓥 : T.OpenCover := Scheme.Cover.mkOfCovers Y.left.affineOpens
+      (fun U ↦ preimageOpen x U) (fun U ↦ (preimageOpen x U).ι) fun t ↦ by
+        obtain ⟨U, hU⟩ := exists_mem_preimageOpen hY x t
+        exact ⟨U, ⟨t, hU⟩, rfl⟩
+    refine Scheme.mem_grothendieckTopology_iff.mpr ⟨𝓥, Presieve.ofArrows_le_iff.mpr
+      fun (U : Y.left.affineOpens) ↦ ?_⟩
+    obtain ⟨r, hr, -⟩ := existsUnique_chart (U := U) ((functor K Y).map (preimageOpen x U).ι.op x)
+      ((range_subset_iff x U _).mpr (by rw [Scheme.Opens.range_ι]))
+    refine ⟨(Sigma.ι (fun U : Y.left.affineOpens ↦ yoneda.obj (chart K Y U)) U).app _ r, ?_⟩
+    have e : (Sigma.desc fun U : Y.left.affineOpens ↦ chartHom (K := K) (U := U)).app
+        (op (preimageOpen x U).toScheme)
+        ((Sigma.ι (fun U : Y.left.affineOpens ↦ yoneda.obj (chart K Y U)) U).app _ r) =
+          (chartHom (K := K) (U := U)).app _ r := by
+      rw [← ConcreteCategory.comp_apply, ← NatTrans.comp_app, Sigma.ι_comp_desc]
+      rfl
+    exact e.trans hr
+
+variable (K Y) in
+/-- **Representability of the Weil restriction.** Let `L` be a finite free `K`-algebra and `Y` a
+scheme over `Spec L` in which every finite set of points lies in an affine open. Then the functor
+`T ↦ Σ (s : T ⟶ Spec K), Hom_L(T_L, Y)` on schemes is representable. -/
+theorem isRepresentable_functor
+    (hY : ∀ S : Set Y.left, S.Finite → ∃ U : Y.left.Opens, IsAffineOpen U ∧ S ⊆ U) :
+    (functor K Y).IsRepresentable :=
+  have := isLocallySurjective_sigmaDesc K Y hY
+  Scheme.LocalRepresentability.isRepresentable
+    (F := ⟨functor K Y, (isSheaf_iff_isSheaf_of_type _ _).mpr (isSheaf_functor K Y)⟩)
+    (fun U : Y.left.affineOpens ↦ isOpenImmersion_chartHom (U := U))
+
 end chart
 
 end WeilRestriction
