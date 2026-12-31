@@ -1540,7 +1540,7 @@ mathlib; along route P considerably more. The largest missing foundations, in or
       (`HeightOneQuotient.exists_germ_app_eq_mul`).
     - *No separatedness*: a surjective morphism injective on all sections is an epimorphism
       (`Scheme.Hom.epi_of_surjective_of_injective_app`), and so is its base change along an
-      open immersion (`Scheme.Hom.epi_pullbackSnd`). So `π` is an epimorphism, `hom_ext` holds
+      open immersion (`Scheme.Hom.epi_pullback_snd`). So `π` is an epimorphism, `hom_ext` holds
       for every target, and the gluing in `HeightOneQuotient.lift` works for every target scheme
       (`IsLift.ext` along open immersions). The #72 nit on `isSeparated_left` is resolved by the
       general `Scheme.isSeparated_of_isSeparated` (not in mathlib) in the
