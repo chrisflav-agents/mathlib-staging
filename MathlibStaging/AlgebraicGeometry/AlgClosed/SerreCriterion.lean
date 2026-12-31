@@ -41,6 +41,9 @@ gives `n = t_C`, i.e. `n* = 0`.
 * `AlgebraicGeometry.InvariantDerivation.app_mem_subring_frobeniusField`: **a morphism killing
   all invariant differentials has functions killed by all derivations**, so it factors through
   the Frobenius quotient (A4d).
+* `AlgebraicGeometry.InvariantDerivation.fromTwist`: the morphism `(C / n)^{(1/p)} ⟶ C` induced
+  by the Frobenius of `C`, bijective on points (`fromTwist_bijective`) and a homomorphism
+  (`isMonHom_fromTwist`).
 * `AlgebraicGeometry.InvariantDifferential.injective_pullbackAt_of_isIsogenyMaximal`: **Serre's
   criterion**.
 -/
@@ -61,11 +64,6 @@ attribute [local instance] Over.stalkAlgebra
 
 section twist
 
-instance {S X : Scheme.{u}} (f : X ⟶ S) (e : S ⟶ S) [IsIso e] [GeometricallyIntegral f] :
-    GeometricallyIntegral (f ≫ e) :=
-  MorphismProperty.of_isPullback (P := @GeometricallyIntegral) (f' := 𝟙 X) (g := f)
-    (f := inv e) (IsPullback.of_horiz_isIso ⟨by simp⟩) ‹_›
-
 variable (e : Spec (.of k) ⟶ Spec (.of k)) [IsIso e]
 
 /-- The twist of an abelian variety by an automorphism `e` of `Spec k`: the same scheme, with
@@ -80,23 +78,6 @@ lemma isAbelianVariety_map (A : Over (Spec (.of k))) [GrpObj A] [IsAbelianVariet
     geometricallyIntegral := inferInstanceAs (GeometricallyIntegral (A.hom ≫ e)) }
 
 end twist
-
-lemma Scheme.Hom.injective_of_surjective_of_injective_comp {X Y Z : Scheme.{u}} (f : X ⟶ Y)
-    (g : Y ⟶ Z) [Surjective f] (h : Function.Injective (f ≫ g)) : Function.Injective g := by
-  intro a b hab
-  obtain ⟨a, rfl⟩ := f.surjective a
-  obtain ⟨b, rfl⟩ := f.surjective b
-  exact congr_arg f (h (by simpa using hab))
-
-lemma Scheme.Hom.surjective_of_surjective_comp {X Y Z : Scheme.{u}} (f : X ⟶ Y) (g : Y ⟶ Z)
-    [Surjective (f ≫ g)] : Surjective g :=
-  ⟨fun z ↦ by
-    obtain ⟨x, rfl⟩ := (f ≫ g).surjective z
-    exact ⟨f x, rfl⟩⟩
-
-instance (X : Scheme.{u}) (p : ℕ) [Fact p.Prime] (hp : (p : Γ(X, ⊤)) = 0) :
-    Surjective (X.frobenius p hp) :=
-  ⟨fun x ↦ ⟨x, rfl⟩⟩
 
 namespace InvariantDifferential
 
@@ -218,6 +199,126 @@ lemma eq_top_of_degree_eq_one {n : Submodule k (invariant C)} (hn : ∀ D ∈ n,
   exact Submodule.eq_top_of_finrank_eq
     ((Nat.pow_right_injective (Fact.out : p.Prime).two_le hd).symm.trans (finrank_top _ _))
 
+omit [IsAlgClosed k] in
+/-- `C / n ⟶ C / t_C` is bijective on points, since `C ⟶ C / n` and `C ⟶ C / t_C` are. -/
+lemma bijective_toHeightOneQuotientTop (n : Submodule k (invariant C)) :
+    Function.Bijective (toHeightOneQuotientTop p n).left := by
+  have h (x : C.left) : (toHeightOneQuotientTop p n).left ((toHeightOneQuotient n p).left x) =
+      (toHeightOneQuotient ⊤ p).left x := by
+    rw [← Scheme.Hom.comp_apply, ← Over.comp_left, toHeightOneQuotient_toHeightOneQuotientTop]
+  have hπ := (isHomeomorph_toHeightOneQuotient (A := C) n p).bijective
+  have hπ' := (isHomeomorph_toHeightOneQuotient (A := C) ⊤ p).bijective
+  refine ⟨fun a b hab ↦ ?_, fun y ↦ ?_⟩
+  · obtain ⟨a, rfl⟩ := hπ.2 a
+    obtain ⟨b, rfl⟩ := hπ.2 b
+    rw [h, h] at hab
+    rw [hπ'.1 hab]
+  · obtain ⟨x, rfl⟩ := hπ'.2 y
+    exact ⟨_, h x⟩
+
+omit [IsAlgClosed k] in
+instance (n : Submodule k (invariant C)) : Surjective (toHeightOneQuotientTop p n).left :=
+  ⟨(bijective_toHeightOneQuotientTop p n).2⟩
+
+variable (k) in
+/-- The Frobenius `Spec k ⟶ Spec k`, the spectrum of `x ↦ x ^ p`. It is an isomorphism, since
+`k` is perfect. -/
+noncomputable abbrev specFrobenius : Spec (.of k) ⟶ Spec (.of k) :=
+  Spec.map (CommRingCat.ofHom (_root_.frobenius k p))
+
+instance : IsIso (specFrobenius k p) := by
+  have : IsIso (CommRingCat.ofHom (_root_.frobenius k p)) :=
+    (ConcreteCategory.isIso_iff_bijective _).mpr (bijective_frobenius k p)
+  infer_instance
+
+omit [IsAlgClosed k] in
+lemma specFrobenius_eq : specFrobenius k p =
+    (Spec (.of k)).frobenius p (Over.natCast_Spec_eq_zero (k := k) p) :=
+  (Scheme.frobenius_Spec p (CommRingCat.of k) _).symm
+
+/-- The morphism `C / t_C ⟶ C` induced by the absolute Frobenius of `C`. -/
+noncomputable def frobeniusTop : (heightOneQuotient C ⊤ p).left ⟶ C.left :=
+  have : CharP C.left.functionField p := Over.charP_functionField C p
+  HeightOneQuotient.frobeniusLift (constantsField C ⊤).toSubfield (pow_mem_constantsField p ⊤)
+    (Over.natCast_appTop_eq_zero C p)
+
+omit [IsAlgClosed k] in
+@[reassoc]
+lemma toHeightOneQuotient_frobeniusTop : (toHeightOneQuotient ⊤ p).left ≫ frobeniusTop p =
+    C.left.frobenius p (Over.natCast_appTop_eq_zero C p) :=
+  have : CharP C.left.functionField p := Over.charP_functionField C p
+  HeightOneQuotient.toHeightOneQuotient_frobeniusLift _ _ _
+
+omit [IsAlgClosed k] in
+/-- `C / t_C ⟶ C` lies over the Frobenius of `Spec k`. -/
+lemma frobeniusTop_comp :
+    frobeniusTop p ≫ C.hom = (heightOneQuotient C ⊤ p).hom ≫ specFrobenius k p := by
+  have : CharP C.left.functionField p := Over.charP_functionField C p
+  rw [specFrobenius_eq]
+  exact HeightOneQuotient.frobeniusLift_comp _ _ _ _ _ _
+    (InvariantDerivation.toHeightOneQuotient_hom ⊤ p)
+
+omit [IsAlgClosed k] in
+lemma frobeniusTop_bijective : Function.Bijective (frobeniusTop (C := C) p) :=
+  have : CharP C.left.functionField p := Over.charP_functionField C p
+  HeightOneQuotient.frobeniusLift_bijective _ _ _
+
+omit [IsAlgClosed k] in
+instance : Surjective (frobeniusTop (C := C) p) :=
+  ⟨(frobeniusTop_bijective p).2⟩
+
+/-- **The twisted Frobenius** `(C / n)^{(1/p)} ⟶ C`: the composite `C / n ⟶ C / t_C ⟶ C`, a
+morphism over `k` after twisting `C / n` by the Frobenius of `Spec k` (`Over.map`, the same
+scheme with structure morphism composed with the Frobenius). -/
+noncomputable def fromTwist (n : Submodule k (invariant C)) :
+    (Over.map (specFrobenius k p)).obj (heightOneQuotient C n p) ⟶ C :=
+  Over.homMk ((toHeightOneQuotientTop p n).left ≫ frobeniusTop p) (by
+    rw [Category.assoc, frobeniusTop_comp, ← Category.assoc, Over.w (toHeightOneQuotientTop p n)]
+    rfl)
+
+omit [IsAlgClosed k] in
+lemma fromTwist_left (n : Submodule k (invariant C)) :
+    (fromTwist p n).left = (toHeightOneQuotientTop p n).left ≫ frobeniusTop p :=
+  rfl
+
+omit [IsAlgClosed k] in
+lemma fromTwist_bijective (n : Submodule k (invariant C)) :
+    Function.Bijective (fromTwist p n).left := by
+  have h : ⇑(fromTwist p n).left =
+      ⇑(frobeniusTop (C := C) p) ∘ ⇑(toHeightOneQuotientTop p n).left :=
+    funext fun x ↦ Scheme.Hom.comp_apply _ _ x
+  rw [h]
+  exact (frobeniusTop_bijective p).comp (bijective_toHeightOneQuotientTop p n)
+
+instance (n : Submodule k (invariant C)) : Surjective (fromTwist p n).left :=
+  ⟨(fromTwist_bijective p n).2⟩
+
+/-- **The twisted Frobenius is a homomorphism**, for the group law of `C / n` transported to its
+twist: by rigidity, since it maps the unit to the unit. -/
+lemma isMonHom_fromTwist (n : Submodule k (invariant C)) :
+    letI := Functor.Monoidal.ofChosenFiniteProducts (Over.map (specFrobenius k p))
+    letI : GrpObj ((Over.map (specFrobenius k p)).obj (heightOneQuotient C n p)) :=
+      Functor.grpObjObj
+    IsMonHom (fromTwist p n) := by
+  let := Functor.Monoidal.ofChosenFiniteProducts (Over.map (specFrobenius k p))
+  let : GrpObj ((Over.map (specFrobenius k p)).obj (heightOneQuotient C n p)) :=
+    Functor.grpObjObj
+  have : IsAbelianVariety ((Over.map (specFrobenius k p)).obj (heightOneQuotient C n p)) :=
+    isAbelianVariety_map _ _
+  have hε : (Functor.LaxMonoidal.ε (Over.map (specFrobenius k p))).left ≫
+      (Spec (.of k)).frobenius p (Over.natCast_Spec_eq_zero p) = 𝟙 _ := by
+    rw [← specFrobenius_eq]
+    simpa using Over.w (Functor.LaxMonoidal.ε (Over.map (specFrobenius k p)))
+  refine IsAbelianVariety.isMonHom_of_one_comp _ ?_
+  ext1
+  simp only [fromTwist, Functor.obj.η_def, Over.comp_left, Over.map_map_left, Over.homMk_left,
+    InvariantDerivation.one_def, quotientOne, Category.assoc]
+  rw [← Over.comp_left_assoc (toHeightOneQuotient n p) (toHeightOneQuotientTop p n),
+    toHeightOneQuotient_toHeightOneQuotientTop, toHeightOneQuotient_frobeniusTop,
+    Scheme.Hom.comp_frobenius p η[C].left (Over.natCast_Spec_eq_zero p)
+      (Over.natCast_appTop_eq_zero C p), ← Category.assoc]
+  exact (congr_arg (· ≫ η[C].left) hε).trans (Category.id_comp _)
+
 end InvariantDerivation
 
 namespace InvariantDifferential
@@ -240,26 +341,6 @@ theorem injective_pullbackAt_of_isIsogenyMaximal [IsAlgClosed k] (p : ℕ) [Fact
   let n := (pullbackOrthogonal γ).toSubmodule
   have hn : ∀ D ∈ n, pMap C p D ∈ n := fun D hD ↦ pMap_mem_pullbackOrthogonal γ p hD
   let π := InvariantDerivation.toHeightOneQuotient n p
-  let π' := InvariantDerivation.toHeightOneQuotient
-    (⊤ : Submodule k (InvariantDerivation.invariant C)) p
-  let q := toHeightOneQuotientTop p n
-  have hπq : π ≫ q = π' := toHeightOneQuotient_toHeightOneQuotientTop p n
-  -- the Frobenius `C / t_C ⟶ C`
-  have hpC := Over.natCast_appTop_eq_zero C p
-  let Φ : (InvariantDerivation.heightOneQuotient C ⊤ p).left ⟶ C.left :=
-    HeightOneQuotient.frobeniusLift (constantsField C ⊤).toSubfield (pow_mem_constantsField p ⊤)
-      hpC
-  have hΦ : π'.left ≫ Φ = C.left.frobenius p hpC :=
-    HeightOneQuotient.toHeightOneQuotient_frobeniusLift _ _ _
-  let e := Spec.map (CommRingCat.ofHom (_root_.frobenius k p))
-  have : IsIso (CommRingCat.ofHom (_root_.frobenius k p)) :=
-    (ConcreteCategory.isIso_iff_bijective _).mpr (bijective_frobenius k p)
-  have he : e = (Spec (.of k)).frobenius p (Over.natCast_Spec_eq_zero p) :=
-    (Scheme.frobenius_Spec p (CommRingCat.of k) _).symm
-  have hΦe : Φ ≫ C.hom = (InvariantDerivation.heightOneQuotient C ⊤ p).hom ≫ e := by
-    rw [he]
-    exact HeightOneQuotient.frobeniusLift_comp _ _ _ _ _ _
-      (InvariantDerivation.toHeightOneQuotient_hom ⊤ p)
   -- the composite `X ⟶ C ⟶ C / n` factors through the Frobenius quotient `X / k(X)^p`
   have hg := app_mem_subring_frobeniusField (γ ≫ π)
     (pullbackAt_comp_toHeightOneQuotient_eq_zero γ p)
@@ -267,76 +348,48 @@ theorem injective_pullbackAt_of_isIsogenyMaximal [IsAlgClosed k] (p : ℕ) [Fact
   have hβ : Over.toFrobeniusQuotient X p ≫ β = γ ≫ π :=
     Over.toFrobeniusQuotient_frobeniusQuotientLift X p _ hg
   have : IsIso (Over.fromFrobeniusQuotient X p) := Over.isIso_fromFrobeniusQuotient X p hX
-  -- the twist `B^{(1/p)}` of `B = C / n` and the homomorphism `B^{(1/p)} ⟶ C`
-  let := Functor.Monoidal.ofChosenFiniteProducts (Over.map e)
-  let : GrpObj ((Over.map e).obj (InvariantDerivation.heightOneQuotient C n p)) :=
+  -- the twist `B^{(1/p)}` of `B = C / n` and the homomorphism `q'' : B^{(1/p)} ⟶ C`
+  let := Functor.Monoidal.ofChosenFiniteProducts (Over.map (specFrobenius k p))
+  let : GrpObj ((Over.map (specFrobenius k p)).obj (InvariantDerivation.heightOneQuotient C n p)) :=
     Functor.grpObjObj
-  have : IsAbelianVariety ((Over.map e).obj (InvariantDerivation.heightOneQuotient C n p)) :=
-    isAbelianVariety_map e _
-  let q'' : (Over.map e).obj (InvariantDerivation.heightOneQuotient C n p) ⟶ C :=
-    Over.homMk (q.left ≫ Φ) (by
-      rw [Category.assoc, hΦe, ← Category.assoc, Over.w q]
-      rfl)
-  let β'' : X ⟶ (Over.map e).obj (InvariantDerivation.heightOneQuotient C n p) :=
+  have : IsAbelianVariety
+      ((Over.map (specFrobenius k p)).obj (InvariantDerivation.heightOneQuotient C n p)) :=
+    isAbelianVariety_map _ _
+  let q'' := fromTwist p n
+  have : IsMonHom q'' := isMonHom_fromTwist p n
+  let β'' : X ⟶ (Over.map (specFrobenius k p)).obj (InvariantDerivation.heightOneQuotient C n p) :=
     Over.homMk (inv (Over.fromFrobeniusQuotient X p) ≫ β.left) (by
       rw [Over.map_obj_hom, Category.assoc, ← Category.assoc β.left, Over.w β,
         ← Over.fromFrobeniusQuotient_hom, IsIso.inv_hom_id_assoc])
   have hβq : β'' ≫ q'' = γ := by
     ext1
-    simp only [β'', q'', Over.comp_left, Over.homMk_left]
+    simp only [β'', q'', Over.comp_left, Over.homMk_left, fromTwist_left]
     rw [Category.assoc, IsIso.inv_comp_eq,
       ← cancel_epi (Over.toFrobeniusQuotient X p).left,
       Over.toFrobeniusQuotient_fromFrobeniusQuotient_assoc, ← Over.comp_left_assoc, hβ,
-      Over.comp_left_assoc, ← Over.comp_left_assoc π, hπq, hΦ,
-      Scheme.Hom.comp_frobenius p γ.left (Over.natCast_appTop_eq_zero X p) hpC]
-  -- `q''` is bijective on points, dominant and a homomorphism
-  have hqsurj : Surjective q.left := by
-    have : Surjective (π.left ≫ q.left) := by rw [← Over.comp_left, hπq]; infer_instance
-    exact Scheme.Hom.surjective_of_surjective_comp π.left q.left
-  have hΦsurj : Surjective Φ := by
-    have : Surjective (π'.left ≫ Φ) := by rw [hΦ]; infer_instance
-    exact Scheme.Hom.surjective_of_surjective_comp π'.left Φ
-  have hqinj : Function.Injective q.left :=
-    Scheme.Hom.injective_of_surjective_of_injective_comp π.left q.left (by
-      rw [← Over.comp_left, hπq]
-      exact toHeightOneQuotient_injective _ _)
-  have hΦinj : Function.Injective Φ :=
-    Scheme.Hom.injective_of_surjective_of_injective_comp π'.left Φ (by
-      rw [hΦ]
-      exact fun _ _ h ↦ h)
-  have hq''inj : Function.Injective q''.left := fun a b h ↦ hqinj (hΦinj h)
-  have : IsDominant q''.left := by
-    have : Surjective q''.left := inferInstanceAs (Surjective (q.left ≫ Φ))
-    infer_instance
-  have hε : (Functor.LaxMonoidal.ε (Over.map e)).left ≫
-      (Spec (.of k)).frobenius p (Over.natCast_Spec_eq_zero p) = 𝟙 _ := by
-    rw [← he]
-    simpa using Over.w (Functor.LaxMonoidal.ε (Over.map e))
-  have : IsMonHom q'' := IsAbelianVariety.isMonHom_of_one_comp q'' (by
-    ext1
-    simp only [q'', Functor.obj.η_def, Over.comp_left, Over.map_map_left, Over.homMk_left,
-      InvariantDerivation.one_def, quotientOne, Category.assoc]
-    rw [← Over.comp_left_assoc π q, hπq, hΦ,
-      Scheme.Hom.comp_frobenius p η[C].left (Over.natCast_Spec_eq_zero p) hpC, ← Category.assoc]
-    exact (congr_arg (· ≫ η[C].left) hε).trans (Category.id_comp _))
+      Over.comp_left_assoc, ← Over.comp_left_assoc π, toHeightOneQuotient_toHeightOneQuotientTop,
+      toHeightOneQuotient_frobeniusTop, Scheme.Hom.comp_frobenius p γ.left
+        (Over.natCast_appTop_eq_zero X p) (Over.natCast_appTop_eq_zero C p)]
   -- `γ` factors through the homomorphism `q''`, so `q''` is an isomorphism
   have hgen : Over.IsGenerating β'' := by
     have h := hγ.isGenerating
     rw [← hβq, Over.IsGenerating, Over.range_generatedι_comp_hom] at h
     refine Set.eq_univ_iff_forall.mpr fun z ↦ ?_
     obtain ⟨y, hy, hyz⟩ := (h ▸ Set.mem_univ (q''.left z) : q''.left z ∈ q''.left '' _)
-    exact hq''inj hyz ▸ hy
-  have hdim : topologicalKrullDim ((Over.map e).obj
+    exact (fromTwist_bijective p n).1 hyz ▸ hy
+  have hdim : topologicalKrullDim ((Over.map (specFrobenius k p)).obj
       (InvariantDerivation.heightOneQuotient C n p)).left ≤ topologicalKrullDim C.left :=
     (isHomeomorph_toHeightOneQuotient n p).topologicalKrullDim_eq.ge
   have : IsIso q'' := hγ.2 _ β'' q'' hgen hβq hdim
-  -- so `q` has degree one, and `p ^ dim n = p ^ dim C`
-  have : IsIso (q.left ≫ Φ) := (Over.forget _).map_isIso q''
-  have hd₁ := Scheme.Hom.degree_eq_one_of_isOpenImmersion (q.left ≫ Φ)
+  -- so `C / n ⟶ C / t_C` has degree one, and `p ^ dim n = p ^ dim C`
+  have : IsIso ((toHeightOneQuotientTop p n).left ≫ frobeniusTop p) :=
+    (Over.forget _).map_isIso q''
+  have hd₁ := Scheme.Hom.degree_eq_one_of_isOpenImmersion
+    ((toHeightOneQuotientTop p n).left ≫ frobeniusTop p)
   rw [Scheme.Hom.degree_comp] at hd₁
   exact (pullbackOrthogonal_eq_top_iff γ).mp ((LieSubalgebra.toSubmodule_eq_top _).mp
-    (eq_top_of_degree_eq_one p hn q hπq
-      (Nat.dvd_one.mp ⟨Φ.degree, by rw [mul_comm]; exact hd₁.symm⟩)))
+    (eq_top_of_degree_eq_one p hn _ (toHeightOneQuotient_toHeightOneQuotientTop p n)
+      (Nat.dvd_one.mp ⟨(frobeniusTop p).degree, by rw [mul_comm]; exact hd₁.symm⟩)))
 
 end InvariantDifferential
 
