@@ -85,7 +85,6 @@ lemma frobenius_base : (frobenius X p hp).base = 𝟙 _ :=
 lemma frobenius_apply (x : X) : frobenius X p hp x = x :=
   rfl
 
-@[simp]
 lemma frobenius_preimage (U : X.Opens) : frobenius X p hp ⁻¹ᵁ U = U :=
   rfl
 
