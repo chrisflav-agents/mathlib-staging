@@ -9,6 +9,7 @@ public import Mathlib.AlgebraicGeometry.Sites.Representability
 public import Mathlib.AlgebraicGeometry.Morphisms.Finite
 public import Mathlib.AlgebraicGeometry.Morphisms.QuasiFinite
 public import MathlibStaging.RingTheory.WeilRestriction
+public import Mathlib.CategoryTheory.Monoidal.Cartesian.Grp
 
 /-!
 # Weil restriction of schemes
@@ -596,11 +597,11 @@ end chart
 
 section universal
 
-variable (h : (functor K Y).IsRepresentable)
+variable {R : Scheme.{u}} (h : (functor K Y).RepresentableBy R)
 
 /-- The point of the functor of points over the identity of the representing scheme. -/
-noncomputable abbrev universalPoint : (functor K Y).obj (op h.has_representation.choose) :=
-  h.has_representation.choose_spec.some.homEquiv (𝟙 _)
+noncomputable abbrev universalPoint : (functor K Y).obj (op R) :=
+  h.homEquiv (𝟙 _)
 
 /-- The Weil restriction `R_{L/K}(Y)`, as a scheme over `Spec K`. -/
 noncomputable abbrev obj : Over (Spec (.of K)) := Over.mk (universalPoint h).1
@@ -625,21 +626,21 @@ uniquely of the form `t_L ≫ counit` for a morphism `t : T ⟶ R_{L/K}(Y)` over
 lemma existsUnique_comp_counit {T : Over (Spec (.of K))}
     (g : (Over.pullback (specMap K L)).obj T ⟶ Y) :
     ∃! t : T ⟶ obj h, (Over.pullback (specMap K L)).map t ≫ counit h = g := by
-  let e := h.has_representation.choose_spec.some
   let x : (functor K Y).obj (op T.left) := ⟨T.hom, g⟩
-  have he (t : T.left ⟶ h.has_representation.choose) :
-      e.homEquiv t = (functor K Y).map t.op (universalPoint h) := by
-    rw [← Category.comp_id t, e.homEquiv_comp, Category.comp_id]
-  have ht₀ : e.homEquiv.symm x ≫ (universalPoint h).1 = T.hom := by
-    have := congrArg Sigma.fst ((he _).symm.trans (e.homEquiv.apply_symm_apply x))
+  have he (t : T.left ⟶ R) :
+      h.homEquiv t = (functor K Y).map t.op (universalPoint h) := by
+    rw [← Category.comp_id t, h.homEquiv_comp, Category.comp_id]
+  have ht₀ : h.homEquiv.symm x ≫ (universalPoint h).1 = T.hom := by
+    have := congrArg Sigma.fst ((he _).symm.trans (h.homEquiv.apply_symm_apply x))
     exact this
-  refine ⟨Over.homMk (e.homEquiv.symm x) ht₀, ?_, fun t ht ↦ Over.OverMorphism.ext ?_⟩
-  · have := (functor_map_universalPoint h (Over.homMk (e.homEquiv.symm x) ht₀)).symm.trans
-      ((he _).symm.trans (e.homEquiv.apply_symm_apply x))
+  refine ⟨Over.homMk (h.homEquiv.symm x) ht₀, ?_, fun t ht ↦ Over.OverMorphism.ext ?_⟩
+  · have := (functor_map_universalPoint h (Over.homMk (h.homEquiv.symm x) ht₀)).symm.trans
+      ((he _).symm.trans (h.homEquiv.apply_symm_apply x))
     exact eq_of_heq (Sigma.mk.inj this).2
-  · refine e.homEquiv.injective ((he _).trans ?_)
-    rw [functor_map_universalPoint, ht]
-    exact (e.homEquiv.apply_symm_apply x).symm
+  · refine h.homEquiv.injective ((he _).trans ?_)
+    refine (functor_map_universalPoint h t).trans ?_
+    rw [ht]
+    exact (h.homEquiv.apply_symm_apply x).symm
 
 /-- The Weil restriction represents `T ↦ Hom_L(T_L, Y)` on schemes over `Spec K`. -/
 noncomputable def representableBy :
@@ -654,6 +655,39 @@ noncomputable def representableBy :
     exact this
 
 end universal
+
+section group
+
+open MonObj
+
+variable {R : Scheme.{u}} (h : (functor K Y).RepresentableBy R) [GrpObj Y]
+
+/-- The Weil restriction represents `T ↦ Hom_L(T_L, Y)` as a presheaf of groups. -/
+noncomputable def representableByGrp :
+    (((Over.pullback (specMap K L)).op ⋙ yonedaGrpObj Y) ⋙ forget _).RepresentableBy (obj h) where
+  homEquiv := (representableBy h).homEquiv
+  homEquiv_comp f g := (representableBy h).homEquiv_comp f g
+
+/-- **The Weil restriction of a group scheme is a group scheme.** -/
+noncomputable instance grpObj : GrpObj (obj h) :=
+  GrpObj.ofRepresentableBy (obj h) ((Over.pullback (specMap K L)).op ⋙ yonedaGrpObj Y)
+    (representableByGrp h)
+
+lemma pullback_map_mul_comp_counit {T : Over (Spec (.of K))} (f g : T ⟶ obj h) :
+    (Over.pullback (specMap K L)).map (f * g) ≫ counit h =
+      ((Over.pullback (specMap K L)).map f ≫ counit h) *
+        ((Over.pullback (specMap K L)).map g ≫ counit h) :=
+  ((yonedaGrpObjIsoOfRepresentableBy (obj h)
+    ((Over.pullback (specMap K L)).op ⋙ yonedaGrpObj Y) (representableByGrp h)).hom.app
+    (op T)).hom.map_mul f g
+
+lemma pullback_map_one_comp_counit {T : Over (Spec (.of K))} :
+    (Over.pullback (specMap K L)).map (1 : T ⟶ obj h) ≫ counit h = 1 :=
+  ((yonedaGrpObjIsoOfRepresentableBy (obj h)
+    ((Over.pullback (specMap K L)).op ⋙ yonedaGrpObj Y) (representableByGrp h)).hom.app
+    (op T)).hom.map_one
+
+end group
 
 end WeilRestriction
 
