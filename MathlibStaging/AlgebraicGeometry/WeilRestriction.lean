@@ -928,7 +928,82 @@ theorem locallyOfFiniteType_obj [LocallyOfFiniteType Y.hom] :
   rw [← toGlued_comp_hom hY U] at this
   exact this
 
+
 end glued
+
+section compact
+
+variable {K L : Type u} [Field K] [Field L] [Algebra K L]
+
+/-- `Spec` of a purely inseparable field extension is universally injective. -/
+lemma universallyInjective_specMap [IsPurelyInseparable K L] :
+    UniversallyInjective (specMap K L) := by
+  refine ((tfae_universallyInjective (specMap K L)).out 1 2).mpr fun Ω [Field Ω] g₁ g₂ h ↦ ?_
+  obtain ⟨φ₁, rfl⟩ : ∃ φ, Spec.map φ = g₁ := ⟨_, Spec.map_preimage g₁⟩
+  obtain ⟨φ₂, rfl⟩ : ∃ φ, Spec.map φ = g₂ := ⟨_, Spec.map_preimage g₂⟩
+  have : CommRingCat.ofHom (algebraMap K L) ≫ φ₁ = CommRingCat.ofHom (algebraMap K L) ≫ φ₂ :=
+    Spec.map_injective (by rw [Spec.map_comp, Spec.map_comp]; exact h)
+  have := IsPurelyInseparable.injective_comp_algebraMap K L Ω (a₁ := φ₁.hom) (a₂ := φ₂.hom)
+    (congrArg CommRingCat.Hom.hom this)
+  rw [show φ₁ = φ₂ from CommRingCat.hom_ext this]
+
+instance : Surjective (specMap K L) :=
+  ⟨fun _ ↦ ⟨Nonempty.some inferInstance, Subsingleton.elim _ _⟩⟩
+
+variable {Y : Over (Spec (.of L))} [Module.Finite K L]
+  (hY : ∀ S : Set Y.left, S.Finite → ∃ U : Y.left.Opens, IsAffineOpen U ∧ S ⊆ U)
+
+include hY in
+/-- **The Weil restriction along a purely inseparable extension of a quasi-compact scheme is
+quasi-compact**: the fibres of `T_L ⟶ T` are single points, so finitely many charts suffice. -/
+lemma compactSpace_glued [IsPurelyInseparable K L] [CompactSpace Y.left] :
+    CompactSpace (glued K Y) := by
+  have := universallyInjective_specMap (K := K) (L := L)
+  let e := representableByGlued K Y hY
+  let u := universalPoint e
+  obtain ⟨S, hS⟩ := isCompact_univ.elim_finite_subcover
+    (fun U : Y.left.affineOpens ↦ (U : Set Y.left)) (fun U ↦ U.val.isOpen)
+    (fun y _ ↦ by
+      obtain ⟨_, ⟨U, hU, rfl⟩, hy, -⟩ :=
+        Y.left.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ y) isOpen_univ
+      exact Set.mem_iUnion.mpr ⟨⟨U, hU⟩, hy⟩)
+  have hsub (U : Y.left.affineOpens) :
+      (preimageOpen u U : Set (glued K Y)) ⊆ Set.range (toGlued K Y U) := by
+    rintro r hr
+    obtain ⟨t, ht, -⟩ := existsUnique_chart (U := U) ((functor K Y).map (preimageOpen u U).ι.op u)
+      ((range_subset_iff u U _).mpr (by rw [Scheme.Opens.range_ι]))
+    have : t ≫ toGlued K Y U = (preimageOpen u U).ι := e.homEquiv.injective (by
+      rw [toGlued_comp hY, ht, ← Category.comp_id (preimageOpen u U).ι, e.homEquiv_comp,
+        Category.comp_id])
+    exact ⟨t ⟨r, hr⟩, (Scheme.Hom.comp_apply t (toGlued K Y U) ⟨r, hr⟩).symm.trans
+      (by rw [this]; rfl)⟩
+  refine ⟨?_⟩
+  have hcover : (Set.univ : Set (glued K Y)) ⊆ ⋃ U ∈ S, Set.range (toGlued K Y U) := by
+    intro r _
+    have : UniversallyInjective (pullback.fst u.1 (specMap K L)) :=
+      MorphismProperty.of_isPullback (P := @UniversallyInjective)
+        (IsPullback.of_hasPullback _ _).flip
+        inferInstance
+    have : Surjective (pullback.fst u.1 (specMap K L)) :=
+      MorphismProperty.of_isPullback (P := @Surjective)
+        (IsPullback.of_hasPullback _ _).flip
+        inferInstance
+    obtain ⟨z, hz⟩ := (pullback.fst u.1 (specMap K L)).surjective r
+    obtain ⟨U, hUS, hU⟩ := Set.mem_iUnion₂.mp (hS (Set.mem_univ (u.2.left z)))
+    refine Set.mem_iUnion₂.mpr ⟨U, hUS, hsub U (mem_preimageOpen.mpr fun z' hz' ↦ ?_)⟩
+    rwa [(pullback.fst u.1 (specMap K L)).injective (hz'.trans hz.symm)]
+  exact (S.finite_toSet.isCompact_biUnion fun U _ ↦
+    isCompact_range (toGlued K Y U).continuous).of_isClosed_subset isClosed_univ hcover
+
+include hY in
+/-- **The Weil restriction along a purely inseparable extension of a quasi-compact scheme is
+quasi-compact.** -/
+theorem quasiCompact_obj [IsPurelyInseparable K L] [CompactSpace Y.left] :
+    QuasiCompact (obj (representableByGlued K Y hY)).hom :=
+  have := compactSpace_glued (K := K) hY
+  (quasiCompact_iff_compactSpace _).mpr this
+
+end compact
 
 end WeilRestriction
 
