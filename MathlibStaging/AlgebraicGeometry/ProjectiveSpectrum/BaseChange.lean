@@ -8,6 +8,7 @@ module
 public import Mathlib.AlgebraicGeometry.ProjectiveSpectrum.Functor
 public import MathlibStaging.RingTheory.GradedAlgebra.TensorProduct
 public import MathlibStaging.AlgebraicGeometry.ProjectiveSpectrum.Normalization
+public import Mathlib.AlgebraicGeometry.ProjectiveSpectrum.Proper
 
 /-!
 # Base change of `Proj`
@@ -171,6 +172,48 @@ lemma adjoin_baseChange_eq_top (h𝒜 : Algebra.adjoin K (𝒜 1 : Set A) = ⊤)
     (Algebra.adjoin_mono ?_))
   rintro - ⟨a, ha, rfl⟩
   exact Submodule.tmul_mem_baseChange_of_mem _ ha
+
+end Proj
+
+namespace Proj
+
+variable {K S : Type u} [Field K] [CommRing S] [Algebra K S] {𝒜 : ℕ → Submodule K S}
+  [GradedAlgebra 𝒜]
+
+/-- If `S` is generated in degree `1`, its elements of degree `0` are scalars. -/
+lemma mem_range_algebraMap_of_mem_zero (h𝒜 : Algebra.adjoin K (𝒜 1 : Set S) = ⊤) {x : S}
+    (hx : x ∈ 𝒜 0) : x ∈ Set.range (algebraMap K S) := by
+  let φ : S →ₐ[K] S :=
+    { GradedRing.projZeroRingHom 𝒜 with
+      commutes' r := (GradedRing.projZeroRingHom_apply 𝒜 _).trans
+        (DirectSum.decompose_of_mem_same 𝒜 (SetLike.algebraMap_mem_graded 𝒜 r)) }
+  have hφ : φ x = x := (GradedRing.projZeroRingHom_apply 𝒜 _).trans
+    (DirectSum.decompose_of_mem_same 𝒜 hx)
+  have : (⊤ : Subalgebra K S).map φ ≤ ⊥ := by
+    rw [← h𝒜, Algebra.map_adjoin, Algebra.adjoin_le_iff]
+    rintro - ⟨y, hy, rfl⟩
+    rw [show φ y = 0 from (GradedRing.projZeroRingHom_apply 𝒜 y).trans
+      (DirectSum.decompose_of_mem_ne 𝒜 hy one_ne_zero)]
+    exact zero_mem _
+  obtain ⟨r, hr⟩ := Algebra.mem_bot.mp (this ⟨x, trivial, hφ⟩)
+  exact ⟨r, hr⟩
+
+/-- `Proj S` is proper over `K` if `S` is of finite type over `K` and generated in degree `1`. -/
+lemma isProper_toSpec [Nontrivial S] [Algebra.FiniteType K S]
+    (h𝒜 : Algebra.adjoin K (𝒜 1 : Set S) = ⊤) : IsProper (Proj.toSpec 𝒜) := by
+  have : IsScalarTower K (𝒜 0) S :=
+    IsScalarTower.of_algebraMap_eq (R := K) (S := 𝒜 0) (A := S) fun c ↦
+      (SetLike.GradeZero.coe_algebraMap 𝒜 c).symm
+  have : Algebra.FiniteType (𝒜 0) S := .of_restrictScalars_finiteType K (𝒜 0) S
+  have : Nontrivial (𝒜 0) := ⟨⟨1, 0, fun h ↦ one_ne_zero (congrArg Subtype.val h :)⟩⟩
+  have hbij : Function.Bijective (algebraMap K (𝒜 0)) := by
+    refine ⟨(algebraMap K (𝒜 0)).injective, fun x ↦ ?_⟩
+    obtain ⟨r, hr⟩ := mem_range_algebraMap_of_mem_zero h𝒜 x.property
+    exact ⟨r, Subtype.ext ((SetLike.GradeZero.coe_algebraMap 𝒜 r).trans hr)⟩
+  have : IsIso (CommRingCat.ofHom (algebraMap K (𝒜 0))) :=
+    (RingEquiv.ofBijective _ hbij).toCommRingCatIso.isIso_hom
+  rw [Proj.toSpec]
+  infer_instance
 
 end Proj
 

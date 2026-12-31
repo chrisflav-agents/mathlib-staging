@@ -9,6 +9,7 @@ public import MathlibStaging.AlgebraicGeometry.WeilRestriction
 public import MathlibStaging.AlgebraicGeometry.AlgClosed.AlbaneseGaloisLimit
 public import MathlibStaging.AlgebraicGeometry.AlgClosed.BaseChange
 public import MathlibStaging.AlgebraicGeometry.Group.AffineOpen
+public import Mathlib.FieldTheory.IsSepClosed
 
 /-!
 # Base change of the Albanese variety along purely inseparable extensions
@@ -150,8 +151,7 @@ theorem IsAlbaneseCocycle.exists_comp_eq_of_isPurelyInseparable {E : Type u} [Fi
   have h1 : P.map η[R] ≫ WeilRestriction.counit e = toUnit _ ≫ η[B'] := by
     have := WeilRestriction.pullback_map_one_comp_counit e (T := 𝟙_ _)
     rwa [Hom.one_def, toUnit_unique (toUnit (𝟙_ _)) (𝟙 _), Category.id_comp, Hom.one_def] at this
-  simp only [φ, Category.assoc, ← Functor.map_comp_assoc, IsMonHom.one_hom_assoc,
-    IsMonHom.one_hom]
+  simp only [φ, ← Functor.map_comp_assoc, IsMonHom.one_hom_assoc]
   rw [Functor.obj.η_def, Category.assoc, h1, ← Category.assoc,
     toUnit_unique (_ ≫ toUnit _) (𝟙 _), Category.id_comp]
 
@@ -203,5 +203,79 @@ theorem IsAlbaneseCocycle.pullback_of_isPurelyInseparable {Ω : Type u} [Field �
   -- Uniqueness: the base change of an Albanese cocycle is generating.
   exact (Over.isGenerating_μ_pullback_map _ hδ.isGenerating).hom_ext
     (IsTranslatedHom.of_isMonHom φ') (IsTranslatedHom.of_isMonHom φ) (hφ'.trans hφε.symm)
+
+/-- An Albanese cocycle stays one after precomposition with an isomorphism of the source. -/
+lemma IsAlbaneseCocycle.iso_comp {X' A : Over (Spec (.of K))} [GrpObj A] {δ : X ⊗ X ⟶ A}
+    (hδ : IsAlbaneseCocycle δ) (e : X' ≅ X) : IsAlbaneseCocycle ((e.hom ⊗ₘ e.hom) ≫ δ) := by
+  have hc {B : Over (Spec (.of K))} [GrpObj B] {Z Z' : Over (Spec (.of K))} (f : Z' ⟶ Z)
+      {ε : Z ⊗ Z ⟶ B} (hε : Over.IsCocycle ε) : Over.IsCocycle ((f ⊗ₘ f) ≫ ε) :=
+    fun _ x y z ↦ by
+      simpa only [Category.assoc, CartesianMonoidalCategory.lift_map_assoc] using
+        hε (x ≫ f) (y ≫ f) (z ≫ f)
+  refine ⟨hδ.isAbelianVariety, hc e.hom hδ.isCocycle, fun B _ _ ε hε ↦ ?_⟩
+  obtain ⟨φ, ⟨hφ, hδφ⟩, huniq⟩ := hδ.existsUnique B ((e.inv ⊗ₘ e.inv) ≫ ε) (hc e.inv hε)
+  refine ⟨φ, ⟨hφ, ?_⟩, fun φ' ⟨hφ', h⟩ ↦ huniq φ' ⟨hφ', ?_⟩⟩
+  · rw [Category.assoc, hδφ, tensorHom_comp_tensorHom_assoc, Iso.hom_inv_id, id_tensorHom_id,
+      Category.id_comp]
+  · rw [← h, Category.assoc, tensorHom_comp_tensorHom_assoc, Iso.inv_hom_id, id_tensorHom_id,
+      Category.id_comp]
+
+/-- **Base change of the Albanese variety to an algebraic closure, over any field.** Let `X` be
+geometrically integral of finite type over a field `K`, isomorphic over `K` to `Proj S` for a
+graded domain `S` of finite type over `K` generated in degree `1`, and let `Ω/K` be a normal
+extension, for example an algebraic closure. Then the base change `δ_Ω` of an Albanese cocycle `δ`
+of `X` is an Albanese cocycle of `X_Ω`: first to the separable closure `Kˢ` of `K` in `Ω` by
+Galois descent (`AlgebraicGeometry.IsAlbaneseCocycle.pullback_of_iso_proj`), then along the purely
+inseparable `Ω/Kˢ` (`AlgebraicGeometry.IsAlbaneseCocycle.pullback_of_isPurelyInseparable`). -/
+theorem IsAlbaneseCocycle.pullback_of_normal_of_iso_proj {Ω : Type u} [Field Ω] [Algebra K Ω]
+    [Normal K Ω] [GeometricallyIntegral X.hom] [LocallyOfFiniteType X.hom] [QuasiCompact X.hom]
+    {S : Type u} [CommRing S] [Algebra K S] {𝒜 : ℕ → Submodule K S} [GradedAlgebra 𝒜] [IsDomain S]
+    [Algebra.FiniteType K S] (h𝒜 : Algebra.adjoin K (𝒜 1 : Set S) = ⊤) (e : X ≅ Proj.over 𝒜)
+    {A : Over (Spec (.of K))} [GrpObj A] {δ : X ⊗ X ⟶ A} (hδ : IsAlbaneseCocycle δ) :
+    IsAlbaneseCocycle
+      (Functor.LaxMonoidal.μ (Over.pullback (Spec.map (CommRingCat.ofHom (algebraMap K Ω)))) X X ≫
+        (Over.pullback (Spec.map (CommRingCat.ofHom (algebraMap K Ω)))).map δ) := by
+  let Ks := separableClosure K Ω
+  let P₁ := Over.pullback (Spec.map (CommRingCat.ofHom (algebraMap K Ks)))
+  let P₂ := Over.pullback (Spec.map (CommRingCat.ofHom (algebraMap Ks Ω)))
+  let P := Over.pullback (Spec.map (CommRingCat.ofHom (algebraMap K Ω)))
+  have hδ₁ := hδ.pullback_of_iso_proj (Ω := Ks) h𝒜 e
+  -- `X` is proper, being isomorphic to `Proj S`, and so is `X_{Kˢ}`.
+  have : IsProper X.hom := by
+    have : IsProper (Proj.over 𝒜).hom := Proj.isProper_toSpec h𝒜
+    have : IsIso e.hom.left := inferInstanceAs (IsIso ((Over.forget _).map e.hom))
+    rw [← Over.w e.hom]
+    infer_instance
+  have : IsProper (P₁.obj X).hom := inferInstanceAs (IsProper (pullback.snd X.hom _))
+  have : GeometricallyIntegral (P₁.obj X).hom :=
+    inferInstanceAs (GeometricallyIntegral (pullback.snd X.hom _))
+  have hδ₂ := hδ₁.pullback_of_isPurelyInseparable (Ω := Ω)
+  let ξ : P₁ ⋙ P₂ ≅ P := Over.pullbackCompIso _ _ _ (by rw [← Spec.map_comp]; rfl)
+  have : IsMonHom (show P₂.obj (P₁.obj A) ⟶ P.obj A from ξ.hom.app A) :=
+    Functor.IsGrpObjInduced.isMonHom_app ξ.hom
+      ((Functor.isGrpObjInduced_grpObjObj P₁ A).comp P₂) (Functor.isGrpObjInduced_grpObjObj P A)
+  have key : Functor.LaxMonoidal.μ P X X ≫ P.map δ ≫ ξ.inv.app A =
+      (ξ.inv.app X ⊗ₘ ξ.inv.app X) ≫ Functor.LaxMonoidal.μ P₂ _ _ ≫
+        P₂.map (Functor.LaxMonoidal.μ P₁ X X ≫ P₁.map δ) := by
+    rw [← cancel_epi (ξ.hom.app X ⊗ₘ ξ.hom.app X), tensorHom_comp_tensorHom_assoc]
+    simp only [Iso.hom_inv_id_app, id_tensorHom_id, Category.id_comp]
+    rw [← NatTrans.IsMonoidal.tensor_assoc (τ := ξ.hom)]
+    simp only [P, P₁, P₂]
+    rw [← NatTrans.naturality_assoc, Iso.hom_inv_id_app, Category.comp_id,
+      Functor.LaxMonoidal.comp_μ]
+    simp
+  let eA : P₂.obj (P₁.obj A) ≅ P.obj A := ξ.app A
+  have : IsMonHom eA.hom := ‹IsMonHom (show P₂.obj (P₁.obj A) ⟶ P.obj A from _)›
+  have := (hδ₂.comp_iso eA).iso_comp (ξ.app X).symm
+  have h : Functor.LaxMonoidal.μ P X X ≫ P.map δ =
+      ((ξ.app X).symm.hom ⊗ₘ (ξ.app X).symm.hom) ≫
+        (Functor.LaxMonoidal.μ P₂ _ _ ≫ P₂.map (Functor.LaxMonoidal.μ P₁ X X ≫ P₁.map δ)) ≫
+          eA.hom := by
+    calc Functor.LaxMonoidal.μ P X X ≫ P.map δ =
+        (Functor.LaxMonoidal.μ P X X ≫ P.map δ ≫ ξ.inv.app A) ≫ ξ.hom.app A := by
+          rw [Category.assoc, Category.assoc, Iso.inv_hom_id_app, Category.comp_id]
+      _ = _ := by rw [key]; simp [eA]
+  rw [h]
+  exact this
 
 end AlgebraicGeometry
