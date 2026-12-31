@@ -181,6 +181,79 @@ lemma sumDiffHom_succ (n : ℕ) :
 lemma lift_id_id_diffHom : lift (𝟙 U) (𝟙 U) ≫ diffHom g = 1 := by
   simp [diffHom, comp_mul, GrpObj.comp_inv]
 
+lemma diffHom_comp {U' : Over (Spec (.of K))} (e : U' ⟶ U) :
+    diffHom (e ≫ g) = (e ⊗ₘ e) ≫ diffHom g := by
+  simp [diffHom, comp_mul, GrpObj.comp_inv]
+
+section functoriality
+
+variable {B' : Over (Spec (.of K))} [GrpObj B'] (φ : B ⟶ B') [IsMonHom φ]
+
+lemma sumDiffHom_comp (n : ℕ) : sumDiffHom (g ≫ φ) n = sumDiffHom g n ≫ φ := by
+  have hd : diffHom (g ≫ φ) = diffHom g ≫ φ := by
+    simp [diffHom, MonObj.mul_comp, GrpObj.inv_comp]
+  induction n with
+  | zero => exact hd
+  | succ n ih => rw [sumDiffHom_succ, sumDiffHom_succ, MonObj.mul_comp, ih, hd]; simp
+
+end functoriality
+
+namespace generated
+
+/-- The diagonal of `Wₘ` is mapped to the unit by `sumDiffHom g m`. -/
+lemma exists_comp_sumDiffHom_eq_one (m : ℕ) :
+    ∃ δ : U ⟶ diffSource U m, δ ≫ sumDiffHom g m = 1 := by
+  induction m with
+  | zero => exact ⟨lift (𝟙 U) (𝟙 U), lift_id_id_diffHom g⟩
+  | succ m ih =>
+    obtain ⟨δ, hδ⟩ := ih
+    refine ⟨lift δ (lift (𝟙 U) (𝟙 U)), ?_⟩
+    rw [sumDiffHom_succ, comp_mul, lift_fst_assoc, lift_snd_assoc, hδ, lift_id_id_diffHom,
+      _root_.mul_one]
+
+variable [IsCommMonObj B] in
+/-- Swapping the coordinates of every pair inverts `sumDiffHom g m`. -/
+lemma exists_comp_sumDiffHom_eq_inv (m : ℕ) :
+    ∃ σ : diffSource U m ⟶ diffSource U m, σ ≫ sumDiffHom g m = (sumDiffHom g m)⁻¹ := by
+  have hd : (β_ U U).hom ≫ diffHom g = (diffHom g)⁻¹ := by
+    simp [diffHom, comp_mul, GrpObj.comp_inv, mul_comm]
+  induction m with
+  | zero => exact ⟨(β_ U U).hom, hd⟩
+  | succ m ih =>
+    obtain ⟨σ, hσ⟩ := ih
+    refine ⟨σ ⊗ₘ (β_ U U).hom, ?_⟩
+    rw [sumDiffHom_succ, comp_mul, tensorHom_fst_assoc, tensorHom_snd_assoc, hσ, hd,
+      GrpObj.comp_inv, GrpObj.comp_inv, mul_inv]
+
+lemma universallyClosed_diffSource [UniversallyClosed U.hom] (n : ℕ) :
+    UniversallyClosed (diffSource U n).hom := by
+  induction n with
+  | zero => exact inferInstanceAs (UniversallyClosed (pullback.fst U.hom U.hom ≫ U.hom))
+  | succ n ih =>
+    have : UniversallyClosed (U ⊗ U).hom :=
+      inferInstanceAs (UniversallyClosed (pullback.fst U.hom U.hom ≫ U.hom))
+    exact inferInstanceAs
+      (UniversallyClosed (pullback.fst (diffSource U n).hom (U ⊗ U).hom ≫ (diffSource U n).hom))
+
+end generated
+
+variable [GeometricallyIntegral U.hom] in
+instance : IsIntegral U.left :=
+  GeometricallyIntegral.isIntegral_of_subsingleton U.hom
+
+variable [GeometricallyIntegral U.hom] [QuasiCompact U.hom] in
+/-- The morphism `sumDiffHom g n` factors through the image of `sumDiffHom g (n + 1)`: the latter
+restricts to the former on `Wₙ ⊗ U`, embedded into `Wₙ₊₁` by the diagonal of the last factor,
+and the projection `Wₙ ⊗ U ⟶ Wₙ` is scheme-theoretically dominant. -/
+lemma ker_le_ker_sumDiffHom (n : ℕ) :
+    (sumDiffHom g (n + 1)).left.imageι.ker ≤ (sumDiffHom g n).left.ker := by
+  refine IsClosedImmersion.ker_le_ker_of_comp_eq _ (fst (diffSource U n) U).left _
+    (((diffSource U n ◁ lift (𝟙 U) (𝟙 U) : _ ⟶ diffSource U (n + 1))) ≫
+      toImage (sumDiffHom g (n + 1))).left ?_
+  rw [← imageι_left, ← Over.comp_left, ← Over.comp_left, Category.assoc, toImage_imageι,
+    sumDiffHom_succ, comp_mul, whiskerLeft_fst_assoc, whiskerLeft_snd_assoc,
+    lift_id_id_diffHom, comp_one, _root_.mul_one]
+
 section variety
 
 variable [GeometricallyIntegral U.hom] [LocallyOfFiniteType U.hom] [QuasiCompact U.hom]
@@ -207,24 +280,9 @@ instance (n : ℕ) : QuasiCompact (diffSource U n).hom := (diffSource_props n).2
 instance (n : ℕ) : IsIntegral (diffSource U n).left :=
   GeometricallyIntegral.isIntegral_of_subsingleton (diffSource U n).hom
 
-instance : IsIntegral U.left :=
-  GeometricallyIntegral.isIntegral_of_subsingleton U.hom
+section subgroup
 
-variable [IsCommMonObj B] [IsSeparated B.hom] [LocallyOfFiniteType B.hom] [QuasiCompact B.hom]
-
-omit [LocallyOfFiniteType U.hom] [IsCommMonObj B] [IsSeparated B.hom] [LocallyOfFiniteType B.hom]
-  [QuasiCompact B.hom] in
-/-- The morphism `sumDiffHom g n` factors through the image of `sumDiffHom g (n + 1)`: the latter
-restricts to the former on `Wₙ ⊗ U`, embedded into `Wₙ₊₁` by the diagonal of the last factor,
-and the projection `Wₙ ⊗ U ⟶ Wₙ` is scheme-theoretically dominant. -/
-lemma ker_le_ker_sumDiffHom (n : ℕ) :
-    (sumDiffHom g (n + 1)).left.imageι.ker ≤ (sumDiffHom g n).left.ker := by
-  refine IsClosedImmersion.ker_le_ker_of_comp_eq _ (fst (diffSource U n) U).left _
-    (((diffSource U n ◁ lift (𝟙 U) (𝟙 U) : _ ⟶ diffSource U (n + 1))) ≫
-      toImage (sumDiffHom g (n + 1))).left ?_
-  rw [← imageι_left, ← Over.comp_left, ← Over.comp_left, Category.assoc, toImage_imageι,
-    sumDiffHom_succ, comp_mul, whiskerLeft_fst_assoc, whiskerLeft_snd_assoc,
-    lift_id_id_diffHom, comp_one, _root_.mul_one]
+variable [IsSeparated B.hom]
 
 /-- The underlying set of the image of `sumDiffHom g n`, as an irreducible closed subset
 of `B`. -/
@@ -236,12 +294,10 @@ noncomputable def imageIrreducibleCloseds (n : ℕ) : IrreducibleCloseds B.left 
       (sumDiffHom g n).left.continuous.continuousOn).closure
   isClosed' := (imageι (sumDiffHom g n)).left.isClosedEmbedding.isClosed_range
 
-omit [IsCommMonObj B] [LocallyOfFiniteType B.hom] [QuasiCompact B.hom] in
 lemma coe_imageIrreducibleCloseds (n : ℕ) :
     (imageIrreducibleCloseds g n : Set B.left) = Set.range (imageι (sumDiffHom g n)).left :=
   rfl
 
-omit [IsCommMonObj B] [LocallyOfFiniteType B.hom] [QuasiCompact B.hom] in
 lemma imageIrreducibleCloseds_le_succ (n : ℕ) :
     imageIrreducibleCloseds g n ≤ imageIrreducibleCloseds g (n + 1) := by
   rw [← SetLike.coe_subset_coe, coe_imageIrreducibleCloseds, coe_imageIrreducibleCloseds,
@@ -251,11 +307,122 @@ lemma imageIrreducibleCloseds_le_succ (n : ℕ) :
     TopCat.coe_comp]
   exact Set.range_comp_subset_range _ _
 
-omit [IsCommMonObj B] [LocallyOfFiniteType B.hom] [QuasiCompact B.hom] in
 lemma monotone_imageIrreducibleCloseds : Monotone (imageIrreducibleCloseds g) :=
   monotone_nat_of_le_succ (imageIrreducibleCloseds_le_succ g)
 
-omit [IsCommMonObj B] in
+/-- The first index `N` at which the images of the `sumDiffHom g n` stop growing. -/
+noncomputable def generatedIndex : ℕ :=
+  sInf {n | imageIrreducibleCloseds g (n + 1) = imageIrreducibleCloseds g n}
+
+/-- The abelian subvariety of `B` generated by the differences `g x - g y` for a morphism
+`g : U ⟶ B`: the scheme-theoretic image of `sumDiffHom g N` for the index `N = generatedIndex g`
+at which the images stabilise. -/
+noncomputable abbrev generated : Over (Spec (.of K)) :=
+  image (sumDiffHom g (generatedIndex g))
+
+/-- The closed immersion of the abelian subvariety generated by `g` into `B`. -/
+noncomputable abbrev generatedι : generated g ⟶ B :=
+  imageι (sumDiffHom g (generatedIndex g))
+
+/-- The abelian subvariety generated by `g` contains all differences `g x - g y`. -/
+lemma range_diffHom_subset : Set.range (diffHom g).left ⊆ Set.range (generatedι g).left := by
+  have := monotone_imageIrreducibleCloseds g (Nat.zero_le (generatedIndex g))
+  rw [← SetLike.coe_subset_coe, coe_imageIrreducibleCloseds, coe_imageIrreducibleCloseds] at this
+  exact (range_subset_range_imageι (sumDiffHom g 0)).trans this
+
+namespace generated
+
+/-- The unit of `generated g`. -/
+noncomputable def one : 𝟙_ (Over (Spec (.of K))) ⟶ generated g :=
+  have : IsSchemeTheoreticallyDominant (toUnit U).left := isSchemeTheoreticallyDominant_hom (T := U)
+  imageLift _ η[B] (IsClosedImmersion.ker_le_ker_of_comp_eq _ (toUnit U).left _
+    ((exists_comp_sumDiffHom_eq_one g (generatedIndex g)).choose ≫ toImage _).left (by
+      rw [← imageι_left, ← Over.comp_left, ← Over.comp_left, Category.assoc, toImage_imageι,
+        (exists_comp_sumDiffHom_eq_one g _).choose_spec, Hom.one_def]))
+
+lemma one_generatedι : generated.one g ≫ generatedι g = η[B] := by
+  simp [generated.one]
+
+end generated
+
+section minimality
+
+variable {A : Over (Spec (.of K))} [GrpObj A] [IsAbelianVariety A] (ψ : A ⟶ B) [IsMonHom ψ]
+
+/-- If an abelian subvariety of `B` contains all differences `g x - g y`, it contains all sums of
+such differences. -/
+lemma range_sumDiffHom_subset (h : Set.range (diffHom g).left ⊆ Set.range ψ.left) (m : ℕ) :
+    Set.range (sumDiffHom g m).left ⊆ Set.range ψ.left := by
+  have hψ : Set.range (imageι ψ).left = Set.range ψ.left :=
+    Scheme.Hom.range_imageι_of_isClosed _ ψ.left.isClosedMap.isClosed_range
+  rw [← hψ] at h ⊢
+  have H (m : ℕ) : ∃ l : diffSource U m ⟶ image ψ, l ≫ imageι ψ = sumDiffHom g m := by
+    induction m with
+    | zero => exact ⟨imageLift ψ _ (IsClosedImmersion.ker_le_ker_of_range_subset _ _ h),
+        imageLift_imageι _ _ _⟩
+    | succ m ih =>
+      obtain ⟨l, hl⟩ := ih
+      refine ⟨fst _ _ ≫ l * snd _ _ ≫ imageLift ψ _
+        (IsClosedImmersion.ker_le_ker_of_range_subset _ _ h), ?_⟩
+      rw [MonObj.mul_comp, Category.assoc, Category.assoc, hl, imageLift_imageι, sumDiffHom_succ]
+  obtain ⟨l, hl⟩ := H m
+  rw [← hl, Over.comp_left, Scheme.Hom.comp_base, TopCat.coe_comp]
+  exact Set.range_comp_subset_range _ _
+
+/-- **Minimality.** The abelian subvariety generated by `g` is contained in every abelian
+subvariety of `B` that contains all differences `g x - g y`. -/
+lemma range_generatedι_subset (h : Set.range (diffHom g).left ⊆ Set.range ψ.left) :
+    Set.range (generatedι g).left ⊆ Set.range ψ.left := by
+  rw [imageι_left, Scheme.Hom.range_imageι]
+  exact closure_minimal (range_sumDiffHom_subset g ψ h _) ψ.left.isClosedMap.isClosed_range
+
+end minimality
+
+/-- A morphism `g : U ⟶ B` *generates* `B` if the abelian subvariety generated by `g` is all
+of `B`. -/
+def IsGenerating : Prop :=
+  Set.range (generatedι g).left = Set.univ
+
+variable {g} in
+/-- If `g` generates `B`, the sums of differences `sumDiffHom g n` are dense in `B` for every
+`n ≥ generatedIndex g`. -/
+lemma IsGenerating.isDominant_sumDiffHom_of_le (hg : IsGenerating g) {n : ℕ}
+    (hn : generatedIndex g ≤ n) : IsDominant (sumDiffHom g n).left := by
+  refine ⟨?_⟩
+  have h := monotone_imageIrreducibleCloseds g hn
+  rw [← SetLike.coe_subset_coe, coe_imageIrreducibleCloseds, coe_imageIrreducibleCloseds] at h
+  rw [DenseRange, dense_iff_closure_eq, ← Scheme.Hom.range_imageι, ← imageι_left]
+  exact Set.eq_univ_of_univ_subset (hg ▸ h)
+
+variable {g} in
+/-- If `g` generates `B`, the sums of differences `sumDiffHom g N` are dense in `B`. -/
+lemma IsGenerating.isDominant_sumDiffHom (hg : IsGenerating g) :
+    IsDominant (sumDiffHom g (generatedIndex g)).left :=
+  hg.isDominant_sumDiffHom_of_le le_rfl
+
+section
+
+variable [IsCommMonObj B]
+
+namespace generated
+
+/-- The inverse of `generated g`: the restriction of the inverse of `B`. -/
+noncomputable def inv : generated g ⟶ generated g :=
+  imageLift _ (generatedι g ≫ ι[B]) (IsClosedImmersion.ker_le_ker_of_comp_eq _
+    (toImage (sumDiffHom g (generatedIndex g))).left _
+    ((exists_comp_sumDiffHom_eq_inv g (generatedIndex g)).choose ≫ toImage _).left (by
+      rw [← imageι_left, ← Over.comp_left, ← Over.comp_left, Category.assoc, toImage_imageι,
+        toImage_imageι_assoc, (exists_comp_sumDiffHom_eq_inv g _).choose_spec, Hom.inv_def]))
+
+lemma inv_generatedι : generated.inv g ≫ generatedι g = generatedι g ≫ ι[B] := by
+  simp [generated.inv]
+
+end generated
+
+end
+
+variable [LocallyOfFiniteType B.hom] [QuasiCompact B.hom]
+
 lemma exists_imageIrreducibleCloseds_succ_eq :
     ∃ n, imageIrreducibleCloseds g (n + 1) = imageIrreducibleCloseds g n := by
   have := QuasiCompact.compactSpace_of_compactSpace B.hom
@@ -264,18 +431,12 @@ lemma exists_imageIrreducibleCloseds_succ_eq :
     ⟨imageIrreducibleCloseds g, monotone_imageIrreducibleCloseds g⟩
   exact ⟨N, (hN (N + 1) N.le_succ).symm⟩
 
-/-- The first index `N` at which the images of the `sumDiffHom g n` stop growing. -/
-noncomputable def generatedIndex : ℕ :=
-  sInf {n | imageIrreducibleCloseds g (n + 1) = imageIrreducibleCloseds g n}
-
-omit [IsCommMonObj B] in
 lemma imageIrreducibleCloseds_generatedIndex_succ :
     imageIrreducibleCloseds g (generatedIndex g + 1) =
       imageIrreducibleCloseds g (generatedIndex g) :=
   Nat.sInf_mem (s := {n | imageIrreducibleCloseds g (n + 1) = imageIrreducibleCloseds g n})
     (exists_imageIrreducibleCloseds_succ_eq g)
 
-omit [IsCommMonObj B] in
 /-- Before stabilising, the images of the `sumDiffHom g n` grow strictly, so their heights among
 the irreducible closed subsets of `B` grow by at least one in every step. -/
 lemma add_height_le_height_imageIrreducibleCloseds {n : ℕ} (hn : n ≤ generatedIndex g) :
@@ -299,7 +460,6 @@ lemma add_height_le_height_imageIrreducibleCloseds {n : ℕ} (hn : n ≤ generat
         ((Order.height_mono hlt.le).trans_lt hfin')))
     rwa [Nat.cast_succ, add_right_comm]
 
-omit [IsCommMonObj B] in
 /-- The images of the `sumDiffHom g n` stabilise at an index `N` with `N + dim Z₀ ≤ dim B`, where
 `Z₀` is the closure of the set of differences `g x - g y`. -/
 lemma generatedIndex_add_le :
@@ -310,26 +470,14 @@ lemma generatedIndex_add_le :
   rw [← IrreducibleCloseds.topologicalKrullDim_eq_height]
   exact topologicalKrullDim_subspace_le _ _
 
-omit [IsCommMonObj B] in
 /-- The images of the `sumDiffHom g n` stabilise at an index `N ≤ dim B`. -/
 lemma generatedIndex_le : (generatedIndex g : WithBot ℕ∞) ≤ topologicalKrullDim B.left := by
   refine le_trans ?_ (generatedIndex_add_le g)
   rw [IrreducibleCloseds.topologicalKrullDim_eq_height]
   exact le_add_of_nonneg_right (WithBot.coe_le_coe.mpr bot_le)
 
-/-- The abelian subvariety of `B` generated by the differences `g x - g y` for a morphism
-`g : U ⟶ B`: the scheme-theoretic image of `sumDiffHom g N` for the index `N = generatedIndex g`
-at which the images stabilise. -/
-noncomputable abbrev generated : Over (Spec (.of K)) :=
-  image (sumDiffHom g (generatedIndex g))
-
-/-- The closed immersion of the abelian subvariety generated by `g` into `B`. -/
-noncomputable abbrev generatedι : generated g ⟶ B :=
-  imageι (sumDiffHom g (generatedIndex g))
-
 namespace generated
 
-omit [IsCommMonObj B] in
 /-- `sumDiffHom g (N + 1)` factors through the image of `sumDiffHom g N` for `N = generatedIndex g`,
 since the two images have the same underlying set and the source of `sumDiffHom g (N + 1)` is
 reduced. -/
@@ -343,7 +491,6 @@ lemma ker_le_ker_sumDiffHom_succ :
   rw [← imageι_left, ← this]
   exact range_subset_range_imageι _
 
-omit [IsCommMonObj B] in
 /-- Adding a difference `g x - g y` maps `generated g` into itself. -/
 lemma exists_addDiff :
     ∃ a : generated g ⊗ (U ⊗ U) ⟶ generated g,
@@ -354,7 +501,6 @@ lemma exists_addDiff :
   rw [← imageι_left, ← Over.comp_left, ← Over.comp_left, imageLift_imageι, sumDiffHom_succ,
     comp_mul, whiskerRight_fst_assoc, whiskerRight_snd_assoc, toImage_imageι]
 
-omit [IsCommMonObj B] in
 /-- Adding `sumDiffHom g m` maps `generated g` into itself. -/
 lemma exists_addSumDiff (m : ℕ) :
     ∃ a : generated g ⊗ diffSource U m ⟶ generated g,
@@ -369,42 +515,6 @@ lemma exists_addSumDiff (m : ℕ) :
       whiskerRight_snd_assoc, hb, comp_mul, sumDiffHom_succ, comp_mul]
     simp [_root_.mul_assoc, comp_mul]
 
-omit [GeometricallyIntegral U.hom] [LocallyOfFiniteType U.hom] [QuasiCompact U.hom]
-  [IsSeparated B.hom] [LocallyOfFiniteType B.hom] [QuasiCompact B.hom] in
-/-- The diagonal of `Wₘ` is mapped to the unit by `sumDiffHom g m`. -/
-lemma exists_comp_sumDiffHom_eq_one (m : ℕ) :
-    ∃ δ : U ⟶ diffSource U m, δ ≫ sumDiffHom g m = 1 := by
-  induction m with
-  | zero => exact ⟨lift (𝟙 U) (𝟙 U), lift_id_id_diffHom g⟩
-  | succ m ih =>
-    obtain ⟨δ, hδ⟩ := ih
-    refine ⟨lift δ (lift (𝟙 U) (𝟙 U)), ?_⟩
-    rw [sumDiffHom_succ, comp_mul, lift_fst_assoc, lift_snd_assoc, hδ, lift_id_id_diffHom,
-      _root_.mul_one]
-
-omit [GeometricallyIntegral U.hom] [LocallyOfFiniteType U.hom] [QuasiCompact U.hom]
-  [IsSeparated B.hom] [LocallyOfFiniteType B.hom] [QuasiCompact B.hom] in
-/-- Swapping the coordinates of every pair inverts `sumDiffHom g m`. -/
-lemma exists_comp_sumDiffHom_eq_inv (m : ℕ) :
-    ∃ σ : diffSource U m ⟶ diffSource U m, σ ≫ sumDiffHom g m = (sumDiffHom g m)⁻¹ := by
-  have hd : (β_ U U).hom ≫ diffHom g = (diffHom g)⁻¹ := by
-    simp [diffHom, comp_mul, GrpObj.comp_inv, mul_comm]
-  induction m with
-  | zero => exact ⟨(β_ U U).hom, hd⟩
-  | succ m ih =>
-    obtain ⟨σ, hσ⟩ := ih
-    refine ⟨σ ⊗ₘ (β_ U U).hom, ?_⟩
-    rw [sumDiffHom_succ, comp_mul, tensorHom_fst_assoc, tensorHom_snd_assoc, hσ, hd,
-      GrpObj.comp_inv, GrpObj.comp_inv, mul_inv]
-
-/-- The unit of `generated g`. -/
-noncomputable def one : 𝟙_ (Over (Spec (.of K))) ⟶ generated g :=
-  have : IsSchemeTheoreticallyDominant (toUnit U).left := isSchemeTheoreticallyDominant_hom (T := U)
-  imageLift _ η[B] (IsClosedImmersion.ker_le_ker_of_comp_eq _ (toUnit U).left _
-    ((exists_comp_sumDiffHom_eq_one g (generatedIndex g)).choose ≫ toImage _).left (by
-      rw [← imageι_left, ← Over.comp_left, ← Over.comp_left, Category.assoc, toImage_imageι,
-        (exists_comp_sumDiffHom_eq_one g _).choose_spec, Hom.one_def]))
-
 /-- The multiplication of `generated g`: the restriction of the multiplication of `B`. -/
 noncomputable def mul : generated g ⊗ generated g ⟶ generated g :=
   imageLift _ ((generatedι g ⊗ₘ generatedι g) ≫ μ) (IsClosedImmersion.ker_le_ker_of_comp_eq _
@@ -416,26 +526,11 @@ noncomputable def mul : generated g ⊗ generated g ⟶ generated g :=
       rw [← imageι_left, ← Over.comp_left, ← Over.comp_left, (exists_addSumDiff g _).choose_spec,
         e, comp_mul, whiskerLeft_fst_assoc, whiskerLeft_snd_assoc, toImage_imageι]))
 
-/-- The inverse of `generated g`: the restriction of the inverse of `B`. -/
-noncomputable def inv : generated g ⟶ generated g :=
-  imageLift _ (generatedι g ≫ ι[B]) (IsClosedImmersion.ker_le_ker_of_comp_eq _
-    (toImage (sumDiffHom g (generatedIndex g))).left _
-    ((exists_comp_sumDiffHom_eq_inv g (generatedIndex g)).choose ≫ toImage _).left (by
-      rw [← imageι_left, ← Over.comp_left, ← Over.comp_left, Category.assoc, toImage_imageι,
-        toImage_imageι_assoc, (exists_comp_sumDiffHom_eq_inv g _).choose_spec, Hom.inv_def]))
-
-omit [LocallyOfFiniteType B.hom] [QuasiCompact B.hom] in
-lemma one_generatedι : generated.one g ≫ generatedι g = η[B] := by
-  simp [generated.one]
-
-omit [IsCommMonObj B] in
 lemma mul_generatedι :
     generated.mul g ≫ generatedι g = (generatedι g ⊗ₘ generatedι g) ≫ μ := by
   simp [generated.mul]
 
-omit [LocallyOfFiniteType B.hom] [QuasiCompact B.hom] in
-lemma inv_generatedι : generated.inv g ≫ generatedι g = generatedι g ≫ ι[B] := by
-  simp [generated.inv]
+variable [IsCommMonObj B]
 
 /-- The group law of `B` restricts to the abelian subvariety generated by `g`. -/
 noncomputable instance grpObj : GrpObj (generated g) :=
@@ -457,18 +552,6 @@ instance isAbelianVariety : IsAbelianVariety (generated g) where
       rw [Over.w]; infer_instance
     GeometricallyIntegral.of_isSchemeTheoreticallyDominant
       (toImage (sumDiffHom g (generatedIndex g))).left _
-
-omit [IsCommMonObj B] [IsSeparated B.hom] [LocallyOfFiniteType B.hom] [QuasiCompact B.hom]
-  [GeometricallyIntegral U.hom] [LocallyOfFiniteType U.hom] [QuasiCompact U.hom] in
-lemma universallyClosed_diffSource [UniversallyClosed U.hom] (n : ℕ) :
-    UniversallyClosed (diffSource U n).hom := by
-  induction n with
-  | zero => exact inferInstanceAs (UniversallyClosed (pullback.fst U.hom U.hom ≫ U.hom))
-  | succ n ih =>
-    have : UniversallyClosed (U ⊗ U).hom :=
-      inferInstanceAs (UniversallyClosed (pullback.fst U.hom U.hom ≫ U.hom))
-    exact inferInstanceAs
-      (UniversallyClosed (pullback.fst (diffSource U n).hom (U ⊗ U).hom ≫ (diffSource U n).hom))
 
 /-- **Generated abelian subvarieties in group schemes.** If `U` is universally closed (for
 example proper) over `K`, then the subgroup scheme generated by `g` in a commutative separated
@@ -496,47 +579,13 @@ lemma isAbelianVariety_of_universallyClosed [UniversallyClosed U.hom] :
 
 end generated
 
-variable [IsAbelianVariety B]
+end subgroup
 
-omit [IsCommMonObj B] [LocallyOfFiniteType B.hom] [QuasiCompact B.hom] [IsAbelianVariety B] in
-/-- The abelian subvariety generated by `g` contains all differences `g x - g y`. -/
-lemma range_diffHom_subset : Set.range (diffHom g).left ⊆ Set.range (generatedι g).left := by
-  have := monotone_imageIrreducibleCloseds g (Nat.zero_le (generatedIndex g))
-  rw [← SetLike.coe_subset_coe, coe_imageIrreducibleCloseds, coe_imageIrreducibleCloseds] at this
-  exact (range_subset_range_imageι (sumDiffHom g 0)).trans this
+variable [IsAbelianVariety B]
 
 section minimality
 
 variable {A : Over (Spec (.of K))} [GrpObj A] [IsAbelianVariety A] (ψ : A ⟶ B) [IsMonHom ψ]
-
-omit [IsCommMonObj B] [LocallyOfFiniteType B.hom] [QuasiCompact B.hom] [IsAbelianVariety B] in
-/-- If an abelian subvariety of `B` contains all differences `g x - g y`, it contains all sums of
-such differences. -/
-lemma range_sumDiffHom_subset (h : Set.range (diffHom g).left ⊆ Set.range ψ.left) (m : ℕ) :
-    Set.range (sumDiffHom g m).left ⊆ Set.range ψ.left := by
-  have hψ : Set.range (imageι ψ).left = Set.range ψ.left :=
-    Scheme.Hom.range_imageι_of_isClosed _ ψ.left.isClosedMap.isClosed_range
-  rw [← hψ] at h ⊢
-  have H (m : ℕ) : ∃ l : diffSource U m ⟶ image ψ, l ≫ imageι ψ = sumDiffHom g m := by
-    induction m with
-    | zero => exact ⟨imageLift ψ _ (IsClosedImmersion.ker_le_ker_of_range_subset _ _ h),
-        imageLift_imageι _ _ _⟩
-    | succ m ih =>
-      obtain ⟨l, hl⟩ := ih
-      refine ⟨fst _ _ ≫ l * snd _ _ ≫ imageLift ψ _
-        (IsClosedImmersion.ker_le_ker_of_range_subset _ _ h), ?_⟩
-      rw [MonObj.mul_comp, Category.assoc, Category.assoc, hl, imageLift_imageι, sumDiffHom_succ]
-  obtain ⟨l, hl⟩ := H m
-  rw [← hl, Over.comp_left, Scheme.Hom.comp_base, TopCat.coe_comp]
-  exact Set.range_comp_subset_range _ _
-
-omit [IsCommMonObj B] [LocallyOfFiniteType B.hom] [QuasiCompact B.hom] [IsAbelianVariety B] in
-/-- **Minimality.** The abelian subvariety generated by `g` is contained in every abelian
-subvariety of `B` that contains all differences `g x - g y`. -/
-lemma range_generatedι_subset (h : Set.range (diffHom g).left ⊆ Set.range ψ.left) :
-    Set.range (generatedι g).left ⊆ Set.range ψ.left := by
-  rw [imageι_left, Scheme.Hom.range_imageι]
-  exact closure_minimal (range_sumDiffHom_subset g ψ h _) ψ.left.isClosedMap.isClosed_range
 
 /-- **Minimality, scheme-theoretic form.** If `ψ : A ⟶ B` is the closed immersion of an abelian
 subvariety containing all differences `g x - g y`, then the closed immersion of the abelian
@@ -550,13 +599,6 @@ lemma exists_comp_eq_generatedι [IsClosedImmersion ψ.left]
     Over.OverMorphism.ext (IsClosedImmersion.lift_fac _ _ _)⟩
 
 end minimality
-
-omit [GeometricallyIntegral U.hom] [LocallyOfFiniteType U.hom] [QuasiCompact U.hom]
-  [IsCommMonObj B] [IsSeparated B.hom] [LocallyOfFiniteType B.hom] [QuasiCompact B.hom]
-  [IsAbelianVariety B] in
-lemma diffHom_comp {U' : Over (Spec (.of K))} (e : U' ⟶ U) :
-    diffHom (e ≫ g) = (e ⊗ₘ e) ≫ diffHom g := by
-  simp [diffHom, comp_mul, GrpObj.comp_inv]
 
 /-- Precomposing `g` with a dominant morphism, e.g. restricting `g` to a nonempty open subscheme
 of `U`, does not change the abelian subvariety it generates: the differences of the composite are
@@ -585,18 +627,7 @@ lemma range_generatedι_comp {U' : Over (Spec (.of K))} [GeometricallyIntegral U
 section functoriality
 
 variable {B' : Over (Spec (.of K))} [GrpObj B'] (φ : B ⟶ B') [IsMonHom φ]
-
-omit [GeometricallyIntegral U.hom] [LocallyOfFiniteType U.hom] [QuasiCompact U.hom]
-  [IsCommMonObj B] [IsSeparated B.hom] [LocallyOfFiniteType B.hom] [QuasiCompact B.hom]
-  [IsAbelianVariety B] in
-lemma sumDiffHom_comp (n : ℕ) : sumDiffHom (g ≫ φ) n = sumDiffHom g n ≫ φ := by
-  have hd : diffHom (g ≫ φ) = diffHom g ≫ φ := by
-    simp [diffHom, MonObj.mul_comp, GrpObj.inv_comp]
-  induction n with
-  | zero => exact hd
-  | succ n ih => rw [sumDiffHom_succ, sumDiffHom_succ, MonObj.mul_comp, ih, hd]; simp
-
-variable [IsAbelianVariety B']
+  [IsAbelianVariety B']
 
 /-- **Functoriality.** The abelian subvariety generated by `g ≫ φ` for a homomorphism `φ` is the
 image under `φ` of the abelian subvariety generated by `g`. -/
@@ -618,24 +649,6 @@ lemma range_generatedι_comp_hom :
 
 end functoriality
 
-/-- A morphism `g : U ⟶ B` *generates* `B` if the abelian subvariety generated by `g` is all
-of `B`. -/
-def IsGenerating : Prop :=
-  Set.range (generatedι g).left = Set.univ
-
-omit [IsCommMonObj B] [LocallyOfFiniteType B.hom] [QuasiCompact B.hom] in
-variable {g} in
-omit [IsAbelianVariety B] in
-/-- If `g` generates `B`, the sums of differences `sumDiffHom g n` are dense in `B` for every
-`n ≥ generatedIndex g`. -/
-lemma IsGenerating.isDominant_sumDiffHom_of_le (hg : IsGenerating g) {n : ℕ}
-    (hn : generatedIndex g ≤ n) : IsDominant (sumDiffHom g n).left := by
-  refine ⟨?_⟩
-  have h := monotone_imageIrreducibleCloseds g hn
-  rw [← SetLike.coe_subset_coe, coe_imageIrreducibleCloseds, coe_imageIrreducibleCloseds] at h
-  rw [DenseRange, dense_iff_closure_eq, ← Scheme.Hom.range_imageι, ← imageι_left]
-  exact Set.eq_univ_of_univ_subset (hg ▸ h)
-
 variable {g} in
 /-- Precomposing a generating morphism with a dominant morphism gives a generating morphism. -/
 lemma IsGenerating.comp_of_isDominant (hg : IsGenerating g) {U' : Over (Spec (.of K))}
@@ -643,13 +656,6 @@ lemma IsGenerating.comp_of_isDominant (hg : IsGenerating g) {U' : Over (Spec (.o
     [IsDominant e.left] : IsGenerating (e ≫ g) := by
   rw [IsGenerating, range_generatedι_comp]
   exact hg
-
-omit [IsCommMonObj B] [LocallyOfFiniteType B.hom] [QuasiCompact B.hom] [IsAbelianVariety B] in
-variable {g} in
-/-- If `g` generates `B`, the sums of differences `sumDiffHom g N` are dense in `B`. -/
-lemma IsGenerating.isDominant_sumDiffHom (hg : IsGenerating g) :
-    IsDominant (sumDiffHom g (generatedIndex g)).left :=
-  hg.isDominant_sumDiffHom_of_le le_rfl
 
 /-- **Products of generating morphisms.** If `g₁` generates `B₁`, the abelian subvariety
 generated by `lift g₁ g₂` maps onto `B₁` under the first projection. -/
@@ -702,20 +708,31 @@ lemma range_generatedι_partialMapHom_eq {φ ψ : X.left.PartialMap B.left} [φ.
 
 end RationalMap
 
+section differences
+
+variable {X B : Over (Spec (.of K))} [GrpObj B]
+
+variable [IsCommMonObj B] in
+/-- Translating `g` by a constant does not change its differences. -/
+lemma diffHom_mul_const (g : X ⟶ B) (b : 𝟙_ (Over (Spec (.of K))) ⟶ B) :
+    diffHom (g * (toUnit X ≫ b)) = diffHom g := by
+  simp only [diffHom, comp_mul, mul_inv, ← Category.assoc, toUnit_unique
+    (fst X X ≫ toUnit X) (snd X X ≫ toUnit X)]
+  rw [_root_.mul_mul_mul_comm, _root_.mul_inv_cancel, _root_.mul_one]
+
+/-- If all differences `g x - g y` are trivial, so are all their sums. -/
+lemma sumDiffHom_eq_one (g : X ⟶ B) (hg : diffHom g = 1) (n : ℕ) : sumDiffHom g n = 1 := by
+  induction n with
+  | zero => exact hg
+  | succ n ih => rw [sumDiffHom_succ, ih, hg, comp_one, comp_one, _root_.mul_one]
+
+end differences
+
 section factorisation
 
 variable {X A B : Over (Spec (.of K))} [GrpObj A] [GrpObj B] [IsAbelianVariety A]
   [IsAbelianVariety B] [GeometricallyIntegral X.hom] [LocallyOfFiniteType X.hom]
   [QuasiCompact X.hom]
-
-omit [IsAbelianVariety B] [GeometricallyIntegral X.hom] [LocallyOfFiniteType X.hom]
-  [QuasiCompact X.hom] in
-/-- Translating `g` by a constant does not change its differences. -/
-lemma diffHom_mul_const (g : X ⟶ B) (b : 𝟙_ (Over (Spec (.of K))) ⟶ B) [IsCommMonObj B] :
-    diffHom (g * (toUnit X ≫ b)) = diffHom g := by
-  simp only [diffHom, comp_mul, mul_inv, ← Category.assoc, toUnit_unique
-    (fst X X ≫ toUnit X) (snd X X ≫ toUnit X)]
-  rw [_root_.mul_mul_mul_comm, _root_.mul_inv_cancel, _root_.mul_one]
 
 /-- Two morphisms with the same differences generate the same abelian subvariety. -/
 lemma range_generatedι_eq_of_diffHom_eq {g g' : X ⟶ B} (h : diffHom g = diffHom g') :
@@ -758,13 +775,6 @@ lemma isGenerating_toGenerated (g : X ⟶ B) (x₀ : 𝟙_ (Over (Spec (.of K)))
     rw [toGenerated_generatedι, ← GrpObj.comp_inv, diffHom_mul_const]),
     ← Set.image_univ] at h
   exact ((generatedι g).left.isClosedEmbedding.injective.image_injective h).symm
-
-omit [GeometricallyIntegral X.hom] [LocallyOfFiniteType X.hom] [QuasiCompact X.hom] in
-/-- If all differences `g x - g y` are trivial, so are all their sums. -/
-lemma sumDiffHom_eq_one (g : X ⟶ B) (hg : diffHom g = 1) (n : ℕ) : sumDiffHom g n = 1 := by
-  induction n with
-  | zero => exact hg
-  | succ n ih => rw [sumDiffHom_succ, ih, hg, comp_one, comp_one, _root_.mul_one]
 
 /-- **Uniqueness of factorisations.** Two translated homomorphisms that agree on a generating
 morphism are equal. -/
