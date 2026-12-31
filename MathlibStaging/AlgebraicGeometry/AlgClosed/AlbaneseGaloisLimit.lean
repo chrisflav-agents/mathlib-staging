@@ -7,7 +7,7 @@ module
 
 public import MathlibStaging.AlgebraicGeometry.AlgClosed.AlbaneseGalois
 public import MathlibStaging.AlgebraicGeometry.Group.FiniteGaloisLimit
-public import MathlibStaging.AlgebraicGeometry.ProjectiveSpectrum.RegularForms
+public import MathlibStaging.AlgebraicGeometry.ProjectiveSpectrum.AlbaneseCharP
 
 /-!
 # Base change of the Albanese variety along Galois extensions
@@ -23,18 +23,18 @@ through the Albanese cocycle of `X_L`, the base change of the one of `X`
 (`AlgebraicGeometry.IsAlbaneseCocycle.pullback_of_isGalois`). Uniqueness holds since the base
 change of an Albanese cocycle is generating.
 
-In characteristic zero, for `Ω` algebraically closed and `X_Ω` projective, this applies to every
-`X_L`. Then the base change to `Ω` of the Albanese morphism of `X` (with a rational point) is the
-Albanese morphism of `X_Ω`, and the base change of the Albanese torsor `α : X ⟶ P` is the Albanese
-torsor of `X_Ω`, which is `A_Ω` itself, by an isomorphism `P_Ω ≅ A_Ω` turning `α_Ω` into an
-Albanese morphism.
+For `Ω` algebraically closed and `X_Ω` projective, this applies to every `X_L`, in every
+characteristic (by Serre's criterion in characteristic `p`). Then the base change to `Ω` of the
+Albanese morphism of `X` (with a rational point) is the Albanese morphism of `X_Ω`, and the base
+change of the Albanese torsor `α : X ⟶ P` is the Albanese torsor of `X_Ω`, which is `A_Ω` itself,
+by an isomorphism `P_Ω ≅ A_Ω` turning `α_Ω` into an Albanese morphism.
 
 ## Main results
 
 * `AlgebraicGeometry.IsAlbaneseCocycle.pullback_of_forall_finiteGaloisIntermediateField`: base
   change of Albanese cocycles to `Ω`, if every `X_L` has an Albanese cocycle.
 * `AlgebraicGeometry.IsAlbaneseCocycle.pullback_of_isAlgClosed_of_pullback_iso_proj`: the same in
-  characteristic zero, for `Ω` algebraically closed and `X_Ω` projective.
+  every characteristic, for `Ω` algebraically closed and `X_Ω` projective.
 * `AlgebraicGeometry.IsAlbaneseCocycle.isAlbaneseHom_pullback_of_isAlgClosed_of_pullback_iso_proj`
   and `IsAlbaneseCocycle.isAlbaneseTorsor_pullback_of_isAlgClosed_of_pullback_iso_proj` (in the
   same namespace): base change of the Albanese morphism and of the Albanese torsor to `Ω`.
@@ -108,13 +108,13 @@ theorem IsAlbaneseCocycle.pullback_of_forall_finiteGaloisIntermediateField
   exact (Over.isGenerating_μ_pullback_map _ hδ.isGenerating).hom_ext
     (IsTranslatedHom.of_isMonHom φ') (IsTranslatedHom.of_isMonHom φ) (hφ'.trans hφε.symm)
 
-/-- **Base change of the Albanese variety to an algebraic closure, in characteristic zero.** Let
-`K` be a field of characteristic zero, `Ω` an algebraically closed Galois extension of `K` (an
-algebraic closure), and `X` geometrically integral of finite type over `K` such that `X_Ω` is
+/-- **Base change of the Albanese variety to an algebraic closure.** Let `K` be a field, `Ω` an
+algebraically closed Galois extension of `K` (an algebraic closure, if `K` is perfect), and `X`
+geometrically integral of finite type over `K` such that `X_Ω` is
 isomorphic to `Proj S` for a graded domain `S` of finite type over `Ω` generated in degree `1`.
 Then the base change `δ_Ω` of an Albanese cocycle `δ` of `X` is an Albanese cocycle of `X_Ω`. -/
-theorem IsAlbaneseCocycle.pullback_of_isAlgClosed_of_pullback_iso_proj [CharZero K]
-    [IsAlgClosed Ω] [GeometricallyIntegral X.hom] [LocallyOfFiniteType X.hom]
+theorem IsAlbaneseCocycle.pullback_of_isAlgClosed_of_pullback_iso_proj [IsAlgClosed Ω]
+    [GeometricallyIntegral X.hom] [LocallyOfFiniteType X.hom]
     [QuasiCompact X.hom] {S : Type u} [CommRing S] [Algebra Ω S]
     {𝒜 : ℕ → Submodule Ω S} [GradedAlgebra 𝒜] [IsDomain S] [Algebra.FiniteType Ω S]
     (h𝒜 : Algebra.adjoin Ω (𝒜 1 : Set S) = ⊤)
@@ -124,14 +124,13 @@ theorem IsAlbaneseCocycle.pullback_of_isAlgClosed_of_pullback_iso_proj [CharZero
       (Functor.LaxMonoidal.μ (Over.pullback (Spec.map (CommRingCat.ofHom (algebraMap K Ω)))) X X ≫
         (Over.pullback (Spec.map (CommRingCat.ofHom (algebraMap K Ω)))).map δ) := by
   refine hδ.pullback_of_forall_finiteGaloisIntermediateField fun L ↦ ?_
-  have : CharZero L := charZero_of_injective_algebraMap (algebraMap K L).injective
   have : GeometricallyIntegral ((Over.pullback (specToBase L)).obj X).hom :=
     inferInstanceAs (GeometricallyIntegral (pullback.snd X.hom _))
   have : LocallyOfFiniteType ((Over.pullback (specToBase L)).obj X).hom :=
     inferInstanceAs (LocallyOfFiniteType (pullback.snd X.hom _))
   have : QuasiCompact ((Over.pullback (specToBase L)).obj X).hom :=
     inferInstanceAs (QuasiCompact (pullback.snd X.hom _))
-  exact Over.exists_isAlbaneseCocycle_of_pullback_iso_proj 𝒜
+  exact Over.exists_isAlbaneseCocycle_of_pullback_iso_proj_of_isAlgClosed 𝒜
     ((specCone K Ω).π.app (Opposite.op L)) _ h𝒜
     ((specPullbackIso (Opposite.op L)).app X ≪≫ e)
 
@@ -143,14 +142,14 @@ set_option hygiene false in
 /-- Base change from `K` to `Ω`. -/
 local notation3 "𝔅Ω" => Over.pullback (Spec.map (CommRingCat.ofHom (algebraMap K Ω)))
 
-variable [CharZero K] [IsAlgClosed Ω] [GeometricallyIntegral X.hom] [LocallyOfFiniteType X.hom]
+variable [IsAlgClosed Ω] [GeometricallyIntegral X.hom] [LocallyOfFiniteType X.hom]
   [QuasiCompact X.hom] {S : Type u} [CommRing S] [Algebra Ω S] {𝒜 : ℕ → Submodule Ω S}
   [GradedAlgebra 𝒜] [IsDomain S] [Algebra.FiniteType Ω S]
   (h𝒜 : Algebra.adjoin Ω (𝒜 1 : Set S) = ⊤) (e : (𝔅Ω).obj X ≅ Proj.over 𝒜)
 
 include h𝒜 e
 
-/-- **Base change of the Albanese morphism to an algebraic closure, in characteristic zero.** Let
+/-- **Base change of the Albanese morphism to an algebraic closure.** Let
 `X` be as in `AlgebraicGeometry.IsAlbaneseCocycle.pullback_of_isAlgClosed_of_pullback_iso_proj`,
 with a `K`-point `x₀`. Then the base change to `Ω` of the Albanese morphism `x ↦ δ(x, x₀)` of `X`
 is the Albanese morphism of `X_Ω`. -/
@@ -160,7 +159,7 @@ theorem IsAlbaneseCocycle.isAlbaneseHom_pullback_of_isAlgClosed_of_pullback_iso_
     IsAlbaneseHom ((𝔅Ω).map (lift (𝟙 X) (toUnit X ≫ x₀) ≫ δ)) :=
   (hδ.pullback_of_isAlgClosed_of_pullback_iso_proj h𝒜 e).isAlbaneseHom_pullback_map x₀
 
-/-- **Base change of the Albanese torsor to an algebraic closure, in characteristic zero.** Let
+/-- **Base change of the Albanese torsor to an algebraic closure.** Let
 `X` be as in `AlgebraicGeometry.IsAlbaneseCocycle.pullback_of_isAlgClosed_of_pullback_iso_proj`,
 and `α : X ⟶ P` a morphism to a torsor under `A` whose differences form an Albanese cocycle. Then
 `α_Ω : X_Ω ⟶ P_Ω` is an Albanese torsor of `X_Ω`, and `P_Ω ≅ A_Ω` by an isomorphism of torsors

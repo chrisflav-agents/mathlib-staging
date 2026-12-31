@@ -36,7 +36,8 @@ algebraically closed extension is projective in this sense.
   `Over.exists_isAlbaneseCocycle_of_pullback_iso_proj_of_charP`,
   `Over.exists_isAlbaneseTorsor_of_pullback_iso_proj_of_charP`: Albanese morphisms (given a
   rational point), Albanese cocycles and Albanese torsors over any field of characteristic `p`,
-  when the base change to an algebraically closed extension is projective.
+  when the base change to an algebraically closed extension is projective;
+  `Over.exists_isAlbaneseCocycle_of_pullback_iso_proj_of_isAlgClosed` in every characteristic.
 -/
 
 @[expose] public section
@@ -146,6 +147,29 @@ theorem exists_isAlbaneseTorsor_of_pullback_iso_proj_of_charP [IsAlgClosed k]
     GeometricallyIntegral.isIntegral_of_subsingleton ((Over.pullback f).obj X).hom
   exact exists_isAlbaneseTorsor_of_pullback f X (nonempty_point _).some
     (exists_isAlbaneseHom_of_iso_proj_of_charP 𝒜 p _ h𝒜 e)
+
+end Over
+
+namespace Over
+
+variable {S : Type u} [CommRing S] [Algebra k S] (𝒜 : ℕ → Submodule k S) [GradedAlgebra 𝒜]
+  {K : Type u} [Field K]
+
+/-- **Albanese cocycles in every characteristic.** Let `X` be a geometrically integral scheme of
+finite type over a field `K` whose base change to an algebraically closed extension `k` of `K` is
+isomorphic over `k` to `Proj S`, for a graded domain `S` of finite type over `k` generated in
+degree `1`. Then `X` has an Albanese cocycle. -/
+theorem exists_isAlbaneseCocycle_of_pullback_iso_proj_of_isAlgClosed [IsAlgClosed k]
+    (f : Spec (.of k) ⟶ Spec (.of K)) (X : Over (Spec (.of K))) [GeometricallyIntegral X.hom]
+    [LocallyOfFiniteType X.hom] [QuasiCompact X.hom] [IsDomain S] [Algebra.FiniteType k S]
+    (h𝒜 : Algebra.adjoin k (𝒜 1 : Set S) = ⊤) (e : (Over.pullback f).obj X ≅ Proj.over 𝒜) :
+    ∃ (A : Over (Spec (.of K))) (_ : GrpObj A) (δ : X ⊗ X ⟶ A), IsAlbaneseCocycle δ := by
+  obtain ⟨p, hp⟩ := CharP.exists K
+  rcases CharP.char_is_prime_or_zero K p with hprime | rfl
+  · have : Fact p.Prime := ⟨hprime⟩
+    exact exists_isAlbaneseCocycle_of_pullback_iso_proj_of_charP 𝒜 p f X h𝒜 e
+  · have := CharP.charP_to_charZero K
+    exact exists_isAlbaneseCocycle_of_pullback_iso_proj 𝒜 f X h𝒜 e
 
 end Over
 

@@ -46,9 +46,9 @@ example (X : Over (Spec (.of K))) [QuasiCompact X.hom] [QuasiSeparated X.hom]
   have ⟨L, B', _, _, ε', hB', _, hε', _⟩ := Over.exists_isCocycle_of_isGalois X B ε hε
   ⟨L, B', _, ε', hB', hε'⟩
 
-/-- In characteristic zero, the Albanese variety of `X` commutes with base change to an algebraic
+/-- The Albanese variety of `X` commutes with base change to an algebraic
 closure `Ω`, if `X_Ω` is projective. -/
-example [CharZero K] [IsAlgClosed Ω] (X : Over (Spec (.of K))) [GeometricallyIntegral X.hom]
+example [IsAlgClosed Ω] (X : Over (Spec (.of K))) [GeometricallyIntegral X.hom]
     [LocallyOfFiniteType X.hom] [QuasiCompact X.hom] {S : Type u} [CommRing S] [Algebra Ω S]
     {𝒜 : ℕ → Submodule Ω S} [GradedAlgebra 𝒜] [IsDomain S] [Algebra.FiniteType Ω S]
     (h𝒜 : Algebra.adjoin Ω (𝒜 1 : Set S) = ⊤)
@@ -59,9 +59,9 @@ example [CharZero K] [IsAlgClosed Ω] (X : Over (Spec (.of K))) [GeometricallyIn
         (Over.pullback (Spec.map (CommRingCat.ofHom (algebraMap K Ω)))).map δ) :=
   hδ.pullback_of_isAlgClosed_of_pullback_iso_proj h𝒜 e
 
-/-- In characteristic zero, the Albanese morphism of `X` with a rational point commutes with base
+/-- The Albanese morphism of `X` with a rational point commutes with base
 change to an algebraic closure `Ω`, if `X_Ω` is projective. -/
-example [CharZero K] [IsAlgClosed Ω] (X : Over (Spec (.of K))) [GeometricallyIntegral X.hom]
+example [IsAlgClosed Ω] (X : Over (Spec (.of K))) [GeometricallyIntegral X.hom]
     [LocallyOfFiniteType X.hom] [QuasiCompact X.hom] {S : Type u} [CommRing S] [Algebra Ω S]
     {𝒜 : ℕ → Submodule Ω S} [GradedAlgebra 𝒜] [IsDomain S] [Algebra.FiniteType Ω S]
     (h𝒜 : Algebra.adjoin Ω (𝒜 1 : Set S) = ⊤)
@@ -72,9 +72,9 @@ example [CharZero K] [IsAlgClosed Ω] (X : Over (Spec (.of K))) [GeometricallyIn
       (CartesianMonoidalCategory.lift (𝟙 X) (CartesianMonoidalCategory.toUnit X ≫ x₀) ≫ δ)) :=
   hδ.isAlbaneseHom_pullback_of_isAlgClosed_of_pullback_iso_proj h𝒜 e x₀
 
-/-- In characteristic zero, the Albanese torsor of `X` becomes trivial after base change to an
+/-- The Albanese torsor of `X` becomes trivial after base change to an
 algebraic closure `Ω`, if `X_Ω` is projective. -/
-example [CharZero K] [IsAlgClosed Ω] (X : Over (Spec (.of K))) [GeometricallyIntegral X.hom]
+example [IsAlgClosed Ω] (X : Over (Spec (.of K))) [GeometricallyIntegral X.hom]
     [LocallyOfFiniteType X.hom] [QuasiCompact X.hom] {S : Type u} [CommRing S] [Algebra Ω S]
     {𝒜 : ℕ → Submodule Ω S} [GradedAlgebra 𝒜] [IsDomain S] [Algebra.FiniteType Ω S]
     (h𝒜 : Algebra.adjoin Ω (𝒜 1 : Set S) = ⊤)

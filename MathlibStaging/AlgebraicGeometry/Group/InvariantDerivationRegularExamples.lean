@@ -23,7 +23,8 @@ variable {k : Type u} [Field k] [IsAlgClosed k] {G : Over (Spec (.of k))} [GrpOb
   [IsAbelianVariety G]
 
 /-- An invariant derivation maps functions regular at a point to functions regular there. -/
-example {D} (hD : D ∈ invariant G) (x : G.left) (f : G.left.presheaf.stalk x) :
+example {D} (hD : D ∈ InvariantDerivation.invariant G) (x : G.left)
+    (f : G.left.presheaf.stalk x) :
     Over.toGenericStalk G x (restrictStalk hD x f) = D (Over.toGenericStalk G x f) :=
   toGenericStalk_restrictStalk hD x f
 
@@ -36,7 +37,8 @@ example (x : G.left) (ξ : G.hom.KaehlerStalk x) :
 
 /-- The pairing of a restricted invariant derivation with the value of an invariant differential
 is constant. -/
-example {D} (hD : D ∈ invariant G) (x : G.left) (ω : InvariantDifferential.invariant G) :
+example {D} (hD : D ∈ InvariantDerivation.invariant G) (x : G.left)
+    (ω : InvariantDifferential.invariant G) :
     Over.kaehlerStalkPairing (restrictStalk hD x) (valueAt x ω) =
       algebraMap k _ (pairing G ⟨D, hD⟩ ω) :=
   kaehlerStalkPairing_restrictStalk_valueAt hD x ω
