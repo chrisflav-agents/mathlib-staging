@@ -123,7 +123,6 @@ noncomputable def Away.baseChangeHom (f : A) :
   Algebra.TensorProduct.lift (Algebra.ofId _ _) (Away.includeRight 𝒜 S f)
     fun _ _ ↦ Commute.all _ _
 
-@[simp]
 lemma Away.baseChangeHom_tmul (s : S) (z : Away 𝒜 f) :
     Away.baseChangeHom 𝒜 S f (s ⊗ₜ z) = algebraMap S _ s * Away.includeRight 𝒜 S f z :=
   rfl
@@ -217,7 +216,6 @@ noncomputable def Away.baseChangeEquiv [Module.Flat R S] :
     S ⊗[R] Away 𝒜 f ≃ₐ[S] Away 𝒜ₛ (GradedAlgebra.includeRight (S := S) 𝒜 f) :=
   AlgEquiv.ofBijective _ (Away.bijective_baseChangeHom S hf)
 
-@[simp]
 lemma Away.baseChangeEquiv_apply [Module.Flat R S] (w : S ⊗[R] Away 𝒜 f) :
     Away.baseChangeEquiv 𝒜 S hf w = Away.baseChangeHom 𝒜 S f w :=
   rfl
