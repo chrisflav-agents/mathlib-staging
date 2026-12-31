@@ -26,7 +26,8 @@ cocycles and Albanese torsors over every field of characteristic `p` whose base 
 algebraically closed extension is projective in this sense. Since `Proj` commutes with base change
 and `K̄ ⊗[K] S` is again a graded domain generated in degree `1`
 (`AlgebraicGeometry.Proj.pullbackOverIso`,
-`AlgebraicGeometry.Over.isDomain_tensorProduct_of_iso_proj`), this applies to every `X ≅ Proj S` over any field `K`, in every characteristic.
+`AlgebraicGeometry.Over.isDomain_tensorProduct_of_iso_proj`), this applies to every
+`X ≅ Proj S` over any field `K`, in every characteristic.
 
 ## Main results
 
