@@ -66,3 +66,14 @@ example {Y : Scheme.{u}} (g : Y ⟶ Spec (.of Ω)) [QuasiCompact g] [QuasiSepara
       (h : Y ⟶ X), QuasiCompact f ∧ QuasiSeparated f ∧ LocallyOfFinitePresentation f ∧
         IsPullback h g f (Spec.map (CommRingCat.ofHom (algebraMap L.unop Ω))) :=
   Scheme.exists_isPullback_of_isLimit _ (isLimitSpecCone K Ω) g
+
+/-- Over an algebraic extension `Ω/K`, for example an algebraic closure of an imperfect field, an
+affine scheme of finite presentation over `Ω` is the base change of an affine scheme of finite
+presentation over some finite subextension `L`. -/
+example {K Ω : Type u} [Field K] [Field Ω] [Algebra K Ω] [Algebra.IsAlgebraic K Ω] {Y : Scheme.{u}}
+    [IsAffine Y] (g : Y ⟶ Spec (.of Ω)) [LocallyOfFinitePresentation g] :
+    ∃ (L : (FiniteIntermediateField K Ω)ᵒᵖ) (X : Scheme.{u}) (f : X ⟶ Spec (.of L.unop.val))
+      (h : Y ⟶ X), IsAffine X ∧ LocallyOfFinitePresentation f ∧
+        IsPullback h g f (Spec.map (CommRingCat.ofHom (algebraMap L.unop.val Ω))) :=
+  Scheme.exists_isPullback_of_isAffine_of_isLimit _ _
+    (FiniteIntermediateField.isLimitSpecCone K Ω) g

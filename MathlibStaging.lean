@@ -10,6 +10,8 @@ import MathlibStaging.AlgebraicGeometry.AlgClosed.AlbaneseGalois
 import MathlibStaging.AlgebraicGeometry.AlgClosed.AlbaneseGaloisExamples
 import MathlibStaging.AlgebraicGeometry.AlgClosed.AlbaneseGaloisLimit
 import MathlibStaging.AlgebraicGeometry.AlgClosed.AlbaneseGaloisLimitExamples
+import MathlibStaging.AlgebraicGeometry.AlgClosed.AlbanesePurelyInseparable
+import MathlibStaging.AlgebraicGeometry.AlgClosed.AlbanesePurelyInseparableExamples
 import MathlibStaging.AlgebraicGeometry.AlgClosed.AlbaneseTorsor
 import MathlibStaging.AlgebraicGeometry.AlgClosed.AlbaneseTorsorExamples
 import MathlibStaging.AlgebraicGeometry.AlgClosed.BaseChange
@@ -98,6 +100,8 @@ import MathlibStaging.AlgebraicGeometry.Restrict
 import MathlibStaging.AlgebraicGeometry.SeparablePoints
 import MathlibStaging.AlgebraicGeometry.SeparablePointsExamples
 import MathlibStaging.AlgebraicGeometry.SpreadingOut
+import MathlibStaging.AlgebraicGeometry.WeilRestriction
+import MathlibStaging.AlgebraicGeometry.WeilRestrictionExamples
 import MathlibStaging.CategoryTheory.Comma.Over.Pullback
 import MathlibStaging.CategoryTheory.Filtered.Basic
 import MathlibStaging.CategoryTheory.Monoidal.Cartesian.Grp
@@ -108,7 +112,6 @@ import MathlibStaging.CategoryTheory.Monoidal.Mod
 import MathlibStaging.FieldTheory.FinTrdeg
 import MathlibStaging.FieldTheory.Galois.Descent
 import MathlibStaging.FieldTheory.Galois.DescentExamples
-import MathlibStaging.FieldTheory.Galois.Profinite
 import MathlibStaging.FieldTheory.PurelyInseparable.Jacobson
 import MathlibStaging.FieldTheory.PurelyInseparable.JacobsonExamples
 import MathlibStaging.FieldTheory.Separable
@@ -142,6 +145,7 @@ import MathlibStaging.RingTheory.Nilpotent.GeometricallyReduced
 import MathlibStaging.RingTheory.Smooth.Field
 import MathlibStaging.RingTheory.Smooth.SeparablePoints
 import MathlibStaging.RingTheory.Spectrum.Prime.Topology
+import MathlibStaging.RingTheory.WeilRestriction
 import MathlibStaging.Topology.Irreducible
 import MathlibStaging.Topology.KrullDimension
 import MathlibStaging.Topology.Sets.Closeds

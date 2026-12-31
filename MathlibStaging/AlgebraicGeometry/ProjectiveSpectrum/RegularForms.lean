@@ -86,13 +86,20 @@ universe u
 variable {k : Type u} [Field k] {S : Type u} [CommRing S] [Algebra k S] (𝒜 : ℕ → Submodule k S)
   [GradedAlgebra 𝒜]
 
-/-- The structure morphism `Proj S ⟶ Spec k` of a graded `k`-algebra `S`. -/
-noncomputable def Proj.toSpec : Proj 𝒜 ⟶ Spec (.of k) :=
-  Proj.toSpecZero 𝒜 ≫ Spec.map (CommRingCat.ofHom (algebraMap k (𝒜 0)))
+section
 
-/-- `Proj S` as a scheme over `k`, for a graded `k`-algebra `S`. -/
-noncomputable def Proj.over : Over (Spec (.of k)) :=
+variable {R : Type u} [CommRing R] {S : Type u} [CommRing S] [Algebra R S]
+  (𝒜 : ℕ → Submodule R S) [GradedAlgebra 𝒜]
+
+/-- The structure morphism `Proj S ⟶ Spec R` of a graded `R`-algebra `S`. -/
+noncomputable def Proj.toSpec : Proj 𝒜 ⟶ Spec (.of R) :=
+  Proj.toSpecZero 𝒜 ≫ Spec.map (CommRingCat.ofHom (algebraMap R (𝒜 0)))
+
+/-- `Proj S` as a scheme over `R`, for a graded `R`-algebra `S`. -/
+noncomputable def Proj.over : Over (Spec (.of R)) :=
   Over.mk (Proj.toSpec 𝒜)
+
+end
 
 instance [IsIntegral (Proj 𝒜)] : IsIntegral (Proj.over 𝒜).left :=
   ‹IsIntegral (Proj 𝒜)›

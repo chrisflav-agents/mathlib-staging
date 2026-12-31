@@ -1665,6 +1665,25 @@ mathlib; along route P considerably more. The largest missing foundations, in or
       (`InvariantDerivation.specFrobenius`, `frobeniusTop`, the twisted Frobenius `fromTwist` with
       `fromTwist_bijective` and `isMonHom_fromTwist`, `bijective_toHeightOneQuotientTop`).
 
+39. **Base change along purely inseparable extensions (§7B, C7b–C7e) (done, ~1900 lines).**
+    - *C7b*: spreading out along any directed family of subfields
+      (`IntermediateField.isLimitSpecCone`, `Over.exists_isCocycle_of_directed`), in particular
+      finite subextensions of an algebraic extension (`FiniteIntermediateField`,
+      `Over.exists_isCocycle_of_isAlgebraic`).
+    - *C7c*: the Weil restriction of schemes (`RingTheory/WeilRestriction.lean`,
+      `AlgebraicGeometry/WeilRestriction.lean`): functor of points, Zariski sheaf, affine charts,
+      representability by `Scheme.LocalRepresentability`, universal property over `Spec K`,
+      group structure, separated, locally of finite type, quasi-compact along purely
+      inseparable extensions; see C7c.
+    - *C7d*: `Group/Generated.lean` for commutative separated group schemes of finite type
+      (`generated.isAbelianVariety_of_universallyClosed`, `Over.exists_comp_eq_of_isCocycle`),
+      with Krull dimension bounds for non-integral schemes in `Dimension.lean`.
+    - *C7e*: `IsAlbaneseCocycle.pullback_of_isPurelyInseparable`,
+      `IsAlbaneseCocycle.pullback_of_normal_of_iso_proj`, `Proj.isProper_toSpec`.
+    - Review nits of stage 38: `Proj.toSpec`/`Proj.over` take graded algebras over any ring and
+      replace `Proj.toSpecBase`; the base-change grading is
+      `GradedAlgebra.baseChangeGrading 𝒜 S` (not a local notation).
+
 Next: T for morphisms out of projective varieties in characteristic 0 is now proved. Remaining for
 T: rational maps and non-projective `X` (Weil's extension theorem L6, Chow's lemma or differentials
 of the first kind on a normal compactification), positive characteristic for `X` not projective over
@@ -1678,8 +1697,8 @@ with its universal property, by Galois descent, C4) are proved:
 `Over.exists_isAlbaneseHom_of_point_of_iso_proj`, `Over.exists_isAlbaneseCocycle_of_iso_proj`,
 `Over.exists_isAlbaneseTorsor_of_iso_proj`. Their compatibility with base change (C6) is proved
 to finite Galois extensions, to every Galois extension (e.g. `kˢ`) for `X` projective over `k`
-(stage 38), and to `k̄` for perfect `k`. What is left: for imperfect `k`, the purely inseparable
-base change `k̄/kˢ` (§7B, C7, planned; the formal reduction is staging).
+(stage 38), to `k̄` for perfect `k`, and since stage 39 to `k̄` (any normal extension) over any
+field, through the purely inseparable base change `k̄/kˢ` (§7B, C7).
 
 ## 6. Open points to settle with the original text
 
@@ -2492,8 +2511,9 @@ possibly without a `k`-point.
         `CommRingCat.exists_subset_range_ι_app_of_isColimit`,
         `Scheme.exists_isPullback_of_isAffine_of_isLimit`.
       - (P1c) *The limit `Spec k̄ = lim Spec L`.* — **staging** (stage 26):
-        `FiniteGaloisIntermediateField.isColimitRingCocone`, `.specDiagram`, `.specCone`,
-        `.isLimitSpecCone` (any Galois `Ω/K`; examples in `FiniteGaloisLimitExamples.lean`).
+        `FiniteGaloisIntermediateField.isColimitRingCocone` (since stage 39
+        `IntermediateField.isColimitRingCocone`, for any exhausting directed family),
+        `.specDiagram`, `.specCone`, `.isLimitSpecCone` (any Galois `Ω/K`; examples in `FiniteGaloisLimitExamples.lean`).
       - (P1d) *Non-affine objects* (EGA IV 8.8.2 (ii)). A qcqs `Y` of finite presentation over
         `lim Dⱼ` (all `Dⱼ` qcqs, affine transition maps) has a qcqs finitely presented model, by
         induction over finite unions of affine opens lying over affine opens of some `Dᵢ`: the
@@ -2568,26 +2588,89 @@ possibly without a `k`-point.
       homomorphism `τ : C_L ⟶ B`, then `δ_L` is an Albanese cocycle of `X_L` (`ε₀ = δ ≫ χ`, so
       `ε = δ_L ≫ χ_L ≫ τ`; uniqueness since `δ_L` is generating). — **staging** (stage 38):
       `IsAlbaneseCocycle.pullback_of_forall_exists`, any field extension.
-    - (C7b) *Spreading out to a finite subextension.* For `L = k̄` (or any algebraic `L/K`), `B`
-      with `ε` comes from `B₀` with `ε₀` over a finite subextension `L₀`; and `τ` over `L₀` base
-      changes to `L`. This is (P1) for the directed system of all finite subextensions instead of
-      the finite Galois ones: generalize `FiniteGaloisIntermediateField.isLimitSpecCone` and
-      `Over.exists_isCocycle_of_isGalois` (the `Scheme.LimitModel` machinery of stage 27 is
-      already general). ~200–400.
-    - (C7c) *Weil restriction* `R = R_{L₀/K}(B₀)` for a finite extension `L₀/K`, representing
-      `T ↦ B₀(T_{L₀})`: for affine `B₀` by coordinates in a `K`-basis of `L₀`; in general by
-      gluing, since every finite set of points of a smooth group variety over a field lies in an
-      affine open (§8, D5, staging). `R` is separated of finite type over `K` and, as a right
-      adjoint of `Over.pullback`, preserves finite products, so it is a commutative group scheme
-      with a counit homomorphism `R_{L₀} ⟶ B₀`. Not in mathlib. ~1500–2500.
-    - (C7d) *Generated abelian subvarieties in group schemes.* `Group/Generated.lean` assumes an
-      abelian variety as target; for `X` proper and geometrically integral and a cocycle into a
-      separated group scheme `G` of finite type, the same ascending chain of images of `X^{2n}`
-      gives a closed subgroup `C ⊆ G` that is proper (image of a proper scheme) and geometrically
-      integral (flat base change commutes with scheme-theoretic images), hence an abelian
-      variety. ~200–400.
-    - (C7e) *Assembly.* The adjoint `ε♯ : X ⊗ X ⟶ R` of `ε₀` is a cocycle; `C` is the abelian
-      subvariety it generates and `τ : C_{L₀} ⟶ R_{L₀} ⟶ B₀` the counit; then C7a, C7b. ~150.
+    - (C7b) *Spreading out to a finite subextension.* For any algebraic `Ω/K`, `B` with `ε`
+      comes from `B₀` with `ε₀` over a finite subextension `L₀`; and homomorphisms over `L₀` base
+      change to `Ω`. This is (P1) for the directed system of all finite subextensions. —
+      **staging** (stage 39): (P1c) and (P1e) are now stated for any directed family `E` of
+      intermediate fields exhausting `Ω` (`IntermediateField.ringDiagram`, `.ringCocone`,
+      `.isColimitRingCocone`, `.specDiagram`, `.specCone`, `.isLimitSpecCone`, `.specToBase`,
+      `.specPullbackIso`; `Over.exists_isCocycle_of_directed`), with the finite Galois case
+      (`FiniteGaloisIntermediateField.isLimitSpecCone`, `Over.exists_isCocycle_of_isGalois`) and
+      the finite case (`FiniteIntermediateField`, `FiniteIntermediateField.isLimitSpecCone`,
+      `Over.exists_isCocycle_of_isAlgebraic`) as specialisations. The mirror
+      `FieldTheory/Galois/Profinite.lean` became redundant and was removed. ~150 lines.
+    - (C7c) *Weil restriction* `R = R_{L/K}(Y)` for a finite free `K`-algebra `L` and `Y` over
+      `Spec L` in which every finite set of points lies in an affine open (for example a smooth
+      group variety, §8 D5: `Over.exists_isAffineOpen_subset`). — **staging** (stage 39), in
+      `MathlibStaging/RingTheory/WeilRestriction.lean` and
+      `MathlibStaging/AlgebraicGeometry/WeilRestriction.lean`, ~1250 lines (estimate was
+      1500–2500):
+      1. *Affine case, algebra.* For generators `v : σ → B` of an `L`-algebra `B` and a `K`-basis
+         `b` of `L`, `Algebra.WeilRestriction b v` is the quotient of `K[X (s, k)]` by the
+         `b`-coordinates of the relations after `X s ↦ ∑ₖ X (s, k) ⊗ bₖ`, with
+         `Algebra.WeilRestriction.homEquiv : (W →ₐ[K] A) ≃ (B →ₐ[L] A ⊗[K] L)`, natural in `A`
+         (`homEquiv_comp`), and of finite type for finite `σ` (`finiteType`).
+      2. *Functor of points.* `WeilRestriction.functor K Y : T ↦ Σ (s : T ⟶ Spec K), Hom_L(T_L, Y)`
+         on all schemes, a Zariski sheaf (`isSheaf_functor`; equality of points via
+         `functor_ext`, `comp_snd_eq_of_map_eq`, `functor_ext_of_openCover`).
+      3. *Charts.* For an affine open `U`, `chart K Y U = Spec W(Γ(Y, U))` (generators: a finite
+         set if `Γ(Y, U)` is finitely generated, `generators`) with the universal point
+         `chartPoint` represents the points landing in `U`, first on affine test schemes
+         (`existsUnique_chart_spec`, through `ofAlgHom` and `pullback_map_pullbackSpecIso_hom`),
+         then on all schemes by gluing over an affine cover (`existsUnique_chart`,
+         `chart_hom_ext`). The induced `chartHom : yoneda (chart) ⟶ functor` is an open immersion
+         of presheaves: the pullback along a point `x` of `T` is the open
+         `preimageOpen x U = T ∖ p(T_L ∖ x⁻¹U)`, `p : T_L ⟶ T` finite hence closed
+         (`isOpenImmersion_chartHom`, `range_subset_iff`).
+      4. *Representability.* The fibres of `T_L ⟶ T` are finite, so the charts cover the functor
+         when finite sets of points lie in affine opens (`exists_mem_preimageOpen`,
+         `isLocallySurjective_sigmaDesc`); mathlib's `Scheme.LocalRepresentability` gives
+         `isRepresentable_functor` and the glued representing scheme `glued K Y` with
+         `representableByGlued`.
+      5. *Universal property over `K`.* For any representing scheme, `obj h : Over (Spec K)` with
+         the counit `counit h : R_L ⟶ Y`; `existsUnique_comp_counit` (every `T_L ⟶ Y` is
+         `t_L ≫ counit` for a unique `t`) and `representableBy` (`Over.pullback` has a right
+         adjoint at `Y`).
+      6. *Group structure.* For a group scheme `Y`, `grpObj` via `GrpObj.ofRepresentableBy`, with
+         `pullback_map_mul_comp_counit` and `pullback_map_one_comp_counit` (the adjunction is a
+         group isomorphism); commutative if `Y` is (`isCommMonObj_obj`, in
+         `AlgClosed/AlbanesePurelyInseparable.lean`).
+      7. *Properties.* Separated if `Y` is (`isSeparated_obj`: two charts meet in the chart of the
+         intersection, which is affine, `isAffine_pullback_toGlued`, so the glued scheme is
+         quasi-separated, `quasiSeparatedSpace_glued`; uniqueness in the valuative criterion,
+         `valuativeCriterion_uniqueness`, since base change of the scheme-theoretically dominant
+         `Spec F ⟶ Spec V` along the flat `Spec L ⟶ Spec K` is right-cancellable for morphisms to
+         a separated scheme, `pullback_map_cancel`,
+         `ext_of_isSchemeTheoreticallyDominant_of_isSeparated`); locally of finite type if `Y`
+         is (`locallyOfFiniteType_obj`); quasi-compact if `Y` is and `L/K` is a purely
+         inseparable field extension (`quasiCompact_obj`, `compactSpace_glued`: `Spec L ⟶ Spec K`
+         is universally injective, `universallyInjective_specMap`, so the fibres of `T_L ⟶ T` are
+         points and finitely many charts suffice). *Optional:* quasi-compactness for every finite
+         `L/K` needs `#Spec(F ⊗[K] L) ≤ [L : K]` and a compactness argument on `|Y|ⁿ`.
+    - (C7d) *Generated abelian subvarieties in group schemes.* — **staging** (stage 39):
+      `Group/Generated.lean` now assumes of the target `B` only `[IsCommMonObj B]`,
+      `[IsSeparated B.hom]`, `[LocallyOfFiniteType B.hom]`, `[QuasiCompact B.hom]` for the
+      construction of `generated g` and its group law (dimension bound through
+      `topologicalKrullDim_ne_top_of_compactSpace` and
+      `wellFoundedGT_irreducibleCloseds_of_compactSpace` in `Dimension.lean`, for non-integral
+      schemes); `generated g` is an abelian variety if `B` is one (`generated.isAbelianVariety`) or
+      if the source is universally closed (`generated.isAbelianVariety_of_universallyClosed`: the
+      image of a universally closed scheme in a separated one is universally closed). For
+      cocycles: `Over.exists_comp_eq_of_isCocycle` (a cocycle on a proper geometrically integral
+      `X` into such a group scheme factors through an abelian subvariety, by a closed immersion
+      that is a homomorphism). ~120 lines.
+    - (C7e) *Assembly.* — **staging** (stage 39), in
+      `MathlibStaging/AlgebraicGeometry/AlgClosed/AlbanesePurelyInseparable.lean`:
+      `IsAlbaneseCocycle.exists_comp_eq_of_isPurelyInseparable` (over a finite purely
+      inseparable `E/K`, every cocycle `ε'` on `X_E` to an abelian variety `B'` is `δ_E ≫ φ`:
+      `φ = χ_E ≫ ι_E ≫ counit` for the adjoint `ε♯ : X ⊗ X ⟶ R_{E/K}(B')`, the abelian
+      subvariety `C ⊆ R` it generates and `χ : A ⟶ C` from the Albanese property; `φ` is a
+      homomorphism by rigidity), `IsAlbaneseCocycle.pullback_of_isPurelyInseparable` (any
+      purely inseparable algebraic `Ω/K`, by C7b), `IsAlbaneseCocycle.iso_comp`, and
+      **`IsAlbaneseCocycle.pullback_of_normal_of_iso_proj`**: for `X ≅ Proj S` over any field
+      `K` and any normal `Ω/K` (e.g. `K̄`), `δ_Ω` is an Albanese cocycle of `X_Ω` (C6 to
+      `Kˢ = separableClosure K Ω`, then C7 along `Ω/Kˢ`). Properness of `Proj S`:
+      `Proj.isProper_toSpec` (with `Proj.mem_range_algebraMap_of_mem_zero`). ~250 lines.
 
     The tempting shortcut by Frobenius twists does not suffice: for `L^q ⊆ K`, `σ : L → K`,
     `x ↦ x^q`, twisting a cocycle on `X_L` along `σ` and composing with the relative Frobenius
@@ -2595,8 +2678,8 @@ possibly without a `k`-point.
     the Albanese cocycle `δ'` of `X_L`, it shows only that the comparison `φ : Alb(X_L) ⟶ A_L`
     (with `δ' ≫ φ = δ_L`) satisfies `φ ≫ ψ = F` for some `ψ`, i.e. `φ` is a purely inseparable
     isogeny of height at most `log_p q`; its degree is not forced to be `1` by such degree
-    counts (they are symmetric in `φ` and `ψ`). Total for C7 ~2000–3500, dominated by the Weil
-    restriction.
+    counts (they are symmetric in `φ` and `ψ`). Total for C7 (stage 39) ~1900 lines, dominated by
+    the Weil restriction.
 
   **Status of TB1, TB2 and C6.** Over any field, in every characteristic, for `X` projective over
   `k` (stage 38, B5b) or with `X_{k̄}` projective (stage 37): TB1 with a rational point
@@ -2609,8 +2692,13 @@ possibly without a `k`-point.
   version). C6: to finite Galois extensions over any field (stage 25); to every Galois `Ω/k`, in
   particular `kˢ`, for `X` projective over `k`, any `k` (stage 38,
   `IsAlbaneseCocycle.pullback_of_iso_proj`); to `k̄` for perfect `k` with `X_{k̄}` projective
-  (stages 26–28, every characteristic since stage 37). The formal base change (P3) of morphisms
-  and torsors holds over any field. Left: C7 for imperfect `k`.
+  (stages 26–28, every characteristic since stage 37); along purely inseparable algebraic
+  extensions for proper `X`, and hence to every normal `Ω/k` (e.g. `k̄`) for `X` projective over
+  any field `k` (stage 39, C7: `IsAlbaneseCocycle.pullback_of_isPurelyInseparable`,
+  `IsAlbaneseCocycle.pullback_of_normal_of_iso_proj`). The formal base change (P3) of morphisms
+  and torsors holds over any field, so with `IsAlbaneseCocycle.isAlbaneseHom_pullback_map` and
+  `isAlbaneseTorsor_pullback_map` the Albanese morphism and torsor of a projective `X` also
+  base-change to `k̄` over any field (not stated separately).
 
   **What is left for the whole Albanese project** (beyond T for rational maps and non-projective
   `X`, §5):
@@ -2631,9 +2719,11 @@ possibly without a `k`-point.
     geometrically reduced scheme over any field
     (`Scheme.Hom.dense_smoothLocus_of_geometricallyReduced`). (ii) Base change to `kˢ` for `X`
     projective over `k`. — **staging** (stage 38): `IsAlbaneseCocycle.pullback_of_iso_proj`. (iii)
-    Base change along the purely inseparable `k̄/kˢ` — C7: the formal reduction C7a is staging;
-    C7b–C7e (spreading out over finite subextensions, Weil restriction, generated abelian
-    subvarieties in group schemes) are planned, ~2000–3500.
+    Base change along the purely inseparable `k̄/kˢ` — C7, **staging** (stage 39): C7a–C7e, and
+    `IsAlbaneseCocycle.pullback_of_normal_of_iso_proj` (C6 to `k̄` over any field for `X`
+    projective over `k`). *Optional:* the same for `X` only with `X_{k̄}` projective (needs
+    properness of `X` from that of `X_{k̄}`, fpqc descent as in C6 (P1e), and C6 to `kˢ` in that
+    setting); quasi-compactness of Weil restrictions along separable extensions.
 
 **Recommendation.**
 1. TB1 for characteristic 0 by B-direct (B1–B6, with B5c for projective `X`; done). `α` is
@@ -2649,7 +2739,7 @@ possibly without a `k`-point.
    26–27, by spreading out along `Spec k̄ = lim Spec L`), with the base change of TB1 and of the
    torsor TB2 (stage 28). The torsor step holds over any field (stage 29). Since stage 38, TB1,
    TB2-diff and TB2 hold for `X` projective over any field in every characteristic, with C6 to
-   `kˢ`. Of imperfect `k`, only the base change along `k̄/kˢ` is left (C7).
+   `kˢ`; since stage 39 also C6 to `k̄` over any field (C7, through Weil restrictions).
 
 ## 8. Effective descent of schemes
 

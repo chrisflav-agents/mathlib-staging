@@ -208,7 +208,7 @@ theorem exists_isAlbaneseHom_pullback_of_iso_proj (X : Over (Spec (.of K)))
   have : QuasiCompact ((Over.pullback f).obj X).hom :=
     inferInstanceAs (QuasiCompact (pullback.snd X.hom _))
   exact exists_isAlbaneseHom_of_iso_proj_of_isAlgClosed
-    (fun i ↦ (𝒜 i).baseChange (AlgebraicClosure K)) ((Over.pullback f).obj X)
+    (GradedAlgebra.baseChangeGrading 𝒜 (AlgebraicClosure K)) ((Over.pullback f).obj X)
     (Proj.adjoin_baseChange_eq_top 𝒜 _ h𝒜)
     ((Over.pullback f).mapIso e ≪≫ Proj.pullbackOverIso 𝒜 (AlgebraicClosure K))
 

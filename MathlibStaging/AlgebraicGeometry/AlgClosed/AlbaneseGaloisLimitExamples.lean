@@ -46,6 +46,22 @@ example (X : Over (Spec (.of K))) [QuasiCompact X.hom] [QuasiSeparated X.hom]
   have ⟨L, B', _, _, ε', hB', _, hε', _⟩ := Over.exists_isCocycle_of_isGalois X B ε hε
   ⟨L, B', _, ε', hB', hε'⟩
 
+/-- Over an algebraic extension `Ω/K` (for example an algebraic closure of an imperfect field), an
+abelian variety over `Ω` with a cocycle on `X_Ω` comes from an abelian variety with a cocycle on
+`X_L`, for a finite subextension `L`. -/
+example {K Ω : Type u} [Field K] [Field Ω] [Algebra K Ω] [Algebra.IsAlgebraic K Ω]
+    (X : Over (Spec (.of K))) [QuasiCompact X.hom] [QuasiSeparated X.hom]
+    (B : Over (Spec (.of Ω))) [GrpObj B] [IsAbelianVariety B]
+    (ε : (Over.pullback (Spec.map (CommRingCat.ofHom (algebraMap K Ω)))).obj X ⊗
+      (Over.pullback (Spec.map (CommRingCat.ofHom (algebraMap K Ω)))).obj X ⟶ B)
+    (hε : Over.IsCocycle ε) :
+    ∃ (L : (FiniteIntermediateField K Ω)ᵒᵖ) (B' : Over (Spec (.of L.unop.val))) (_ : GrpObj B')
+      (ε' : (Over.pullback (IntermediateField.specToBase L.unop.val)).obj X ⊗
+        (Over.pullback (IntermediateField.specToBase L.unop.val)).obj X ⟶ B'),
+        IsAbelianVariety B' ∧ Over.IsCocycle ε' :=
+  have ⟨L, B', _, _, ε', hB', _, hε', _⟩ := Over.exists_isCocycle_of_isAlgebraic X B ε hε
+  ⟨L, B', _, ε', hB', hε'⟩
+
 /-- The Albanese variety of `X` commutes with base change to an algebraic
 closure `Ω`, if `X_Ω` is projective. -/
 example [IsAlgClosed Ω] (X : Over (Spec (.of K))) [GeometricallyIntegral X.hom]

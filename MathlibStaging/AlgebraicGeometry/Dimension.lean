@@ -171,6 +171,40 @@ theorem topologicalKrullDim_pullback_field {K : Type u} [Field K]
   have : IsAffine (𝒰.X i) := inferInstanceAs (IsAffine (Spec _))
   exact topologicalKrullDim_pullback_field_of_isAffine (𝒰.f i ≫ p) q
 
+/-- A quasi-compact scheme locally of finite type over a field has finite Krull dimension. -/
+lemma topologicalKrullDim_ne_top_of_compactSpace [LocallyOfFiniteType p] [CompactSpace X] :
+    topologicalKrullDim X ≠ ⊤ := by
+  obtain ⟨S, hS⟩ := isCompact_univ.elim_finite_subcover
+    (fun U : X.affineOpens ↦ (U : Set X)) (fun U ↦ U.val.isOpen)
+    (fun x _ ↦ by
+      obtain ⟨_, ⟨U, hU, rfl⟩, hx, -⟩ :=
+        X.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ x) isOpen_univ
+      exact Set.mem_iUnion.mpr ⟨⟨U, hU⟩, hx⟩)
+  have hcov : iSup (fun U : S ↦ (U.val : X.Opens)) = ⊤ := by
+    refine eq_top_iff.mpr fun x _ ↦ ?_
+    obtain ⟨U, hUS, hx⟩ := Set.mem_iUnion₂.mp (hS (Set.mem_univ x))
+    exact TopologicalSpace.Opens.mem_iSup.mpr ⟨⟨U, hUS⟩, hx⟩
+  rw [topologicalKrullDim_eq_iSup_of_iSup_eq_top _ hcov, ← lt_top_iff_ne_top]
+  have hfin (U : S) : topologicalKrullDim (U.val : X.Opens) < ⊤ := by
+    rw [U.val.property.topologicalKrullDim_eq, lt_top_iff_ne_top]
+    rcases subsingleton_or_nontrivial Γ(X, U.val) with h | h
+    · rw [ringKrullDim_eq_bot_of_subsingleton]
+      exact bot_ne_top
+    · let := p.sectionsAlgebra U.val
+      have := p.finiteType_sectionsAlgebra U.val.property
+      have := Algebra.FiniteType.finiteRingKrullDim k (A := Γ(X, U.val))
+      exact ringKrullDim_ne_top
+  exact (iSup_le fun U ↦ Finset.le_sup (f := fun V : X.affineOpens ↦
+    topologicalKrullDim (V : X.Opens)) U.property).trans_lt
+      ((Finset.sup_lt_iff bot_lt_top).mpr fun U hU ↦ hfin ⟨U, hU⟩)
+
+/-- In a quasi-compact scheme locally of finite type over a field, every ascending chain of
+irreducible closed subsets stabilises. -/
+lemma wellFoundedGT_irreducibleCloseds_of_compactSpace [LocallyOfFiniteType p] [CompactSpace X] :
+    WellFoundedGT (IrreducibleCloseds X) :=
+  IrreducibleCloseds.wellFoundedGT_of_topologicalKrullDim_ne_top
+    (topologicalKrullDim_ne_top_of_compactSpace p)
+
 variable [IsIntegral X]
 
 /-- The `k`-algebra structure on the function field of an integral scheme `X` over `Spec k`. -/
