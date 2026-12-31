@@ -10,6 +10,9 @@ public import Mathlib.AlgebraicGeometry.Morphisms.Finite
 public import Mathlib.AlgebraicGeometry.Morphisms.QuasiFinite
 public import MathlibStaging.RingTheory.WeilRestriction
 public import Mathlib.CategoryTheory.Monoidal.Cartesian.Grp
+public import Mathlib.AlgebraicGeometry.ValuativeCriterion
+public import Mathlib.AlgebraicGeometry.Morphisms.SchemeTheoreticallyDominant
+public import Mathlib.AlgebraicGeometry.Morphisms.Flat
 
 /-!
 # Weil restriction of schemes
@@ -38,6 +41,37 @@ open CategoryTheory Limits Opposite TensorProduct
 namespace AlgebraicGeometry
 
 universe u
+
+/-- Two morphisms to a separated scheme agree if they agree after precomposition with a
+scheme-theoretically dominant morphism. -/
+lemma ext_of_isSchemeTheoreticallyDominant_of_isSeparated {W X Y Z : Scheme.{u}} {f g : X ⟶ Y}
+    (s : Y ⟶ Z) [IsSeparated s] (h : f ≫ s = g ≫ s) (ι : W ⟶ X)
+    [IsSchemeTheoreticallyDominant ι] (hU : ι ≫ f = ι ≫ g) : f = g := by
+  let X' : Over Z := Over.mk (f ≫ s)
+  let Y' : Over Z := Over.mk s
+  let f' : X' ⟶ Y' := Over.homMk f
+  let g' : X' ⟶ Y' := Over.homMk g
+  let ι' : Over.mk (ι ≫ f ≫ s) ⟶ X' := Over.homMk ι
+  have : IsSeparated Y'.hom := ‹_›
+  let l := equalizer.lift (f := f') (g := g') ι' (by ext1; simpa [ι', f', g'] using hU)
+  have hl : l.left ≫ (equalizer.ι f' g').left = ι := by rw [← Over.comp_left, equalizer.lift_ι]; rfl
+  have : (equalizer.ι f' g').left.ker = ⊥ :=
+    le_bot_iff.mp ((Scheme.Hom.le_ker_comp l.left _).trans (by rw [hl, ι.ker_eq_bot]))
+  have := (IsClosedImmersion.isIso_iff_ker_eq_bot (f := (equalizer.ι f' g').left)).mpr this
+  rw [← cancel_epi (equalizer.ι f' g').left]
+  congrm $(equalizer.condition f' g').left
+
+/-- `Spec` of an injective ring map out of a domain is scheme-theoretically dominant. -/
+lemma isSchemeTheoreticallyDominant_specMap_of_injective {R S : CommRingCat.{u}} [IsDomain R]
+    (f : R ⟶ S) (hf : Function.Injective f) : IsSchemeTheoreticallyDominant (Spec.map f) := by
+  have e : (Spec.map f).appTop = (Scheme.ΓSpecIso R).hom ≫ f ≫ (Scheme.ΓSpecIso S).inv := by
+    rw [Scheme.ΓSpecIso_inv_naturality, Iso.hom_inv_id_assoc]
+  have : IsDominant (Spec.map f) := isDominant_of_of_appTop_injective (by
+    rw [e]
+    exact (((Scheme.ΓSpecIso S).commRingCatIsoToRingEquiv.symm.injective.comp hf).comp
+      (Scheme.ΓSpecIso R).commRingCatIsoToRingEquiv.injective :
+        Function.Injective ((Scheme.ΓSpecIso S).inv.hom ∘ f.hom ∘ (Scheme.ΓSpecIso R).hom.hom)))
+  exact .of_isDominant _
 
 namespace WeilRestriction
 
@@ -321,14 +355,34 @@ lemma chartι_hom :
 
 lemma range_chartι : Set.range (chartι Y U) = U := U.property.range_fromSpec
 
-lemma surjective_aeval_id :
-    Function.Surjective (MvPolynomial.aeval (R := L) (id : Sections Y U → Sections Y U)) :=
-  fun x ↦ ⟨MvPolynomial.X x, MvPolynomial.aeval_X _ _⟩
+/-- Generators of the `L`-algebra of sections over `U`: a finite set if there is one. -/
+noncomputable def generators : Set (Sections Y U) :=
+  open scoped Classical in if h : (⊤ : Subalgebra L (Sections Y U)).FG then ↑h.choose else Set.univ
+
+lemma adjoin_generators : Algebra.adjoin L (generators Y U) = ⊤ := by
+  classical
+  unfold generators
+  split_ifs with h
+  · exact h.choose_spec
+  · exact Algebra.adjoin_univ _ _
+
+lemma finite_generators (h : (⊤ : Subalgebra L (Sections Y U)).FG) :
+    (generators Y U).Finite := by
+  classical
+  unfold generators
+  split_ifs
+  exact Finset.finite_toSet _
+
+lemma surjective_aeval_generators :
+    Function.Surjective
+      (MvPolynomial.aeval (R := L) (Subtype.val : generators Y U → Sections Y U)) := by
+  rw [← AlgHom.range_eq_top, ← Algebra.adjoin_range_eq_range_aeval, Subtype.range_coe]
+  exact adjoin_generators Y U
 
 variable (K) [Module.Free K L] [Module.Finite K L] in
 /-- The Weil restriction of the sections of `Y` over an affine open `U`. -/
 abbrev ChartRing : Type u :=
-  Algebra.WeilRestriction (Module.Free.chooseBasis K L) (id : Sections Y U → Sections Y U)
+  Algebra.WeilRestriction (Module.Free.chooseBasis K L) (Subtype.val : generators Y U → Sections Y U)
 
 variable (K) [Module.Free K L] [Module.Finite K L] in
 /-- The affine chart `R_{L/K}(U) = Spec W(Γ(Y, U))` of the Weil restriction. -/
@@ -443,7 +497,7 @@ variable (K U) [Module.Free K L] [Module.Finite K L] in
 noncomputable def chartPoint : (functor K Y).obj (op (chart K Y U)) :=
   ⟨Spec.map (CommRingCat.ofHom (algebraMap K (ChartRing K Y U))),
     ofAlgHom U (ChartRing K Y U) (Algebra.WeilRestriction.homEquiv _ _ _
-      (surjective_aeval_id Y U) (AlgHom.id K _))⟩
+      (surjective_aeval_generators Y U) (AlgHom.id K _))⟩
 
 variable [Module.Free K L] [Module.Finite K L]
 
@@ -458,7 +512,7 @@ lemma functor_map_chartPoint (A : Type u) [CommRing A] [Algebra K A]
     (φ : ChartRing K Y U →ₐ[K] A) :
     (functor K Y).map (Spec.map (CommRingCat.ofHom φ.toRingHom)).op (chartPoint K U) =
       ⟨Spec.map (CommRingCat.ofHom (algebraMap K A)), ofAlgHom U A
-        (Algebra.WeilRestriction.homEquiv _ _ _ (surjective_aeval_id Y U) φ)⟩ := by
+        (Algebra.WeilRestriction.homEquiv _ _ _ (surjective_aeval_generators Y U) φ)⟩ := by
   rw [chartPoint, functor_map_ofAlgHom, ← Algebra.WeilRestriction.homEquiv_comp, AlgHom.comp_id]
 
 lemma existsUnique_chart_of_algebra (R : Type u) [CommRing R] [Algebra K R]
@@ -468,8 +522,8 @@ lemma existsUnique_chart_of_algebra (R : Type u) [CommRing R] [Algebra K R]
   obtain ⟨s, g⟩ := x
   obtain rfl : s = _ := hs
   obtain ⟨χ, rfl⟩ := exists_ofAlgHom R g hx
-  let e := Algebra.WeilRestriction.homEquiv (Module.Free.chooseBasis K L) id R
-    (surjective_aeval_id Y U)
+  let e := Algebra.WeilRestriction.homEquiv (Module.Free.chooseBasis K L) Subtype.val R
+    (surjective_aeval_generators Y U)
   refine ⟨Spec.map (CommRingCat.ofHom (e.symm χ).toRingHom), ?_, fun t ht ↦ ?_⟩
   · exact (functor_map_chartPoint R _).trans (by rw [Equiv.apply_symm_apply])
   obtain ⟨ρ, rfl⟩ : ∃ ρ, Spec.map ρ = t := ⟨Spec.preimage t, Spec.map_preimage t⟩
@@ -688,6 +742,55 @@ lemma pullback_map_one_comp_counit {T : Over (Spec (.of K))} :
     (op T)).hom.map_one
 
 end group
+
+section separated
+
+variable {R : Scheme.{u}} (h : (functor K Y).RepresentableBy R)
+
+instance [Module.Flat K L] : Flat (specMap K L) := by
+  rw [Flat.SpecMap_iff]
+  exact RingHom.flat_algebraMap_iff.mpr inferInstance
+
+/-- Base change to `L` of a scheme-theoretically dominant morphism `j` is right-cancellable for
+morphisms to a separated `Y`. -/
+lemma pullback_map_cancel [Module.Flat K L] [IsSeparated Y.hom] {T T' : Over (Spec (.of K))}
+    (j : T' ⟶ T) [IsSchemeTheoreticallyDominant j.left] [QuasiCompact j.left]
+    {g₁ g₂ : (Over.pullback (specMap K L)).obj T ⟶ Y}
+    (hg : (Over.pullback (specMap K L)).map j ≫ g₁ = (Over.pullback (specMap K L)).map j ≫ g₂) :
+    g₁ = g₂ := by
+  have sq : IsPullback ((Over.pullback (specMap K L)).map j).left (pullback.fst _ _)
+      (pullback.fst _ _) j.left :=
+    have e₁ : ((Over.pullback (specMap K L)).map j).left ≫ pullback.snd T.hom (specMap K L) =
+        pullback.snd T'.hom (specMap K L) := by simp
+    IsPullback.of_right (by rw [e₁, Over.w j]; exact (IsPullback.of_hasPullback _ _).flip)
+      (by simp) (IsPullback.of_hasPullback T.hom (specMap K L)).flip
+  have : IsSchemeTheoreticallyDominant ((Over.pullback (specMap K L)).map j).left :=
+    IsSchemeTheoreticallyDominant.of_isPullback sq.flip
+  exact Over.OverMorphism.ext (ext_of_isSchemeTheoreticallyDominant_of_isSeparated Y.hom
+    (by rw [Over.w, Over.w]) _ (by rw [← Over.comp_left, hg, Over.comp_left]))
+
+/-- **The uniqueness part of the valuative criterion for the Weil restriction** of a separated
+scheme. -/
+lemma valuativeCriterion_uniqueness [Module.Flat K L] [IsSeparated Y.hom] :
+    ValuativeCriterion.Uniqueness (obj h).hom := by
+  intro S
+  constructor
+  rintro ⟨l₁, hl₁, hl₁'⟩ ⟨l₂, hl₂, hl₂'⟩
+  let T : Over (Spec (.of K)) := Over.mk S.i₂
+  let T' : Over (Spec (.of K)) := Over.mk (Spec.map (CommRingCat.ofHom (algebraMap S.R S.K)) ≫ S.i₂)
+  let j : T' ⟶ T := Over.homMk (Spec.map (CommRingCat.ofHom (algebraMap S.R S.K))) rfl
+  have : IsSchemeTheoreticallyDominant j.left :=
+    isSchemeTheoreticallyDominant_specMap_of_injective _ (IsFractionRing.injective S.R S.K)
+  have : QuasiCompact j.left := inferInstanceAs (QuasiCompact (Spec.map _))
+  let t₁ : T ⟶ obj h := Over.homMk l₁ hl₁'
+  let t₂ : T ⟶ obj h := Over.homMk l₂ hl₂'
+  have hj : j ≫ t₁ = j ≫ t₂ := Over.OverMorphism.ext (hl₁.trans hl₂.symm)
+  have : t₁ = t₂ := (existsUnique_comp_counit h _).unique rfl (pullback_map_cancel j (by
+    rw [← Functor.map_comp_assoc, ← Functor.map_comp_assoc, hj])).symm
+  have := congrArg Over.Hom.left this
+  congr
+
+end separated
 
 end WeilRestriction
 
