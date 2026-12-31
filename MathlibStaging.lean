@@ -127,6 +127,7 @@ import MathlibStaging.RingTheory.Flat.FaithfullyFlat.EffectiveDescentExamples
 import MathlibStaging.RingTheory.GradedAlgebra.HomogeneousLocalization
 import MathlibStaging.RingTheory.GradedAlgebra.NoetherNormalization
 import MathlibStaging.RingTheory.GradedAlgebra.SeparableNoetherNormalization
+import MathlibStaging.RingTheory.GradedAlgebra.TensorProduct
 import MathlibStaging.RingTheory.IntegralClosure.Algebra.Basic
 import MathlibStaging.RingTheory.IntegralClosure.IntegrallyClosed
 import MathlibStaging.RingTheory.Kaehler.JacobiZariski
