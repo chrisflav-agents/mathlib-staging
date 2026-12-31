@@ -140,6 +140,7 @@ import MathlibStaging.RingTheory.MvPolynomial.Homogeneous
 import MathlibStaging.RingTheory.Nilpotent.GeometricallyReduced
 import MathlibStaging.RingTheory.Smooth.Field
 import MathlibStaging.RingTheory.Smooth.SeparablePoints
+import MathlibStaging.RingTheory.WeilRestriction
 import MathlibStaging.RingTheory.Spectrum.Prime.Topology
 import MathlibStaging.Topology.Irreducible
 import MathlibStaging.Topology.KrullDimension
