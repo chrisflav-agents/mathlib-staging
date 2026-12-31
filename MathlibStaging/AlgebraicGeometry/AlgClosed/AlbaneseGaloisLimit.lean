@@ -158,7 +158,7 @@ theorem IsAlbaneseCocycle.pullback_of_iso_proj [GeometricallyIntegral X.hom]
     inferInstanceAs (LocallyOfFiniteType (pullback.snd X.hom _))
   have : QuasiCompact ((Over.pullback (specToBase L)).obj X).hom :=
     inferInstanceAs (QuasiCompact (pullback.snd X.hom _))
-  exact Over.exists_isAlbaneseCocycle_of_iso_proj (fun i ↦ (𝒜 i).baseChange L) _
+  exact Over.exists_isAlbaneseCocycle_of_iso_proj (GradedAlgebra.baseChangeGrading 𝒜 L) _
     (Proj.adjoin_baseChange_eq_top 𝒜 L h𝒜)
     ((Over.pullback (specToBase L)).mapIso e ≪≫ Proj.pullbackOverIso 𝒜 L)
 

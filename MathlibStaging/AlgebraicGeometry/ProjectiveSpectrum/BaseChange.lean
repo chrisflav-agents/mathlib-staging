@@ -33,7 +33,7 @@ projectivity in this sense is stable under base change.
 
 @[expose] public section
 
-open CategoryTheory Limits HomogeneousLocalization TensorProduct
+open CategoryTheory Limits HomogeneousLocalization TensorProduct GradedAlgebra
 
 namespace AlgebraicGeometry
 
@@ -58,21 +58,13 @@ namespace Proj
 variable {R A : Type u} [CommRing R] [CommRing A] [Algebra R A] (𝒜 : ℕ → Submodule R A)
   [GradedAlgebra 𝒜] (S : Type u) [CommRing S] [Algebra R S]
 
-set_option hygiene false in
-/-- The grading of the base change `S ⊗[R] A`. -/
-local notation3 "𝒜ₛ" => fun i ↦ Submodule.baseChange S (𝒜 i)
-
 /-- The projection `Proj (S ⊗[R] A) ⟶ Proj A`, induced by `a ↦ 1 ⊗ a`. -/
-noncomputable def baseChangeMap : Proj 𝒜ₛ ⟶ Proj 𝒜 :=
-  Proj.map (GradedAlgebra.includeRight 𝒜) (GradedAlgebra.irrelevant_le_map_includeRight 𝒜 S)
+noncomputable def baseChangeMap : Proj (baseChangeGrading 𝒜 S) ⟶ Proj 𝒜 :=
+  Proj.map (includeRight 𝒜) (GradedAlgebra.irrelevant_le_map_includeRight 𝒜 S)
 
-/-- The structure morphism `Proj A ⟶ Spec R` of a graded `R`-algebra. -/
-noncomputable def toSpecBase : Proj 𝒜 ⟶ Spec (.of R) :=
-  Proj.toSpecZero 𝒜 ≫ Spec.map (CommRingCat.ofHom (algebraMap R (𝒜 0)))
-
-lemma awayι_toSpecBase (f : A) {d : ℕ} (hf : f ∈ 𝒜 d) (hd : 0 < d) :
-    awayι 𝒜 f hf hd ≫ toSpecBase 𝒜 = Spec.map (CommRingCat.ofHom (algebraMap R (Away 𝒜 f))) := by
-  rw [toSpecBase, awayι_toSpecZero_assoc, ← Spec.map_comp]
+lemma awayι_toSpec (f : A) {d : ℕ} (hf : f ∈ 𝒜 d) (hd : 0 < d) :
+    awayι 𝒜 f hf hd ≫ toSpec 𝒜 = Spec.map (CommRingCat.ofHom (algebraMap R (Away 𝒜 f))) := by
+  rw [Proj.toSpec, awayι_toSpecZero_assoc, ← Spec.map_comp]
   rfl
 
 /-- **Base change of the standard charts.** For `S` flat over `R` and `f` homogeneous, the square
@@ -80,8 +72,9 @@ lemma awayι_toSpecBase (f : A) {d : ℕ} (hf : f ∈ 𝒜 d) (hd : 0 < d) :
 lemma isPushout_away [Module.Flat R S] (f : A) {d : ℕ} (hf : f ∈ 𝒜 d) :
     IsPushout (CommRingCat.ofHom (algebraMap R (Away 𝒜 f)))
       (CommRingCat.ofHom (algebraMap R S))
-      (CommRingCat.ofHom (Away.map (GradedAlgebra.includeRight (S := S) 𝒜) f))
-      (CommRingCat.ofHom (algebraMap S (Away 𝒜ₛ (GradedAlgebra.includeRight (S := S) 𝒜 f)))) :=
+      (CommRingCat.ofHom (Away.map (includeRight (S := S) 𝒜) f))
+      (CommRingCat.ofHom
+        (algebraMap S (Away (baseChangeGrading 𝒜 S) (includeRight (S := S) 𝒜 f)))) :=
   (CommRingCat.isPushout_tensorProduct R S (Away 𝒜 f)).flip.of_iso (Iso.refl _) (Iso.refl _)
     (Iso.refl _) (Away.baseChangeEquiv 𝒜 S hf).toRingEquiv.toCommRingCatIso
     (by simp) (by simp)
@@ -94,18 +87,18 @@ lemma isPushout_away [Module.Flat R S] (f : A) {d : ℕ} (hf : f ∈ 𝒜 d) :
 `Proj A` along `Spec S ⟶ Spec R`. On the standard chart `D₊(f)`, this is
 `S ⊗[R] A_(f) ≅ (S ⊗[R] A)_(1 ⊗ f)` (`AlgebraicGeometry.Proj.isPushout_away`). -/
 theorem isPullback_baseChangeMap [Module.Flat R S] :
-    IsPullback (baseChangeMap 𝒜 S) (toSpecBase 𝒜ₛ) (toSpecBase 𝒜)
+    IsPullback (baseChangeMap 𝒜 S) (toSpec (baseChangeGrading 𝒜 S)) (toSpec 𝒜)
       (Spec.map (CommRingCat.ofHom (algebraMap R S))) := by
   refine Scheme.isPullback_of_openCover_of_isPullback _ _ _ _ (affineOpenCover 𝒜).openCover
-    (fun i ↦ Spec (.of (Away 𝒜ₛ (GradedAlgebra.includeRight (S := S) 𝒜 i.2))))
-    (fun i ↦ awayι 𝒜ₛ _ ((GradedAlgebra.includeRight 𝒜).map_mem i.2.property) i.1.pos)
-    (fun i ↦ Spec.map (CommRingCat.ofHom (Away.map (GradedAlgebra.includeRight (S := S) 𝒜) i.2)))
+    (fun i ↦ Spec (.of (Away (baseChangeGrading 𝒜 S) (includeRight (S := S) 𝒜 i.2))))
+    (fun i ↦ awayι (baseChangeGrading 𝒜 S) _ ((includeRight 𝒜).map_mem i.2.property) i.1.pos)
+    (fun i ↦ Spec.map (CommRingCat.ofHom (Away.map (includeRight (S := S) 𝒜) i.2)))
     (fun i ↦ ?_) (fun i ↦ ?_)
   · refine (IsOpenImmersion.isPullback _ _ _ _ (awayι_comp_map _ _ i.1.pos _ i.2.property) ?_).flip
     rw [opensRange_awayι, opensRange_awayι]
     exact map_preimage_basicOpen _ _ _
   · have h := isPullback_SpecMap_of_isPushout _ _ _ _ (isPushout_away 𝒜 S _ i.2.property)
-    rw [← awayι_toSpecBase _ _ _ i.1.pos, ← awayι_toSpecBase _ _ i.2.property i.1.pos] at h
+    rw [← awayι_toSpec _ _ _ i.1.pos, ← awayι_toSpec _ _ i.2.property i.1.pos] at h
     exact h
 
 end Proj
@@ -115,17 +108,11 @@ namespace Proj
 variable {K A : Type u} [Field K] [CommRing A] [Algebra K A] (𝒜 : ℕ → Submodule K A)
   [GradedAlgebra 𝒜] (L : Type u) [Field L] [Algebra K L]
 
-set_option hygiene false in
-/-- The grading of the base change `L ⊗[K] A`. -/
-local notation3 "𝒜ₗ" => fun i ↦ Submodule.baseChange L (𝒜 i)
-
-lemma toSpec_eq_toSpecBase : Proj.toSpec 𝒜 = toSpecBase 𝒜 := rfl
-
 /-- **Base change of `Proj` over a field.** For a field extension `L` of `K`, the base change of
 `Proj A` to `L` is `Proj (L ⊗[K] A)`, as schemes over `L`. -/
 noncomputable def pullbackOverIso :
     (Over.pullback (Spec.map (CommRingCat.ofHom (algebraMap K L)))).obj (Proj.over 𝒜) ≅
-      Proj.over 𝒜ₗ :=
+      Proj.over (baseChangeGrading 𝒜 L) :=
   Over.isoMk (isPullback_baseChangeMap 𝒜 L).isoPullback.symm
     (isPullback_baseChangeMap 𝒜 L).isoPullback_inv_snd
 
@@ -163,7 +150,7 @@ lemma geometricallyIntegral_away [GeometricallyIntegral (Proj.toSpec 𝒜)] [IsD
   have : Surjective (awayι 𝒜 f hf hd ≫ Proj.toSpec 𝒜) :=
     ⟨fun y ↦ ⟨x, Subsingleton.elim _ _⟩⟩
   have := GeometricallyIntegral.comp_of_isOpenImmersion (Proj.toSpec 𝒜) (awayι 𝒜 f hf hd)
-  rwa [toSpec_eq_toSpecBase, awayι_toSpecBase] at this
+  rwa [awayι_toSpec] at this
 
 /-- **Base change of a geometrically integral `Proj`.** If `A` is a domain with a nonzero element
 of degree `1` and `Proj A` is geometrically integral over `K`, then `L ⊗[K] A` is a domain for
@@ -179,7 +166,7 @@ theorem isDomain_tensorProduct [GeometricallyIntegral (Proj.toSpec 𝒜)] [IsDom
 omit [GradedAlgebra 𝒜] in
 /-- Generation in degree `1` is stable under base change. -/
 lemma adjoin_baseChange_eq_top (h𝒜 : Algebra.adjoin K (𝒜 1 : Set A) = ⊤) :
-    Algebra.adjoin L (𝒜ₗ 1 : Set (L ⊗[K] A)) = ⊤ := by
+    Algebra.adjoin L ((baseChangeGrading 𝒜 L) 1 : Set (L ⊗[K] A)) = ⊤ := by
   refine top_le_iff.mp ((Algebra.TensorProduct.adjoin_one_tmul_image_eq_top (A := L) _ h𝒜).ge.trans
     (Algebra.adjoin_mono ?_))
   rintro - ⟨a, ha, rfl⟩
