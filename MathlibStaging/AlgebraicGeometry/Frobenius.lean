@@ -7,6 +7,7 @@ module
 
 public import Mathlib.AlgebraicGeometry.AffineScheme
 public import Mathlib.Geometry.RingedSpace.Stalks
+public import Mathlib.AlgebraicGeometry.Morphisms.UnderlyingMap
 public import MathlibStaging.Algebra.CharP.Lemmas
 
 /-!
@@ -90,6 +91,9 @@ lemma frobenius_preimage (U : X.Opens) : frobenius X p hp ⁻¹ᵁ U = U :=
 
 lemma frobenius_app (U : X.Opens) (f : Γ(X, U)) : (frobenius X p hp).app U f = f ^ p :=
   rfl
+
+instance : Surjective (frobenius X p hp) :=
+  ⟨fun x ↦ ⟨x, rfl⟩⟩
 
 /-- **Naturality of the absolute Frobenius.** -/
 @[reassoc]

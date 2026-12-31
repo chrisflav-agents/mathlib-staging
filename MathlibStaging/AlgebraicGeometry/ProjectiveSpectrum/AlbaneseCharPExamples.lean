@@ -40,3 +40,23 @@ example {K : Type u} [Field K] (p : ℕ) [Fact p.Prime] [CharP K p]
 example (X : Over (Spec (.of k))) [IsIntegral X.left] (p : ℕ) [Fact p.Prime] :
     Over.IsPowClosed (Over.normalization X) p :=
   Over.isPowClosed_normalization X p
+
+/-- **Projective varieties over any field have Albanese morphisms** (given a rational point), in
+every characteristic. -/
+example {K S : Type u} [Field K] [CommRing S] [Algebra K S] (𝒜 : ℕ → Submodule K S)
+    [GradedAlgebra 𝒜] [IsDomain S] [Algebra.FiniteType K S] (X : Over (Spec (.of K)))
+    [GeometricallyIntegral X.hom] [LocallyOfFiniteType X.hom] [QuasiCompact X.hom]
+    (x₀ : 𝟙_ (Over (Spec (.of K))) ⟶ X) (h𝒜 : Algebra.adjoin K (𝒜 1 : Set S) = ⊤)
+    (e : X ≅ Proj.over 𝒜) :
+    ∃ (A : Over (Spec (.of K))) (_ : GrpObj A) (α : X ⟶ A),
+      IsAlbaneseHom α ∧ x₀ ≫ α = MonObj.one :=
+  Over.exists_isAlbaneseHom_of_point_of_iso_proj 𝒜 X x₀ h𝒜 e
+
+/-- **Projective varieties over any field have Albanese torsors**, without a rational point. -/
+example {K S : Type u} [Field K] [CommRing S] [Algebra K S] (𝒜 : ℕ → Submodule K S)
+    [GradedAlgebra 𝒜] [IsDomain S] [Algebra.FiniteType K S] (X : Over (Spec (.of K)))
+    [GeometricallyIntegral X.hom] [LocallyOfFiniteType X.hom] [QuasiCompact X.hom]
+    (h𝒜 : Algebra.adjoin K (𝒜 1 : Set S) = ⊤) (e : X ≅ Proj.over 𝒜) :
+    ∃ (A P : Over (Spec (.of K))) (_ : GrpObj A) (_ : ModObj A P) (α : X ⟶ P),
+      IsAlbaneseTorsor A α :=
+  Over.exists_isAlbaneseTorsor_of_iso_proj 𝒜 X h𝒜 e

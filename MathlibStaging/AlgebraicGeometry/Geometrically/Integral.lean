@@ -67,6 +67,13 @@ lemma GeometricallyIntegral.comp_of_isOpenImmersion {U : Scheme} (j : U ⟶ X)
   have : Nonempty Z := ⟨(snd.surjective (Classical.arbitrary _)).choose⟩
   exact isIntegral_of_isOpenImmersion i
 
+/-- Composing a geometrically integral morphism with an automorphism of the target (e.g. the
+Frobenius of the spectrum of a perfect field) gives a geometrically integral morphism. -/
+instance GeometricallyIntegral.comp_isIso (e : Y ⟶ Y) [IsIso e]
+    [GeometricallyIntegral f] : GeometricallyIntegral (f ≫ e) :=
+  MorphismProperty.of_isPullback (P := @GeometricallyIntegral) (f' := 𝟙 X) (g := f)
+    (f := inv e) (IsPullback.of_horiz_isIso ⟨by simp⟩) ‹_›
+
 open TensorProduct in
 /-- **Geometric integrality descends along field extensions.** If the base change of
 `f : X ⟶ Spec K` to a field extension `L` of `K` is geometrically integral, then so is `f`: for a

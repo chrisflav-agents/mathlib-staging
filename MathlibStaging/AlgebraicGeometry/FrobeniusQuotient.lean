@@ -68,6 +68,17 @@ lemma toHeightOneQuotient_frobeniusLift :
     toHeightOneQuotient E hE ≫ frobeniusLift E hE hp = X.frobenius p hp :=
   toHeightOneQuotient_lift _ _ _ _
 
+/-- **`X / E ⟶ X` is bijective on points**: composed with the bijection `X ⟶ X / E`, it is the
+absolute Frobenius, the identity on points. -/
+lemma frobeniusLift_bijective : Function.Bijective (frobeniusLift E hE hp) := by
+  have h (x : X) : frobeniusLift E hE hp (toHeightOneQuotient E hE x) = x := by
+    rw [← Scheme.Hom.comp_apply, toHeightOneQuotient_frobeniusLift, Scheme.frobenius_apply]
+  refine ⟨fun a b hab ↦ ?_, fun x ↦ ⟨_, h x⟩⟩
+  obtain ⟨a, rfl⟩ := toHeightOneQuotient_surjective E hE a
+  obtain ⟨b, rfl⟩ := toHeightOneQuotient_surjective E hE b
+  rw [h, h] at hab
+  rw [hab]
+
 /-- `X / E ⟶ X` lies over the Frobenius of the base. -/
 @[reassoc]
 lemma frobeniusLift_comp {S : Scheme.{u}} (hS : (p : Γ(S, ⊤)) = 0) (r : X ⟶ S)

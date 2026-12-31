@@ -35,6 +35,8 @@ by an isomorphism `P_Ω ≅ A_Ω` turning `α_Ω` into an Albanese morphism.
   change of Albanese cocycles to `Ω`, if every `X_L` has an Albanese cocycle.
 * `AlgebraicGeometry.IsAlbaneseCocycle.pullback_of_isAlgClosed_of_pullback_iso_proj`: the same in
   every characteristic, for `Ω` algebraically closed and `X_Ω` projective.
+* `AlgebraicGeometry.IsAlbaneseCocycle.pullback_of_iso_proj`: the same in every characteristic,
+  for any Galois `Ω/K` (e.g. a separable closure of an imperfect `K`) and `X` projective over `K`.
 * `AlgebraicGeometry.IsAlbaneseCocycle.isAlbaneseHom_pullback_of_isAlgClosed_of_pullback_iso_proj`
   and `IsAlbaneseCocycle.isAlbaneseTorsor_pullback_of_isAlgClosed_of_pullback_iso_proj` (in the
   same namespace): base change of the Albanese morphism and of the Albanese torsor to `Ω`.
@@ -133,6 +135,32 @@ theorem IsAlbaneseCocycle.pullback_of_isAlgClosed_of_pullback_iso_proj [IsAlgClo
   exact Over.exists_isAlbaneseCocycle_of_pullback_iso_proj_of_isAlgClosed 𝒜
     ((specCone K Ω).π.app (Opposite.op L)) _ h𝒜
     ((specPullbackIso (Opposite.op L)).app X ≪≫ e)
+
+/-- **Base change of the Albanese variety of a projective variety along Galois extensions.** Let
+`X` be a geometrically integral scheme of finite type over `K`, isomorphic over `K` to `Proj S` for
+a graded domain `S` of finite type over `K` generated in degree `1`, and `Ω/K` a Galois extension,
+for example a separable closure of `K`. Then the base change `δ_Ω` of an Albanese cocycle of `X` is
+an Albanese cocycle of `X_Ω`, in every characteristic and for every (possibly imperfect) `K`: every
+`X_L` is projective (`AlgebraicGeometry.Proj.pullbackOverIso`), so it has an Albanese cocycle. -/
+theorem IsAlbaneseCocycle.pullback_of_iso_proj [GeometricallyIntegral X.hom]
+    [LocallyOfFiniteType X.hom] [QuasiCompact X.hom] {S : Type u} [CommRing S] [Algebra K S]
+    {𝒜 : ℕ → Submodule K S} [GradedAlgebra 𝒜] [IsDomain S] [Algebra.FiniteType K S]
+    (h𝒜 : Algebra.adjoin K (𝒜 1 : Set S) = ⊤) (e : X ≅ Proj.over 𝒜)
+    {A : Over (Spec (.of K))} [GrpObj A] {δ : X ⊗ X ⟶ A} (hδ : IsAlbaneseCocycle δ) :
+    IsAlbaneseCocycle
+      (Functor.LaxMonoidal.μ (Over.pullback (Spec.map (CommRingCat.ofHom (algebraMap K Ω)))) X X ≫
+        (Over.pullback (Spec.map (CommRingCat.ofHom (algebraMap K Ω)))).map δ) := by
+  refine hδ.pullback_of_forall_finiteGaloisIntermediateField fun L ↦ ?_
+  have := Over.isDomain_tensorProduct_of_iso_proj X h𝒜 e L
+  have : GeometricallyIntegral ((Over.pullback (specToBase L)).obj X).hom :=
+    inferInstanceAs (GeometricallyIntegral (pullback.snd X.hom _))
+  have : LocallyOfFiniteType ((Over.pullback (specToBase L)).obj X).hom :=
+    inferInstanceAs (LocallyOfFiniteType (pullback.snd X.hom _))
+  have : QuasiCompact ((Over.pullback (specToBase L)).obj X).hom :=
+    inferInstanceAs (QuasiCompact (pullback.snd X.hom _))
+  exact Over.exists_isAlbaneseCocycle_of_iso_proj (fun i ↦ (𝒜 i).baseChange L) _
+    (Proj.adjoin_baseChange_eq_top 𝒜 L h𝒜)
+    ((Over.pullback (specToBase L)).mapIso e ≪≫ Proj.pullbackOverIso 𝒜 L)
 
 section baseChange
 
