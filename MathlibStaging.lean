@@ -108,7 +108,6 @@ import MathlibStaging.CategoryTheory.Monoidal.Mod
 import MathlibStaging.FieldTheory.FinTrdeg
 import MathlibStaging.FieldTheory.Galois.Descent
 import MathlibStaging.FieldTheory.Galois.DescentExamples
-import MathlibStaging.FieldTheory.Galois.Profinite
 import MathlibStaging.FieldTheory.PurelyInseparable.Jacobson
 import MathlibStaging.FieldTheory.PurelyInseparable.JacobsonExamples
 import MathlibStaging.FieldTheory.Separable
