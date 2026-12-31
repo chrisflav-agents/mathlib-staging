@@ -2513,7 +2513,10 @@ possibly without a `k`-point.
       - (P1c) *The limit `Spec k̄ = lim Spec L`.* — **staging** (stage 26):
         `FiniteGaloisIntermediateField.isColimitRingCocone` (since stage 39
         `IntermediateField.isColimitRingCocone`, for any exhausting directed family),
-        `.specDiagram`, `.specCone`, `.isLimitSpecCone` (any Galois `Ω/K`; examples in `FiniteGaloisLimitExamples.lean`).
+        `IntermediateField.specDiagram`, `.specCone`, `.isLimitSpecCone` (any exhausting directed
+        family), with `FiniteGaloisIntermediateField.isLimitSpecCone` (any Galois `Ω/K`) and
+        `FiniteIntermediateField.isLimitSpecCone` (any algebraic `Ω/K`); examples in
+        `FiniteGaloisLimitExamples.lean`.
       - (P1d) *Non-affine objects* (EGA IV 8.8.2 (ii)). A qcqs `Y` of finite presentation over
         `lim Dⱼ` (all `Dⱼ` qcqs, affine transition maps) has a qcqs finitely presented model, by
         induction over finite unions of affine opens lying over affine opens of some `Dᵢ`: the
