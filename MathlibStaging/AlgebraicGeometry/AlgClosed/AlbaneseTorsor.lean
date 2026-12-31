@@ -457,6 +457,36 @@ lemma IsAlbaneseCocycle.isAlbaneseHom_comp_torsorIsoOfPoint [GeometricallyIntegr
 
 variable {L : Type u} [Field L] {f : Spec (.of L) ⟶ Spec (.of K)}
 
+/-- **A criterion for the base change of the Albanese variety.** Let `δ : X ⊗ X ⟶ A` be an
+Albanese cocycle of `X` and `L` a field over `K`. Suppose that every cocycle
+`ε : X_L ⊗ X_L ⟶ B` to an abelian variety over `L` is dominated by the base change of a cocycle
+over `K`: `ε = (ε₀)_L ≫ τ` for a cocycle `ε₀ : X ⊗ X ⟶ C` to an abelian variety over `K` and a
+homomorphism `τ : C_L ⟶ B`. Then `δ_L` is an Albanese cocycle of `X_L`: `ε₀ = δ ≫ χ`, so `ε`
+factors through `δ_L` by `χ_L ≫ τ`, and the factorization is unique since `δ_L` is generating.
+
+For a purely inseparable extension `L`, the hypothesis is what is missing for the base change of
+the Albanese variety along `k̄/kˢ` (blueprint, §7B, C7). -/
+theorem IsAlbaneseCocycle.pullback_of_forall_exists [GeometricallyIntegral X.hom]
+    [LocallyOfFiniteType X.hom] [QuasiCompact X.hom] {δ : X ⊗ X ⟶ A} (hδ : IsAlbaneseCocycle δ)
+    (h : ∀ (B : Over (Spec (.of L))) [GrpObj B] [IsAbelianVariety B]
+      (ε : (Over.pullback f).obj X ⊗ (Over.pullback f).obj X ⟶ B), IsCocycle ε →
+        ∃ (C : Over (Spec (.of K))) (_ : GrpObj C) (_ : IsAbelianVariety C) (ε₀ : X ⊗ X ⟶ C)
+          (τ : (Over.pullback f).obj C ⟶ B), IsCocycle ε₀ ∧ IsMonHom τ ∧
+          LaxMonoidal.μ (Over.pullback f) X X ≫ (Over.pullback f).map ε₀ ≫ τ = ε) :
+    IsAlbaneseCocycle (LaxMonoidal.μ (Over.pullback f) X X ≫ (Over.pullback f).map δ) := by
+  have := hδ.isAbelianVariety
+  refine ⟨inferInstance, hδ.isCocycle.pullback _, fun B _ _ ε hε ↦ ?_⟩
+  obtain ⟨C, _, _, ε₀, τ, hε₀, hτ, hε₀τ⟩ := h B ε hε
+  obtain ⟨χ, ⟨hχ, hδχ⟩, -⟩ := hδ.existsUnique C ε₀ hε₀
+  have hφ : IsMonHom ((Over.pullback f).map χ ≫ τ) := inferInstance
+  have hφε : (LaxMonoidal.μ (Over.pullback f) X X ≫ (Over.pullback f).map δ) ≫
+      (Over.pullback f).map χ ≫ τ = ε := by
+    rw [← hε₀τ, ← hδχ, Functor.map_comp]
+    simp only [Category.assoc]
+  refine ⟨_, ⟨hφ, hφε⟩, fun φ' ⟨_, hφ'⟩ ↦ ?_⟩
+  exact (Over.isGenerating_μ_pullback_map _ hδ.isGenerating).hom_ext
+    (IsTranslatedHom.of_isMonHom φ') (IsTranslatedHom.of_isMonHom _) (hφ'.trans hφε.symm)
+
 /-- **Base change of the Albanese morphism.** Let `δ : X ⊗ X ⟶ A` be a cocycle whose base change
 `δ_L` to a field `L` is an Albanese cocycle of `X_L`, and `x₀` a `K`-point of `X`. Then the base
 change of `x ↦ δ(x, x₀)` is an Albanese morphism of `X_L`. -/

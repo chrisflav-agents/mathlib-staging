@@ -87,3 +87,15 @@ example [IsAlgClosed Ω] (X : Over (Spec (.of K))) [GeometricallyIntegral X.hom]
         i.hom) :=
   have ⟨i, _, hi⟩ := (hα.isAlbaneseTorsor_pullback_of_isAlgClosed_of_pullback_iso_proj h𝒜 e).2
   ⟨i, hi⟩
+
+/-- **The Albanese variety of a projective variety commutes with base change to a separable
+closure**, over any field `K` (perfect or not) and in every characteristic. -/
+example {S : Type u} [CommRing S] [Algebra K S] (𝒜 : ℕ → Submodule K S) [GradedAlgebra 𝒜]
+    [IsDomain S] [Algebra.FiniteType K S] (X : Over (Spec (.of K))) [GeometricallyIntegral X.hom]
+    [LocallyOfFiniteType X.hom] [QuasiCompact X.hom] (h𝒜 : Algebra.adjoin K (𝒜 1 : Set S) = ⊤)
+    (e : X ≅ Proj.over 𝒜) {A : Over (Spec (.of K))} [GrpObj A] {δ : X ⊗ X ⟶ A}
+    (hδ : IsAlbaneseCocycle δ) :
+    letI 𝔅 := Over.pullback (Spec.map (CommRingCat.ofHom
+      (algebraMap K (separableClosure K (AlgebraicClosure K)))))
+    IsAlbaneseCocycle (Functor.LaxMonoidal.μ 𝔅 X X ≫ 𝔅.map δ) :=
+  hδ.pullback_of_iso_proj h𝒜 e
