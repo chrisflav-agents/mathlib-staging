@@ -18,6 +18,7 @@ import MathlibStaging.AlgebraicGeometry.AlgClosed.Isogeny
 import MathlibStaging.AlgebraicGeometry.AlgClosed.MaximalIsogeny
 import MathlibStaging.AlgebraicGeometry.AlgClosed.Rigidity
 import MathlibStaging.AlgebraicGeometry.AlgClosed.SerreCriterion
+import MathlibStaging.AlgebraicGeometry.AlgClosed.SerreCriterionExamples
 import MathlibStaging.AlgebraicGeometry.Birational.RationalMap
 import MathlibStaging.AlgebraicGeometry.ChartBaseChange
 import MathlibStaging.AlgebraicGeometry.Degree
@@ -29,7 +30,9 @@ import MathlibStaging.AlgebraicGeometry.EffectiveDescent.SemilinearAction
 import MathlibStaging.AlgebraicGeometry.FiniteGaloisLimit
 import MathlibStaging.AlgebraicGeometry.FiniteGaloisLimitExamples
 import MathlibStaging.AlgebraicGeometry.Frobenius
+import MathlibStaging.AlgebraicGeometry.FrobeniusExamples
 import MathlibStaging.AlgebraicGeometry.FrobeniusQuotient
+import MathlibStaging.AlgebraicGeometry.FrobeniusQuotientExamples
 import MathlibStaging.AlgebraicGeometry.FunctionField
 import MathlibStaging.AlgebraicGeometry.Geometrically.Integral
 import MathlibStaging.AlgebraicGeometry.Geometrically.Irreducible
@@ -55,6 +58,7 @@ import MathlibStaging.AlgebraicGeometry.Group.HeightOneQuotientGroupExamples
 import MathlibStaging.AlgebraicGeometry.Group.Image
 import MathlibStaging.AlgebraicGeometry.Group.InvariantDerivation
 import MathlibStaging.AlgebraicGeometry.Group.InvariantDerivationRegular
+import MathlibStaging.AlgebraicGeometry.Group.InvariantDerivationRegularExamples
 import MathlibStaging.AlgebraicGeometry.Group.InvariantDifferential
 import MathlibStaging.AlgebraicGeometry.Group.InvariantDifferentialPullback
 import MathlibStaging.AlgebraicGeometry.Group.LimitDescent
@@ -79,6 +83,8 @@ import MathlibStaging.AlgebraicGeometry.Morphisms.SchemeTheoreticallyDominant
 import MathlibStaging.AlgebraicGeometry.Morphisms.Separated
 import MathlibStaging.AlgebraicGeometry.Morphisms.Smooth
 import MathlibStaging.AlgebraicGeometry.Normalization
+import MathlibStaging.AlgebraicGeometry.ProjectiveSpectrum.AlbaneseCharP
+import MathlibStaging.AlgebraicGeometry.ProjectiveSpectrum.AlbaneseCharPExamples
 import MathlibStaging.AlgebraicGeometry.ProjectiveSpectrum.Basic
 import MathlibStaging.AlgebraicGeometry.ProjectiveSpectrum.Normalization
 import MathlibStaging.AlgebraicGeometry.ProjectiveSpectrum.NormalizationExamples

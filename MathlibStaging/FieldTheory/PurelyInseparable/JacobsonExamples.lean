@@ -82,3 +82,11 @@ example (x c : K) (D D' : Derivation k K K) :
 example (D : Derivation k K K) {x : K} (hx : D x = 1) (m : ℕ) :
     (⇑D)^[m] (x ^ m) = m.factorial :=
   D.iterate_pow_self_of_apply_eq_one hx m
+
+/-- Over a perfect field, an element of a field essentially of finite type killed by all
+derivations is a `p`-th power; such a field is finite over every intermediate field containing
+`K ^ p`. -/
+example [PerfectField k] [Algebra.EssFiniteType k K] {x : K}
+    (hx : ∀ D : Derivation k K K, D x = 0) (E : IntermediateField k K) (hE : ∀ y : K, y ^ p ∈ E) :
+    (∃ y : K, y ^ p = x) ∧ FiniteDimensional E K :=
+  ⟨exists_pow_eq_of_forall_derivation_apply_eq_zero p hx, finiteDimensional_of_forall_pow_mem p hE⟩
