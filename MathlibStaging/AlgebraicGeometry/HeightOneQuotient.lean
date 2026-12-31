@@ -14,6 +14,7 @@ public import Mathlib.AlgebraicGeometry.Morphisms.SchemeTheoreticallyDominant
 public import Mathlib.AlgebraicGeometry.Geometrically.Integral
 public import MathlibStaging.Algebra.CharP.Lemmas
 public import MathlibStaging.AlgebraicGeometry.Degree
+public import MathlibStaging.CategoryTheory.Monoidal.Cartesian.Over
 
 /-!
 # Height one quotients of integral schemes
@@ -44,6 +45,10 @@ morphism `X ⟶ X / E`.
 
 ## Main results
 
+* `AlgebraicGeometry.Over.epi_of_isSchemeTheoreticallyDominant`: a surjective, quasi-compact and
+  scheme-theoretically dominant morphism of schemes over a field is an epimorphism in
+  `Over (Spec k)`. These properties are preserved by products over `k` (instances for `f ▷ T`,
+  `T ◁ f` and `f ⊗ₘ g`).
 * `AlgebraicGeometry.HeightOneQuotient.isPullback`: the preimage of the chart `Spec Γ(X, U)^E` of
   `X / E` under the quotient morphism is `U`.
 * `AlgebraicGeometry.toHeightOneQuotient_injective`, `toHeightOneQuotient_surjective`: the
@@ -135,7 +140,7 @@ lemma Scheme.Hom.epi_morphismRestrict {X Y : Scheme.{u}} (f : X ⟶ Y) [Surjecti
   rw [morphismRestrict_app', Scheme.Hom.appLE]
   exact (key (image_morphismRestrict_preimage f W V).symm _).comp (hf _)
 
-lemma Scheme.Hom.epi_pullbackSnd {X Y T : Scheme.{u}} (f : X ⟶ Y) [Surjective f]
+lemma Scheme.Hom.epi_pullback_snd {X Y T : Scheme.{u}} (f : X ⟶ Y) [Surjective f]
     (hf : ∀ U, Function.Injective (f.app U)) (c : T ⟶ Y) [IsOpenImmersion c] :
     Epi (pullback.snd f c) := by
   have := f.epi_morphismRestrict hf c.opensRange
@@ -146,6 +151,62 @@ lemma Scheme.Hom.epi_pullbackSnd {X Y T : Scheme.{u}} (f : X ⟶ Y) [Surjective 
       Category.assoc, Iso.hom_inv_id, Category.comp_id]
   rw [h]
   infer_instance
+
+/-! ### Products of schemes over a field -/
+
+namespace Over
+
+section products
+
+open MonoidalCategory
+
+variable {k : Type u} [Field k] {X Y : Over (Spec (.of k))} (f : X ⟶ Y) (T : Over (Spec (.of k)))
+
+instance isSchemeTheoreticallyDominant_whiskerRight_left [IsSchemeTheoreticallyDominant f.left]
+    [QuasiCompact f.left] : IsSchemeTheoreticallyDominant (f ▷ T).left :=
+  .of_isPullback (Over.isPullback_whiskerRight_left f).flip
+
+instance quasiCompact_whiskerRight_left [QuasiCompact f.left] : QuasiCompact (f ▷ T).left :=
+  MorphismProperty.whiskerRight_left f ‹_›
+
+instance surjective_whiskerRight_left [Surjective f.left] : Surjective (f ▷ T).left :=
+  MorphismProperty.whiskerRight_left f ‹_›
+
+instance isSchemeTheoreticallyDominant_whiskerLeft_left [IsSchemeTheoreticallyDominant f.left]
+    [QuasiCompact f.left] : IsSchemeTheoreticallyDominant (T ◁ f).left :=
+  .of_isPullback (Over.isPullback_whiskerLeft_left f).flip
+
+instance quasiCompact_whiskerLeft_left [QuasiCompact f.left] : QuasiCompact (T ◁ f).left :=
+  MorphismProperty.whiskerLeft_left f ‹_›
+
+instance surjective_whiskerLeft_left [Surjective f.left] : Surjective (T ◁ f).left :=
+  MorphismProperty.whiskerLeft_left f ‹_›
+
+variable {X' Y' : Over (Spec (.of k))} (g : X' ⟶ Y')
+
+instance isSchemeTheoreticallyDominant_tensorHom_left [IsSchemeTheoreticallyDominant f.left]
+    [QuasiCompact f.left] [IsSchemeTheoreticallyDominant g.left] [QuasiCompact g.left] :
+    IsSchemeTheoreticallyDominant (f ⊗ₘ g).left := by
+  rw [tensorHom_def, Over.comp_left]; infer_instance
+
+instance quasiCompact_tensorHom_left [QuasiCompact f.left] [QuasiCompact g.left] :
+    QuasiCompact (f ⊗ₘ g).left := by
+  rw [tensorHom_def, Over.comp_left]; infer_instance
+
+instance surjective_tensorHom_left [Surjective f.left] [Surjective g.left] :
+    Surjective (f ⊗ₘ g).left := by
+  rw [tensorHom_def, Over.comp_left]; infer_instance
+
+/-- A surjective, quasi-compact and scheme-theoretically dominant morphism over `k` is an
+epimorphism. -/
+lemma epi_of_isSchemeTheoreticallyDominant [IsSchemeTheoreticallyDominant f.left]
+    [QuasiCompact f.left] [Surjective f.left] : Epi f :=
+  have : Epi f.left := f.left.epi_of_surjective_of_injective_app f.left.app_injective
+  Over.epi_of_epi_left f
+
+end products
+
+end Over
 
 namespace HeightOneQuotient
 
@@ -546,7 +607,6 @@ theorem degree_toHeightOneQuotient :
   rw [← h₁, Scheme.Hom.degree_congr hcomp, h₂,
     degree_SpecMap_eq_finrank _ E X.functionField fun _ ↦ rfl]
 
-
 namespace HeightOneQuotient
 
 /-- The preimage of the chart `Spec Γ(X, U)^E` of `X / E` under the quotient morphism is `U`. -/
@@ -680,7 +740,6 @@ theorem locallyOfFiniteType_liftSpec [IsNoetherianRing R] [LocallyOfFiniteType g
 
 end liftSpec
 
-
 /-- **The height one quotient is separated** over any base over which `X` is separated: the
 diagonal of `X / E` is the image of the diagonal of `X` under the closed map `π ×_S π`. -/
 theorem isSeparated {S : Scheme.{u}} (q : heightOneQuotient E hE ⟶ S)
@@ -795,7 +854,6 @@ lemma appLE_chart_appIso_inv {U : X.Opens} (hU : IsAffineOpen U) :
       (e₂ := (Scheme.Hom.preimage_top _).ge), Scheme.Hom.appIso_inv_appLE_assoc,
     Scheme.Hom.map_appLE, h₁, Scheme.ΓSpecIso_inv_naturality]
   exact congr_arg _ (Scheme.Hom.appLE_eq_app _)
-
 
 /-- The section of the chart `Spec Γ(X, U)^E` of `X / E` corresponding to a section of `X` over `U`
 with germ in `E`. -/
@@ -997,7 +1055,6 @@ lemma app_mem_subring_of_iSup_eq_top {Z : Scheme.{u}} (h : X ⟶ Z) {ι : Type*}
   rw [eq_div_iff hb |>.mpr hspec']
   exact div_mem (hmem i a hi) (hmem i b hi)
 
-
 section lift
 
 /-! ### The universal property -/
@@ -1056,7 +1113,7 @@ variable {E hE g} in
 an open immersion is an epimorphism. -/
 lemma IsLift.ext {T : Scheme.{u}} {c : T ⟶ heightOneQuotient E hE} [IsOpenImmersion c]
     {a b : T ⟶ Y} (ha : IsLift E hE g c a) (hb : IsLift E hE g c b) : a = b :=
-  have := (toHeightOneQuotient E hE).epi_pullbackSnd (app_injective E hE) c
+  have := (toHeightOneQuotient E hE).epi_pullback_snd (app_injective E hE) c
   (cancel_epi (pullback.snd (toHeightOneQuotient E hE) c)).mp (ha.trans hb.symm)
 
 variable {E hE g} in

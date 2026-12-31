@@ -1590,12 +1590,52 @@ mathlib; along route P considerably more. The largest missing foundations, in or
       applied to `Scheme.Hom.degree_SpecMap_eq_finrank`); the `invariantCoordinates` docstring is
       fixed. Next: A4d, A4f, A8.
 
+37. **Characteristic `p`, eighth stage: Serre's criterion and the Albanese variety in
+    characteristic `p` (§7A, A4d, A4f, A8, and A4b for non-dominant `γ`) (done, ~1590 net lines,
+    ~1300 of them in the new files `AlgebraicGeometry/Frobenius.lean`,
+    `AlgebraicGeometry/FrobeniusQuotient.lean`, `AlgebraicGeometry/Group/InvariantDerivationRegular.lean`,
+    `AlgebraicGeometry/AlgClosed/SerreCriterion.lean` and
+    `AlgebraicGeometry/ProjectiveSpectrum/AlbaneseCharP.lean`, the rest examples, the
+    `CartierKernel.lean` generalization and the cleanups below; estimate was 700–1400 plus ~100 for
+    A8).**
+    - *Regularity of invariant derivations* and *A4b for every `γ`*: see the A4b entry of §7A.
+    - *A4d*: the absolute Frobenius of schemes, the Frobenius quotient `X / k(X)^p` with its
+      universal property and its identification with `X` under Serre's condition
+      `Over.IsPowClosed`, and the factorization criterion
+      `InvariantDerivation.app_mem_subring_frobeniusField`; see the A4d entry of §7A.
+    - *A4f*: `InvariantDifferential.injective_pullbackAt_of_isIsogenyMaximal`, by twisting
+      `B = C / n` along the Frobenius of `Spec k`; see the A4f entry of §7A.
+    - *A8*: `Over.exists_isAlbaneseHom_of_iso_proj_of_charP`,
+      `Over.exists_isAlbaneseHom_of_iso_proj_of_isAlgClosed`, and over any field of
+      characteristic `p` with `X_{k̄}` projective the TB1, TB2-diff and TB2 statements
+      `Over.exists_isAlbaneseHom_of_pullback_iso_proj_of_charP`,
+      `Over.exists_isAlbaneseCocycle_of_pullback_iso_proj_of_charP`,
+      `Over.exists_isAlbaneseTorsor_of_pullback_iso_proj_of_charP`; in every characteristic
+      `Over.exists_isAlbaneseCocycle_of_pullback_iso_proj_of_isAlgClosed`, so the C6 statements
+      `IsAlbaneseCocycle.pullback_of_isAlgClosed_of_pullback_iso_proj`,
+      `isAlbaneseHom_pullback_of_isAlgClosed_of_pullback_iso_proj` and
+      `isAlbaneseTorsor_pullback_of_isAlgClosed_of_pullback_iso_proj` drop `[CharZero K]`.
+    - #73 nits: the general facts about products over a field (the `▷`, `◁`, `⊗ₘ` instances for
+      `IsSchemeTheoreticallyDominant`, `QuasiCompact`, `Surjective`, and
+      `Over.epi_of_isSchemeTheoreticallyDominant`) moved from the `InvariantDerivation` namespace
+      to `AlgebraicGeometry.Over` in `HeightOneQuotient.lean` (the two `isPullback_whisker*_left`
+      lemmas were duplicates of `CategoryTheory.Over.isPullback_whiskerRight_left` and
+      `isPullback_whiskerLeft_left` and are removed); renames
+      `IsFractionRing.exists_mul_tmul_one_eq_map`,
+      `IsFractionRing.injective_of_injective_comp_tensorProductMap`,
+      `LinearMap.mem_range_rTensor_iInf_ker`, `LinearMap.mem_range_lTensor_iInf_ker`,
+      `Scheme.Hom.epi_pullback_snd`; the direction `D ∈ n ⇒ ⟨D, π^* ω⟩ = 0` without the
+      restrictedness hypothesis is `pairing_pullbackAt_toHeightOneQuotient_eq_zero`; new examples
+      for `prodIso`, `exists_algEquiv_tensorProduct_pullback`, `Scheme.isSeparated_of_isSeparated`
+      (mathlib only has the instance `IsSeparated.isSeparated_terminal_from`, not this form) and
+      `IsFractionRing.injective_of_injective_comp_tensorProductMap`. `HeightOneQuotient.IsLift.ext`
+      changed in stage 36: it needs only an open immersion `c`, since the base change of the
+      quotient morphism along an open immersion is an epimorphism.
+
 Next: T for morphisms out of projective varieties in characteristic 0 is now proved. Remaining for
 T: rational maps and non-projective `X` (Weil's extension theorem L6, Chow's lemma or differentials
-of the first kind on a normal compactification), positive characteristic (§7A: Serre's Th. 3, A4,
-for the normalization; A5–A7 are done in stage 30, A4e and A4a in stage 31, A4b in stage 32,
-A4c-1 in stage 33, A4c-2 in stages 34–36, and the isogeny bound L10 is characteristic-free), and
-general base fields
+of the first kind on a normal compactification), positive characteristic for `X` not projective over
+`k̄` (for projective `X` over `k̄`, §7A is complete since stage 37), and general base fields
 (§7B).
 
 Over a field `k` of characteristic 0, for `X` projective over `k` or with `X_{k̄}` projective, TB1,
@@ -1603,9 +1643,12 @@ TB2-diff (the Albanese variety and the universal difference morphism without a r
 (the Albanese torsor `Alb¹(X)` with its universal property, by Galois descent, C4) and their
 compatibility with base change to finite Galois extensions and to `k̄` (C6) are proved. The torsor
 step works over any field (stage 29): in every characteristic, an Albanese morphism of `X_{k̄}`
-gives TB2-diff and TB2 for `X` (`Over.exists_isAlbaneseTorsor_of_pullback`). What is left is
-characteristic `p` (the dimension bound of §7A, which gives the Albanese morphism over `k̄`) and,
-for imperfect `k`, the purely inseparable base change `k̄/kˢ` (§7B, status of TB1, TB2 and C6).
+gives TB2-diff and TB2 for `X` (`Over.exists_isAlbaneseTorsor_of_pullback`). Since stage 37 the
+same holds in characteristic `p` for `X` with `X_{k̄}` projective (TB1 with a rational point,
+TB2-diff and TB2: `Over.exists_isAlbaneseHom_of_pullback_iso_proj_of_charP` and its cocycle and
+torsor forms), as does C6 to `k̄` for perfect `k`. What is left: in characteristic `p`,
+`X ≅ Proj S` over `k` instead of `X_{k̄}`, and for imperfect `k` the purely inseparable base change `k̄/kˢ`
+(§7B, status of TB1, TB2 and C6).
 
 ## 6. Open points to settle with the original text
 
@@ -1645,7 +1688,7 @@ checked line by line.
 | use | declaration | why char 0 | in char `p` |
 |---|---|---|---|
 | pullback of function-field differentials along dominant maps is injective | `Scheme.Hom.functionField_kaehlerMap_injective` (`AlgebraicGeometry/Kaehler.lean`) | `k(X)/k(Y)` is finitely generated, hence separably generated, hence formally smooth | false: Frobenius `X ⟶ X⁽ᵖ⁾` kills `Ω` |
-| generating morphisms pull back invariant differentials injectively, so `dim B = dim_k V(g)` (stage 12) | `InvariantDifferential.injective_pullbackAt_of_isGenerating`, `finrank_pullbackSpan_of_isGenerating`, `topologicalKrullDim_le_finrank_regularForms` | the item above, applied along the dominant `sumDiffHom g N` | false: Frobenius `F : A ⟶ A⁽ᵖ⁾` and Verschiebung (on a supersingular elliptic curve) generate but pull back every invariant form to `0`. Replacement: A1–A4 |
+| generating morphisms pull back invariant differentials injectively, so `dim B = dim_k V(g)` (stage 12) | `InvariantDifferential.injective_pullbackAt_of_isGenerating`, `finrank_pullbackSpan_of_isGenerating`, `topologicalKrullDim_le_finrank_regularForms` | the item above, applied along the dominant `sumDiffHom g N` | false: Frobenius `F : A ⟶ A⁽ᵖ⁾` and Verschiebung (on a supersingular elliptic curve) generate but pull back every invariant form to `0`. **Replaced** (stage 37): isogeny-maximal `γ` out of `X` satisfying Serre's condition pull back injectively (`InvariantDifferential.injective_pullbackAt_of_isIsogenyMaximal`, A1–A4), applied to the normalization (A8) |
 | `k(X)` separable over `k(u)` for the graded Noether normalization `u` (stages 13, 14) | was `Proj.finiteDimensional_regularForms` (`Algebra.IsSeparable.of_integral`) | every algebraic extension is separable | **removed** (stage 30): a *separable* graded Noether normalization (A5) gives `Proj.finiteDimensional_regularForms` with `[PerfectField k] [Infinite k]`. `Over.exists_isAlbaneseHom_of_charts` and the base change `Proj.finiteDimensional_regularForms_pullback` still take `[CharZero k]` |
 | `Ω[K⁄k] = 0` for `K` finite over `k` (the case `dim X = 0` of the same proof) | `Over.finiteDimensional_regularForms_of_finiteDimensional` | `K/k` separable | **removed** (stage 30): `[PerfectField k]` (A6) |
 
@@ -1659,7 +1702,8 @@ characteristic. Graded Noether normalization needs `Infinite k` only
 `Proj.exists_chartData` takes `Infinite k` only; `Proj.exists_chartData_isSeparable` (stage 30)
 takes `[Infinite k] [PerfectField k]`. So after stage 30 characteristic 0 enters the projective
 case only through the second row (the injectivity of `g^*`), which A3 isolates as the hypothesis
-`hinj`.
+`hinj`. Since stage 37 `hinj` holds for the normalization of `X` in characteristic `p` (A4, A8), so
+TB1 for projective `X` over `k̄` holds in every characteristic.
 
 *Algebraic closedness* (`IsAlgClosed k`) is used for the items below. Since stage 16, L5, I4 and
 T₀ also hold over any field (with an explicit rational point for T₀), by base change to `k̄`
@@ -1726,7 +1770,8 @@ generating morphisms" is exactly Serre's route.
 **Decision.** Follow Serre. The isogeny-maximal factorisation and the assembly (A1–A3) are formal
 on top of stages 9–12 and are done (stage 15). The separable Noether normalization (A5), the
 perfect-field case of `Ω[K⁄k] = 0` (A6) and the passage to the normalization (A7) are done
-(stage 30). The genuinely new input left is A4 (Th. 3, b-2).
+(stage 30). The genuinely new input was A4 (Th. 3, b-2), done in stages 31–37; A8 assembles TB1
+and TB2 in characteristic `p` (stage 37).
 
 Nodes (statement — reference — dependencies — status — size of the missing part):
 
@@ -1758,20 +1803,19 @@ Nodes (statement — reference — dependencies — status — size of the missi
   `LocallyOfFiniteType (Over.normalization X).hom`, which
   `Over.locallyOfFiniteType_normalization_of_iso_proj` provides; stage 31:
   `Over.exists_isAlbaneseHom_of_iso_proj_of_injective_normalization'` without that instance).
-  **The only open hypothesis of the projective case in characteristic `p` is this `hinj` for
-  `X^ν`, i.e. A4 for `X^ν`.**
+  The hypothesis `hinj` for `X^ν` is A4 for `X^ν`; it is discharged in stage 37 (A8).
 - **A4. Th. 3, b-2.** `X` normal (or Rem. 1), `γ` radiciellement maximal (isogeny-maximal suffices,
   since maximal implies radiciellement maximal): then `γ^*` is injective on invariant forms. This
   discharges the hypothesis `hinj` of A3 / A7 directly. — Th. 3, exposé 6. — A4a–A4f. —
-  **missing** apart from A4e, A4a (stage 31), A4b (stage 32), A4c-1 (stage 33) and A4c-2
-  (stages 34–36), ~800–1500 left (A4d, A4f). Lean target (file
+  **staging** (A4e, A4a: stage 31; A4b: stage 32; A4c-1: stage 33; A4c-2: stages 34–36; A4d,
+  A4f and the generalization of A4b to non-dominant `γ`: stage 37). The theorem (file
   `AlgebraicGeometry/AlgClosed/SerreCriterion.lean`):
-  `InvariantDifferential.injective_pullbackAt_of_isIsogenyMaximal (γ : X ⟶ C)
-  (hγ : Over.IsIsogenyMaximal γ)
-  (hX : ∀ U, IsAffineOpen U → ∀ t : k(X), t ^ p ∈ Γ(X, U) → t ∈ Γ(X, U))`
-  for `X` geometrically integral of finite type over `k = k̄` of characteristic `p`; the
-  hypothesis `hX` is Serre's Rem. 1 (`R(V)^p ∩ 𝒪_P = 𝒪_P^p`, here on affine opens). Plan, in this
-  order (each a stage of its own except A4e and A4f):
+  `InvariantDifferential.injective_pullbackAt_of_isIsogenyMaximal p (hγ : Over.IsIsogenyMaximal γ)
+  (hX : Over.IsPowClosed X p) : Function.Injective (pullbackAt γ (genericPoint X.left))`
+  for `X` geometrically integral of finite type over `k = k̄` of characteristic `p` and
+  `γ : X ⟶ C` to an abelian variety; the hypothesis `Over.IsPowClosed X p` is Serre's Rem. 1
+  (`R(V)^p ∩ 𝒪_P = 𝒪_P^p`, on nonempty affine opens: a rational function whose `p`-th power is a
+  section is a section), in the form proved for `X^ν` by A4e. Sub-nodes:
   - **A4e. Rem. 1 for the normalization.** For `X^ν`, `Γ(X^ν, U)` is integrally closed in
     `k(X)` for every nonempty affine open `U` (so `hX` holds: `t` is a root of `T^p - t^p`). —
     **staging** (stage 31, ~130 lines in the mirror `AlgebraicGeometry/Normalization.lean`;
@@ -1834,8 +1878,18 @@ Nodes (statement — reference — dependencies — status — size of the missi
     `F = k(s, t) ⊆ K = k(s, z, w)` with `t = z^p + w^p s`. Then `dt - w^p ds` lies in the kernel,
     but `F ∩ K^p = F^p`: for `f ∈ F`, `df = f_s ds + f_t dt` maps to `(f_s + w^p f_t) ds`, which
     vanishes only if `f_t = 0` (else `w^p ∈ F`, so `F ⊇ k(s, z^p, w^p)` has transcendence degree
-    3), so `d(F ∩ K^p) = 0`. The planned file `RingTheory/Kaehler/PBasis.lean` is dropped. Not
-    done: non-dominant `γ` (A4f passes to a dominant morphism).
+    3), so `d(F ∩ K^p) = 0`. The planned file `RingTheory/Kaehler/PBasis.lean` is dropped.
+    *Non-dominant `γ`* (stage 37): `pullbackAt_cartier_eq_zero` and
+    `pMap_mem_pullbackOrthogonal` hold for every `γ` from an integral scheme. The computation
+    takes place in the stalk `𝒪_{A,γ(ξ)}` at the image of the generic point instead of `k(A)`:
+    invariant derivations are regular at every point (`InvariantDerivation.isRegularAt`, new file
+    `AlgebraicGeometry/Group/InvariantDerivationRegular.lean`: the regular locus contains a
+    nonempty open, by the finite generation of `Γ(A, U)`, is translation-stable and stable under
+    generization, hence everything), so they restrict to derivations `Dᵢ_x` of the stalks
+    (`restrictStalk`), and the values of the invariant differentials form a basis of
+    `Ω[𝒪_{A,x}⁄k]` (`sum_kaehlerStalkPairing_restrictStalk_smul_valueAt`). The reduction of
+    A4f to the dominant `sumDiffHom γ N` (which would have needed `X^N × X^N` integral and
+    injectivity of `Ω[𝒪_{Y,y}⁄k] → Ω[k(Y)⁄k]` on the non-smooth `X^N × X^N`) is not needed.
   - **A4c. Height-one isogenies from `p`-Lie subalgebras.** Jacobson's correspondence between
     intermediate fields `K^p k ⊆ E ⊆ K` and restricted Lie subalgebras of `Der_k(K)` that are
     `K`-subspaces, with `K = k(A)`. Translation-invariant `E` give `B` = the normalization of `A` in
@@ -1924,38 +1978,48 @@ Nodes (statement — reference — dependencies — status — size of the missi
     *mathlib:* `Scheme.Normalization` (`AlgebraicGeometry/Normalization.lean`; stage 30 adds the
     normalization of an integral scheme in its function field and its birationality), no Jacobson
     correspondence (now in staging, A4c-1), no quotients by finite group schemes.
-  - **A4d. Zero tangent map factors through Frobenius.** If `h ∘ γ` pulls back all differentials
-    to `0`, then `k(B)` maps into `k(X)^p · k`, so `h ∘ γ` factors rationally through
-    `B^{1/p} ⟶ B`. (Since stage 35 the height one quotient `X ⟶ X / (k(X)^p · k)` of any integral
-    `X` exists with its universal property: `h ∘ γ` factors through it as soon as its pullbacks
-    of functions have germs in `k(X)^p · k`, a condition on the function field only; this may
-    replace the Frobenius twists below, with `hX` identifying `X / (k(X)^p · k)` with `X⁽ᵖ⁾`
-    only if A4f needs it.) Under `hX` the factor is a morphism, because `B^{1/p} ⟶ B` is finite
-    and the `p`-th roots of sections are sections. This needs Frobenius twists `X⁽ᵖ⁾` over a perfect
-    field. New file `AlgebraicGeometry/Frobenius.lean`. The field-theoretic step (`df = 0` for all
-    `k`-derivations implies `f ∈ k(X)^p · k`) is `IntermediateField.constants_derivations` of
-    A4c-1 for `E = k(X)^p · k`, once `[k(X) : k(X)^p · k]` is shown finite (for `k(X)` finitely
-    generated over `k`). *mathlib:* `frobenius` for rings, `ZariskisMainTheorem.lean`, no
-    Frobenius twists of schemes. ~300–600 (was 400–800; `hX` for `X^ν` is A4e, the
-    factorization is the universal property of stages 35–36, now for every target, and the
-    sections of `X / (k(X)^p · k)` are known on every open, stage 36).
-  - **A4f. Assembly of Th. 3, b-2.** Radicial maximality of `γ` forces `B^{1/p} ⟶ A` to be an
-    isomorphism, so `n = t_A` and `n* = 0` (`pullbackOrthogonal_eq_top_iff`). File
-    `AlgebraicGeometry/AlgClosed/SerreCriterion.lean`. Isogeny-maximal `γ` is generating but not
-    necessarily dominant, while A4b is stated for dominant morphisms: pass to the dominant
-    `s = sumDiffHom γ N` (`Over.IsGenerating.isDominant_sumDiffHom`). `ker γ^* ⊆ ker s^*` is
-    `pullbackAt_sumDiffHom_eq_zero`; for the reverse inclusion compose `s` with
-    `u ↦ ((u, u₀), (u₀, u₀), …)`, which turns it into `γ` times a constant, or run the whole
-    argument with `s`. Requirements of this reduction: A4b needs an integral source, so
-    `X^N × X^N` must be integral (products of geometrically integral schemes over `k`); and the
-    composite `X ⟶ X^N × X^N` does not map the generic point of `X` to the generic point of
-    `X^N × X^N`, so the comparison of kernels needs `pullbackAt` at non-generic points and its
-    compatibility with composition (`pullbackOrthogonal` itself only needs an irreducible source,
-    stage 33). Available since stage 36: `B = A / n` is an abelian variety, `A ⟶ B` a finite
-    homomorphism of degree `p^{dim n}` and a homeomorphism, and every `π^* ω` (`ω ∈ s_B`) is
-    killed by `n` (`pairing_pullbackAt_toHeightOneQuotient_eq_zero_iff`), so for
-    `n = (n*)^⊥` the composite `X ⟶ A ⟶ B` pulls back all invariant differentials of `B` to
-    `0`, which is the input of A4d. ~400–800 (was 300–600).
+  - **A4d. Zero tangent map factors through Frobenius.** If `φ : X ⟶ B` pulls back all
+    invariant differentials of the abelian variety `B` to `0`, then `φ` factors through the
+    Frobenius quotient `X ⟶ X / E`, `E = k(X)^p · k`, and under `hX` the latter is the Frobenius
+    twist. — **staging** (stage 37, ~420 lines; estimate was 300–600). New file
+    `AlgebraicGeometry/Frobenius.lean`: the absolute Frobenius `Scheme.frobenius` (identity on
+    points, `f ↦ f^p` on sections), natural (`Scheme.Hom.comp_frobenius`), `Spec` of the
+    Frobenius on affine schemes (`Scheme.frobenius_Spec`). New file
+    `AlgebraicGeometry/FrobeniusQuotient.lean`: `Over.frobeniusField X` (the functions killed by
+    all `k`-derivations), the height one quotient `Over.frobeniusQuotient X p` over `k` with its
+    universal property `Over.frobeniusQuotientLift`; the factorization of the Frobenius through
+    every height one quotient (`HeightOneQuotient.frobeniusLift`, over the Frobenius of the base:
+    `frobeniusLift_comp`), `Over.fromFrobeniusQuotient` over the Frobenius of `Spec k`
+    (`fromFrobeniusQuotient_hom`), and `Over.isIso_fromFrobeniusQuotient`: under Serre's
+    condition `Over.IsPowClosed X p` and for perfect `k`, `X / E ≅ X` (by
+    `HeightOneQuotient.isIso_lift`). The field theory: functions with vanishing differential over
+    a perfect field are `p`-th powers
+    (`IntermediateField.exists_pow_eq_of_forall_derivation_apply_eq_zero`, from Jacobson's
+    `constants_derivations` and `IntermediateField.finiteDimensional_of_forall_pow_mem` for `K`
+    essentially of finite type). The factorization criterion itself is
+    `InvariantDerivation.app_mem_subring_frobeniusField` (in `SerreCriterion.lean`): by the
+    regularity of invariant derivations, `Δ ∘ φ^* = ∑ᵢ ⟨Δ, φ^* ωᵢ⟩ φ^* ∘ Dᵢ` on the stalk of `B`
+    at `φ(ξ)`, which vanishes. No Frobenius twists `X⁽ᵖ⁾` of schemes and no Zariski main theorem
+    are needed: the twist is replaced by the quotient `X / E`, which under `hX` is `X` itself
+    with the structure morphism composed with the Frobenius of `Spec k`.
+  - **A4f. Assembly of Th. 3, b-2.** — **staging** (stage 37, ~340 lines in
+    `AlgebraicGeometry/AlgClosed/SerreCriterion.lean`; estimate was 400–800). For
+    `n = (ker γ^*)^⊥` (restricted by A4b for any `γ`), `B = C / n` and `C' = C / t_C`:
+    `π_B^* ω` is invariant for `ω ∈ s_B` (`pullbackAt_genericPoint_mem_invariant`) and orthogonal
+    to `n`, hence in `ker γ^*` (`pullbackAt_eq_zero_of_forall_pairing_eq_zero`, double
+    annihilator), so `X ⟶ C ⟶ B` kills `s_B` (`pullbackAt_comp_toHeightOneQuotient_eq_zero`) and
+    factors through `X / E ≅ X` (A4d). `C ⟶ C'` factors through `B`
+    (`toHeightOneQuotientTop`, since `k(C)^{t_C} ⊆ k(C)^n`), and the Frobenius of `C` factors
+    through `C'` (`frobeniusLift`). Twisting `B` by the Frobenius of `Spec k`
+    (`(Over.map e).obj B`, the same scheme with structure morphism composed with
+    `e = Spec.map (frobenius k p)`, an abelian variety by `isAbelianVariety_map`, with the group
+    law transported along the product-preserving equivalence `Over.map e`) makes
+    `B ⟶ C' ⟶ C` a morphism `q'' : B^{(1/p)} ⟶ C` over `k`, a homomorphism by rigidity
+    (`IsAbelianVariety.isMonHom_of_one_comp`), bijective on points, through which `γ` factors.
+    So `B^{(1/p)} ⟶ C` generates and has dimension `dim C`; isogeny-maximality makes `q''` an
+    isomorphism, so `deg (B ⟶ C') = 1` and `p ^ dim C = p ^ dim n`
+    (`eq_top_of_degree_eq_one`), i.e. `n = t_C` and `γ^*` is injective
+    (`pullbackOrthogonal_eq_top_iff`).
 - **A5. Separable graded Noether normalization.** For `k` infinite and perfect and `S` a graded
   domain generated in degree `1`, there are linear forms `y₀, …, y_d` with `S` integral over
   `k[y]` and `Frac S_(y₀)` separable over `k(y₁/y₀, …, y_d/y₀)`. — classical. —
@@ -2014,16 +2078,26 @@ Nodes (statement — reference — dependencies — status — size of the missi
 
   Not done: normality of `X^ν` (needed only by A4, moved there as A4e, done in stage 31); `ν`
   finite as a morphism (not needed).
-- **A8. Assembly in characteristic `p`.** `Over.exists_isAlbaneseHom_of_iso_proj` with
-  `[IsAlgClosed k]` and no characteristic hypothesis:
-  `Over.exists_isAlbaneseHom_of_iso_proj_of_injective_normalization` + A4 for `X^ν` (with A4e).
-  ~100. Then the characteristic-`p` versions of TB1 and TB2 over any field follow from the
-  existing base change machinery (stages 16–29, see the list of what is left in §7B).
+- **A8. Assembly in characteristic `p`.** — **staging** (stage 37, ~150 lines in the new file
+  `AlgebraicGeometry/ProjectiveSpectrum/AlbaneseCharP.lean`; estimate was ~100). Final theorems:
+  - `Over.isPowClosed_normalization`: `X^ν` satisfies Serre's condition (A4e).
+  - **TB1 over `k = k̄` of characteristic `p`**: `Over.exists_isAlbaneseHom_of_iso_proj_of_charP`
+    (`X` geometrically integral of finite type with `X ≅ Proj S`, `S` a graded domain of finite
+    type generated in degree `1`; `hinj` of
+    `Over.exists_isAlbaneseHom_of_iso_proj_of_injective_normalization` is Serre's criterion for
+    `X^ν`), and in every characteristic `Over.exists_isAlbaneseHom_of_iso_proj_of_isAlgClosed`.
+  - **Over any field `K` of characteristic `p`** with `X_{k̄} ≅ Proj S` over an algebraically
+    closed `k ⊇ K`: TB1 with a `K`-point `x₀` (`Over.exists_isAlbaneseHom_of_pullback_iso_proj_of_charP`,
+    `α(x₀) = 0`), TB2-diff (`Over.exists_isAlbaneseCocycle_of_pullback_iso_proj_of_charP`, no
+    rational point needed) and TB2 (`Over.exists_isAlbaneseTorsor_of_pullback_iso_proj_of_charP`,
+    the Albanese torsor), by the characteristic-free base change and torsor machinery of stages
+    16–29.
 
-Total for (A): ~7000–12000 lines estimated before stage 30, dominated by A4c; ~7200 done in
-stages 15 and 30–36 (A1–A3 ~200, A5–A7 ~1450, A4e and A4a ~720, A4b ~740, A4c-1 ~640, A4c-2
-~3470); ~800–1500 left, all in A4 (A4d ~300–600 since A4e provides `hX` and stages 35–36 the
-factorization; A4f ~400–800) and A8 (~100); the per-node estimates add up to this total.
+Total for (A): ~7000–12000 lines estimated before stage 30, dominated by A4c; ~8500 done in
+stages 15 and 30–37 (A1–A3 ~200, A5–A7 ~1450, A4e and A4a ~720, A4b ~740 plus ~440 for
+non-dominant `γ` (the regularity of invariant derivations), A4c-1 ~640, A4c-2 ~3470, A4d ~420,
+A4f ~340, A8 ~150). (A) is complete for projective `X` (over `k̄`, or over any field when `X_{k̄}`
+is projective).
 
 ### 7B. Base fields that are not algebraically closed
 
@@ -2453,7 +2527,12 @@ possibly without a `k`-point.
   (stage 25) and to `k̄` (stages 26–28). The finite Galois part of C6 and the formal base change
   (P3) hold over any field; (P1) and (P2) work for any Galois `Ω/k`, e.g. `Ω = kˢ`, as soon as
   every `X_L` has an Albanese cocycle. TB2 from TB2-diff (the torsor step) holds over any field,
-  for `X` geometrically reduced (stage 29).
+  for `X` geometrically reduced (stage 29). In characteristic `p` (stage 37), for `X_{k̄}`
+  projective over any field: TB1 with a rational point, TB2-diff and TB2
+  (`Over.exists_isAlbaneseHom_of_pullback_iso_proj_of_charP`,
+  `Over.exists_isAlbaneseCocycle_of_pullback_iso_proj_of_charP`,
+  `Over.exists_isAlbaneseTorsor_of_pullback_iso_proj_of_charP`), and C6 to `k̄` for perfect `k`
+  in every characteristic (the stage-28 statements without `[CharZero K]`).
 
   **What is left for the whole Albanese project** (beyond T for rational maps and non-projective
   `X`, §5):
@@ -2465,15 +2544,21 @@ possibly without a `k`-point.
     Albanese cocycle (`Over.exists_isAlbaneseCocycle_of_pullback`) and the Albanese torsor
     (`Over.exists_isAlbaneseTorsor_of_pullback`) of `X`. So the one missing input is precisely
     the hypothesis `h` of `Over.exists_isAlbaneseTorsor_of_pullback` for `L = k̄` of
-    characteristic `p`: an Albanese morphism of `X_{k̄}`, i.e. TB1 over `k̄`
-    (`Over.exists_isAlbaneseHom_of_iso_proj` in characteristic `p`). By T₀ this is the dimension
-    bound of §7A. Since stage 30 (A5–A7) it is reduced to one hypothesis: isogeny-maximal
-    generating morphisms out of the normalization `X^ν` of `X_{k̄}` pull back invariant
-    differentials injectively
-    (`Over.exists_isAlbaneseHom_of_iso_proj_of_injective_normalization`), which is A4 for `X^ν`
-    (Serre's Th. 3, b-2, with Rem. 1 for `X^ν`, A4e; A4a, A4b, A4c-1 and A4c-2 done),
-    ~800–1500;
-    nothing about `k` (perfect or not) is needed beyond it for TB2-diff and TB2.
+    characteristic `p`: an Albanese morphism of `X_{k̄}`, i.e. TB1 over `k̄`. — **staging**
+    (stage 37, §7A A4 and A8): `Over.exists_isAlbaneseHom_of_iso_proj_of_charP` (and
+    `Over.exists_isAlbaneseHom_of_iso_proj_of_isAlgClosed` in every characteristic), hence over
+    any field `K` of characteristic `p` with `X_{k̄}` projective:
+    `Over.exists_isAlbaneseHom_of_pullback_iso_proj_of_charP` (TB1, with a `K`-point),
+    `Over.exists_isAlbaneseCocycle_of_pullback_iso_proj_of_charP` (TB2-diff) and
+    `Over.exists_isAlbaneseTorsor_of_pullback_iso_proj_of_charP` (TB2). Nothing about `K`
+    (perfect or not) is needed. Left in characteristic `p`: (a) `X ≅ Proj S` over `K` itself
+    instead of `X_{k̄}` (needs `(Proj S)_{k̄} ≅ Proj (S ⊗ k̄)` with a graded domain, or the
+    two-chart argument of `Proj.finiteDimensional_regularForms_pullback`, which takes
+    `[CharZero k]`, for the normalization of `X_{k̄}`; ~200–400). C6 to `k̄` now holds in every
+    characteristic (stage 37): `IsAlbaneseCocycle.pullback_of_isAlgClosed_of_pullback_iso_proj`
+    and its morphism and torsor variants no longer take `[CharZero K]`, only `[IsGalois K Ω]`,
+    i.e. `K` perfect for `Ω = k̄` (via
+    `Over.exists_isAlbaneseCocycle_of_pullback_iso_proj_of_isAlgClosed`).
   - *Imperfect `k`*: (i) a point of `X` over a finite separable extension, for the torsor step
     (the extension must lie in `kˢ`, since `k̄/k` is not Galois). — **staging** (stage 29):
     `exists_fromSpec_finite_isSeparable_of_geometricallyReduced`,

@@ -5,7 +5,7 @@ Authors: Christian Merten
 -/
 module
 
-public import MathlibStaging.AlgebraicGeometry.Group.InvariantDerivation
+public import MathlibStaging.AlgebraicGeometry.Group.InvariantDerivationRegular
 public import MathlibStaging.RingTheory.Derivation.Hochschild
 public import Mathlib.FieldTheory.Perfect
 
@@ -13,8 +13,8 @@ public import Mathlib.FieldTheory.Perfect
 # The kernel of the pullback of invariant differentials is stable under the Cartier operator
 
 Let `A` be an abelian variety over an algebraically closed field `k` of characteristic `p`, with
-invariant differentials `s_A` and invariant derivations `t_A`, and let `γ : X ⟶ A` be a dominant
-morphism from an integral scheme. Let `n* ⊆ s_A` be the kernel of the pullback `γ^*` of invariant
+invariant differentials `s_A` and invariant derivations `t_A`, and let `γ : X ⟶ A` be a morphism
+from an integral scheme. Let `n* ⊆ s_A` be the kernel of the pullback `γ^*` of invariant
 differentials at the generic point of `X`, and `n = (n*)^⊥ ⊆ t_A` its orthogonal. Serre
 (*Groupes algébriques et corps de classes*, exposé 10, proof of Théorème 3) shows that `n` is a
 restricted Lie subalgebra of `t_A`, the first step towards the height one isogeny `A ⟶ B` with
@@ -29,14 +29,17 @@ implies `γ^* C ω = 0`, test against all derivations `Δ` of `k(X)`: with `cᵢ
 basis `ωᵢ` of `s_A` with dual basis `Dᵢ`, the derivation `Δ` satisfies `Δ ∘ γ^* = ∑ᵢ cᵢ γ^* ∘ Dᵢ`,
 and the relative Hochschild formula (`Derivation.iterate_apply_ringHom_eq`) for the commuting
 `Dᵢ` gives `⟨Δ^p, γ^* ω⟩ = ∑ᵢ cᵢ^p ⟨Dᵢ^p, ω⟩ + Δ^{p-1} ⟨Δ, γ^* ω⟩`. Hence
-`⟨Δ, γ^* C ω⟩^p = ∑ᵢ cᵢ^p ⟨Dᵢ^p, ω⟩ = 0`.
+`⟨Δ, γ^* C ω⟩^p = ∑ᵢ cᵢ^p ⟨Dᵢ^p, ω⟩ = 0`. If `γ` is not dominant, this takes place in the stalk of
+`A` at the image of the generic point of `X`: there the invariant derivations restrict to
+derivations, and the values of the invariant differentials form a basis of the differentials
+(`AlgebraicGeometry.InvariantDerivation.sum_kaehlerStalkPairing_restrictStalk_smul_valueAt`).
 
 ## Main results
 
 * `AlgebraicGeometry.InvariantDerivation.cartier`: the Cartier operator on invariant
   differentials, with `InvariantDerivation.pairing_cartier_pow` (Serre's Lemme 4).
 * `AlgebraicGeometry.InvariantDerivation.pullbackAt_cartier_eq_zero`: `C` preserves the kernel of
-  `γ^*` for dominant `γ`.
+  `γ^*`.
 * `AlgebraicGeometry.InvariantDerivation.pullbackOrthogonal`: the Lie subalgebra `n` of `t_A`.
 * `AlgebraicGeometry.InvariantDerivation.pMap_mem_pullbackOrthogonal`: `n` is stable under the
   `p`-map.
@@ -61,26 +64,6 @@ namespace InvariantDerivation
 open InvariantDifferential
 
 variable {A : Over (Spec (.of k))} [GrpObj A] [IsAbelianVariety A] [IsAlgClosed k]
-
-variable (A) in
-/-- The invariant derivations dual to the basis `invariantBasis A` of invariant differentials. -/
-noncomputable def dualBasis (i : Fin (dim A)) : invariant A :=
-  ofConstants A (Pi.single i 1)
-
-lemma kaehlerStalkPairing_dualBasis (i j : Fin (dim A)) :
-    Over.kaehlerStalkPairing (dualBasis A i).val (invariantBasis A j) =
-      if j = i then 1 else 0 := by
-  rw [dualBasis, kaehlerStalkPairing_ofConstants, Pi.single_apply]
-  split_ifs <;> simp
-
-/-- Every differential `ξ` of `k(A)` is `∑ᵢ ⟨Dᵢ, ξ⟩ ωᵢ`, for the basis `ωᵢ` of invariant
-differentials and its dual basis `Dᵢ` of invariant derivations. -/
-lemma sum_kaehlerStalkPairing_dualBasis_smul (ξ : A.hom.KaehlerStalk (genericPoint A.left)) :
-    ∑ i, Over.kaehlerStalkPairing (dualBasis A i).val ξ • invariantBasis A i = ξ := by
-  have : ∑ i, (Over.kaehlerStalkPairing (dualBasis A i).val).smulRight (invariantBasis A i) =
-      LinearMap.id := (invariantBasis A).ext fun j ↦ by
-    simp [kaehlerStalkPairing_dualBasis, ite_smul]
-  simpa using LinearMap.congr_fun this ξ
 
 section cartier
 
@@ -137,66 +120,81 @@ end cartier
 
 section kernel
 
-variable {X : Over (Spec (.of k))} (γ : X ⟶ A) {x : X.left} (h : γ.left x ⤳ genericPoint A.left)
+/-! ### The kernel of `γ^*` -/
+
+variable {X : Over (Spec (.of k))} (γ : X ⟶ A) (x : X.left)
 
 /-- The pairing `⟨Δ, γ^* ξ⟩` of a derivation `Δ` of `𝒪_{X,x}` with the pullback of a differential
-`ξ = ∑ᵢ ⟨Dᵢ, ξ⟩ ωᵢ` of `k(A)` is `∑ᵢ ⟨Δ, γ^* ωᵢ⟩ γ^* ⟨Dᵢ, ξ⟩`. -/
+`ξ = ∑ᵢ ⟨Dᵢ, ξ⟩ ωᵢ` of `𝒪_{A,γ x}` is `∑ᵢ ⟨Δ, γ^* ωᵢ⟩ γ^* ⟨Dᵢ, ξ⟩`. Here `Dᵢ` are the restrictions
+to `𝒪_{A,γ x}` of the dual basis of invariant derivations, so `γ` need not be dominant. -/
 lemma kaehlerStalkPairing_kaehlerStalkMap
     (Δ : Derivation k (X.left.presheaf.stalk x) (X.left.presheaf.stalk x))
-    (ξ : A.hom.KaehlerStalk (genericPoint A.left)) :
-    Over.kaehlerStalkPairing Δ (Over.kaehlerStalkMap γ h ξ) =
-      ∑ i, Over.kaehlerStalkPairing Δ (Over.kaehlerStalkMap γ h (invariantBasis A i)) *
-        (γ.left.stalkMapOfSpecializes h).hom
-          (Over.kaehlerStalkPairing (dualBasis A i).val ξ) := by
-  conv_lhs => rw [← sum_kaehlerStalkPairing_dualBasis_smul ξ]
+    (ξ : A.hom.KaehlerStalk (γ.left x)) :
+    Over.kaehlerStalkPairing Δ (Over.kaehlerStalkMap γ (specializes_refl _) ξ) =
+      ∑ i, Over.kaehlerStalkPairing Δ (pullbackAt γ x (invariantBasisElem A i)) *
+        (γ.left.stalkMapOfSpecializes (specializes_refl _)).hom
+          (Over.kaehlerStalkPairing (restrictStalk (dualBasis A i).property (γ.left x)) ξ) := by
+  conv_lhs => rw [← sum_kaehlerStalkPairing_restrictStalk_smul_valueAt (γ.left x) ξ]
   rw [map_sum, map_sum]
   refine Finset.sum_congr rfl fun i _ ↦ ?_
   rw [LinearMap.map_smulₛₗ, map_smul, smul_eq_mul, mul_comm]
+  rfl
 
 /-- A derivation `Δ` of `𝒪_{X,x}` is related to the dual basis `Dᵢ` of invariant derivations along
-`γ`: `Δ ∘ γ^* = ∑ᵢ ⟨Δ, γ^* ωᵢ⟩ γ^* ∘ Dᵢ`. -/
+`γ`: `Δ ∘ γ^* = ∑ᵢ ⟨Δ, γ^* ωᵢ⟩ γ^* ∘ Dᵢ` on `𝒪_{A,γ x}`. -/
 lemma apply_stalkMapOfSpecializes
     (Δ : Derivation k (X.left.presheaf.stalk x) (X.left.presheaf.stalk x))
-    (f : A.left.presheaf.stalk (genericPoint A.left)) :
-    Δ ((γ.left.stalkMapOfSpecializes h).hom f) =
-      ∑ i, Over.kaehlerStalkPairing Δ (Over.kaehlerStalkMap γ h (invariantBasis A i)) *
-        (γ.left.stalkMapOfSpecializes h).hom ((dualBasis A i).val f) := by
+    (f : A.left.presheaf.stalk (γ.left x)) :
+    Δ ((γ.left.stalkMapOfSpecializes (specializes_refl _)).hom f) =
+      ∑ i, Over.kaehlerStalkPairing Δ (pullbackAt γ x (invariantBasisElem A i)) *
+        (γ.left.stalkMapOfSpecializes (specializes_refl _)).hom
+          (restrictStalk (dualBasis A i).property (γ.left x) f) := by
   rw [← Over.kaehlerStalkPairing_D,
-    ← Scheme.Hom.kaehlerStalkMap_D X.hom A.hom γ.left (Over.w γ) h f,
+    ← Scheme.Hom.kaehlerStalkMap_D X.hom A.hom γ.left (Over.w γ) (specializes_refl _) f,
     kaehlerStalkPairing_kaehlerStalkMap]
   simp only [Over.kaehlerStalkPairing_D]
 
 variable (p : ℕ) [Fact p.Prime] [CharP k p]
 
-/-- The pairing of `Δ^p` with the pullback of a differential `ξ` of `k(A)`, by Hochschild's
+/-- The restriction of `D^p` to a stalk is the `p`-th power of the restriction of `D`. -/
+lemma restrictStalk_pMap (D : invariant A) (y : A.left) (f : A.left.presheaf.stalk y) :
+    restrictStalk (pMap A p D).property y f = (⇑(restrictStalk D.property y))^[p] f :=
+  Over.toGenericStalk_injective A y (by
+    rw [toGenericStalk_restrictStalk, toGenericStalk_iterate_restrictStalk, pMap_apply])
+
+/-- The pairing of `Δ^p` with the pullback of a differential `ξ` of `𝒪_{A,γ x}`, by Hochschild's
 formula: `⟨Δ^p, γ^* ξ⟩ = ∑ᵢ cᵢ^p γ^* ⟨Dᵢ^p, ξ⟩ + ∑ᵢ Δ^{p-1}(cᵢ) γ^* ⟨Dᵢ, ξ⟩`, where
 `cᵢ = ⟨Δ, γ^* ωᵢ⟩`. -/
 lemma kaehlerStalkPairing_iterateExpChar_kaehlerStalkMap
     [CharP (X.left.presheaf.stalk x) p]
     (Δ : Derivation k (X.left.presheaf.stalk x) (X.left.presheaf.stalk x))
-    (ξ : A.hom.KaehlerStalk (genericPoint A.left)) :
-    Over.kaehlerStalkPairing (Δ.iterateExpChar p) (Over.kaehlerStalkMap γ h ξ) =
-      ∑ i, Over.kaehlerStalkPairing Δ (Over.kaehlerStalkMap γ h (invariantBasis A i)) ^ p *
-          (γ.left.stalkMapOfSpecializes h).hom
-            (Over.kaehlerStalkPairing (pMap A p (dualBasis A i)).val ξ) +
+    (ξ : A.hom.KaehlerStalk (γ.left x)) :
+    Over.kaehlerStalkPairing (Δ.iterateExpChar p) (Over.kaehlerStalkMap γ (specializes_refl _) ξ) =
+      ∑ i, Over.kaehlerStalkPairing Δ (pullbackAt γ x (invariantBasisElem A i)) ^ p *
+          (γ.left.stalkMapOfSpecializes (specializes_refl _)).hom (Over.kaehlerStalkPairing
+            (restrictStalk (pMap A p (dualBasis A i)).property (γ.left x)) ξ) +
         ∑ i, (⇑Δ)^[p - 1]
-            (Over.kaehlerStalkPairing Δ (Over.kaehlerStalkMap γ h (invariantBasis A i))) *
-          (γ.left.stalkMapOfSpecializes h).hom
-            (Over.kaehlerStalkPairing (dualBasis A i).val ξ) := by
-  set φ := (γ.left.stalkMapOfSpecializes h).hom
-  set c := fun i ↦ Over.kaehlerStalkPairing Δ (Over.kaehlerStalkMap γ h (invariantBasis A i))
-  let F : A.hom.KaehlerStalk (genericPoint A.left) →+ X.left.presheaf.stalk x :=
+            (Over.kaehlerStalkPairing Δ (pullbackAt γ x (invariantBasisElem A i))) *
+          (γ.left.stalkMapOfSpecializes (specializes_refl _)).hom
+            (Over.kaehlerStalkPairing (restrictStalk (dualBasis A i).property (γ.left x)) ξ) := by
+  set φ := (γ.left.stalkMapOfSpecializes (specializes_refl (γ.left x))).hom
+  set c := fun i ↦ Over.kaehlerStalkPairing Δ (pullbackAt γ x (invariantBasisElem A i))
+  let F : A.hom.KaehlerStalk (γ.left x) →+ X.left.presheaf.stalk x :=
     (Over.kaehlerStalkPairing (Δ.iterateExpChar p)).toAddMonoidHom.comp
-      (Over.kaehlerStalkMap γ h).toAddMonoidHom
-  let G : A.hom.KaehlerStalk (genericPoint A.left) →+ X.left.presheaf.stalk x :=
+      (Over.kaehlerStalkMap γ (specializes_refl _)).toAddMonoidHom
+  let G : A.hom.KaehlerStalk (γ.left x) →+ X.left.presheaf.stalk x :=
     ∑ i, (AddMonoidHom.mulLeft (c i ^ p)).comp (φ.toAddMonoidHom.comp
-        (Over.kaehlerStalkPairing (pMap A p (dualBasis A i)).val).toAddMonoidHom) +
+        (Over.kaehlerStalkPairing
+          (restrictStalk (pMap A p (dualBasis A i)).property (γ.left x))).toAddMonoidHom) +
       ∑ i, (AddMonoidHom.mulLeft ((⇑Δ)^[p - 1] (c i))).comp (φ.toAddMonoidHom.comp
-        (Over.kaehlerStalkPairing (dualBasis A i).val).toAddMonoidHom)
-  have hG (ξ) : G ξ = ∑ i, c i ^ p * φ (Over.kaehlerStalkPairing (pMap A p (dualBasis A i)).val ξ) +
-      ∑ i, (⇑Δ)^[p - 1] (c i) * φ (Over.kaehlerStalkPairing (dualBasis A i).val ξ) := by
+        (Over.kaehlerStalkPairing
+          (restrictStalk (dualBasis A i).property (γ.left x))).toAddMonoidHom)
+  have hG (ξ) : G ξ = ∑ i, c i ^ p * φ (Over.kaehlerStalkPairing
+        (restrictStalk (pMap A p (dualBasis A i)).property (γ.left x)) ξ) +
+      ∑ i, (⇑Δ)^[p - 1] (c i) *
+        φ (Over.kaehlerStalkPairing (restrictStalk (dualBasis A i).property (γ.left x)) ξ) := by
     simp [G]
-  have hFG : F = G := A.hom.kaehlerStalk_ext (genericPoint A.left) φ
+  have hFG : F = G := A.hom.kaehlerStalk_ext (γ.left x) φ
     (fun a ξ ↦ by
       simp only [F, AddMonoidHom.coe_comp, Function.comp_apply, LinearMap.toAddMonoidHom_coe,
         LinearMap.map_smulₛₗ, map_smul, smul_eq_mul]
@@ -206,45 +204,46 @@ lemma kaehlerStalkPairing_iterateExpChar_kaehlerStalkMap
       congr 1 <;> refine Finset.sum_congr rfl fun i _ ↦ ?_ <;>
         rw [map_smul, smul_eq_mul, map_mul] <;> ring)
     (fun f ↦ by
-      have := Derivation.iterate_apply_ringHom_eq (D := fun i ↦ (dualBasis A i).val)
-        (fun i j ↦ lie_eq_zero (dualBasis A i).property (dualBasis A j).property) φ
-        (apply_stalkMapOfSpecializes γ h Δ) p f
+      have := Derivation.iterate_apply_ringHom_eq
+        (D := fun i ↦ restrictStalk (dualBasis A i).property (γ.left x))
+        (fun i j ↦ lie_restrictStalk_eq_zero _ _ _
+          (lie_eq_zero (dualBasis A i).property (dualBasis A j).property)) φ
+        (apply_stalkMapOfSpecializes γ x Δ) p f
       rw [hG]
       simp only [F, AddMonoidHom.coe_comp, Function.comp_apply, LinearMap.toAddMonoidHom_coe,
         Scheme.Hom.kaehlerStalkMap_D, Over.kaehlerStalkPairing_D, Derivation.iterateExpChar_apply,
-        pMap_apply]
+        restrictStalk_pMap]
       exact this)
   exact (DFunLike.congr_fun hFG ξ).trans (hG ξ)
 
-/-- **The kernel of `γ^*` is stable under the Cartier operator.** If a dominant morphism
-`γ : X ⟶ A` from an integral scheme kills an invariant differential `ω` at the generic point,
-it kills `C ω`. -/
-theorem pullbackAt_cartier_eq_zero [IsIntegral X.left]
-    (hγ : γ.left (genericPoint X.left) = genericPoint A.left)
-    {ω : InvariantDifferential.invariant A}
+/-- **The kernel of `γ^*` is stable under the Cartier operator.** If a morphism `γ : X ⟶ A` from
+an integral scheme kills an invariant differential `ω` at the generic point, it kills `C ω`. The
+morphism `γ` need not be dominant. -/
+theorem pullbackAt_cartier_eq_zero [IsIntegral X.left] {ω : InvariantDifferential.invariant A}
     (hω : pullbackAt γ (genericPoint X.left) ω = 0) :
     pullbackAt γ (genericPoint X.left) (cartier p ω) = 0 := by
   have : CharP (X.left.presheaf.stalk (genericPoint X.left)) p :=
     charP_of_injective_algebraMap (algebraMap k _).injective p
   have hφ (D : invariant A) (ω' : InvariantDifferential.invariant A) :
-      (γ.left.stalkMapOfSpecializes (specializes_of_eq hγ)).hom
-        (Over.kaehlerStalkPairing D.val ω'.val) = algebraMap k _ (pairing A D ω') := by
-    rw [← algebraMap_pairing, Over.stalkMapOfSpecializes_algebraMap]
-  rw [pullbackAt_of_eq_genericPoint _ hγ] at hω ⊢
+      (γ.left.stalkMapOfSpecializes (specializes_refl _)).hom (Over.kaehlerStalkPairing
+        (restrictStalk D.property (γ.left (genericPoint X.left)))
+          (valueAt (γ.left (genericPoint X.left)) ω')) = algebraMap k _ (pairing A D ω') := by
+    rw [kaehlerStalkPairing_restrictStalk_valueAt, Over.stalkMapOfSpecializes_algebraMap]
+  rw [pullbackAt_apply] at hω ⊢
   refine (Module.forall_dual_apply_eq_zero_iff (X.left.presheaf.stalk (genericPoint X.left))
     _).mp fun l ↦ ?_
   obtain ⟨Δ, rfl⟩ := Over.kaehlerStalkPairing.surjective l
   -- `⟨Δ, γ^* ω⟩ = ∑ᵢ cᵢ ⟨Dᵢ, ω⟩ = 0`, where `cᵢ = ⟨Δ, γ^* ωᵢ⟩`
-  have h₁ := kaehlerStalkPairing_kaehlerStalkMap γ (specializes_of_eq hγ) Δ ω.val
+  have h₁ := kaehlerStalkPairing_kaehlerStalkMap γ _ Δ (valueAt _ ω)
   simp only [hω, map_zero, hφ] at h₁
   -- `⟨Δ^p, γ^* ω⟩ = ∑ᵢ cᵢ^p ⟨Dᵢ^p, ω⟩ + Δ^{p-1} ⟨Δ, γ^* ω⟩ = 0`
-  have h₂ := kaehlerStalkPairing_iterateExpChar_kaehlerStalkMap γ (specializes_of_eq hγ) p Δ ω.val
+  have h₂ := kaehlerStalkPairing_iterateExpChar_kaehlerStalkMap γ _ p Δ (valueAt _ ω)
   simp only [hω, map_zero, hφ, ← Derivation.iterate_mul_algebraMap] at h₂
   simp_rw [← Derivation.coeFn_coe (M := X.left.presheaf.stalk (genericPoint X.left)) Δ,
     ← pow_apply_eq_iterate] at h₂
   rw [← map_sum, ← h₁, map_zero, add_zero] at h₂
   -- `⟨Δ, γ^* C ω⟩^p = ∑ᵢ cᵢ^p ⟨Dᵢ, C ω⟩^p = ∑ᵢ cᵢ^p ⟨Dᵢ^p, ω⟩ = 0`
-  rw [kaehlerStalkPairing_kaehlerStalkMap γ (specializes_of_eq hγ) Δ (cartier p ω).val]
+  rw [kaehlerStalkPairing_kaehlerStalkMap γ _ Δ (valueAt _ (cartier p ω))]
   refine pow_eq_zero_iff (Fact.out : p.Prime).ne_zero |>.mp ?_
   simp_rw [hφ, sum_pow_char, mul_pow, ← map_pow, pairing_cartier_pow]
   exact h₂.symm
@@ -258,7 +257,7 @@ variable {X : Over (Spec (.of k))} [IrreducibleSpace X.left] (γ : X ⟶ A)
 /-- The invariant derivations orthogonal to the kernel `n* ⊆ s_A` of the pullback `γ^*` of
 invariant differentials at the generic point of `X`: Serre's restricted Lie subalgebra
 `n = (n*)^⊥ ⊆ t_A`. As `t_A` is commutative, it is a Lie subalgebra; it is stable under the `p`-map
-when `γ` is dominant (`InvariantDerivation.pMap_mem_pullbackOrthogonal`). -/
+if `X` is integral (`InvariantDerivation.pMap_mem_pullbackOrthogonal`). -/
 noncomputable def pullbackOrthogonal : LieSubalgebra k (invariant A) :=
   { (LinearMap.ker (pullbackAt γ (genericPoint X.left))).dualAnnihilator.comap (pairing A) with
     lie_mem' := fun {D E} _ _ ↦ by
@@ -285,14 +284,13 @@ lemma pullbackOrthogonal_eq_top_iff :
 variable (p : ℕ) [Fact p.Prime] [CharP k p]
 
 /-- **The orthogonal of the kernel of `γ^*` is stable under the `p`-map** (Serre, *Groupes
-algébriques et corps de classes*, exposé 10, proof of Théorème 3, using Lemme 4): for a dominant
+algébriques et corps de classes*, exposé 10, proof of Théorème 3, using Lemme 4): for a morphism
 `γ : X ⟶ A` from an integral scheme, `n = (ker γ^*)^⊥` is a restricted Lie subalgebra of `t_A`. -/
-theorem pMap_mem_pullbackOrthogonal [IsIntegral X.left]
-    (hγ : γ.left (genericPoint X.left) = genericPoint A.left) {D : invariant A}
+theorem pMap_mem_pullbackOrthogonal [IsIntegral X.left] {D : invariant A}
     (hD : D ∈ pullbackOrthogonal γ) : pMap A p D ∈ pullbackOrthogonal γ := by
   rw [mem_pullbackOrthogonal_iff] at hD ⊢
   intro ω hω
-  rw [← pairing_cartier_pow, hD _ (pullbackAt_cartier_eq_zero γ p hγ hω),
+  rw [← pairing_cartier_pow, hD _ (pullbackAt_cartier_eq_zero γ p hω),
     zero_pow (Fact.out : p.Prime).ne_zero]
 
 end orthogonal

@@ -22,7 +22,6 @@ open CategoryTheory AlgebraicGeometry InvariantDerivation
 
 variable {k : Type u} [Field k] [IsAlgClosed k] (p : ℕ) [Fact p.Prime] [CharP k p]
   {A X : Over (Spec (.of k))} [GrpObj A] [IsAbelianVariety A] [IsIntegral X.left] (γ : X ⟶ A)
-  (hγ : γ.left (genericPoint X.left) = genericPoint A.left)
 
 /-- Serre's Lemme 4: the Cartier operator is the transpose of the `p`-map,
 `⟨D, C ω⟩^p = ⟨D^p, ω⟩`. -/
@@ -30,13 +29,12 @@ example (D : invariant A) (ω : InvariantDifferential.invariant A) :
     pairing A D (cartier p ω) ^ p = pairing A (pMap A p D) ω :=
   pairing_cartier_pow p D ω
 
-include hγ in
-/-- For a dominant `γ : X ⟶ A`, the kernel of `γ^*` on invariant differentials is stable under
-the Cartier operator. -/
+/-- The kernel of `γ^*` on invariant differentials is stable under the Cartier operator, also for
+`γ` not dominant. -/
 example (ω : InvariantDifferential.invariant A)
     (hω : InvariantDifferential.pullbackAt γ (genericPoint X.left) ω = 0) :
     InvariantDifferential.pullbackAt γ (genericPoint X.left) (cartier p ω) = 0 :=
-  pullbackAt_cartier_eq_zero γ p hγ hω
+  pullbackAt_cartier_eq_zero γ p hω
 
 /-- The orthogonal `n` only needs an irreducible source. -/
 example {Y : Over (Spec (.of k))} [IrreducibleSpace Y.left] (δ : Y ⟶ A) :
@@ -49,12 +47,11 @@ example {R : Type*} [CommRing R] (D : Derivation ℤ R R) {c : R} (hc : D c = 0)
     (⇑D)^[n] (a * c) = (⇑D)^[n] a * c :=
   D.iterate_mul_of_apply_eq_zero hc n a
 
-include hγ in
-/-- For a dominant `γ : X ⟶ A`, the orthogonal `n` of the kernel of `γ^*` is a restricted Lie
+/-- The orthogonal `n` of the kernel of `γ^*` is a restricted Lie
 subalgebra of the Lie algebra of `A`: it is stable under the bracket and the `p`-map. -/
 example (D E : invariant A) (hD : D ∈ pullbackOrthogonal γ) (hE : E ∈ pullbackOrthogonal γ) :
     ⁅D, E⁆ ∈ pullbackOrthogonal γ ∧ pMap A p D ∈ pullbackOrthogonal γ :=
-  ⟨(pullbackOrthogonal γ).lie_mem hD hE, pMap_mem_pullbackOrthogonal γ p hγ hD⟩
+  ⟨(pullbackOrthogonal γ).lie_mem hD hE, pMap_mem_pullbackOrthogonal γ p hD⟩
 
 /-- `γ^*` is injective on invariant differentials if and only if `n` is the whole Lie algebra. -/
 example : Function.Injective (InvariantDifferential.pullbackAt γ (genericPoint X.left)) ↔
