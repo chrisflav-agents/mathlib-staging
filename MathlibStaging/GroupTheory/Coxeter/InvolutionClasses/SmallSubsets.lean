@@ -314,4 +314,55 @@ theorem isCentral_triple_iff {a b c : B} (hab : a ≠ b) (hac : a ≠ c) (hbc : 
   · rw [M.isCentral_triple_of_connected hab hac hbc (by tauto)]
     simp [Central3, IsPerm3, hp, hq, hr]
 
+/-! ### Four generators -/
+
+/-- The number of ordered pairs of generators with label `3`. -/
+def countThree [Fintype B] : ℕ := (Finset.univ.filter fun p : B × B => M p.1 p.2 = 3).card
+
+theorem IsIso.countThree_eq [Fintype B] {r : ℕ} {T : CoxeterMatrix (Fin r)}
+    (h : M.IsIso T Set.univ) : M.countThree = T.countThree := by
+  obtain ⟨e, he, hr, hl⟩ := h
+  have hs : Function.Surjective e := fun x => by
+    have : x ∈ Set.range e := hr ▸ Set.mem_univ x
+    exact this
+  symm
+  refine Finset.card_bij (fun p _ => (e p.1, e p.2)) (fun p hp => ?_) (fun p _ q _ h => ?_)
+    fun q hq => ?_
+  · simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hp ⊢
+    rw [hl, hp]
+  · simp only [Prod.mk.injEq] at h
+    exact Prod.ext (he h.1) (he h.2)
+  · obtain ⟨a, ha⟩ := hs q.1
+    obtain ⟨b, hb⟩ := hs q.2
+    refine ⟨(a, b), ?_, by simp [ha, hb]⟩
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hq ⊢
+    rw [← hl, ha, hb, hq]
+
+theorem IsIrreducible.component_univ (h : M.IsIrreducible) (i : B) :
+    M.component Set.univ i = Set.univ :=
+  Set.eq_univ_of_forall fun j => h i j
+
+set_option maxRecDepth 2000 in
+/-- If an irreducible diagram on four generators is of central type (`B₄`, `D₄`, `F₄` or `H₄`),
+then at least two of its edges have label `3`. -/
+theorem IsCentral.four_le_countThree [Fintype B] (hB : Fintype.card B = 4)
+    (hirr : M.IsIrreducible) (h : M.IsCentral Set.univ) : 4 ≤ M.countThree := by
+  have : Nonempty B := Fintype.card_pos_iff.1 (by omega)
+  obtain ⟨i⟩ := this
+  have hc := h i (Set.mem_univ i)
+  rw [hirr.component_univ] at hc
+  have h4 : (Set.univ : Set B).ncard = 4 := by
+    rw [Set.ncard_univ, Nat.card_eq_fintype_card, hB]
+  rw [M.isCentralType_iff_of_three_le (by omega)] at hc
+  rcases hc with ⟨r, hr, hc⟩ | ⟨r, hr, hc⟩ | hc | hc | hc | hc | hc
+  · obtain rfl : r = 4 := by have := hc.ncard_eq; omega
+    rw [hc.countThree_eq]; decide
+  · obtain rfl : r = 2 := by have := hc.ncard_eq; omega
+    rw [hc.countThree_eq]; decide
+  · have := hc.ncard_eq; omega
+  · have := hc.ncard_eq; omega
+  · rw [hc.countThree_eq]; decide
+  · have := hc.ncard_eq; omega
+  · rw [hc.countThree_eq]; decide
+
 end CoxeterMatrix
