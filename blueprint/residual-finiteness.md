@@ -11,8 +11,8 @@ be proved. This blueprint records:
 * the landscape and the known equivalences (§1);
 * the negative answer and how it was checked here (§2);
 * the Lean development in this repository (§3): definitions, the Kapovich–Wise reduction,
-  the bridge to the OpenAI statement, and (if the port in §3.4 is in place) the unconditional
-  Lean theorem `Group.not_hyperbolicRF : ¬ Group.HyperbolicRF`;
+  the bridge to the OpenAI statement, and a port of the OpenAI formalization giving the
+  unconditional Lean theorem `Group.not_hyperbolicRF : ¬ Group.HyperbolicRF`;
 * the attack record (§4): strategies for the positive direction and why each fails; all of them
   must fail, since the statement is false;
 * a status table for every step (§5) and the next steps (§6).
@@ -223,8 +223,18 @@ a four-edge loop, whose group element is a *rectangular word*.
   They are copied, again verbatim, to `Group.Cayley.*` in CayleyGraph.lean. We prove in Lean
   that `WordHyperbolic G → IsHyperbolic G` (`Group.Cayley.isHyperbolic_of_wordHyperbolic`), and
   hence `Group.Cayley.not_hyperbolicRF : NonRFStatement → ¬ HyperbolicRF`.
-* **Port to this repository's toolchain** (Lean v4.38.0-rc2, Mathlib `8fb93f0`), giving the
-  unconditional `Group.not_hyperbolicRF`: see §3.4 and §5, row V2.
+* **Port to this repository's toolchain** (Lean v4.38.0-rc2, Mathlib `8fb93f0`), in
+  `NonRF/` (29 files, about 11.9k lines). The changes are adaptations to Mathlib API drift only:
+  - `Matrix.rank` is now defined through `cRank`;
+  - `CategoryTheory.End` is now a structure;
+  - `Nat.iterate` unfolds differently;
+  - deprecated names were replaced.
+
+  The repository's linters required a few more changes: `change` was replaced by
+  `refine (?_ : T)`, docstrings and line breaks were added, and unused `Fintype` hypotheses were
+  replaced by `Finite`. Each file's docstring lists its changes. `linter.staging.proofLength` is
+  disabled for two long proofs (`TriangleFilling.wedge`, `FullFilling.wedge`); no other linter is
+  disabled. This gives the unconditional `Group.not_hyperbolicRF` (Counterexample.lean).
 * **Hostile referee on the counterexample.** The claim is consistent with the constraints of §1:
   - by Agol and Haglund–Wise the group cannot be cubulated, and it is not: it is a 2-complex
     group with a rank obstruction;
@@ -317,7 +327,8 @@ image of a virtually cyclic group would be finitely generated.
 | node | content | status |
 |---|---|---|
 | C1 | `OAI.Release075.main` with the pinned toolchain | Lean (external), rebuilt here: §5 V1 |
-| C2 | port to this repository and `Group.not_hyperbolicRF : ¬ HyperbolicRF` | §5 V2 |
+| C2 | port to this repository (`NonRF/`, `OAI.Release075.main`) | Lean (ported; authors OpenAI, Apache-2.0) |
+| C3 | `Group.Cayley.nonRFStatement`, `Group.not_hyperbolicRF : ¬ HyperbolicRF` | Lean (Counterexample.lean) |
 
 ---
 
@@ -383,22 +394,22 @@ hypothesis fails for it.
 
 | row | claim | status |
 |---|---|---|
-| S1 | `∀ G hyperbolic, ResiduallyFinite G` (`Group.HyperbolicRF`) | **known to fail**: OpenAI (Sept 2026); in Lean here as `Group.Cayley.not_hyperbolicRF` (conditional on `NonRFStatement`) and, if V2 holds, `Group.not_hyperbolicRF` |
+| S1 | `∀ G hyperbolic, ResiduallyFinite G` (`Group.HyperbolicRF`) | **known to fail**: OpenAI (Sept 2026); in Lean here as `Group.not_hyperbolicRF : ¬ Group.HyperbolicRF` (unconditional, standard axioms) |
 | S2 | Kapovich–Wise equivalence | Lean `Group.hyperbolicRF_iff`, from 2 cited hypotheses |
 | S3 | free products with `ℤ` preserve hyperbolicity | cited hypothesis (paper) |
 | S4 | Olshanskii's normal-subgroup quotient theorem | cited hypothesis (paper; derivation in §3.2) |
 | S5 | the definition `IsHyperbolic` is the usual one | paper (§0); Lean sanity checks F2–F4, F11 |
-| S6 | there is a non-elementary hyperbolic group without proper finite-index subgroups | Lean `Group.Cayley.exists_no_properFiniteIndex`, from S3, S4 and `NonRFStatement` |
+| S6 | there is a non-elementary hyperbolic group without proper finite-index subgroups | Lean `Group.Cayley.exists_no_properFiniteIndex`, from S3 and S4 (and `NonRFStatement`, now proved as `Group.Cayley.nonRFStatement`) |
 | V1 | `OAI.Release075.main` rebuilt with Lean v4.34.1 / Mathlib `d13f23b`; axioms | **Lean (external), rebuilt 2027-01-01**: all 29 modules compile with no errors, warnings or `sorry`; `#print axioms OAI.Release075.main` = `[propext, Classical.choice, Quot.sound]`; the definitions in `Model.lean` coincide with the challenge file |
-| V2 | port to Lean v4.38.0-rc2 / Mathlib `8fb93f0`, unconditional `Group.not_hyperbolicRF` | see the PR description |
+| V2 | port to Lean v4.38.0-rc2 / Mathlib `8fb93f0`, unconditional `Group.not_hyperbolicRF` | **Lean**: builds with `--wfail`, `lake lint` and `mirror_imports` pass, axioms `[propext, Classical.choice, Quot.sound]` |
 | A1–A5 | positive strategies | known to fail / heuristic (§4) |
 
 ---
 
 ## 6. Next steps
 
-1. If the port V2 is not merged here, finish it. The changes needed are Mathlib API drift; the
-   mathematics is unchanged.
+1. Bring the two long proofs of `NonRF/` under the proof-length limit, and trim
+   `public import Mathlib` to specific imports.
 2. Formalize the cited hypotheses S3 and S4, or at least S3. With S3 and S4 formalized,
    `Group.Cayley.exists_no_properFiniteIndex` becomes unconditional: a hyperbolic group with no
    nontrivial finite quotient.

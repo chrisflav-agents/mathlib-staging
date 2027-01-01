@@ -7,6 +7,7 @@ module
 
 public import MathlibStaging.GroupTheory.HyperbolicRF.FreeGroup
 public import MathlibStaging.GroupTheory.HyperbolicRF.CayleyGraph
+public import MathlibStaging.GroupTheory.HyperbolicRF.Counterexample
 
 /-!
 # Axiom checks for the hyperbolic residual finiteness development
@@ -85,3 +86,9 @@ info: 'Group.Cayley.exists_no_properFiniteIndex' depends on axioms: [propext,
 -/
 #guard_msgs (whitespace := lax) in
 #print axioms Group.Cayley.exists_no_properFiniteIndex
+
+/--
+info: 'Group.not_hyperbolicRF' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Group.not_hyperbolicRF
