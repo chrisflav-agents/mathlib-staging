@@ -116,6 +116,15 @@ import MathlibStaging.FieldTheory.PurelyInseparable.Jacobson
 import MathlibStaging.FieldTheory.PurelyInseparable.JacobsonExamples
 import MathlibStaging.FieldTheory.Separable
 import MathlibStaging.FieldTheory.SeparablyGenerated
+import MathlibStaging.GroupTheory.Coxeter.F4.Basic
+import MathlibStaging.GroupTheory.Coxeter.F4.BasicData
+import MathlibStaging.GroupTheory.Coxeter.F4.Certificate
+import MathlibStaging.GroupTheory.Coxeter.F4.HurwitzData
+import MathlibStaging.GroupTheory.Coxeter.F4.Lewis
+import MathlibStaging.GroupTheory.Coxeter.F4.LewisExamples
+import MathlibStaging.GroupTheory.Coxeter.F4.Model
+import MathlibStaging.GroupTheory.Coxeter.F4.Reps
+import MathlibStaging.GroupTheory.Coxeter.FiniteModel
 import MathlibStaging.GroupTheory.Coxeter.H3.Basic
 import MathlibStaging.GroupTheory.Coxeter.H3.BasicData
 import MathlibStaging.GroupTheory.Coxeter.H3.HurwitzData
@@ -131,6 +140,8 @@ import MathlibStaging.GroupTheory.Coxeter.InvolutionClasses.Reindex
 import MathlibStaging.GroupTheory.Coxeter.InvolutionClasses.SmallSubsets
 import MathlibStaging.GroupTheory.Hurwitz
 import MathlibStaging.GroupTheory.Hurwitz.Certificate
+import MathlibStaging.GroupTheory.Hurwitz.Conj
+import MathlibStaging.GroupTheory.Hurwitz.ConjCertificate
 import MathlibStaging.Init
 import MathlibStaging.LinearAlgebra.Basis.Basic
 import MathlibStaging.Linter.Staging

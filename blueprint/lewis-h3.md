@@ -180,8 +180,9 @@ specification `Data.IsModel elem ρ` for some `elem, ρ : ℕ → G` and all che
 
 ## 4. H₃
 
-**C1. The elements (`MathlibStaging/GroupTheory/Coxeter/H3/Basic.lean`).** For an arbitrary
-Coxeter system `cs : CoxeterSystem CoxeterMatrix.H₃ W`:
+**C1. The elements (`MathlibStaging/GroupTheory/Coxeter/H3/Basic.lean`, an instance of the
+generic `CoxeterMatrix.FiniteModel`).** For an arbitrary Coxeter system
+`cs : CoxeterSystem CoxeterMatrix.H₃ W`:
 
 - `CoxeterMatrix.H₃.elem cs e` is the product of the `e`-th of 120 explicit normal words (shortest
   words in breadth-first order; data in `BasicData.lean`).
@@ -226,11 +227,10 @@ these orbits 15, 74, 139, 105, 31, 6 are pair-free, and every tuple of length 7 
 
 ## 5. Next steps
 
-- F₄ (24 reflections, two classes, order 1152) and H₄ (60 reflections, order 14400). The checker
-  of §3 applies unchanged. The tables grow: roughly (number of pair-free orbits) × (number of
-  reflections). For H₄ the search should be done modulo simultaneous conjugation, which needs an
-  extension of the checker (conjugating the normal forms).
-- E₆, E₇, E₈: too large for naive tables. L5 with a proof of (NF), i.e. Wegener's Lemma 2.2 and
-  Lewis–Reiner Cor. 1.4, would be needed, or a certificate modulo conjugation.
+- F₄ is done: `CoxeterMatrix.F₄.lewisConjecture`, see `blueprint/lewis-f4.md`. Its
+  naive table would have had about 375000 entries, so it uses a checker up to simultaneous
+  conjugation (`Hurwitz.ConjCertificate`), and the model of this section was generalised to
+  `CoxeterMatrix.FiniteModel`, of which `CoxeterMatrix.H₃.model` is an instance.
+- H₄, E₆, E₇, E₈: see §5 of `blueprint/lewis-f4.md`.
 - Upstreaming: the generic part (`Hurwitz.lean`) is independent of the H₃ data and could go to
   mathlib under `Mathlib/GroupTheory/` once reviewed.

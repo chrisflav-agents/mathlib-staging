@@ -1,0 +1,4 @@
+*.pkl
+log_*.txt
+*.lean
+__pycache__/
