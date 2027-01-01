@@ -126,8 +126,8 @@ relabelling, and then runs a checker. The checker has been proved correct once, 
 runs it with `decide +kernel` on all 9786 normal forms (in 28 pieces).
 
 For rank 5, Lean proves the lower bound: `CoxeterMatrix.evenPath_five_spec` in `EvenDiagrams.lean`
-shows the all-even 5-path has cc2Formula = 23. The upper bound is only computed. A kernel check along the same lines would need about
-2.4 million normal forms. As a consistency check, `crosscheck5.py` compares `coxeter.py` with
+shows the all-even 5-path has cc2Formula = 23. The upper bound is only computed. A kernel check
+along the same lines would need about 2.4 million normal forms. As a consistency check, `crosscheck5.py` compares `coxeter.py` with
 `fast.py` on all top rank-5 orbits and on 30000 random rank-5 diagrams, with no mismatch.
 
 ## A discrepancy with the tables of C4
