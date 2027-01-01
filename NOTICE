@@ -1,0 +1,25 @@
+MathlibStaging
+Copyright (c) 2027 Christian Merten
+
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Third-party material
+--------------------
+
+The files in MathlibStaging/GroupTheory/HyperbolicRF/NonRF/ are derived from the Lean
+formalization in the repository https://github.com/openai/math (directory
+lean/OAI/GroupTheory/Hyperbolic/), Copyright (c) 2026 OpenAI, licensed under the Apache License,
+Version 2.0. The formalization accompanies OpenAI, "A torsion-free hyperbolic group that is not
+residually finite" (preprint, 23 September 2026). The upstream revision is not recorded here;
+the files were taken from the public release of that repository (namespace `OAI.Release075`).
+
+These files have been modified: they were ported to Lean v4.38.0-rc2 and the current Mathlib,
+and docstrings and line breaks were added. The changes made to each file are listed in its
+module docstring.
+
+The upstream files carried no copyright header. The header in each ported file ("Copyright (c)
+2026 OpenAI. All rights reserved. / Released under Apache 2.0 license as described in the file
+LICENSE. / Authors: OpenAI") was added by this port, in the form required by the repository's
+header linter, to record the upstream copyright holder. The "All rights reserved" wording is
+that linter's required form only: the files are licensed under the Apache License 2.0 (see
+LICENSE), and they are modified versions as described above.
