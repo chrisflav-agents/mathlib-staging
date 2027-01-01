@@ -84,7 +84,8 @@ theorem closure_conj (a : G) (l : List G) :
   ext x
   simp [conj]
 
-theorem mem_closure_conj {a x : G} {l : List G} : x ∈ closure (conj a l) ↔ a⁻¹ * x * a ∈ closure l := by
+theorem mem_closure_conj {a x : G} {l : List G} :
+    x ∈ closure (conj a l) ↔ a⁻¹ * x * a ∈ closure l := by
   rw [closure_conj, Subgroup.mem_map_equiv, MulAut.conj_symm_apply]
 
 theorem conj_mem_closure_conj {a x : G} {l : List G} :
