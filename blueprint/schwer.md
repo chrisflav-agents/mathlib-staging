@@ -512,6 +512,12 @@ The assessment of each item is collected in the ranking table of §4.
   the sharp value **f(n) = max cc₂** over infinite irreducible rank-n groups.
 - State: open. The 2 OpenAlex citers (arXiv 2505.08701 and 2612.43821) do not address it, judging
   from their abstracts.
+- Progress here:
+  - f(4) = 12, proved in Lean with C4's Thm 1.1 as a hypothesis (and Coxeter's classification to
+    call the extremal groups infinite); attained by C̃₃ and by the all-even paths;
+  - f(5) = 23, computed;
+  - the tribonacci pattern of all-even paths fails from rank 6 on.
+  - See Plan 3, which also records discrepancies in C4's affine tables (C̃₃, B̃₄, C̃₄, Ẽ₈).
 
 **C4-c. Classes of elements of order m.**
 - Where: C4, item c.
@@ -744,7 +750,7 @@ Columns:
 |---|---|---|---|---|---|
 | 1 | **Lewis's Hurwitz conjecture for H₃, then F₄/H₄** (R-C1) | 4 | 5 (H₃), 3 (F₄, H₄) | 5 | Reduced to an explicit finite check (Wegener). H₃ has order 120 with 15 reflections. Completes a named conjecture in a non-crystallographic type. |
 | 2 | **B₈ is CAT(0)** via the Haettel–Kielak–Schwer/Jeong chain criterion (S8) | 5 | 3 | 4 (combinatorial core), 1 (geometric implication) | A famous problem in Schwer's own line. The criterion is a finite search over chains in NC₈ (1430 elements), but it is only sufficient, so the method may fail. |
-| 3 | **Sharp maximum of cc₂ for infinite irreducible Coxeter groups of rank 4, 5** (C4-b) | 3 | 5 | 4 | Her own question. The formula of Thm 1.1 reduces it to finite graph combinatorics. |
+| 3 | **Sharp maximum of cc₂ for infinite irreducible Coxeter groups of rank 4, 5** (C4-b) | 3 | 5 | 4 | Her own question. The formula of Thm 1.1 reduces it to finite graph combinatorics. **Done for rank 4 in Lean (f(4) = 12), computed for rank 5 (f(5) = 23); see Plan 3.** |
 | 4 | Corner Conjectures 4.46/4.69 and Questions 1–2 of C6, in Ã₂, C̃₂, G̃₂ | 4 | 4 | 3 | Brand new and explicit (quantum Bruhat graph plus Bruhat covers). Needs an affine Weyl group model and Bruhat order in Lean. |
 | 5 | Lim's conjecture in rank 2 (R-D3) | 3 | 4 | 2 | Finitely many exceptions, but the ADLV nonemptiness oracle is not formalisable soon. |
 | 6 | Adin–Roichman diameter (n = 8) and B_n radius (n = 7) (R-C2), plus the C5 discrepancy | 3 | 4 | 2 | 262 144 vertices for n = 8. BFS is easy, but a Lean certificate of a diameter is heavy. |
@@ -849,49 +855,94 @@ write-up must say that the CAT(0) conclusion relies on the cited, unformalised g
 
 ### Plan 3. The sharp number of involution classes in rank 4 and 5
 
+**Status (2027-01-01).**
+- f(4) = 12 is proved in Lean. The external inputs are C4's Thm 1.1 (node I4), which enters as an
+  explicit hypothesis, and Coxeter's classification, which identifies the table-based sphericity
+  with finiteness of W.
+- f(5) = 23 is computed in Python but not certified.
+
 **Target.**
 - Determine f(n) = max cc₂(W) over infinite irreducible Coxeter groups of rank n, for n = 4 and 5,
   and classify the extremal diagrams.
 - Here cc₂(W) = Σ_k |π₀(Γ^k)| (C4, Thm 1.1).
-- The known bounds are cc₂ ≤ 2ⁿ − 2, with equality impossible for n ≥ 4, and a reducible rank-4
-  example with 13.
+- The known bounds are cc₂ ≤ 2ⁿ − 2, with equality impossible for n ≥ 4. C4 also gives a
+  reducible rank-4 example with 13.
 
-**Reduction to a finite problem.**
+**Results.**
+- **Rank 4: f(4) = 12** (proved in Lean).
+  - Every irreducible Coxeter group of rank 4 has cc₂ ≤ 12, spherical ones included.
+  - Equality holds exactly for C̃₃ (path with labels 4–3–4; terms 3 + 5 + 4) and for the paths on
+    4 vertices whose three labels are all even and finite (terms 4 + 6 + 2).
+  - Over the representative labels these are 7 orbits, with 10 normal forms in Lean.
+  - The largest value for *reducible* infinite groups of rank 4 is 13 (e.g. A₁ ⊔ C̃₂), matching
+    C4's example.
+- **Rank 5: f(5) = 23** (computed, not certified). It is attained by 13 orbits:
+  - the 10 orbits of all-even paths on 5 vertices, with terms 5 + 10 + 7 + 1;
+  - the tree obtained from C̃₃ (4–3–4) by attaching a leaf with a 4-edge at an inner vertex of the
+    path;
+  - the diagrams with a 4 : 4 : 4 or 4 : 4 : 6 triangle, attached through a 3-edge and a 4-edge;
+    see `scripts/schwer/output/rank5.md`.
+  - These last three diagrams have terms 4 + 9 + 9 + 1.
+- **Closed form?**
+  - All-even paths give cc2Formula = T(n) − 1, where T(n) is the tribonacci count of subsets of
+    {1, …, n} with no three consecutive elements: 6, 12, 23, 43, 80, …
+  - This matches f(3), f(4), f(5), but fails from n = 6 on. A heuristic (non-exhaustive) search
+    finds 45 > 43 in rank 6 (C̃₄ with a 4-leaf at the middle vertex) and 85 > 80 in rank 7.
+  - So f(n) ≥ T(n) − 1 for all n, strictly for n = 6, 7. We have no conjecture for the exact
+    value.
+- **A discrepancy with C4's tables.**
+  - Computed with C4's definitions, cc2Formula is 12 for C̃₃, 16 for B̃₄ and 21 for C̃₄. C4
+    tabulates 11, 14 and 20, and their closed formula for C̃_{2k} gives 20 for C̃₄.
+  - In each case only the top term |π₀(Γ^{n−1})| differs. That term is the number of classes of
+    point reflections x ↦ −x + v. This is the number of W₀-orbits on Q^∨/2Q^∨, which an independent
+    brute-force count confirms is 4, 4, 5 (`scripts/schwer/search.py affine`).
+  - Similarly, for Ẽ₈, Γ⁷ has the two non-isomorphic vertices E₇ and D₆ × A₁, while C4 lists 1.
+  - C̃₃, the rank-4 extremal example, is one of the affected entries.
+
+**Reduction to a finite problem (checked, and proved in Lean for `cc2Formula`).**
 - Γ^k depends on the diagram only through three things:
   - which subsets J are spherical;
-  - the types of the spherical W_J, and whether w_J is central, i.e. the types A₁, B_m, D_{2m},
-    E₇, E₈, F₄, H₃, H₄, I₂(even);
-  - odd-adjacency, determined by the odd labels.
-- So labels can be replaced by finitely many representatives, for example
-  {2, 3, 4, 5, 6, a large odd, a large even, ∞}. This must be justified carefully in the
-  first node, using the correct lemma: irreducible spherical diagrams of rank ≥ 3 use labels
-  ≤ 5, so a label m ≥ 6 matters only through its parity and through reducible spherical
-  subdiagrams containing an I₂(m) factor (A₁ × I₂(m) is spherical for every m). For such an
-  I₂(m), w_J is central iff m is even and the odd-adjacency depends only on m being odd, so
-  only parity counts. The representative set above stays complete: 6 and "large even" are
-  interchangeable, 7 (or "large odd") stands for all odd m ≥ 7, 3 and 5 are kept as the odd
-  labels occurring in rank ≥ 3 spherical types, and ∞ is kept since it is non-spherical.
+  - whether each spherical W_J has central longest element (types A₁, B_m, D_{2m}, E₇, E₈, F₄,
+    H₃, H₄, I₂(even));
+  - odd-adjacency, which is determined by the odd labels.
+- Let ρ fix 2, 3, 4, 5, ∞ and send even m ≥ 6 to 6 and odd m ≥ 7 to 7. Then ρ preserves:
+  - the Coxeter graph;
+  - the parity and finiteness of every label;
+  - for every connected subdiagram, whether it is spherical and whether it is central. This holds
+    because connected spherical diagrams of rank ≥ 3 have labels ≤ 5, and in rank 2 only
+    finiteness and parity matter.
+- So the representative labels {2, 3, 4, 5, 6, 7, ∞} suffice. The "large even" label of the
+  earlier plan is not needed, since 6 and 8 behave identically.
+- In Lean: `CoxeterMatrix.cc2Formula_reduce`, `isIrreducible_reduce_iff`, `isSpherical_reduce_iff`.
 
-**Publishable result.**
-- A short note "The maximal number of conjugacy classes of involutions in infinite irreducible
-  Coxeter groups of rank 4 and 5", with explicit extremal diagrams.
-- Ideally a conjectured closed form for f(n) with a proof of the lower bound by a family of
-  diagrams.
-
-| node | content | status | size |
+| node | content | status | where |
 |---|---|---|---|
-| I0 | Coxeter diagrams on `Fin n` with labels in `Option ℕ` (none = ∞), as computable data. Spherical subsets by the finite classification (positive-definite Gram matrix), implemented as a decidable check on diagrams of rank ≤ 5 via the list of connected spherical diagrams. Mathlib has the Cartan classification `Matrix.IsFiniteCartan.hasDynkinType`, but not the Coxeter-matrix classification, so take a table as definition and cross-check it against Gram determinants. | missing | 300 |
-| I1 | k-odd graphs Γ^k and their components, and `cc2Formula Γ := Σ_k card (components Γ^k)`, all computable. | missing | 200 |
-| I2 | Label-reduction lemma: cc2Formula is invariant under replacing labels by their representatives. The proof uses: irreducible spherical diagrams of rank ≥ 3 have labels ≤ 5; labels ≥ 6 enter only via parity and reducible I₂(m) factors. This is a finitary statement proved by case analysis, and it is what makes the enumeration complete. | missing | 250 |
-| I3 | Enumeration certificate: `∀ Γ` with n = 4 (and 5) over the representative labels, irreducible and non-spherical ⇒ `cc2Formula Γ ≤ f(n)`, with equality for listed Γ. This is `decide`/`native_decide` over 8^6 ≈ 2.6·10⁵ diagrams for n = 4 and 8^10 for n = 5; for n = 5, reduce by the symmetric group action first. | missing | 100 + data |
-| I4 | Link to actual groups: cc₂(W_Γ) = cc2Formula Γ is C4's Thm 1.1. Formalising it is a large project: it needs parabolic subgroups, Richardson's classification of involutions and Deodhar–Howlett. **Cite it.** Optional partial check: for affine examples, compare against the explicit values tabulated in C4. | missing (out of scope) | — |
+| I0 | Coxeter diagrams as mathlib `CoxeterMatrix`, with label 0 = ∞. Spherical and central types are defined by the table (Coxeter's classification, using mathlib's `A`, `B`, `D`, `E₆`–`E₈`, `F₄`, `H₃`, `H₄`). In rank 4 there are computable label lists (`Rank4.ofList`) and decision procedures for central subsets of size ≤ 3. The table was cross-checked in Python against positive definiteness of the cosine matrix for all diagrams of rank ≤ 4 over the representative labels and all of rank 5 over {2, 3, 4, 5}, with no mismatch. The Gram cross-check is **not** in Lean. | done | `InvolutionClasses/Basic.lean`, `SmallSubsets.lean`, `scripts/schwer/search.py crosscheck` |
+| I1 | k-odd graphs `oddGraph`, `cc2Formula`. The unfolded odd-adjacency is proved equivalent to C4's literal definition (`oddAdj_iff_c4`). Both are invariant under relabelling (`cc2Formula_reindex`). | done | `Basic.lean`, `Reindex.lean` |
+| I2 | Label reduction `cc2Formula_reduce`. | done | `LabelReduction.lean` |
+| I3 | Rank 4: `Rank4.cc2Formula_eq_twelve_iff`, `Rank4.cc2Formula_C3`. Diagrams are first reduced to normal form under S₄. A checker is proved correct once (`Rank4.cc2Formula_le_bound`) and run by `decide +kernel` on all 9786 normal forms, in 28 pieces (about 1.5 min, 2.7 GB). No `native_decide` is used; the axioms are `propext`, `Classical.choice`, `Quot.sound`. Rank 5 is computed only: the same method would need about 2.4·10⁶ normal forms. | done (n = 4), computed (n = 5) | `Rank4Checker.lean`, `Rank4.lean`, `scripts/schwer/output/` |
+| I4 | cc₂(W_Γ) = cc2Formula Γ is C4's Thm 1.1. It is stated as `CoxeterMatrix.CountingFormula` and taken as a hypothesis in `Rank4.involutionClassCount_rank_four`. It is not formalised: that would need parabolic subgroups, Richardson's classification of involutions and Deodhar–Howlett. | cited | `Basic.lean` |
 
-**Computer search.** A Python enumeration first, to find f(4) and f(5) and the extremal diagrams;
-Lean only certifies the final table. Also compare against the values in C4 for the affine families
-as a sanity check.
+**Honest scope.**
+- *Proved in Lean*, about the combinatorial invariant `cc2Formula` defined from the table:
+  - the maximum 12 over irreducible rank-4 diagrams with arbitrary labels;
+  - the exact list of maximisers;
+  - non-sphericity of the maximisers.
+- *Cited*, and stated explicitly as a hypothesis or in docstrings:
+  - C4's Thm 1.1;
+  - Coxeter's classification, which identifies the table-based `IsSpherical` with finiteness of W
+    and the central types with the types of nontrivial centre.
+- *Computed only*: f(5) = 23 and its 13 extremal orbits. Two independent Python implementations
+  agree on all rank-4 diagrams and on 30 098 rank-5 samples, and the Lean checker's rank-4 maximum
+  matches the Python result.
+- *Heuristic*: the rank-6 and rank-7 lower bounds 45 and 85.
 
-**Honest Lean scope.** The combinatorial maximum is fully checked. The identification with cc₂ is
-cited from C4.
+**Next steps.**
+- Certify rank 5. This needs a smarter certificate than exhaustive normal forms, for example a
+  branch-and-bound over partial diagrams with a proved monotone bound.
+- Decide whether f(n) grows like the tribonacci numbers. The rank-6 and rank-7 examples
+  (C̃-paths with 4-leaves) suggest a family to analyse.
+- Report the discrepancies in C4's affine tables to the authors.
 
 ### Also worth planning next (rank 4)
 
