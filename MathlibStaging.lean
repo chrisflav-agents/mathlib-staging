@@ -124,6 +124,7 @@ import MathlibStaging.GroupTheory.Coxeter.F4.Lewis
 import MathlibStaging.GroupTheory.Coxeter.F4.LewisExamples
 import MathlibStaging.GroupTheory.Coxeter.F4.Model
 import MathlibStaging.GroupTheory.Coxeter.F4.Reps
+import MathlibStaging.GroupTheory.Coxeter.CosetModel
 import MathlibStaging.GroupTheory.Coxeter.FiniteModel
 import MathlibStaging.GroupTheory.Coxeter.H3.Basic
 import MathlibStaging.GroupTheory.Coxeter.H3.BasicData
