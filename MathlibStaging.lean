@@ -121,6 +121,14 @@ import MathlibStaging.GroupTheory.Coxeter.H3.BasicData
 import MathlibStaging.GroupTheory.Coxeter.H3.HurwitzData
 import MathlibStaging.GroupTheory.Coxeter.H3.Lewis
 import MathlibStaging.GroupTheory.Coxeter.H3.LewisExamples
+import MathlibStaging.GroupTheory.Coxeter.InvolutionClasses.Basic
+import MathlibStaging.GroupTheory.Coxeter.InvolutionClasses.Components
+import MathlibStaging.GroupTheory.Coxeter.InvolutionClasses.EvenDiagrams
+import MathlibStaging.GroupTheory.Coxeter.InvolutionClasses.LabelReduction
+import MathlibStaging.GroupTheory.Coxeter.InvolutionClasses.Rank4
+import MathlibStaging.GroupTheory.Coxeter.InvolutionClasses.Rank4Checker
+import MathlibStaging.GroupTheory.Coxeter.InvolutionClasses.Reindex
+import MathlibStaging.GroupTheory.Coxeter.InvolutionClasses.SmallSubsets
 import MathlibStaging.GroupTheory.Hurwitz
 import MathlibStaging.GroupTheory.Hurwitz.Certificate
 import MathlibStaging.Init
