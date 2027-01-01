@@ -185,10 +185,13 @@ def key (r : Rep) (s : Sub) (u : List ℕ) : ℕ :=
 /-- The canonical key of a representative. -/
 def canon (r : Rep) : ℕ := D.key r (D.sub r.sub) (word (r.trans.headD 0))
 
+/-- The word in `T` of a word in the generators of the representative `r` (base `8`). -/
+def expandGens (r : Rep) (c : ℕ) : List ℕ :=
+  (decode 8 32 c).flatMap fun i => (r.gens.getD i ([], 0)).1
+
 /-- The code of the images of the base points under the product of a word in the generators of
 the representative `r` (base `8`). -/
-def elemKey (r : Rep) (c : ℕ) : ℕ :=
-  D.code (D.base.map (D.applyU ((decode 8 32 c).flatMap fun i => (r.gens.getD i ([], 0)).1)))
+def elemKey (r : Rep) (c : ℕ) : ℕ := D.code (D.base.map (D.applyU (expandGens r c)))
 
 /-- Whether a list of natural numbers is strictly increasing. -/
 def increasing : List ℕ → Bool
@@ -696,6 +699,562 @@ theorem mem_oddSet_iff {r : Rep} (hr : D.NFOK r) (hodd : bitsOf r.odd = parMask 
     simp only [Nat.zero_mod, zero_ne_one, false_iff, not_exists, not_and]
     intro c hc _ hb
     exact hkm (hsub.cls_sub c hc k hb)
+
+end Data
+
+/-! #### Invariants -/
+
+variable {G : Type*} [Group G]
+
+/-- The invariants of a list of elements: the product, the generated subgroup and the set of
+elements whose class has an odd number of entries. -/
+@[ext] structure Invt (G : Type*) [Group G] where
+  /-- The product. -/
+  prod : G
+  /-- The generated subgroup. -/
+  sub : Subgroup G
+  /-- The elements in classes with an odd number of entries. -/
+  odd : Set G
+
+/-- Conjugation of invariants. -/
+instance : SMul G (Invt G) where
+  smul a x := ⟨a * x.prod * a⁻¹, x.sub.map (MulAut.conj a).toMonoidHom,
+    (fun y => a * y * a⁻¹) '' x.odd⟩
+
+theorem smul_prod (a : G) (x : Invt G) : (a • x).prod = a * x.prod * a⁻¹ := rfl
+
+theorem smul_sub (a : G) (x : Invt G) :
+    (a • x).sub = x.sub.map (MulAut.conj a).toMonoidHom := rfl
+
+theorem smul_odd (a : G) (x : Invt G) : (a • x).odd = (fun y => a * y * a⁻¹) '' x.odd := rfl
+
+theorem coe_smul_sub (a : G) (x : Invt G) :
+    ((a • x).sub : Set G) = (fun y => a * y * a⁻¹) '' x.sub := by
+  rw [smul_sub, Subgroup.coe_map, MulEquiv.coe_toMonoidHom]
+  rfl
+
+instance : MulAction G (Invt G) where
+  one_smul x := by
+    ext y
+    · simp [smul_prod]
+    · rw [← SetLike.mem_coe, coe_smul_sub]
+      simp
+    · simp [smul_odd]
+  mul_smul a b x := by
+    ext y
+    · simp [smul_prod, mul_assoc]
+    · rw [← SetLike.mem_coe, coe_smul_sub, ← SetLike.mem_coe, coe_smul_sub, coe_smul_sub,
+        Set.image_image]
+      simp only [Set.mem_image, SetLike.mem_coe]
+      constructor
+      · rintro ⟨z, hz, rfl⟩
+        exact ⟨z, hz, by group⟩
+      · rintro ⟨z, hz, rfl⟩
+        exact ⟨z, hz, by group⟩
+    · rw [smul_odd, smul_odd, smul_odd, Set.image_image]
+      simp only [Set.mem_image]
+      constructor
+      · rintro ⟨z, hz, rfl⟩
+        exact ⟨z, hz, by group⟩
+      · rintro ⟨z, hz, rfl⟩
+        exact ⟨z, hz, by group⟩
+
+/-- The invariants of a list. -/
+def inv (v : List G) : Invt G := ⟨v.prod, closure v, Data.oddSet v⟩
+
+open scoped Classical in
+theorem inv_conj (a : G) (v : List G) : inv (conj a v) = a • inv v := by
+  ext x
+  · simp [inv, smul_prod, prod_conj]
+  · simp [inv, smul_sub, closure_conj]
+  · simp only [inv, smul_odd, Data.oddSet, Set.mem_image, Set.mem_ofPred_eq, count_classes_conj]
+    constructor
+    · intro h
+      exact ⟨a⁻¹ * x * a, h, by group⟩
+    · rintro ⟨y, hy, rfl⟩
+      convert hy using 4
+      group
+
+open scoped Classical in
+theorem sameInv_iff {v v' : List G} : SameInv v v' ↔ inv v = inv v' := by
+  constructor
+  · rintro ⟨h1, h2, h3⟩
+    ext x
+    · exact h1
+    · simp only [inv, h2]
+    · simp only [inv, Data.oddSet, Set.mem_ofPred_eq]
+      rw [← Nat.not_even_iff_odd, ← Nat.not_even_iff_odd, h3, h2]
+  · intro h
+    have h1 := congrArg Invt.prod h
+    have h2 := congrArg Invt.sub h
+    have h3 := congrArg Invt.odd h
+    simp only [inv] at h1 h2 h3
+    refine ⟨h1, h2, fun c => ?_⟩
+    induction c using Quotient.inductionOn with
+    | h x =>
+      have := congrArg (x ∈ ·) h3
+      simp only [Data.oddSet, Set.mem_ofPred_eq, eq_iff_iff] at this
+      rw [← Nat.not_even_iff_odd, ← Nat.not_even_iff_odd, not_iff_not] at this
+      rw [this, h2]
+
+namespace Data
+
+variable {D : Data} {ρ : ℕ → G} {φ : G →* Equiv.Perm (Fin D.d)}
+
+variable (D ρ φ) in
+open scoped Classical in
+/-- The mask of the elements of `T` in a set. -/
+noncomputable def maskOf (S : Set G) : ℕ := bitsOf ((List.range D.n).filter fun k => ρ k ∈ S)
+
+variable (D ρ φ) in
+/-- The orbit key of invariants: the images of the base points under the product, and the
+masks of the elements of `T` in the subgroup and in the odd classes. -/
+noncomputable def keyAbs (x : Invt G) : ℕ :=
+  D.code (D.base.map (pv D φ x.prod)) +
+    D.d ^ D.base.length * (maskOf D ρ x.sub + 2 ^ D.n * maskOf D ρ x.odd)
+
+omit [Group G] in
+theorem testBit_maskOf {S : Set G} {k : ℕ} :
+    (maskOf D ρ S).testBit k = true ↔ k < D.n ∧ ρ k ∈ S := by
+  classical
+  simp [maskOf, testBit_bitsOf]
+
+variable (hM : D.IsModel ρ φ)
+include hM
+
+/-- The mask of the conjugates of the elements of `T` in a set `S`, listed by `l`. -/
+theorem conjMask_eq {S : Set G} {l : List ℕ} (hl : ∀ k < D.n, ρ k ∈ S ↔ k ∈ l)
+    (hln : ∀ k ∈ l, k < D.n) {u : List ℕ} (hu : ∀ x ∈ u, x < D.n) :
+    D.conjMask l (bitsOf l) u = maskOf D ρ ((fun y => prodW ρ u * y * (prodW ρ u)⁻¹) '' S) := by
+  set g := prodW ρ u
+  refine Nat.eq_of_testBit_eq fun j => ?_
+  rw [Bool.eq_iff_iff, testBit_maskOf, Set.mem_image]
+  have back : ∀ j < D.n, ∃ j' < D.n, ρ j' = g⁻¹ * ρ j * g ∧ D.conjU u j' = j := by
+    intro j hj
+    have hu' : ∀ x ∈ u.reverse, x < D.n := fun x hx => hu x (List.mem_reverse.1 hx)
+    refine ⟨D.conjU u.reverse j, (conjU_spec hM hu' hj).1, conjU_reverse hM hu hj, ?_⟩
+    refine hM.ρ_inj _ (conjU_spec hM hu (conjU_spec hM hu' hj).1).1 _ hj ?_
+    rw [(conjU_spec hM hu (conjU_spec hM hu' hj).1).2, conjU_reverse hM hu hj]
+    group
+  unfold conjMask
+  split_ifs with hm
+  · rw [hm, Nat.testBit_two_pow_sub_one, decide_eq_true_eq]
+    refine ⟨fun hj => ⟨hj, ?_⟩, fun h => h.1⟩
+    obtain ⟨j', hj', e, -⟩ := back j hj
+    refine ⟨ρ j', (hl j' hj').2 ?_, by rw [e]; group⟩
+    rw [← testBit_bitsOf, hm, Nat.testBit_two_pow_sub_one, decide_eq_true_eq]
+    exact hj'
+  · rw [testBit_bitsOf, List.mem_map]
+    constructor
+    · rintro ⟨k, hk, rfl⟩
+      have hkn := hln k hk
+      exact ⟨(conjU_spec hM hu hkn).1, ρ k, (hl k hkn).2 hk, (conjU_spec hM hu hkn).2.symm⟩
+    · rintro ⟨hj, y, hy, e⟩
+      obtain ⟨j', hj', e', hj''⟩ := back j hj
+      refine ⟨j', (hl j' hj').1 ?_, hj''⟩
+      rw [e', ← e]
+      convert hy using 1
+      group
+
+variable (hs : D.checkSubs = true)
+include hs
+
+/-- The orbit keys of the conjugates of a representative. -/
+theorem key_eq {r : Rep} (hr : D.NFOK r)
+    (hodd : bitsOf r.odd = parMask (D.sub r.sub).cls r.w)
+    (hpc : ∀ y < D.d, D.pval r.pcode y = D.applyU r.w y) {u : List ℕ} (hu : ∀ x ∈ u, x < D.n) :
+    D.key r (D.sub r.sub) u = keyAbs D ρ φ (prodW ρ u • inv (W ρ r)) := by
+  have hsub := subOK_sub hs hr.lt
+  have hwn : ∀ k ∈ r.w, k < D.n := fun k hk => hr.lt_of_mem hs hk
+  have hoddn : ∀ k ∈ r.odd, k < D.n := by
+    intro k hk
+    rw [← testBit_bitsOf, hodd, testBit_parMask] at hk
+    obtain ⟨c, hc, -, hb⟩ := hk
+    exact hsub.lt_of_testBit (hsub.cls_sub c hc k hb)
+  set g := prodW ρ u
+  have hbase : D.base.map (fun b => D.applyU u (D.pval r.pcode (D.applyInv u b))) =
+      D.base.map (pv D φ (g • inv (W ρ r)).prod) := by
+    refine List.map_congr_left fun b hb => ?_
+    have hb' := hM.base_lt b hb
+    rw [applyInv_eq hM hu hb', hpc _ (pv_lt hb'), applyU_eq hM hwn (pv_lt hb'),
+      applyU_eq hM hu (pv_lt (pv_lt hb')), smul_prod, pv_mul _ _ hb', pv_mul _ _ (pv_lt hb')]
+    rfl
+  have hH : D.conjMask (D.sub r.sub).elts (D.sub r.sub).mask u =
+      maskOf D ρ ((g • inv (W ρ r)).sub : Set G) := by
+    rw [coe_smul_sub, ← hsub.elts]
+    exact conjMask_eq hM (S := (closure (W ρ r) : Set G))
+      (fun k hk => by rw [SetLike.mem_coe, mem_closure_iff hM hs hr hk, hsub.mem_elts_iff])
+      (fun k hk => hsub.lt_of_testBit (hsub.mem_elts_iff.1 hk)) hu
+  have hO : D.conjMask r.odd (bitsOf r.odd) u = maskOf D ρ (g • inv (W ρ r)).odd := by
+    rw [smul_odd]
+    exact conjMask_eq hM (fun k hk => mem_oddSet_iff hM hs hr hodd hk) hoddn hu
+  unfold key keyAbs
+  rw [hbase, hH, hO]
+
+end Data
+
+/-! #### Counting -/
+
+theorem length_le_ncard {α : Type*} {l : List α} (hl : l.Nodup) {S : Set α} (hS : S.Finite)
+    (h : ∀ a ∈ l, a ∈ S) : l.length ≤ S.ncard := by
+  classical
+  have : ((l.toFinset : Finset α) : Set α) ⊆ S := fun a ha => h a (by simpa using ha)
+  have := Set.ncard_le_ncard this hS
+  rwa [Set.ncard_coe_finset, List.toFinset_card_of_nodup hl] at this
+
+/-- **Orbit counting.** Let `E` be a subgroup of the stabilizer of `x` containing the distinct
+elements `L`, and let `A` be a list of elements with distinct images `a • x`. If
+`|L| * |A| ≥ N ≥ |G|`, then `E` is the stabilizer and the `a • x` form the whole orbit. -/
+theorem stabilizer_eq_of_card [Finite G] {X : Type*} [MulAction G X] {x : X} {E : Subgroup G}
+    (hE : E ≤ MulAction.stabilizer G x) {N : ℕ} (hN : Nat.card G ≤ N) {L A : List G}
+    (hL : ∀ g ∈ L, g ∈ E) (hLn : L.Nodup) (hA : (A.map (· • x)).Nodup)
+    (h : N ≤ L.length * A.length) :
+    E = MulAction.stabilizer G x ∧ ∀ y ∈ MulAction.orbit G x, ∃ a ∈ A, a • x = y := by
+  have hfin : (MulAction.orbit G x).Finite := Set.finite_range _
+  have h1 : L.length ≤ Nat.card E := by
+    rw [← SetLike.coe_sort_coe, Nat.card_coe_set_eq]
+    exact length_le_ncard hLn (Set.toFinite _) hL
+  have h2 : A.length ≤ (MulAction.orbit G x).ncard := by
+    rw [← List.length_map (f := (· • x))]
+    exact length_le_ncard hA hfin fun y hy => by
+      obtain ⟨a, -, rfl⟩ := List.mem_map.1 hy
+      exact MulAction.mem_orbit x a
+  have hcard : Nat.card (MulAction.stabilizer G x) * (MulAction.orbit G x).ncard = Nat.card G := by
+    rw [← MulAction.index_stabilizer]
+    exact Subgroup.card_mul_index _
+  have horb : 0 < (MulAction.orbit G x).ncard :=
+    (Set.ncard_pos hfin).2 ⟨x, MulAction.mem_orbit_self x⟩
+  have hEc : 0 < Nat.card E := Nat.card_pos
+  have hle : Nat.card (MulAction.stabilizer G x) ≤ Nat.card E := by
+    refine Nat.le_of_mul_le_mul_right ?_ horb
+    calc Nat.card (MulAction.stabilizer G x) * (MulAction.orbit G x).ncard = Nat.card G := hcard
+      _ ≤ L.length * A.length := hN.trans h
+      _ ≤ Nat.card E * (MulAction.orbit G x).ncard := Nat.mul_le_mul h1 h2
+  have hEq : E = MulAction.stabilizer G x := Subgroup.eq_of_le_of_card_ge hE hle
+  refine ⟨hEq, ?_⟩
+  have hoA : (MulAction.orbit G x).ncard ≤ A.length := by
+    refine Nat.le_of_mul_le_mul_left ?_ hEc
+    calc Nat.card E * (MulAction.orbit G x).ncard = Nat.card G := by rw [hEq, hcard]
+      _ ≤ L.length * A.length := hN.trans h
+      _ ≤ Nat.card E * A.length := Nat.mul_le_mul_right _ h1
+  set S : Set X := {y | y ∈ A.map (· • x)}
+  have hS : S ⊆ MulAction.orbit G x := by
+    rintro y hy
+    obtain ⟨a, -, rfl⟩ := List.mem_map.1 hy
+    exact MulAction.mem_orbit x a
+  have hSc : (MulAction.orbit G x).ncard ≤ S.ncard := by
+    refine hoA.trans ?_
+    rw [← List.length_map (f := (· • x))]
+    exact length_le_ncard hA (hfin.subset hS) fun y hy => hy
+  have := Set.eq_of_subset_of_ncard_le hS hSc hfin
+  intro y hy
+  rw [← this] at hy
+  obtain ⟨a, ha, rfl⟩ := List.mem_map.1 hy
+  exact ⟨a, ha, rfl⟩
+
+/-- The elements `a` with `conj a v` Hurwitz equivalent to `v`. -/
+def equivStab (v : List G) : Subgroup G where
+  carrier := {a | conj a v ∼ₕ v}
+  one_mem' := by simp only [Set.mem_ofPred_eq, conj_one]; rfl
+  mul_mem' {a b} ha hb := by
+    simp only [Set.mem_ofPred_eq] at ha hb ⊢
+    rw [← conj_conj]
+    exact (hb.conj a).trans ha
+  inv_mem' {a} ha := by
+    simp only [Set.mem_ofPred_eq] at ha ⊢
+    have := ha.conj a⁻¹
+    rw [conj_conj, inv_mul_cancel, conj_one] at this
+    exact this.symm
+
+theorem equivStab_le (v : List G) : equivStab v ≤ MulAction.stabilizer G (inv v) := by
+  intro a ha
+  rw [MulAction.mem_stabilizer_iff, ← inv_conj, ← sameInv_iff]
+  exact SameInv.of_equiv ha
+
+namespace Data
+
+variable {D : Data} {ρ : ℕ → G} {φ : G →* Equiv.Perm (Fin D.d)}
+
+omit [Group G] in
+theorem lt_of_increasing_cons : ∀ {a : ℕ} {l : List ℕ}, increasing (a :: l) = true → ∀ b ∈ l, a < b
+  | _, [], _, _, hb => absurd hb List.not_mem_nil
+  | a, c :: l, h, b, hb => by
+    simp only [increasing, Bool.and_eq_true, decide_eq_true_eq] at h
+    rcases List.mem_cons.1 hb with rfl | hb
+    · exact h.1
+    · exact h.1.trans (lt_of_increasing_cons h.2 b hb)
+
+omit [Group G] in
+theorem nodup_of_increasing : ∀ {l : List ℕ}, increasing l = true → l.Nodup
+  | [], _ => List.nodup_nil
+  | a :: l, h => by
+    refine List.nodup_cons.2 ⟨fun ha => lt_irrefl a (lt_of_increasing_cons h a ha), ?_⟩
+    cases l with
+    | nil => exact List.nodup_nil
+    | cons b l =>
+      simp only [increasing, Bool.and_eq_true] at h
+      exact nodup_of_increasing h.2
+
+variable (hM : D.IsModel ρ φ) (hs : D.checkSubs = true)
+include hM hs
+
+/-- The stabilizer generators of a representative lie in `equivStab`. -/
+theorem gens_mem {r : Rep} (hr : D.NFOK r) (hgens : ∀ g ∈ r.gens, D.checkGen r.w g = true) :
+    ∀ g ∈ r.gens, (∀ y ∈ g.1, y < D.n) ∧ prodW ρ g.1 ∈ equivStab (W ρ r) := by
+  intro g hg
+  have hwn : ∀ k ∈ r.w, k < D.n := fun k hk => hr.lt_of_mem hs hk
+  have := hgens g hg
+  simp only [checkGen, Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq,
+    beq_iff_eq] at this
+  obtain ⟨hun, hrun⟩ := this
+  have hmove := Tables.runBase_equiv (tables_isModel hM) 32 256 g.2 hwn
+  rw [hrun, conj_map_conjU hM hun hwn] at hmove
+  exact ⟨hun, hmove.symm⟩
+
+/-- The products of words in the stabilizer generators lie in `equivStab`. -/
+theorem expandGens_mem {r : Rep} (hr : D.NFOK r)
+    (hgens : ∀ g ∈ r.gens, D.checkGen r.w g = true)
+    (helems : ∀ c ∈ r.elems, ∀ i ∈ decode 8 32 c, i < r.gens.length) :
+    ∀ c ∈ r.elems, (∀ y ∈ expandGens r c, y < D.n) ∧
+      prodW ρ (expandGens r c) ∈ equivStab (W ρ r) := by
+  have hgen := gens_mem hM hs hr hgens
+  intro c hc
+  have hi := helems c hc
+  rw [expandGens]
+  generalize decode 8 32 c = l at hi ⊢
+  induction l with
+  | nil => exact ⟨by simp, by simp [prodW]⟩
+  | cons i l ih =>
+    have hil : i < r.gens.length := hi i (by simp)
+    obtain ⟨ih1, ih2⟩ := ih fun j hj => hi j (by simp [hj])
+    have hg : r.gens.getD i ([], 0) ∈ r.gens := by
+      rw [getD_eq hil]
+      exact List.getElem_mem hil
+    obtain ⟨hg1, hg2⟩ := hgen _ hg
+    simp only [List.flatMap_cons, List.mem_append, prodW, List.map_append, List.prod_append]
+    exact ⟨fun y hy => hy.elim (hg1 y) (ih1 y), (equivStab _).mul_mem hg2 ih2⟩
+
+/-- The facts extracted from `checkRep`: the representative is a normal form, the elements `a`
+with `a • inv w = inv w` give Hurwitz equivalent conjugates, and the canonical key is the least
+orbit key in the orbit of `inv w`. -/
+theorem checkRep_spec {r : Rep} (h : D.checkRep r = true) :
+    D.NFOK r ∧ (∀ a ∈ MulAction.stabilizer G (inv (W ρ r)), conj a (W ρ r) ∼ₕ W ρ r) ∧
+      (∀ y ∈ MulAction.orbit G (inv (W ρ r)), D.canon r ≤ keyAbs D ρ φ y) ∧
+      ∃ y ∈ MulAction.orbit G (inv (W ρ r)), keyAbs D ρ φ y = D.canon r := by
+  simp only [checkRep, Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq, List.all_eq_true,
+    Tables.subset_iff, List.mem_range, Bool.or_eq_true] at h
+  obtain ⟨⟨⟨⟨⟨⟨hlt, hsub'⟩, horb⟩, hodd⟩, hpc⟩, hgens⟩, hcase⟩ := h
+  have hr : D.NFOK r := ⟨hlt, hsub', horb⟩
+  have := hM.finite
+  set x := inv (W ρ r)
+  have hwn : ∀ k ∈ r.w, k < D.n := fun k hk => hr.lt_of_mem hs hk
+  have hgen := gens_mem hM hs hr hgens
+  have hkey : ∀ {u : List ℕ}, (∀ y ∈ u, y < D.n) →
+      D.key r (D.sub r.sub) u = keyAbs D ρ φ (prodW ρ u • x) := fun hu =>
+    key_eq hM hs hr hodd hpc hu
+  rcases hcase with ⟨hsimple, htrans⟩ | ⟨⟨⟨⟨helems, hinc⟩, htl⟩, htinc⟩, hN⟩
+  · have htop : equivStab (W ρ r) = ⊤ := by
+      rw [eq_top_iff, ← hM.closure_simple, Subgroup.closure_le]
+      rintro _ ⟨k, hk, rfl⟩
+      obtain ⟨g, hg, hgk⟩ := List.any_eq_true.1 (hsimple k hk)
+      have := (hgen g hg).2
+      rw [beq_iff_eq] at hgk
+      rw [hgk] at this
+      simp [prodW] at this
+      exact this
+    have hstab : ∀ a : G, a • x = x := fun a =>
+      equivStab_le _ (htop ▸ Subgroup.mem_top a : a ∈ equivStab (W ρ r))
+    have hcanon : D.canon r = keyAbs D ρ φ x := by
+      rw [canon, htrans, show word ([0].headD 0) = [] from rfl, hkey (by simp),
+        show prodW ρ [] = 1 from rfl, one_smul]
+    refine ⟨hr, fun a _ => (htop ▸ Subgroup.mem_top a : a ∈ equivStab (W ρ r)), ?_, ?_⟩
+    · rintro y ⟨a, rfl⟩
+      dsimp only
+      rw [hstab, hcanon]
+    · exact ⟨x, MulAction.mem_orbit_self x, hcanon.symm⟩
+  · -- the products of generators
+    have hexp := expandGens_mem hM hs hr hgens helems
+    set L := r.elems.map fun c => prodW ρ (expandGens r c)
+    have hL : ∀ g ∈ L, g ∈ equivStab (W ρ r) := by
+      intro g hg
+      obtain ⟨c, hc, rfl⟩ := List.mem_map.1 hg
+      exact (hexp c hc).2
+    have hLn : L.Nodup := by
+      refine List.Nodup.of_map (fun g => D.code (D.base.map (pv D φ g))) ?_
+      convert nodup_of_increasing hinc using 1
+      simp only [L, List.map_map]
+      refine List.map_congr_left fun c hc => ?_
+      simp only [Function.comp_apply, elemKey]
+      congr 1
+      exact List.map_congr_left fun b hb =>
+        (applyU_eq hM (hexp c hc).1 (hM.base_lt b hb)).symm
+    set A := r.trans.map fun c => prodW ρ (word c)
+    have hA : (A.map (· • x)).Nodup := by
+      refine List.Nodup.of_map (keyAbs D ρ φ) ?_
+      convert nodup_of_increasing htinc using 1
+      simp only [A, List.map_map]
+      exact List.map_congr_left fun c hc => (hkey (htl c hc)).symm
+    have hN' : D.N ≤ L.length * A.length := by simpa [L, A] using hN
+    obtain ⟨hEq, hall⟩ := stabilizer_eq_of_card (equivStab_le _) hM.card_le hL hLn hA hN'
+    obtain ⟨c₀, l, hcl⟩ : ∃ c₀ l, r.trans = c₀ :: l := by
+      rcases h' : r.trans with _ | ⟨c₀, l⟩
+      · rw [h'] at hN
+        have : 0 < Nat.card G := Nat.card_pos
+        have := hM.card_le
+        simp at hN
+        omega
+      · exact ⟨c₀, l, rfl⟩
+    have hcanon : D.canon r = keyAbs D ρ φ (prodW ρ (word c₀) • x) := by
+      rw [canon, hcl, List.headD_cons, hkey (htl c₀ (by simp [hcl]))]
+    refine ⟨hr, fun a ha => ?_, ?_, ?_⟩
+    · rw [← hEq] at ha
+      exact ha
+    · intro y hy
+      obtain ⟨a, ha, rfl⟩ := hall y hy
+      obtain ⟨c, hc, rfl⟩ := List.mem_map.1 ha
+      rw [hcanon, ← hkey (htl c₀ (by simp [hcl])), ← hkey (htl c hc)]
+      rw [hcl] at htinc hc
+      rcases List.mem_cons.1 hc with rfl | hc
+      · exact le_rfl
+      · exact (lt_of_increasing_cons htinc _ (List.mem_map_of_mem hc)).le
+    · exact ⟨_, MulAction.mem_orbit x _, hcanon.symm⟩
+
+omit hM hs in
+theorem checkReps_mul (lo s k : ℕ) (h : ∀ c < k, D.checkReps (lo + c * s) s = true) :
+    D.checkReps lo (k * s) = true := by
+  induction k with
+  | zero => simp [checkReps]
+  | succ k ih =>
+    rw [checkReps, Nat.succ_mul, ← List.range'_append_1, List.all_append]
+    rw [checkReps] at ih
+    rw [ih fun c hc => h c (by omega)]
+    simpa [checkReps] using h k (by omega)
+
+omit hM hs in
+theorem checkRows_mul (lo s k : ℕ) (h : ∀ c < k, D.checkRows (lo + c * s) s = true) :
+    D.checkRows lo (k * s) = true := by
+  induction k with
+  | zero => simp [checkRows]
+  | succ k ih =>
+    rw [checkRows, Nat.succ_mul, ← List.range'_append_1, List.all_append]
+    rw [checkRows] at ih
+    rw [ih fun c hc => h c (by omega)]
+    simpa [checkRows] using h k (by omega)
+
+omit hs in
+/-- `T` is closed under conjugation. -/
+theorem conj_mem_range (a : G) : ∀ t ∈ Set.range ρ, a * t * a⁻¹ ∈ Set.range ρ := by
+  have key : ∀ a ∈ Subgroup.closure (ρ '' {k | k ∈ D.simple}), ∀ k, ∃ j, a * ρ k * a⁻¹ = ρ j := by
+    intro a ha
+    induction ha using Subgroup.closure_induction_left with
+    | one => exact fun k => ⟨k, by simp⟩
+    | mul_left x hx y _ ih =>
+      intro k
+      obtain ⟨s, hs', rfl⟩ := hx
+      obtain ⟨j, hj⟩ := ih k
+      have hsn := hM.simple_lt s hs'
+      have hjn : j % D.n < D.n := Nat.mod_lt _ hM.n_pos
+      refine ⟨D.cj s (j % D.n), ?_⟩
+      rw [hM.ρ_cj s hsn _ hjn, ← hM.ρ_mod, ← hj]
+      group
+    | inv_mul_left x hx y _ ih =>
+      intro k
+      obtain ⟨s, hs', rfl⟩ := hx
+      obtain ⟨j, hj⟩ := ih k
+      have hsn := hM.simple_lt s hs'
+      have hjn : j % D.n < D.n := Nat.mod_lt _ hM.n_pos
+      refine ⟨D.cj s (j % D.n), ?_⟩
+      rw [hM.ρ_cj s hsn _ hjn, ← hM.ρ_mod, ← hj]
+      simp only [mul_inv_rev, inv_ρ hM, mul_assoc]
+  rintro _ ⟨k, rfl⟩
+  obtain ⟨j, hj⟩ := key a (hM.closure_simple ▸ Subgroup.mem_top a) k
+  exact ⟨j, hj.symm⟩
+
+/-- **Soundness of the checker.** If the tables of `D` satisfy their specification for `ρ` and
+`φ`, and all checks pass, then Lewis's conjecture holds for the set `Set.range ρ`. -/
+theorem lewisConjecture (hr : D.checkReps 0 D.reps.length = true)
+    (ht : D.checkRows 0 D.reps.length = true) (hc : D.checkCanon = true) :
+    LewisConjecture (Set.range ρ) := by
+  have hsq : ∀ t ∈ Set.range ρ, t * t = 1 := by
+    rintro _ ⟨k, rfl⟩
+    exact hM.ρ_sq k
+  have hrep : ∀ i < D.reps.length, D.checkRep (D.rep i) = true := by
+    simp only [checkReps, List.all_eq_true, List.mem_range'_1] at hr
+    exact fun i hi => hr i ⟨Nat.zero_le _, by simpa using hi⟩
+  simp only [checkCanon, Bool.and_eq_true, allDistinct_iff, List.any_eq_true, beq_iff_eq] at hc
+  obtain ⟨hcanon, r₀, hr₀, hr₀'⟩ := hc
+  refine lewisConjecture_of_conj_table hsq (conj_mem_range hM)
+    {v | ∃ i < D.reps.length, v = W ρ (D.rep i)} ?_ ?_ ?_
+  · obtain ⟨i, hi, rfl⟩ := List.mem_iff_getElem.1 hr₀
+    refine ⟨i, hi, ?_⟩
+    rw [rep, getD_eq hi]
+    simp [W, hr₀']
+  · rintro _ ⟨i, hi, rfl⟩ _ ⟨k, rfl⟩
+    have hx := (checkRep_spec hM hs (hrep i hi)).1
+    set k' := k % D.n
+    have hk' : k' < D.n := Nat.mod_lt _ hM.n_pos
+    have hrow := ht
+    simp only [checkRows, List.all_eq_true, List.mem_range'_1] at hrow
+    have hrow := hrow i ⟨Nat.zero_le _, by simpa using hi⟩
+    simp only [checkRow, Bool.and_eq_true, beq_iff_eq, List.all_eq_true] at hrow
+    obtain ⟨hrl, hrow⟩ := hrow
+    set row := D.table.getD i []
+    have hmem : (k', row[k']'(hrl ▸ hk')) ∈ (List.range D.n).zip row := by
+      rw [List.mem_iff_getElem]
+      exact ⟨k', by simp [hrl, hk'], by simp⟩
+    have he := hrow _ hmem
+    simp only [checkEntry, Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq, List.all_eq_true]
+      at he
+    obtain ⟨⟨⟨he1, hu⟩, he2⟩, he3⟩ := he
+    set e := row[k']'(hrl ▸ hk')
+    set u := word e.2.1
+    have hy := (checkRep_spec hM hs (hrep e.1 he1)).1
+    refine ⟨W ρ (D.rep e.1), ⟨e.1, he1, rfl⟩, prodW ρ u, e.2.2.1.map ρ, ?_, ?_⟩
+    · intro y hy'
+      obtain ⟨p, hp, rfl⟩ := List.mem_map.1 hy'
+      obtain ⟨hpn, hpm⟩ := he3 p hp
+      refine ⟨⟨p, rfl⟩, ?_⟩
+      rw [mem_closure_conj, ← conjU_reverse hM hu hpn]
+      exact mem_closure_of_testBit hM hs hy hpm
+    · have hl : ∀ y ∈ (D.rep i).w ++ [k'], y < D.n := by
+        intro y hy'
+        simp only [List.mem_append, List.mem_singleton] at hy'
+        rcases hy' with hy' | rfl
+        · exact hx.lt_of_mem hs hy'
+        · exact hk'
+      have := Tables.runBase_equiv (tables_isModel hM) 32 256 e.2.2.2 hl
+      rw [he2] at this
+      simp only [List.map_append, map_pairs] at this
+      rw [conj_map_conjU hM hu (fun y hy' => hy.lt_of_mem hs hy')] at this
+      simpa [hM.ρ_mod k] using this
+  · rintro _ ⟨i, hi, rfl⟩ _ ⟨j, hj, rfl⟩ a hsame
+    have hi' := checkRep_spec hM hs (hrep i hi)
+    have hj' := checkRep_spec hM hs (hrep j hj)
+    have hinv : inv (W ρ (D.rep i)) = a • inv (W ρ (D.rep j)) := by
+      rw [← inv_conj, ← sameInv_iff]
+      exact hsame
+    have horb : MulAction.orbit G (inv (W ρ (D.rep i))) =
+        MulAction.orbit G (inv (W ρ (D.rep j))) := by
+      rw [hinv, MulAction.orbit_smul]
+    have hcij : D.canon (D.rep i) = D.canon (D.rep j) := by
+      obtain ⟨yi, hyi, hki⟩ := hi'.2.2.2
+      obtain ⟨yj, hyj, hkj⟩ := hj'.2.2.2
+      refine le_antisymm ?_ ?_
+      · rw [← hkj]
+        exact hi'.2.2.1 yj (horb ▸ hyj)
+      · rw [← hki]
+        exact hj'.2.2.1 yi (horb.symm ▸ hyi)
+    have hij : i = j := by
+      have := (hcanon.getElem_inj_iff (i := i) (j := j) (hi := by simpa using hi)
+        (hj := by simpa using hj)).1
+      simp only [List.getElem_map] at this
+      refine this ?_
+      rwa [rep, rep, getD_eq hi, getD_eq hj] at hcij
+    subst hij
+    have ha : a ∈ MulAction.stabilizer G (inv (W ρ (D.rep i))) := by
+      rw [MulAction.mem_stabilizer_iff]
+      exact hinv.symm
+    exact compatible_of_equiv hsq (hi'.2.1 a ha).symm
 
 end Data
 
