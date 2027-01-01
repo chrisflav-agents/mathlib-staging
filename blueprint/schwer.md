@@ -515,7 +515,7 @@ The assessment of each item is collected in the ranking table of §4.
 - Progress here:
   - f(4) = 12, proved in Lean with C4's Thm 1.1 as a hypothesis (and Coxeter's classification to
     call the extremal groups infinite); attained by C̃₃ and by the all-even paths;
-  - f(5) = 23, computed;
+  - f(5) = 23: the lower bound is proved in Lean, the upper bound is computed;
   - the tribonacci pattern of all-even paths fails from rank 6 on.
   - See Plan 3, which also records discrepancies in C4's affine tables (C̃₃, B̃₄, C̃₄, Ẽ₈).
 
@@ -859,7 +859,8 @@ write-up must say that the CAT(0) conclusion relies on the cited, unformalised g
 - f(4) = 12 is proved in Lean. The external inputs are C4's Thm 1.1 (node I4), which enters as an
   explicit hypothesis, and Coxeter's classification, which identifies the table-based sphericity
   with finiteness of W.
-- f(5) = 23 is computed in Python but not certified.
+- For f(5) = 23, the lower bound is proved in Lean: an all-even 5-path has cc2Formula = 23. The
+  matching upper bound is computed in Python but not certified.
 
 **Target.**
 - Determine f(n) = max cc₂(W) over infinite irreducible Coxeter groups of rank n, for n = 4 and 5,
@@ -876,7 +877,8 @@ write-up must say that the CAT(0) conclusion relies on the cited, unformalised g
   - Over the representative labels these are 7 orbits, with 10 normal forms in Lean.
   - The largest value for *reducible* infinite groups of rank 4 is 13 (e.g. A₁ ⊔ C̃₂), matching
     C4's example.
-- **Rank 5: f(5) = 23** (computed, not certified). It is attained by 13 orbits:
+- **Rank 5: f(5) = 23** (upper bound computed; the lower bound, attained by the path with labels
+  4–4–4–4, is proved in Lean as `CoxeterMatrix.evenPath_five_spec`). It is attained by 13 orbits:
   - the 10 orbits of all-even paths on 5 vertices, with terms 5 + 10 + 7 + 1;
   - the tree obtained from C̃₃ (4–3–4) by attaching a leaf with a 4-edge at an inner vertex of the
     path;
@@ -920,19 +922,20 @@ write-up must say that the CAT(0) conclusion relies on the cited, unformalised g
 | I0 | Coxeter diagrams as mathlib `CoxeterMatrix`, with label 0 = ∞. Spherical and central types are defined by the table (Coxeter's classification, using mathlib's `A`, `B`, `D`, `E₆`–`E₈`, `F₄`, `H₃`, `H₄`). In rank 4 there are computable label lists (`Rank4.ofList`) and decision procedures for central subsets of size ≤ 3. The table was cross-checked in Python against positive definiteness of the cosine matrix for all diagrams of rank ≤ 4 over the representative labels and all of rank 5 over {2, 3, 4, 5}, with no mismatch. The Gram cross-check is **not** in Lean. | done | `InvolutionClasses/Basic.lean`, `SmallSubsets.lean`, `scripts/schwer/search.py crosscheck` |
 | I1 | k-odd graphs `oddGraph`, `cc2Formula`. The unfolded odd-adjacency is proved equivalent to C4's literal definition (`oddAdj_iff_c4`). Both are invariant under relabelling (`cc2Formula_reindex`). | done | `Basic.lean`, `Reindex.lean` |
 | I2 | Label reduction `cc2Formula_reduce`. | done | `LabelReduction.lean` |
-| I3 | Rank 4: `Rank4.cc2Formula_eq_twelve_iff`, `Rank4.cc2Formula_C3`. Diagrams are first reduced to normal form under S₄. A checker is proved correct once (`Rank4.cc2Formula_le_bound`) and run by `decide +kernel` on all 9786 normal forms, in 28 pieces (about 1.5 min, 2.7 GB). No `native_decide` is used; the axioms are `propext`, `Classical.choice`, `Quot.sound`. Rank 5 is computed only: the same method would need about 2.4·10⁶ normal forms. | done (n = 4), computed (n = 5) | `Rank4Checker.lean`, `Rank4.lean`, `scripts/schwer/output/` |
+| I3 | Rank 4: `Rank4.cc2Formula_eq_twelve_iff`, `Rank4.cc2Formula_C3`. Diagrams are first reduced to normal form under S₄. A checker is proved correct once (`Rank4.cc2Formula_le_bound`) and run by `decide +kernel` on all 9786 normal forms, in 28 pieces (about 1.5 min, 2.7 GB). No `native_decide` is used; the axioms are `propext`, `Classical.choice`, `Quot.sound`. Rank 5: the upper bound is computed only, since the same method would need about 2.4·10⁶ normal forms. The lower bound 23 is proved (`EvenDiagrams.lean`: for all-even diagrams, cc2Formula counts the fork-free subsets; also 43 for the 6-path). | done (n = 4), lower bound done and upper bound computed (n = 5) | `Rank4Checker.lean`, `Rank4.lean`, `EvenDiagrams.lean`, `scripts/schwer/output/` |
 | I4 | cc₂(W_Γ) = cc2Formula Γ is C4's Thm 1.1. It is stated as `CoxeterMatrix.CountingFormula` and taken as a hypothesis in `Rank4.involutionClassCount_rank_four`. It is not formalised: that would need parabolic subgroups, Richardson's classification of involutions and Deodhar–Howlett. | cited | `Basic.lean` |
 
 **Honest scope.**
 - *Proved in Lean*, about the combinatorial invariant `cc2Formula` defined from the table:
   - the maximum 12 over irreducible rank-4 diagrams with arbitrary labels;
   - the exact list of maximisers;
-  - non-sphericity of the maximisers.
+  - non-sphericity of the maximisers;
+  - the rank-5 lower bound: the all-even 5-path has cc2Formula = 23.
 - *Cited*, and stated explicitly as a hypothesis or in docstrings:
   - C4's Thm 1.1;
   - Coxeter's classification, which identifies the table-based `IsSpherical` with finiteness of W
     and the central types with the types of nontrivial centre.
-- *Computed only*: f(5) = 23 and its 13 extremal orbits. Two independent Python implementations
+- *Computed only*: the rank-5 upper bound cc2Formula ≤ 23 and the list of its 13 extremal orbits. Two independent Python implementations
   agree on all rank-4 diagrams and on 30 098 rank-5 samples, and the Lean checker's rank-4 maximum
   matches the Python result.
 - *Heuristic*: the rank-6 and rank-7 lower bounds 45 and 85.

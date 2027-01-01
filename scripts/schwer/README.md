@@ -73,7 +73,7 @@ this reduction for its definition of `cc2Formula` (`CoxeterMatrix.cc2Formula_red
 | n | f(n) | extremal S_n-orbits over the representative labels | file |
 |---|---|---|---|
 | 4 | **12** | 7 | `output/rank4.md` (also proved in Lean, see below) |
-| 5 | **23** | 13 | `output/rank5.md` (computed only) |
+| 5 | **23** | 13 | `output/rank5.md` (upper bound computed only; lower bound proved in Lean) |
 
 **Rank 4.** The extremal diagrams are:
 - the affine diagram C̃₃, with labels 4–3–4 and terms 3 + 5 + 4;
@@ -125,7 +125,8 @@ The proof uses no `native_decide`. It reduces the labels, puts the diagram in a 
 relabelling, and then runs a checker. The checker has been proved correct once, and the kernel
 runs it with `decide +kernel` on all 9786 normal forms (in 28 pieces).
 
-The rank-5 value f(5) = 23 is only computed. A kernel check along the same lines would need about
+For rank 5, Lean proves the lower bound: `CoxeterMatrix.evenPath_five_spec` in `EvenDiagrams.lean`
+shows the all-even 5-path has cc2Formula = 23. The upper bound is only computed. A kernel check along the same lines would need about
 2.4 million normal forms. As a consistency check, `crosscheck5.py` compares `coxeter.py` with
 `fast.py` on all top rank-5 orbits and on 30000 random rank-5 diagrams, with no mismatch.
 
