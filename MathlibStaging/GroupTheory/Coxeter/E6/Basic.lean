@@ -28,9 +28,8 @@ and of their conjugation (`cjN`), using the faithful permutation representation 
 
 namespace CoxeterMatrix.E₆
 
-/-- The permutation of the roots given by the reflection `k`, as a row of `rpTab`. The kernel
-computes each row once, so that a lookup `rpN k i` only shifts a number of `504` bits (shifting
-all of `rpTab` in every lookup uses much more memory). -/
+/-- The permutation of the roots given by the reflection `k`, as a row of `rpTab`, so that a
+lookup `rpN k i` shifts a number of `504` bits rather than all of `rpTab`. -/
 def rpRow (k : ℕ) : ℕ := (rpTab >>> (504 * k)) % 2 ^ 504
 
 /-- The image of the root `i` under the reflection `k`. -/
