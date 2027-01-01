@@ -57,7 +57,6 @@ general tools for proving it.
 
 namespace Hurwitz
 
-open scoped Classical
 
 variable {G : Type*} [Group G]
 
@@ -397,6 +396,7 @@ theorem equiv_append_pair_conj (l : List G) {h : G} (hh : h ∈ closure l) :
     rw [e] at this
     exact this.symm
 
+open scoped Classical in
 /-- Two blocks of pairs after a prefix generating a subgroup containing `H` are Hurwitz equivalent
 if they have the same multiset of `H`-conjugacy classes. -/
 theorem equiv_append_pairs_of_classes_eq {H : Subgroup G} (l : List G) (hl : H ≤ closure l)
@@ -432,14 +432,17 @@ theorem equiv_append_pairs_of_classes_eq {H : Subgroup G} (l : List G) (hl : H �
 
 /-! ### Wegener's finite length reduction -/
 
+open scoped Classical in
 theorem exists_mem_of_count_lt {H : Subgroup G} {w ps : List G}
-    {c : Quotient (conjSetoid H)} (h : (classes H w).count c < (classes H (w ++ pairs ps)).count c) :
+    {c : Quotient (conjSetoid H)}
+    (h : (classes H w).count c < (classes H (w ++ pairs ps)).count c) :
     ∃ r ∈ ps, Quotient.mk (conjSetoid H) r = c := by
   by_contra! hc
   have : (classes H ps).count c = 0 :=
     Multiset.count_eq_zero.2 (by simpa [classes] using fun r hr => hc r hr)
   simp [classes_pairs, this] at h
 
+open scoped Classical in
 /-- Move a pair out of a block of pairs to the end. -/
 theorem equiv_append_pairs_erase {w ps : List G} (hps : ∀ r ∈ ps, r * r = 1) {r : G}
     (hr : r ∈ ps) : Equiv (w ++ pairs ps) ((w ++ pairs (ps.erase r)) ++ [r, r]) := by
@@ -450,6 +453,7 @@ theorem equiv_append_pairs_erase {w ps : List G} (hps : ∀ r ∈ ps, r * r = 1)
         (equiv_pair_append (hps r hr) _).append_left w
     _ = (w ++ pairs (ps.erase r)) ++ [r, r] := by simp
 
+open scoped Classical in
 /-- The normal form hypothesis of `Hurwitz.equiv_of_forall_count_le`: every list of elements of
 `T` generating `H` is Hurwitz equivalent to `w ++ pairs ps` where `w` generates `H` and has at most
 `β c` entries in each `H`-conjugacy class `c`. -/
@@ -465,6 +469,7 @@ def PropertyF (T : Set G) (H : Subgroup G) (P : List G → Prop) : Prop :=
   ∀ l l' : List G, (∀ x ∈ l, x ∈ T) → (∀ x ∈ l', x ∈ T) → closure l = H → closure l' = H →
     l.prod = l'.prod → classes H l = classes H l' → P l → Equiv l l'
 
+open scoped Classical in
 /-- **Wegener's finite length reduction** (P. Wegener, arXiv 2609.27060, Theorem 2.5, `thm:box`),
 in a general form. Let `T` be a set of involutions, `H` a subgroup and `β` a bound on each
 `H`-conjugacy class. If every list generating `H` has a normal form `w ++ pairs ps` where `w`
@@ -568,6 +573,7 @@ theorem exists_equiv_of_table {T : Set G} (hT : ∀ t ∈ T, t * t = 1) (𝒲 : 
       _ ∼ₕ (w' ++ pairs ps') ++ pairs ps := h.append_right _
       _ = w' ++ pairs (ps' ++ ps) := by simp
 
+open scoped Classical in
 /-- **Lewis's conjecture from a table of normal forms.** If in addition to the hypotheses of
 `Hurwitz.exists_equiv_of_table` two elements of `𝒲` with the same product, the same generated
 subgroup `H` and the same parities of the numbers of entries in each `H`-conjugacy class are
@@ -586,7 +592,8 @@ theorem lewisConjecture_of_table {T : Set G} (hT : ∀ t ∈ T, t * t = 1) (𝒲
   obtain ⟨w', hw', ps', hps', hlw'⟩ := exists_equiv_of_table hT 𝒲 h𝒲 step l' hl'
   have hinv : ∀ {ps : List G}, (∀ x ∈ ps, x ∈ T ∧ x ∈ closure w) → ∀ r ∈ ps, r * r = 1 :=
     fun hps r hr => hT r (hps r hr).1
-  have hclw : closure l = closure w := hlw.closure_eq.trans (closure_append_pairs fun r hr => (hps r hr).2)
+  have hclw : closure l = closure w :=
+    hlw.closure_eq.trans (closure_append_pairs fun r hr => (hps r hr).2)
   have hclw' : closure l' = closure w' :=
     hlw'.closure_eq.trans (closure_append_pairs fun r hr => (hps' r hr).2)
   have hpw : l.prod = w.prod := by

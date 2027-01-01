@@ -148,7 +148,8 @@ def checkBasic : Bool :=
 def checkSubs : Bool := D.subs.all D.checkSub && allDistinct (D.subs.map (·.1))
 
 /-- The checks on the normal forms in `[lo, lo + len)`. -/
-def checkNFs (lo len : ℕ) : Bool := (List.range' lo len).all fun i => D.checkNF (D.nf.getD i ([], 0))
+def checkNFs (lo len : ℕ) : Bool :=
+  (List.range' lo len).all fun i => D.checkNF (D.nf.getD i ([], 0))
 
 /-- Distinct normal forms have distinct invariants, the empty list is a normal form, and the
 table has one row for each normal form. -/
@@ -209,7 +210,8 @@ theorem testBit_bitsOf (l : List ℕ) (k : ℕ) : (bitsOf l).testBit k = true �
 theorem mem_elts {m k : ℕ} : k ∈ D.elts m ↔ k < D.n ∧ m.testBit k = true := by
   simp [elts]
 
-theorem subset_iff {a b : ℕ} : subset a b = true ↔ ∀ k, a.testBit k = true → b.testBit k = true := by
+theorem subset_iff {a b : ℕ} :
+    subset a b = true ↔ ∀ k, a.testBit k = true → b.testBit k = true := by
   constructor
   · intro h k hk
     have h' : a &&& b = a := by simpa [subset] using h
@@ -391,7 +393,8 @@ theorem nfOK_of_checkNF {x : List ℕ × ℕ} (h : D.checkNF x = true) : D.NFOK 
   simp only [checkNF, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true, subset_iff] at h
   exact ⟨h.1.1, h.1.2, h.2⟩
 
-theorem subOK_sub (hs : D.checkSubs = true) {j : ℕ} (hj : j < D.subs.length) : D.SubOK (D.sub j) := by
+theorem subOK_sub (hs : D.checkSubs = true) {j : ℕ} (hj : j < D.subs.length) :
+    D.SubOK (D.sub j) := by
   simp only [checkSubs, Bool.and_eq_true, List.all_eq_true] at hs
   refine subOK_of_checkSub (hs.1 _ ?_)
   simp [sub, List.getElem?_eq_getElem hj]
