@@ -1,0 +1,15 @@
+known 7880 composed 0
+known 8191 missing 29 rows with missing [119, 120, 121, 127, 129, 130, 131, 135] 112.9
+known 8191 composed 0
+known 8191 missing 29 rows with missing [119, 120, 121, 127, 129, 130, 131, 135] 75.1
+known 8191 composed 0
+known 8191 missing 29 rows with missing [119, 120, 121, 127, 129, 130, 131, 135] 78.0
+known 8191 composed 0
+known 8191 missing 29 rows with missing [119, 120, 121, 127, 129, 130, 131, 135] 79.4
+known 8191 composed 0
+known 8191 missing 29 rows with missing [119, 120, 121, 127, 129, 130, 131, 135] 76.7
+known 8191 composed 0
+known 8191 missing 29 rows with missing [119, 120, 121, 127, 129, 130, 131, 135] 75.9
+known 8191 composed 0
+known 8191 missing 29 rows with missing [119, 120, 121, 127, 129, 130, 131, 135] 75.4
+known 8191 composed 0
