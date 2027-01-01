@@ -28,6 +28,9 @@ cosets are labelled by the images of a root fixed by the smaller subgroup.
 
 @[expose] public section
 
+-- The kernel checks below use a lot of memory; check them one at a time.
+set_option Elab.async false
+
 namespace CoxeterMatrix.E₇
 
 /-- The image of the root `x` under the simple reflection `j`. -/
@@ -124,8 +127,59 @@ def model : CoxeterMatrix.E₇.NestedCosetModel where
 theorem gv_spec : ∀ j : Fin 7, ∀ x : Fin 126, gvN j x = (genPerm j x : ℕ) := by
   decide +kernel
 
-theorem checkChain_eq : model.checkChain (List.range 7) model.levels = true := by
+open NestedCosetModel
+
+theorem checkLevelHead_0 : model.checkLevelHead (List.range 7) level0 = true := by decide +kernel
+
+theorem checkCosets_0_0 : model.checkCosets (List.range 7) level0 0 16 = true := by
   decide +kernel
+
+theorem checkCosets_0_1 : model.checkCosets (List.range 7) level0 16 16 = true := by
+  decide +kernel
+
+theorem checkCosets_0_2 : model.checkCosets (List.range 7) level0 32 16 = true := by
+  decide +kernel
+
+theorem checkCosets_0_3 : model.checkCosets (List.range 7) level0 48 16 = true := by
+  decide +kernel
+
+theorem checkCosets_0_4 : model.checkCosets (List.range 7) level0 64 16 = true := by
+  decide +kernel
+
+theorem checkCosets_0_5 : model.checkCosets (List.range 7) level0 80 16 = true := by
+  decide +kernel
+
+theorem checkCosets_0_6 : model.checkCosets (List.range 7) level0 96 16 = true := by
+  decide +kernel
+
+theorem checkCosets_0_7 : model.checkCosets (List.range 7) level0 112 14 = true := by
+  decide +kernel
+
+/-- The top level `E₇ ⊃ D₆`, whose 126 cosets are checked in eight parts. -/
+theorem checkLevel_0 : model.checkLevel (List.range 7) level0 = true := by
+  rw [checkLevel_eq, checkLevelHead_0,
+    show level0.nc = 16 + 16 + 16 + 16 + 16 + 16 + 16 + 14 from rfl]
+  repeat rw [checkCosets_add]
+  simp only [Nat.reduceAdd, Bool.and_self, checkCosets_0_0, checkCosets_0_1, checkCosets_0_2,
+    checkCosets_0_3, checkCosets_0_4, checkCosets_0_5, checkCosets_0_6, checkCosets_0_7]
+
+theorem checkLevel_1 : model.checkLevel level0.pl level1 = true := by decide +kernel
+
+theorem checkLevel_2 : model.checkLevel level1.pl level2 = true := by decide +kernel
+
+theorem checkLevel_3 : model.checkLevel level2.pl level3 = true := by decide +kernel
+
+theorem checkLevel_4 : model.checkLevel level3.pl level4 = true := by decide +kernel
+
+theorem checkLevel_5 : model.checkLevel level4.pl level5 = true := by decide +kernel
+
+theorem checkLevel_6 : model.checkLevel level5.pl level6 = true := by decide +kernel
+
+theorem checkChain_eq : model.checkChain (List.range 7) model.levels = true := by
+  rw [show model.levels = [level0, level1, level2, level3, level4, level5, level6] from rfl]
+  have h : level6.pl.isEmpty = true := rfl
+  simp only [checkChain, checkLevel_0, checkLevel_1, checkLevel_2, checkLevel_3, checkLevel_4,
+    checkLevel_5, checkLevel_6, h, Bool.and_self]
 
 theorem valid : model.Valid where
   mTab := by decide +kernel
