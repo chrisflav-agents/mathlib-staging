@@ -111,3 +111,99 @@ are the only subgroups for which the paper's cocompactness argument is available
 obstruction is not available, we proceed with the positive route (Jeong's criterion) below.
 
 ---
+
+## 2. Jeong's chain criterion in Lean
+
+Files under `MathlibStaging/GroupTheory/Braid/`.
+
+### 2.1 Encoding (J1)
+
+- `NoncrossingPartition.lean`. Points are `0, …, n−1` (Jeong's `1, …, n` shifted by one; all
+  cyclic notions are unaffected). A set partition is encoded by its *block-minimum sequence*
+  (`aᵢ` = least element of the block of `i`). `setPartitions n` enumerates all of them, and
+  `mem_setPartitions` proves this is complete. Subsets are bitmasks. Definitions, each with a
+  reference to Jeong §2.3 / §2.6 or HKS §3.6:
+  - refinement `le`, computed as inclusion of the relation masks (`le_iff` proves it equals
+    "`i ∼_P j ⇒ i ∼_Q j`"), and `lt`;
+  - crossing blocks `blocksCross` (literally: disjoint, with `σ₁ < τ₁ < σ₂ < τ₂` or
+    `τ₁ < σ₁ < τ₂ < σ₂`), crossing partitions `crosses` (`P ∦ Q`), `isNoncrossing`;
+  - `nc n` (`NCₙ`) and `ncInner n` (Jeong's `𝒩𝒞𝒫ₙ`, without bottom and top), `rank`;
+  - `isConsecutive`, `isUniversal` (exactly one block, and it is consecutive);
+  - the duality `dual` (Kreweras complement, following Jeong's description with
+    `i_{j+1} = π⁻¹(i_j + 1)`).
+  - Sanity checks by `decide +kernel`: `|setPartitions n| = Bell(n)` and `|NCₙ| = Catalan(n)`
+    for `n ≤ 6`. For `n = 7` the list of 427 elements of `𝒩𝒞𝒫₇` is pinned by
+    `Jeong7Tables1.ncInner_eq`, so `|NC₇| = 429 = Catalan(7)`.
+- `JeongCriterion.lean`. Chains (`IsChain`: nonempty, strictly increasing, in `𝒩𝒞𝒫ₙ`), maximal
+  chains (`IsMaximalChain`: no element of `𝒩𝒞𝒫ₙ` can be added), and Jeong's Conditions I–IV of
+  §2.7: `condI` (the corank contains consecutive integers), `condII` (a non-universal element),
+  `condIII` (two crossing elements in a common gap), `CondIV` (a maximal chain `C` with
+  `F'_i ∩ C'_i = ∅`, where `F_i` is the smallest block containing `i` and
+  `F'_i = F_i ∩ {i−1, i+1}`). `dualChain`, and `Criterion n`: *no chain `F` such that `F` and
+  `F*` satisfy I–IV* (the conclusion of Jeong's Theorem 5, the hypothesis-side of his
+  Theorem 12).
+
+### 2.2 The verified checker
+
+`JeongCheck.lean` defines a certificate format `Check.Data`, with per-element tables (relation
+mask, rank, blocks, universality, indices below and above, dual), a crossing table for pairs of
+blocks, and a list `mins` of minimal vectors `(C'_i)_i` of maximal chains. It proves
+`Data.criterion_of_slices`: if `Data.Valid` (all tables match the definitions) and the
+per-chain check succeeds on all chains, then `Criterion n`. The chain check uses *necessary*
+forms of III and IV: III is evaluated gap by gap from the tables, and IV through `mins`.
+`saturated_of_maximal` proves from the tables that every maximal chain has ranks
+`1, 2, …, n−2`, and the depth-first search verifies for each such chain that it dominates an
+element of `mins`. All kernel computations are `decide +kernel`. No `native_decide`.
+
+### 2.3 `n = 7` (J2): the criterion holds
+
+`Braid.Jeong.criterion_seven : Criterion 7` (`Jeong7.lean`). This is Jeong's Theorem 5, which he
+checked "by inspection". Here all 85 099 chains of `𝒩𝒞𝒫₇` are checked. Observation from the
+search: for `n = 7` **no** chain satisfies I–IV at all, so the dual is never needed. Of the
+85 099 chains, 72 667 fail I, 392 fail II, 4 410 fail IV (in its necessary form), and the other
+7 630 fail III.
+
+### 2.4 `n = 8` (J3): the criterion fails
+
+`Braid.Jeong.not_criterion_eight : ¬ Criterion 8` (`Jeong8.lean`), with explicit witnesses for the
+chain `F = {1234|5678}` (rank 6), whose dual is `F* = {48}` (rank 1). The same file checks
+Jeong's own example `{12|34|56|78}` (dual `{2468}`), which he gives in a commented-out
+"Future direction" paragraph of the LaTeX source of arXiv:2009.09350v1.
+
+Exact list (Python, `scripts/braid_cat0/run_both.py 8`, a brute-force implementation of the
+literal definitions): of the 1 892 052 chains of `𝒩𝒞𝒫₈`, **22 268** chains `F` have both `F`
+and `F*` satisfying I–IV. This is also exactly the number of chains satisfying I–IV, so the
+set is closed under duality. They form **802 orbits** under the dihedral group `D₈` (order 16)
+and duality (16 of length 1, 157 of length 2, 374 of length 3, 255 of length 4). The orbit
+representatives are in `scripts/braid_cat0/failing8_orbits.txt`. `analyze8.py` writes all 22 268
+chains to `failing8_all.txt` (not committed, 0.5 MB). The Lean statement covers the two witnesses above. The full count is
+computed in Python only.
+
+**What the failures tell us.** The criterion is only sufficient, so a failing chain is a
+*candidate* turning face, not a short geodesic loop. Two observations:
+
+1. Jeong's Condition IV is a convenient sufficient test for the shortcut of HKS, Lemmas
+   3.36–3.37: a pair of opposite universal vertices `v, w` such that `F ∪ {v, w}` and
+   `C ∪ {v, w}` each lie in an apartment, for every chamber `C`. It only uses the pairs
+   `v = {i, i±1}`, `w = {i}ᶜ` of HKS Lemma 3.35. Testing the shortcut directly, with all
+   48 pairs of opposite universal vertices (two consecutive arcs covering the circle and
+   sharing one point) and all 7 752 apartments (non-crossing spanning trees)
+   (`scripts/braid_cat0/shortcut.py`), removes 5 056 of the 22 268 chains. **17 212 remain**,
+   so the HKS/Jeong shortcut argument cannot settle `n = 8` even in its sharpest form.
+2. Whether any of them is a genuine obstruction, i.e. a turning face of an actual locally
+   geodesic loop of length `< 2π` in the 5-dimensional link, is not decided here. That would
+   need a search for short closed local geodesics, which is a continuous problem, not a finite
+   chain condition. **So `B₈` remains open.** The natural next step is to add to Conditions
+   I–IV further necessary conditions on turning faces: HKS Lemma 3.15 with the actual faces
+   `E±`, and the fact that a loop has at least two turning points at distance `≥ π/2`. Then
+   rerun the search.
+
+### 2.5 The implication (J4): cited, not proved
+
+`CATZero.lean`: `Braid.CATZeroRoute` is a structure with two uninterpreted predicates (diagonal
+link CAT(1), `Bₙ` CAT(0)) and three fields for the cited statements: Jeong Theorem 12
+(contrapositive), HKS/Brady–McCammond for `3 ≤ m ≤ 6`, and Brady–McCammond Prop. 8.3. It is
+used as an argument, not as an axiom. `CATZeroRoute.catZero_seven` derives "`B₇` is CAT(0)" from
+these citations and the kernel-checked `criterion_seven`. Nothing about CAT(κ) geometry is
+formalized.
+
