@@ -1,0 +1,58 @@
+/-
+Copyright (c) 2027 Christian Merten. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Christian Merten
+-/
+module
+
+public import MathlibStaging.GroupTheory.HyperbolicRF.KapovichWise
+
+/-!
+# Axiom checks for the hyperbolic residual finiteness development
+
+The main results use only the standard axioms. The cited theorems (Olshanskii's quotient
+theorems, hyperbolicity of `G ∗ ℤ`, Mal'cev's theorem) are hypotheses of the statements, not
+axioms.
+-/
+
+/--
+info: 'Group.hyperbolicRF_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Group.hyperbolicRF_iff
+
+/--
+info: 'Group.not_isVirtuallyCyclic_finiteResidual_coprod' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms Group.not_isVirtuallyCyclic_finiteResidual_coprod
+
+/--
+info: 'Group.nonelementaryHasProperFiniteIndex_iff_quotients' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms Group.nonelementaryHasProperFiniteIndex_iff_quotients
+
+/--
+info: 'Group.nonelementaryHasProperFiniteIndex_of_linear' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms Group.nonelementaryHasProperFiniteIndex_of_linear
+
+/--
+info: 'Int.isHyperbolic_multiplicative' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Int.isHyperbolic_multiplicative
+
+/--
+info: 'IsVirtuallyCyclic.residuallyFinite' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms IsVirtuallyCyclic.residuallyFinite

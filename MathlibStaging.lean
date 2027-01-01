@@ -160,6 +160,10 @@ import MathlibStaging.GroupTheory.Hurwitz.Certificate
 import MathlibStaging.GroupTheory.Hurwitz.Conj
 import MathlibStaging.GroupTheory.Hurwitz.ConjCertificate
 import MathlibStaging.GroupTheory.Hurwitz.OrbitCertificate
+import MathlibStaging.GroupTheory.HyperbolicRF.Examples
+import MathlibStaging.GroupTheory.HyperbolicRF.FiniteResidual
+import MathlibStaging.GroupTheory.HyperbolicRF.Hyperbolic
+import MathlibStaging.GroupTheory.HyperbolicRF.KapovichWise
 import MathlibStaging.Init
 import MathlibStaging.LinearAlgebra.Basis.Basic
 import MathlibStaging.Linter.Staging
