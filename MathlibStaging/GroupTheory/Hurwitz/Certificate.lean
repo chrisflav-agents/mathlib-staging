@@ -20,7 +20,9 @@ numbers, so that it can be evaluated by the kernel (`decide +kernel`).
 The group is described by an enumeration `elem : ℕ → G` of its `N` elements, with `elem 0 = 1`,
 and the `n` elements of `T` by `ρ : ℕ → G`, with `ρ k = elem (R k)` for `k < n`. Multiplication
 on the right by `ρ k` is the table `rm`, and conjugation of `ρ b` by `ρ a` is the table `cj`.
-These specifications are collected in `Hurwitz.Certificate.Data.IsModel`.
+These specifications are collected in `Hurwitz.Certificate.Tables.IsModel`. The tables of the
+group and of its subgroups form the structure `Hurwitz.Certificate.Tables`, which is shared with
+the conjugation-reduced checker of `MathlibStaging.GroupTheory.Hurwitz.ConjCertificate`.
 
 The certificate (`Hurwitz.Certificate.Data`) consists of:
 
@@ -39,8 +41,9 @@ Bit masks are natural numbers; `Nat.testBit m k` says whether `k` is in the mask
 
 namespace Hurwitz.Certificate
 
-/-- The data of a certificate for Lewis's conjecture, see the module docstring. -/
-structure Data where
+/-- The tables of a finite group with a set `T` of involutions and some of its subgroups, shared
+by the certificates for Lewis's conjecture (see the module docstring). -/
+structure Tables where
   /-- The number of elements of `T`. -/
   n : ℕ
   /-- The order of the group. -/
@@ -55,15 +58,18 @@ structure Data where
   fuel : ℕ
   /-- Subgroups: (mask of elements of `T`, mask of elements, classes (representative, mask)). -/
   subs : List (ℕ × ℕ × List (ℕ × ℕ))
+
+/-- The data of a certificate for Lewis's conjecture, see the module docstring. -/
+structure Data extends Tables where
   /-- Normal forms, with the index of the subgroup they generate. -/
   nf : List (List ℕ × ℕ)
   /-- For every normal form `w` and `t < n`: (index of the target normal form, the list of pair
   elements, the braid word encoded in base `16` with digits `move + 1`). -/
   table : List (List (ℕ × List ℕ × ℕ))
 
-namespace Data
+namespace Tables
 
-variable (D : Data)
+variable (D : Tables)
 
 /-- A Hurwitz move on a list of indices: the move `2 * i` is `σᵢ₊₁⁻¹` and the move `2 * i + 1` is
 `σᵢ₊₁`, acting on the entries at positions `i` and `i + 1` (counted from `0`). -/
@@ -125,10 +131,6 @@ def prodIdx (w : List ℕ) : ℕ := w.foldl D.rm 0
 def parity (cls : List (ℕ × ℕ)) (w : List ℕ) : ℕ :=
   cls.foldr (fun c acc => 2 * acc + w.countP (c.2.testBit ·) % 2) 0
 
-/-- The invariants of a normal form `(w, j)`. -/
-def key (x : List ℕ × ℕ) : ℕ :=
-  D.prodIdx x.1 + D.N * (x.2 + D.subs.length * parity (D.sub x.2).2.2 x.1)
-
 /-- The check for a normal form `(w, j)`: `j` is a valid index, the entries of `w` lie in the
 subgroup `j`, and every element of `T` in the subgroup is obtained from the entries of `w` by
 conjugation. -/
@@ -146,6 +148,18 @@ def checkBasic : Bool :=
 
 /-- The checks on the subgroups. -/
 def checkSubs : Bool := D.subs.all D.checkSub && allDistinct (D.subs.map (·.1))
+
+end Tables
+
+namespace Data
+
+open Tables
+
+variable (D : Data)
+
+/-- The invariants of a normal form `(w, j)`. -/
+def key (x : List ℕ × ℕ) : ℕ :=
+  D.prodIdx x.1 + D.N * (x.2 + D.subs.length * parity (D.sub x.2).2.2 x.1)
 
 /-- The checks on the normal forms in `[lo, lo + len)`. -/
 def checkNFs (lo len : ℕ) : Bool :=
@@ -179,9 +193,9 @@ end Hurwitz.Certificate
 
 namespace Hurwitz.Certificate
 
-namespace Data
+namespace Tables
 
-variable (D : Data) {G : Type*} [Group G]
+variable (D : Tables) {G : Type*} [Group G]
 
 /-- The specification of the tables of `D` for an enumeration `elem` of a group and a family
 `ρ` of involutions, see the module docstring. -/
@@ -571,6 +585,27 @@ theorem prodIdx_spec (hb : D.checkBasic = true) {w : List ℕ} (hw : ∀ k ∈ w
 
 end model
 
+theorem getD_eq {α : Type*} {l : List α} {i : ℕ} (hi : i < l.length) (d : α) :
+    l.getD i d = l[i] := by
+  simp [List.getElem?_eq_getElem hi]
+
+theorem parity_congr {cls : List (ℕ × ℕ)} {w w' : List ℕ}
+    (h : ∀ c ∈ cls, w.countP (c.2.testBit ·) % 2 = w'.countP (c.2.testBit ·) % 2) :
+    parity cls w = parity cls w' := by
+  induction cls with
+  | nil => rfl
+  | cons c cls ih =>
+    simp only [parity, List.foldr_cons] at ih ⊢
+    rw [ih fun c hc => h c (by simp [hc]), h c (by simp)]
+
+end Tables
+
+namespace Data
+
+open Tables
+
+variable {D : Data} {G : Type*} [Group G] {elem ρ : ℕ → G}
+
 theorem checkNFs_add (lo a b : ℕ) :
     D.checkNFs lo (a + b) = (D.checkNFs lo a && D.checkNFs (lo + a) b) := by
   rw [checkNFs, checkNFs, checkNFs, ← List.range'_append_1, List.all_append]
@@ -594,19 +629,6 @@ theorem checkRows_mul (lo s k : ℕ) (h : ∀ c < k, D.checkRows (lo + c * s) s 
   | succ k ih =>
     rw [Nat.succ_mul, checkRows_add, ih fun c hc => h c (by omega), h k (by omega)]
     rfl
-
-theorem getD_eq {α : Type*} {l : List α} {i : ℕ} (hi : i < l.length) (d : α) :
-    l.getD i d = l[i] := by
-  simp [List.getElem?_eq_getElem hi]
-
-theorem parity_congr {cls : List (ℕ × ℕ)} {w w' : List ℕ}
-    (h : ∀ c ∈ cls, w.countP (c.2.testBit ·) % 2 = w'.countP (c.2.testBit ·) % 2) :
-    parity cls w = parity cls w' := by
-  induction cls with
-  | nil => rfl
-  | cons c cls ih =>
-    simp only [parity, List.foldr_cons] at ih ⊢
-    rw [ih fun c hc => h c (by simp [hc]), h c (by simp)]
 
 open scoped Classical in
 /-- **Soundness of the checker.** If the tables of `D` satisfy their specification for `elem`

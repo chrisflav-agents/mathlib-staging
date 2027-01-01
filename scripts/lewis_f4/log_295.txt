@@ -1,0 +1,12 @@
+295 7 0.4 17
+Traceback (most recent call last):
+  File "/task/work/scripts/lewis_f4/table.py", line 64, in <module>
+    rows[i] = [entry(reps[i], t) for t in range(n)]
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/task/work/scripts/lewis_f4/table.py", line 64, in <listcomp>
+    rows[i] = [entry(reps[i], t) for t in range(n)]
+               ^^^^^^^^^^^^^^^^^
+  File "/task/work/scripts/lewis_f4/table.py", line 56, in entry
+    assert pth is not None, ('no path', s)
+           ^^^^^^^^^^^^^^^
+AssertionError: ('no path', (0, 0, 1, 1, 2, 2, 3, 3, 14))
