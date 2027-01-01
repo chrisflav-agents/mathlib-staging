@@ -1,6 +1,6 @@
 # Blueprint: are all hyperbolic groups residually finite? (Gromov's question)
 
-Goal set by the owner: prove in Lean that every (word-)hyperbolic group is residually finite.
+Goal: prove in Lean that every (word-)hyperbolic group is residually finite.
 
 **Outcome (2027-01-01): the statement is false.** It was refuted in September 2026 by a preprint of
 OpenAI, *A torsion-free hyperbolic group that is not residually finite*, which comes with a Lean
