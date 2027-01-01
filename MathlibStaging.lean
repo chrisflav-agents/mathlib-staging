@@ -120,6 +120,7 @@ import MathlibStaging.GroupTheory.Coxeter.InvolutionClasses.Basic
 import MathlibStaging.GroupTheory.Coxeter.InvolutionClasses.Components
 import MathlibStaging.GroupTheory.Coxeter.InvolutionClasses.LabelReduction
 import MathlibStaging.GroupTheory.Coxeter.InvolutionClasses.Reindex
+import MathlibStaging.GroupTheory.Coxeter.InvolutionClasses.Rank4
 import MathlibStaging.GroupTheory.Coxeter.InvolutionClasses.Rank4Checker
 import MathlibStaging.GroupTheory.Coxeter.InvolutionClasses.SmallSubsets
 import MathlibStaging.Init
