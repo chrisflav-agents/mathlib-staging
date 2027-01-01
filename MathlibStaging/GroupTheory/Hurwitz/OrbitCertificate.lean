@@ -208,6 +208,19 @@ def points (y : ℕ) : ℕ → List ℕ
 /-- The code of the image of the tuple with code `y` of `m` points under `ρ k`. -/
 def imgCode (m k y : ℕ) : ℕ := D.code ((D.points y m).map (D.rp k))
 
+/-- Membership of `y` in the point set of the subgroup `s`, given the mask `P` of its codes: by
+the mask if the base has at most two points, by a search in the list otherwise (then the mask
+would be too large for the kernel). -/
+def memPts (s : Sub) (P y : ℕ) : Bool :=
+  if s.base.length ≤ 2 then P.testBit y else s.pts.contains y
+
+theorem memPts_bitsOf (s : Sub) (y : ℕ) :
+    memPts s (bitsOf s.pts) y = (bitsOf s.pts).testBit y := by
+  unfold memPts
+  split_ifs
+  · rfl
+  · rw [Bool.eq_iff_iff, List.contains_iff_mem, testBit_bitsOf]
+
 /-- The check of a subgroup: the elements and classes are as in
 `Hurwitz.Certificate.Tables.checkSub`, and unless the subgroup contains all of `T`, the codes
 `pts` contain the base tuple and are closed under the generators, and the images of the base
@@ -222,9 +235,9 @@ def checkSub (s : Sub) : Bool :=
         s.elts.all (fun t => (D.tables.elts c.2).all fun k => c.2.testBit (D.cj t k)) &&
         Tables.subset c.2 (D.tables.orbit s.elts (2 ^ c.1))) &&
     (m == 2 ^ D.n - 1 ||
-      (s.base.all (decide <| · < D.d) && P.testBit (D.code s.base) &&
-        s.pts.all (fun y => s.elts.all fun k => P.testBit (D.imgCode s.base.length k y)) &&
-        (List.range D.n).all fun k => m.testBit k || !P.testBit (D.code (s.base.map (D.rp k)))))
+      (s.base.all (decide <| · < D.d) && memPts s P (D.code s.base) &&
+        s.pts.all (fun y => s.elts.all fun k => memPts s P (D.imgCode s.base.length k y)) &&
+        (List.range D.n).all fun k => m.testBit k || !memPts s P (D.code (s.base.map (D.rp k)))))
 
 /-- The checks of the subgroups. -/
 def checkSubs : Bool := D.subs.all D.checkSub
@@ -428,8 +441,8 @@ structure SubOK (s : Sub) : Prop where
 
 omit [Group G] hM in
 theorem subOK_of_checkSub {s : Sub} (h : D.checkSub s = true) : D.SubOK s := by
-  simp only [checkSub, Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq, List.all_eq_true,
-    Bool.or_eq_true, List.mem_range, Bool.not_eq_true', Tables.subset_iff] at h
+  simp only [checkSub, memPts_bitsOf, Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq,
+    List.all_eq_true, Bool.or_eq_true, List.mem_range, Bool.not_eq_true', Tables.subset_iff] at h
   obtain ⟨⟨⟨⟨hlt, he⟩, hu⟩, hc⟩, hp⟩ := h
   refine ⟨hlt, he, hu, fun c hc' => (hc c hc').1.1.1, fun c hc' => (hc c hc').1.1.2,
     fun c hc' t ht k hk hb => ?_, fun c hc' => (hc c hc').2, ?_⟩

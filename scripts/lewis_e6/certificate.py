@@ -73,6 +73,7 @@ def sub_data(H):
                 Y = attempt([c1, c2])
                 if Y is not None and (best is None or len(Y) < len(best[1])): best = ([c1, c2], Y)
         if best is not None and len(best[1]) == len(els): break
+    # no pair of roots works: the base roots (the checker then searches the list of points)
     if best is None: best = (list(BETA), attempt(list(BETA)))
     assert best[1] is not None
     return dict(mask=H, hl=hl, cls=cls, gamma=best[0], Y=best[1])
