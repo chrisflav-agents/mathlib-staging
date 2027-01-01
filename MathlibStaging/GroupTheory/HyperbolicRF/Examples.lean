@@ -6,7 +6,7 @@ Authors: Christian Merten
 module
 
 public import MathlibStaging.GroupTheory.HyperbolicRF.FreeGroup
-public import MathlibStaging.GroupTheory.HyperbolicRF.KapovichWise
+public import MathlibStaging.GroupTheory.HyperbolicRF.CayleyGraph
 
 /-!
 # Axiom checks for the hyperbolic residual finiteness development
@@ -63,3 +63,25 @@ info: 'IsVirtuallyCyclic.residuallyFinite' depends on axioms: [propext, Classica
 -/
 #guard_msgs in
 #print axioms IsVirtuallyCyclic.residuallyFinite
+
+/--
+info: 'Group.Cayley.isHyperbolic_of_wordHyperbolic' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms Group.Cayley.isHyperbolic_of_wordHyperbolic
+
+/--
+info: 'Group.Cayley.not_hyperbolicRF' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Group.Cayley.not_hyperbolicRF
+
+/--
+info: 'Group.Cayley.exists_no_properFiniteIndex' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms Group.Cayley.exists_no_properFiniteIndex

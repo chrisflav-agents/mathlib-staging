@@ -55,7 +55,7 @@ We also prove two further reformulations:
   representation of every non-elementary hyperbolic group.
 -/
 
-public section
+@[expose] public section
 
 universe u
 
@@ -108,7 +108,7 @@ variable {G : Type*} [Group G]
 
 variable (G) in
 /-- The action of `ℤ` on `ℤ → G` by shifting. -/
-@[expose] def shift : Multiplicative ℤ →* MulAut (ℤ → G) where
+def shift : Multiplicative ℤ →* MulAut (ℤ → G) where
   toFun m :=
     { toFun f i := f (i - m.toAdd)
       invFun f i := f (i + m.toAdd)
