@@ -92,3 +92,9 @@ info: 'Group.not_hyperbolicRF' depends on axioms: [propext, Classical.choice, Qu
 -/
 #guard_msgs in
 #print axioms Group.not_hyperbolicRF
+
+/--
+info: 'OAI.Release075.main' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms OAI.Release075.main

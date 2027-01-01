@@ -22,7 +22,8 @@ finite has a negative answer.
 ## Main results
 
 * `Group.Cayley.nonRFStatement`: the statement of the OpenAI theorem holds.
-* `Group.not_hyperbolicRF`: not every hyperbolic group is residually finite.
+* `Group.not_hyperbolicRF`: not every hyperbolic group is residually finite (stated for groups
+  in `Type`, i.e. universe `0`, since the group of the OpenAI theorem lives in `Type`).
 -/
 
 @[expose] public section
@@ -39,7 +40,8 @@ theorem nonRFStatement : NonRFStatement := by
 
 end Cayley
 
-/-- Not every hyperbolic group is residually finite. -/
+/-- Not every hyperbolic group is residually finite. This is stated for groups in `Type`
+(universe `0`), the universe of the group constructed in `OAI.Release075.main`. -/
 theorem not_hyperbolicRF : ¬ Group.HyperbolicRF.{0} :=
   Group.Cayley.not_hyperbolicRF Group.Cayley.nonRFStatement
 

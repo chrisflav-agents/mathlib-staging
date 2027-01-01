@@ -101,8 +101,9 @@ References were retrieved on 2027-01-01 from arXiv, Crossref, the journal pages 
   Elek–Szabó.
 * **W. Lee, A. Miasnikov**, arXiv:2612.02155 and arXiv:2612.27504 (Dec 2026). A new random model
   gives torsion-free non-elementary hyperbolic groups that are neither sofic nor RF. Part II
-  adds property (FA), and property (T) for odd `p`. They credit OpenAI with the first
-  torsion-free hyperbolic group that is not RF.
+  adds property (FA), and property (T) for odd `p`. Per the abstract of arXiv:2612.02155, OpenAI
+  is cited as the source of the zero-divisor counterexample that their model generalizes; we do
+  not record further attribution claims.
 
 Consequences for the class (using Kapovich–Wise, below): some nontrivial hyperbolic group has no
 nontrivial finite quotient, and some hyperbolic group is not virtually torsion-free.
@@ -242,8 +243,7 @@ a four-edge loop, whose group element is a *rectangular word*.
   - Sela's Hopf property is not contradicted (non-RF groups can be Hopfian).
 
   Two independent written proofs of closely related statements exist: Sandhu–Thom
-  (non-sofic), and Lee–Miasnikov (random model, relying on OpenAI for the direct-finiteness
-  input). The main risk is not a gap in the mathematics but a mismatch between the formal
+  (non-sofic), and Lee–Miasnikov (random model generalizing the OpenAI zero-divisor counterexample). The main risk is not a gap in the mathematics but a mismatch between the formal
   definitions and the intended ones; the statement check above addresses that.
 
 ---

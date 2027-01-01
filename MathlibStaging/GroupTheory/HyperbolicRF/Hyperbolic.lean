@@ -37,13 +37,15 @@ vertices and to points that are vertices changes the optimal constant only by a 
 by at most one edge on each side to a vertex geodesic), so the two notions agree up to changing
 `δ` (this is standard and *not* formalised here).
 
-The usual definition is independent of the finite generating set, because hyperbolicity of
-geodesic spaces is a quasi-isometry invariant (Gromov; see Bridson–Haefliger, *Metric spaces of
-non-positive curvature*, III.H.1.9). That theorem is *not* formalised here; we instead ask for
-*some* finite generating set, which is the weakest choice: every group that is hyperbolic with
-respect to every (equivalently, one) finite generating set is hyperbolic in our sense. In
-particular a proof of `∀ G, Group.IsHyperbolic G → ResiduallyFinite G` would prove Gromov's
-question in its usual form.
+The usual definition asks for *some* finite generating set with `δ`-slim triangles, and is
+independent of the choice of the finite generating set, because hyperbolicity of geodesic spaces
+is a quasi-isometry invariant (Gromov; see Bridson–Haefliger, *Metric spaces of non-positive
+curvature*, III.H.1.9). That theorem is *not* formalised here. Our definition is the usual one,
+"some finite generating set with `δ`-slim (vertex) triangles", up to the vertex-versus-metric
+triangle difference described above and the independence of the generating set; both are
+paper-level facts that are not formalised. In particular a proof of
+`∀ G, Group.IsHyperbolic G → ResiduallyFinite G` would, modulo these, answer Gromov's question in
+its usual form.
 
 ## Main results
 
