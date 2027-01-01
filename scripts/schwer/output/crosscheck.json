@@ -1,0 +1,27 @@
+{
+ "1": {
+  "diagrams": 1,
+  "spherical": 1,
+  "mismatches": 0
+ },
+ "2": {
+  "diagrams": 7,
+  "spherical": 6,
+  "mismatches": 0
+ },
+ "3": {
+  "diagrams": 343,
+  "spherical": 31,
+  "mismatches": 0
+ },
+ "4": {
+  "diagrams": 117649,
+  "spherical": 242,
+  "mismatches": 0
+ },
+ "5": {
+  "diagrams": 1048576,
+  "spherical": 1386,
+  "mismatches": 0
+ }
+}
