@@ -236,18 +236,27 @@ def checkRep (i : ℕ) : Bool :=
 /-- The checks of the representatives with indices in `[lo, lo + len)`. -/
 def checkReps (lo len : ℕ) : Bool := (List.range' lo len).all D.checkRep
 
-/-- The global checks: the relation `val` and the points `rf` are invariant under the simple
-generators, the masks `rm` describe `val`, the simple roots are points of the simple
-generators, the words `rwords` take the first of them to every point, the fingerprints of the
-representatives are strictly increasing and `[]` is a representative. -/
-def checkGlobal : Bool :=
+/-- The check that `val` is invariant under the simple generator `s`. -/
+def checkValGen (s : ℕ) : Bool :=
+  (List.range D.orb.d).all fun y => (List.range D.orb.d).all fun z =>
+    D.val (D.orb.rp s z) (D.orb.rp s y) == D.val z y
+
+/-- The check that the masks `rm v y` describe `val` for the point `y`, with values `< nv`. -/
+def checkRmRow (y : ℕ) : Bool :=
+  (List.range D.nv).all (fun v => (List.range D.orb.d).all fun z =>
+    (D.rm v y).testBit z == (D.val z y == v)) &&
+    (List.range D.orb.d).all fun z => decide (D.val z y < D.nv)
+
+/-- The checks of `rm` for the points in `[lo, lo + len)`. -/
+def checkRmRows (lo len : ℕ) : Bool := (List.range' lo len).all D.checkRmRow
+
+/-- The remaining global checks: the points `rf` are equivariant under the simple generators,
+the simple roots are points of the simple generators, the words `rwords` take the first of
+them to every point, the fingerprints of the representatives are strictly increasing and `[]`
+is a representative. -/
+def checkRest : Bool :=
   let d := D.orb.d
-  D.orb.simple.all (fun s => (List.range d).all fun y => (List.range d).all fun z =>
-      D.val (D.orb.rp s z) (D.orb.rp s y) == D.val z y) &&
-    (List.range d).all (fun y => (List.range D.nv).all fun v => (List.range d).all fun z =>
-      (D.rm v y).testBit z == (D.val z y == v)) &&
-    (List.range d).all (fun y => (List.range d).all fun z => decide (D.val z y < D.nv)) &&
-    (List.range d).all (fun z => decide (D.rf z < D.orb.n) &&
+  (List.range d).all (fun z => decide (D.rf z < D.orb.n) &&
       D.orb.simple.all fun s => D.rf (D.orb.rp s z) == D.orb.cj s (D.rf z)) &&
     D.sroots.length == D.orb.simple.length && !D.sroots.isEmpty &&
     (D.orb.simple.zip D.sroots).all (fun e => decide (e.2 < d) && D.rf e.2 == e.1) &&
@@ -257,6 +266,11 @@ def checkGlobal : Bool :=
         D.orb.applyU (OrbitCertificate.Data.word e.1) (D.sroots.headD 0) == e.2) &&
     decide (0 < d) && decide (D.chains.length = D.orb.reps.length) &&
     OrbitCertificate.Data.increasing (D.chains.map (·.fp)) && D.orb.reps.any (·.w == [])
+
+/-- The global checks (`checkValGen` for the simple generators, `checkRmRow` for all points and
+`checkRest`). -/
+def checkGlobal : Bool :=
+  D.orb.simple.all D.checkValGen && D.checkRmRows 0 D.orb.d && D.checkRest
 
 end Data
 
@@ -609,14 +623,34 @@ structure GlobalOK : Prop where
   nil_mem : ∃ r ∈ D.orb.reps, r.w = []
 
 theorem globalOK_of_check (h : D.checkGlobal = true) : D.GlobalOK := by
-  simp only [checkGlobal, Bool.and_eq_true, List.all_eq_true, List.mem_range, beq_iff_eq,
-    decide_eq_true_eq, Bool.not_eq_true', List.isEmpty_eq_false_iff, List.any_eq_true] at h
-  obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩, h8⟩, h9⟩, h10⟩, h11⟩, h12⟩, h13⟩ := h
-  refine ⟨h1, fun y hy v hv z hz => ?_, h3, fun z hz => (h4 z hz).1,
-    fun z hz s hs => (h4 z hz).2 s hs, h5, h6, h7, h8, h9, h10, h11, h12, h13⟩
-  have := h2 y hy v hv z hz
+  simp only [checkGlobal, checkValGen, checkRmRows, checkRmRow, checkRest, Bool.and_eq_true,
+    List.all_eq_true, List.mem_range, List.mem_range'_1, beq_iff_eq, decide_eq_true_eq,
+    Bool.not_eq_true', List.isEmpty_eq_false_iff, List.any_eq_true] at h
+  obtain ⟨⟨h1, h2⟩, ⟨⟨⟨⟨⟨⟨⟨⟨⟨h4, h5⟩, h6⟩, h7⟩, h8⟩, h9⟩, h10⟩, h11⟩, h12⟩, h13⟩⟩ := h
+  refine ⟨h1, fun y hy v hv z hz => ?_, fun y hy z hz => (h2 y ⟨Nat.zero_le _, by omega⟩).2 z hz,
+    fun z hz => (h4 z hz).1, fun z hz s hs => (h4 z hz).2 s hs, h5, h6, h7, h8, h9, h10, h11,
+    h12, h13⟩
+  have := (h2 y ⟨Nat.zero_le _, by omega⟩).1 v hv z hz
   rw [Bool.eq_iff_iff] at this ⊢
   simpa using this
+
+theorem checkGlobal_of (h1 : ∀ s ∈ D.orb.simple, D.checkValGen s = true)
+    (h2 : D.checkRmRows 0 D.orb.d = true) (h3 : D.checkRest = true) : D.checkGlobal = true := by
+  simp only [checkGlobal, Bool.and_eq_true, List.all_eq_true]
+  exact ⟨⟨h1, h2⟩, h3⟩
+
+theorem checkSubs_of_forall {D : OrbitCertificate.Data}
+    (h : ∀ j < D.subs.length, D.checkSub (D.sub j) = true) : D.checkSubs = true := by
+  simp only [OrbitCertificate.Data.checkSubs, List.all_eq_true]
+  intro s hs
+  obtain ⟨j, hj, rfl⟩ := List.mem_iff_getElem.1 hs
+  have := h j hj
+  rwa [OrbitCertificate.Data.sub, getD_eq hj] at this
+
+/-- The checks of `rm` combine. -/
+theorem checkRmRows_add (lo a b : ℕ) :
+    D.checkRmRows lo (a + b) = (D.checkRmRows lo a && D.checkRmRows (lo + a) b) := by
+  rw [checkRmRows, checkRmRows, checkRmRows, ← List.range'_append_1, List.all_append]
 
 /-! #### Invariance under the group -/
 

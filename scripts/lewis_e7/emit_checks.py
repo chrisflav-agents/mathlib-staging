@@ -43,16 +43,26 @@ open {ns}
 
 """
 
+def simp_lines(names, indent):
+    out = []; cur = indent + "simp only ["
+    for i, nm in enumerate(names):
+        piece = nm + (", " if i < len(names) - 1 else "]")
+        if len(cur) + len(piece) > 99:
+            out.append(cur.rstrip()); cur = indent + "  "
+        cur += piece
+    out.append(cur)
+    return "\n".join(out)
+
 def write(kind, call, mul, ns, lo, hi, k, thm):
     what = 'representatives' if kind == 'Reps' else 'rows of the table'
     name = f'check{kind}_part{k}'
     out = [HEAD.format(what=what, lo=lo, hi=hi, hi1=hi - 1, name=name, ns=ns)]
     for i in range(lo, hi): out.append(thm(i))
     cnt = hi - lo
-    cases = "\n".join(f"    · exact {kind.lower()}_{i}" for i in range(lo, hi))
+    cases = simp_lines(["Nat.reduceMul", "Nat.reduceAdd"] + [f"{kind.lower()}_{i}" for i in range(lo, hi)], "    ")
     out.append(f"""theorem {name} : {call} {lo} {cnt} = true := by
   have := {mul} {lo} 1 {cnt} fun c hc => by
-    interval_cases c
+    interval_cases c <;>
 {cases}
   simpa using this
 
@@ -102,7 +112,8 @@ if __name__ == '__main__':
     for k, (lo, hi) in enumerate(rep_parts):
         write('Reps', 'data.checkReps', 'Hurwitz.ChainCertificate.Data.checkReps_mul (D := data)',
               'Hurwitz.ChainCertificate.Data', lo, hi, k,
-              lambda i: f"theorem reps_{i} : data.checkReps {i} 1 = true := by decide +kernel\n")
+              lambda i: ("set_option maxRecDepth 1000000 in\n"
+                         f"theorem reps_{i} : data.checkReps {i} 1 = true := by decide +kernel\n"))
     tc = [MOVE * (sum(len(e[3]) for e in row) + n * 20) for row in table]
     row_parts = split_by(tc, tsecs)
     for k, (lo, hi) in enumerate(row_parts):

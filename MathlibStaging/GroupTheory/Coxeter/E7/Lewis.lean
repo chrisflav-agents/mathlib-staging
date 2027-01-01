@@ -1,0 +1,104 @@
+/-
+Copyright (c) 2027 Christian Merten. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Christian Merten
+-/
+module
+
+public import MathlibStaging.GroupTheory.Coxeter.E7.Subs
+public import MathlibStaging.GroupTheory.Coxeter.E7.Global
+public import MathlibStaging.GroupTheory.Coxeter.E7.Reps0
+public import MathlibStaging.GroupTheory.Coxeter.E7.Reps1
+public import MathlibStaging.GroupTheory.Coxeter.E7.Reps2
+public import MathlibStaging.GroupTheory.Coxeter.E7.Reps3
+public import MathlibStaging.GroupTheory.Coxeter.E7.Reps4
+public import MathlibStaging.GroupTheory.Coxeter.E7.Reps5
+public import MathlibStaging.GroupTheory.Coxeter.E7.Rows0
+public import MathlibStaging.GroupTheory.Coxeter.E7.Rows1
+public import MathlibStaging.GroupTheory.Coxeter.E7.Rows2
+public import MathlibStaging.GroupTheory.Coxeter.E7.Rows3
+public import MathlibStaging.GroupTheory.Coxeter.E7.Rows4
+public import MathlibStaging.GroupTheory.Coxeter.E7.Rows5
+public import MathlibStaging.GroupTheory.Coxeter.E7.Rows6
+public import MathlibStaging.GroupTheory.Coxeter.E7.Rows7
+public import MathlibStaging.GroupTheory.Coxeter.E7.Rows8
+public import MathlibStaging.GroupTheory.Coxeter.E7.Rows9
+public import MathlibStaging.GroupTheory.Coxeter.E7.Rows10
+public import MathlibStaging.GroupTheory.Coxeter.E7.Rows11
+public import MathlibStaging.GroupTheory.Coxeter.E7.Rows12
+
+/-!
+# Lewis's conjecture for the Coxeter group of type E₇
+
+Lewis's conjecture (Douvropoulos–Lewis, arXiv 2209.00774, Conjecture 1; P. Wegener,
+arXiv 2609.27060, Conjecture 1.1) says that in a finite Coxeter group `W` two reflection
+factorizations of the same element are Hurwitz equivalent if and only if they generate the same
+subgroup `H` of `W` and have the same multiset of `H`-conjugacy classes. Here we prove it for the
+type E₇ (the Weyl group of E₇, of order 2903040), for every Coxeter system of that type, all
+reflection subgroups at once and factorizations of every length.
+
+The proof checks the certificate `CoxeterMatrix.E₇.data` of
+`MathlibStaging.GroupTheory.Coxeter.E7.Certificate` with the verified checker by stabilizer
+chains `Hurwitz.ChainCertificate.Data.lewisConjecture`, using the nested coset model of
+`MathlibStaging.GroupTheory.Coxeter.E7.Model` and the reflections of
+`MathlibStaging.GroupTheory.Coxeter.E7.Basic`. All computations are checked by the kernel.
+
+## Main results
+
+* `CoxeterMatrix.E₇.lewisConjecture`: Lewis's conjecture for every Coxeter system of type E₇.
+* `CoxeterMatrix.E₇.hurwitzEquiv_iff`: the same statement, spelled out.
+-/
+
+@[expose] public section
+
+namespace CoxeterMatrix.E₇
+
+open Hurwitz Hurwitz.ChainCertificate Hurwitz.ChainCertificate.Data
+
+/-! ### The checks -/
+
+theorem reps_length : data.orb.reps.length = 832 := by decide +kernel
+
+theorem checkReps_all : data.checkReps 0 data.orb.reps.length = true := by
+  rw [reps_length, show (832 : ℕ) = 144 + 145 + 146 + 146 + 145 + 106 from rfl]
+  repeat rw [checkReps_add]
+  simp only [Nat.reduceAdd, Bool.and_self,
+    checkReps_part0, checkReps_part1, checkReps_part2, checkReps_part3, checkReps_part4,
+    checkReps_part5]
+
+theorem checkRowsN_all : checkRowsN data.orb 0 data.orb.reps.length = true := by
+  rw [reps_length, show (832 : ℕ) = 48 + 60 + 75 + 63 + 64 + 72 + 74 + 73 + 85 + 60 + 67 + 54 + 37
+    from rfl]
+  repeat rw [checkRowsN_add]
+  simp only [Nat.reduceAdd, Bool.and_self,
+    checkRows_part0, checkRows_part1, checkRows_part2, checkRows_part3, checkRows_part4,
+    checkRows_part5, checkRows_part6, checkRows_part7, checkRows_part8, checkRows_part9,
+    checkRows_part10, checkRows_part11, checkRows_part12]
+
+theorem checkRows_all : data.orb.checkRows 0 data.orb.reps.length = true :=
+  checkRows_of_checkRowsN (fun _ _ => Nat.mod_lt _ (by norm_num)) checkRowsN_all
+
+variable {W : Type*} [Group W] (cs : CoxeterSystem CoxeterMatrix.E₇ W)
+
+/-! ### Lewis's conjecture -/
+
+/-- **Lewis's conjecture for E₇.** In a Coxeter group of type E₇, two lists of reflections are
+Hurwitz equivalent if and only if they have the same product, generate the same subgroup `H` and
+have the same multiset of `H`-conjugacy classes. -/
+theorem lewisConjecture : LewisConjecture {t | cs.IsReflection t} := by
+  have : {t | cs.IsReflection t} = Set.range (refl cs) := Set.ext (isReflection_iff cs)
+  rw [this]
+  exact Hurwitz.ChainCertificate.Data.lewisConjecture (isModel cs) (perm_injective cs)
+    checkSubs_eq checkGlobal_eq checkReps_all checkRows_all
+
+/-- **Lewis's conjecture for E₇**, spelled out: two reflection factorizations `l` and `l'` in a
+Coxeter group of type E₇ are Hurwitz equivalent if and only if they are factorizations of the
+same element, generate the same subgroup `H` and have the same multiset of `H`-conjugacy
+classes. -/
+theorem hurwitzEquiv_iff {l l' : List W} (hl : ∀ t ∈ l, cs.IsReflection t)
+    (hl' : ∀ t ∈ l', cs.IsReflection t) :
+    Hurwitz.HurwitzEquiv l l' ↔ l.prod = l'.prod ∧ Hurwitz.closure l = Hurwitz.closure l' ∧
+      Hurwitz.classes (Hurwitz.closure l) l = Hurwitz.classes (Hurwitz.closure l) l' :=
+  lewisConjecture cs l l' hl hl'
+
+end CoxeterMatrix.E₇

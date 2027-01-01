@@ -20,9 +20,10 @@ for the checker by stabilizer chains `Hurwitz.ChainCertificate.Data`, and proves
 describe every Coxeter system of type E₇ (`CoxeterMatrix.E₇.isModel`), with the reflections
 `refl cs` and the faithful permutation representation on the 126 roots. The relation `val` of the
 roots is the inner product (plus `2`), and the reflection of the root `z` is `z % 63` (the roots
-`k` and `k + 63` are opposite). It also checks the subgroups (`checkSubs_eq`) and the global
-data (`checkGlobal_eq`). The checks of the representatives and of the table are in
-`MathlibStaging.GroupTheory.Coxeter.E7.Reps` and `MathlibStaging.GroupTheory.Coxeter.E7.Rows`.
+`k` and `k + 63` are opposite). The checks of the subgroups, of the global data, of the
+representatives and of the table are in `MathlibStaging.GroupTheory.Coxeter.E7.Subs`,
+`MathlibStaging.GroupTheory.Coxeter.E7.Global`, `MathlibStaging.GroupTheory.Coxeter.E7.Reps*` and
+`MathlibStaging.GroupTheory.Coxeter.E7.Rows*`.
 -/
 
 @[expose] public section
@@ -68,10 +69,6 @@ def data : Hurwitz.ChainCertificate.Data where
   K := 2
   dfuel := 64
   chains := chains
-
-theorem checkSubs_eq : data.orb.checkSubs = true := by decide +kernel
-
-theorem checkGlobal_eq : data.checkGlobal = true := by decide +kernel
 
 theorem letter_seven {j : ℕ} (hj : j < 7) : letter 7 j = ⟨j, hj⟩ := by
   ext

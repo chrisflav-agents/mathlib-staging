@@ -120,7 +120,15 @@ def sub_data(H):
             if nb == 0: break
         Y = pair_orbit(H, gamma, 10 ** 6)
         best = (gamma, Y)
-    return dict(mask=H, hl=hl, cls=cls, gamma=best[0], Y=sorted(code(list(y)) for y in best[1]))
+    gens = []
+    if len(best[0]) > 2 and len(best[1]) > 40:
+        # a large point set with a base of three roots: closed under a simple system of H, with
+        # membership by the mask of the codes (at most 126³ bits)
+        assert len(best[0]) == 3, best[0]
+        from canon import simple_system
+        gens = sorted(pos(r) for r in simple_system(H))
+    return dict(mask=H, hl=hl, cls=cls, gamma=best[0], Y=sorted(code(list(y)) for y in best[1]),
+                gens=gens)
 
 def parmask(cls, w):
     m = 0

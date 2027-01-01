@@ -5,6 +5,8 @@ Authors: Christian Merten
 -/
 module
 
+public import MathlibStaging.GroupTheory.Coxeter.E7.Subs
+public import MathlibStaging.GroupTheory.Coxeter.E7.Global
 %IMPORTS%
 /-!
 # Lewis's conjecture for the Coxeter group of type E₇

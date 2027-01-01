@@ -68,7 +68,15 @@ structure Sub where
   /-- The codes of the images of the base points under the subgroup (a set closed under the
   generators). -/
   pts : List ℕ
+  /-- Generators of the subgroup (elements of `T` whose conjugation orbit contains `elts`) under
+  which `pts` is closed; if empty, `pts` is closed under all of `elts` (see `Sub.pgens`). If
+  given, membership in `pts` is tested by the mask of the codes. -/
+  gens : List ℕ := []
   deriving Inhabited
+
+/-- The generators under which the point set of a subgroup is closed: `gens`, or all of `elts`
+if `gens` is empty. -/
+def Sub.pgens (s : Sub) : List ℕ := if s.gens = [] then s.elts else s.gens
 
 /-- A representative of a certificate. -/
 structure Rep where
@@ -209,10 +217,11 @@ def points (y : ℕ) : ℕ → List ℕ
 def imgCode (m k y : ℕ) : ℕ := D.code ((D.points y m).map (D.rp k))
 
 /-- Membership of `y` in the point set of the subgroup `s`, given the mask `P` of its codes: by
-the mask if the base has at most two points, by a search in the list otherwise (then the mask
-would be too large for the kernel). -/
+the mask if the base has at most two points or generators `gens` are given (then the point set is
+only checked to be closed under the generators), by a search in the list otherwise (then the mask
+could be too large for the kernel). -/
 def memPts (s : Sub) (P y : ℕ) : Bool :=
-  if s.base.length ≤ 2 then P.testBit y else s.pts.contains y
+  if s.base.length ≤ 2 ∨ s.gens ≠ [] then P.testBit y else s.pts.contains y
 
 theorem memPts_bitsOf (s : Sub) (y : ℕ) :
     memPts s (bitsOf s.pts) y = (bitsOf s.pts).testBit y := by
@@ -236,7 +245,9 @@ def checkSub (s : Sub) : Bool :=
         Tables.subset c.2 (D.tables.orbit s.elts (2 ^ c.1))) &&
     (m == 2 ^ D.n - 1 ||
       (s.base.all (decide <| · < D.d) && memPts s P (D.code s.base) &&
-        s.pts.all (fun y => s.elts.all fun k => memPts s P (D.imgCode s.base.length k y)) &&
+        (s.gens.isEmpty ||
+          s.gens.all (m.testBit ·) && Tables.subset m (D.tables.orbit s.gens (bitsOf s.gens))) &&
+        s.pts.all (fun y => s.pgens.all fun k => memPts s P (D.imgCode s.base.length k y)) &&
         (List.range D.n).all fun k => m.testBit k || !memPts s P (D.code (s.base.map (D.rp k)))))
 
 /-- The checks of the subgroups. -/
@@ -457,27 +468,57 @@ structure SubOK (s : Sub) : Prop where
     (D.tables.orbit s.elts (2 ^ c.1)).testBit k = true
   pts : s.mask = 2 ^ D.n - 1 ∨ ((∀ b ∈ s.base, b < D.d) ∧
     (bitsOf s.pts).testBit (D.code s.base) = true ∧
-    (∀ y ∈ s.pts, ∀ k ∈ s.elts, (bitsOf s.pts).testBit (D.imgCode s.base.length k y) = true) ∧
+    (∀ k ∈ s.pgens, s.mask.testBit k = true) ∧
+    (∀ k, s.mask.testBit k = true →
+      (D.tables.orbit s.pgens (bitsOf s.pgens)).testBit k = true) ∧
+    (∀ y ∈ s.pts, ∀ k ∈ s.pgens, (bitsOf s.pts).testBit (D.imgCode s.base.length k y) = true) ∧
     ∀ k < D.n, s.mask.testBit k = false →
       (bitsOf s.pts).testBit (D.code (s.base.map (D.rp k))) = false)
 
 omit [Group G] hM in
+/-- An orbit contains its start. -/
+theorem testBit_orbit_of_start {gens : List ℕ} {start k : ℕ} (h : start.testBit k = true) :
+    (D.tables.orbit gens start).testBit k = true := by
+  unfold Tables.orbit
+  induction D.tables.fuel with
+  | zero => simpa using h
+  | succ f ih =>
+    rw [Function.iterate_succ_apply', Tables.testBit_conjStep]
+    exact Or.inl ih
+
+omit [Group G] hM in
 theorem subOK_of_checkSub {s : Sub} (h : D.checkSub s = true) : D.SubOK s := by
   simp only [checkSub, memPts_bitsOf, Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq,
-    List.all_eq_true, Bool.or_eq_true, List.mem_range, Bool.not_eq_true', Tables.subset_iff] at h
+    List.all_eq_true, Bool.or_eq_true, List.mem_range, Bool.not_eq_true', Tables.subset_iff,
+    List.isEmpty_iff] at h
   obtain ⟨⟨⟨⟨hlt, he⟩, hu⟩, hc⟩, hp⟩ := h
   refine ⟨hlt, he, hu, fun c hc' => (hc c hc').1.1.1, fun c hc' => (hc c hc').1.1.2,
     fun c hc' t ht k hk hb => ?_, fun c hc' => (hc c hc').2, ?_⟩
   · have := (hc c hc').1.2 t ht k
     rw [Tables.mem_elts] at this
     exact this ⟨hk, hb⟩
-  · rcases hp with hp | ⟨⟨⟨hb, h1⟩, h2⟩, h3⟩
+  · rcases hp with hp | ⟨⟨⟨⟨hb, h1⟩, hg⟩, h2⟩, h3⟩
     · exact Or.inl hp
-    · refine Or.inr ⟨hb, h1, h2, fun k hk hm => ?_⟩
-      rcases h3 k hk with h | h
-      · rw [h] at hm
-        exact absurd hm (by decide)
-      · exact h
+    · refine Or.inr ⟨hb, h1, ?_, ?_, h2, fun k hk hm => ?_⟩
+      · intro k hk
+        by_cases h0 : s.gens = []
+        · simp only [Sub.pgens, h0, ↓reduceIte] at hk
+          rw [← he, testBit_bitsOf]
+          exact hk
+        · simp only [Sub.pgens, h0, ↓reduceIte] at hk
+          exact (hg.resolve_left h0).1 k hk
+      · intro k hk
+        by_cases h0 : s.gens = []
+        · simp only [Sub.pgens, h0, ↓reduceIte]
+          refine testBit_orbit_of_start ?_
+          rw [he]
+          exact hk
+        · simp only [Sub.pgens, h0, ↓reduceIte]
+          exact (hg.resolve_left h0).2 k hk
+      · rcases h3 k hk with h | h
+        · rw [h] at hm
+          exact absurd hm (by decide)
+        · exact h
 
 omit [Group G] hM in
 theorem subOK_sub (hs : D.checkSubs = true) {j : ℕ} (hj : j < D.subs.length) :
@@ -537,15 +578,15 @@ theorem testBit_of_mem_closure {r : Rep} (hr : D.NFOK r) {k : ℕ} (hk : k < D.n
     (h : ρ k ∈ closure (W ρ r)) : (D.sub r.sub).mask.testBit k = true := by
   have hsub := subOK_sub hs hr.lt
   set s := D.sub r.sub
-  rcases hsub.pts with hfull | ⟨hb, h0, hcl, hsep⟩
+  rcases hsub.pts with hfull | ⟨hb, h0, hgs, hgo, hcl, hsep⟩
   · rw [hfull, Nat.testBit_two_pow_sub_one, decide_eq_true_eq]
     exact hk
   · set P := bitsOf s.pts
     let img : G → ℕ := fun g => D.code (s.base.map (pv D φ g))
-    have hstep : ∀ t ∈ s.elts, ∀ g : G, P.testBit (img g) = true →
+    have hstep : ∀ t ∈ s.pgens, ∀ g : G, P.testBit (img g) = true →
         P.testBit (img (ρ t * g)) = true := by
       intro t ht g hg
-      have htn : t < D.n := hsub.lt_of_testBit (hsub.mem_elts_iff.1 ht)
+      have htn : t < D.n := hsub.lt_of_testBit (hgs t ht)
       have hpts := hcl _ ((testBit_bitsOf _ _).1 hg) t ht
       have hlen : (s.base.map (pv D φ g)).length = s.base.length := List.length_map _
       rw [imgCode, ← hlen, points_code (fun y hy => by
@@ -555,11 +596,19 @@ theorem testBit_of_mem_closure {r : Rep} (hr : D.NFOK r) {k : ℕ} (hk : k < D.n
       refine List.map_congr_left fun b hb' => ?_
       simp only [Function.comp_apply]
       rw [pv_mul _ _ (hb b hb'), rp_eq_pv hM htn (pv_lt (hb b hb'))]
-    have hle : closure (W ρ r) ≤ Subgroup.closure (ρ '' {k | k ∈ s.elts}) := by
+    have hle : closure (W ρ r) ≤ Subgroup.closure (ρ '' {k | k ∈ s.pgens}) := by
       refine Subgroup.closure_le _ |>.2 fun x hx => ?_
       obtain ⟨k, hk, rfl⟩ := List.mem_map.1 hx
-      exact Subgroup.subset_closure ⟨k, hsub.mem_elts_iff.2 (hr.sub k hk), rfl⟩
-    have hall : ∀ g ∈ Subgroup.closure (ρ '' {k | k ∈ s.elts}), P.testBit (img g) = true := by
+      refine Tables.orbit_induction (D := D.tables)
+        (fun k => ρ k ∈ Subgroup.closure (ρ '' {k | k ∈ s.pgens})) (fun k hk => ?_)
+        (fun k hk t ht h => ?_) k (hgo k (hr.sub k hk))
+      · rw [testBit_bitsOf] at hk
+        exact Subgroup.subset_closure ⟨k, hk, rfl⟩
+      · rw [tables_cj, hM.ρ_cj t (hsub.lt_of_testBit (hgs t ht)) k hk]
+        have hts : ρ t ∈ Subgroup.closure (ρ '' {k | k ∈ s.pgens}) :=
+          Subgroup.subset_closure ⟨t, ht, rfl⟩
+        exact Subgroup.mul_mem _ (Subgroup.mul_mem _ hts h) (Subgroup.inv_mem _ hts)
+    have hall : ∀ g ∈ Subgroup.closure (ρ '' {k | k ∈ s.pgens}), P.testBit (img g) = true := by
       intro g hg
       induction hg using Subgroup.closure_induction_left with
       | one =>
