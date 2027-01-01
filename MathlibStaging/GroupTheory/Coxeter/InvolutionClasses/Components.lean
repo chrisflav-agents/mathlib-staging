@@ -58,4 +58,10 @@ theorem card_range_le_card_connectedComponent [Finite V] {α : Type*} (c : V →
   rintro ⟨_, v, rfl⟩
   exact ⟨G.connectedComponentMk v, rfl⟩
 
+theorem card_connectedComponent_eq_of_forall_not_adj [Finite V] (h : ∀ v w, ¬G.Adj v w) :
+    Nat.card G.ConnectedComponent = Nat.card V := by
+  refine le_antisymm (Nat.card_le_card_of_surjective _ fun C => C.exists_rep.imp fun _ h => h) ?_
+  have := G.card_range_le_card_connectedComponent id fun v w hvw => absurd hvw (h v w)
+  rwa [Set.range_id, Nat.card_univ] at this
+
 end SimpleGraph

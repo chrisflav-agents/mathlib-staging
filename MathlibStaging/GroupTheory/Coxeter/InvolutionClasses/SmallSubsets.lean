@@ -365,4 +365,33 @@ theorem IsCentral.four_le_countThree [Fintype B] (hB : Fintype.card B = 4)
   · have := hc.ncard_eq; omega
   · rw [hc.countThree_eq]; decide
 
+set_option maxRecDepth 2000 in
+/-- If an irreducible diagram on four generators is spherical (`A₄`, `B₄`, `D₄`, `F₄` or `H₄`),
+then at least two of its edges have label `3`. -/
+theorem IsSpherical.four_le_countThree [Fintype B] (hB : Fintype.card B = 4)
+    (hirr : M.IsIrreducible) (h : M.IsSpherical Set.univ) : 4 ≤ M.countThree := by
+  have : Nonempty B := Fintype.card_pos_iff.1 (by omega)
+  obtain ⟨i⟩ := this
+  have hc := h i (Set.mem_univ i)
+  rw [hirr.component_univ] at hc
+  have h4 : (Set.univ : Set B).ncard = 4 := by
+    rw [Set.ncard_univ, Nat.card_eq_fintype_card, hB]
+  rcases hc with ⟨j, hj⟩ | ⟨j, k, -, hjk, -⟩ | ⟨r, hr, hc | hc⟩ | ⟨r, hr, hc⟩ | hc | hc | hc | hc |
+    hc | hc
+  · rw [hj, Set.ncard_singleton] at h4; omega
+  · have := (Set.ncard_insert_le j {k}).trans_eq (by rw [Set.ncard_singleton])
+    rw [← hjk] at this; omega
+  · obtain rfl : r = 4 := by have := hc.ncard_eq; omega
+    rw [hc.countThree_eq]; decide
+  · obtain rfl : r = 4 := by have := hc.ncard_eq; omega
+    rw [hc.countThree_eq]; decide
+  · obtain rfl : r = 4 := by have := hc.ncard_eq; omega
+    rw [hc.countThree_eq]; decide
+  · have := hc.ncard_eq; omega
+  · have := hc.ncard_eq; omega
+  · have := hc.ncard_eq; omega
+  · rw [hc.countThree_eq]; decide
+  · have := hc.ncard_eq; omega
+  · rw [hc.countThree_eq]; decide
+
 end CoxeterMatrix
