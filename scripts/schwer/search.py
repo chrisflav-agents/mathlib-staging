@@ -189,15 +189,15 @@ def point_reflection_classes(lattice, n):
 
 
 def affine():
-    lines = ["# Affine diagrams of rank <= 5: cc2Formula vs. the values tabulated in C4\n",
-             "| type | rank | terms |pi_0(Gamma^k)| | cc2Formula | C4 |",
+    lines = ["# Affine diagrams of rank <= 5: cc2Formula vs. the arXiv v1 tables of C4\n",
+             "| type | rank | terms |pi_0(Gamma^k)| | cc2Formula | arXiv v1 table |",
              "|---|---|---|---|---|"]
     for name, n, d, c4 in AFFINE:
         t = cc2_terms(n, _diag(n, d))
         flag = "" if sum(t) == c4 else " (differs)"
         lines.append(f"| {name} | {n} | {t} | {sum(t)} | {c4}{flag} |")
     lines.append("")
-    lines.append("Independent check of the top term |pi_0(Gamma^{n-1})| for C~_{n-1} and B~_{n-1}:")
+    lines.append("Separate check of the top term |pi_0(Gamma^{n-1})| for C~_{n-1} and B~_{n-1}:")
     lines.append("rank-(n-1) involutions of an affine Weyl group of rank n are the point reflections;")
     lines.append("their classes are the W_0-orbits on Q/2Q (computed by brute force).\n")
     for name, n, lat in [("C~2", 3, "Z"), ("C~3", 4, "Z"), ("C~4", 5, "Z"),
@@ -206,6 +206,15 @@ def affine():
         t = cc2_terms(n, _diag(n, entry[2]))
         lines.append(f"- {name}: point-reflection classes = {point_reflection_classes(lat, n - 1)},"
                      f" |pi_0(Gamma^{n - 1})| = {t[n - 2]}")
+    lines.append("")
+    lines.append("C~_n for n <= 9 (path 4-3-...-3-4 on n+1 vertices), cc2Formula computed with the"
+                 " table-based definition (`fast.py`):\n")
+    lines.append("| type | rank | cc2Formula |")
+    lines.append("|---|---|---|")
+    for n in range(2, 10):
+        m = _diag(n + 1, _path([4] + [3] * (n - 2) + [4]))
+        t = cc2_terms_fast(n + 1, label_fn(n + 1, m))
+        lines.append(f"| C~{n} | {n + 1} | {sum(t)} |")
     out = "\n".join(lines) + "\n"
     open(os.path.join(OUT, "affine.md"), "w").write(out)
     print(out)

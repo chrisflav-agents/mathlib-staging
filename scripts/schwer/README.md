@@ -130,30 +130,33 @@ shows the all-even 5-path has cc2Formula = 23. The upper bound is only computed.
 along the same lines would need about 2.4 million normal forms. As a consistency check, `crosscheck5.py` compares `coxeter.py` with
 `fast.py` on all top rank-5 orbits and on 30000 random rank-5 diagrams, with no mismatch.
 
-## A discrepancy with the tables of C4
+## Errata for C4
 
-For rank ≤ 5 affine types, `search.py affine` (output in `output/affine.md`) compares cc2Formula with
-the values tabulated in C4. They agree except for C̃₃, B̃₄ and C̃₄:
+C4 is Schwer et al., Algebr. Represent. Theory 28 (2025); the arXiv v1 contains affine tables that the
+published version replaces by closed formulas (Theorem 5.3). `search.py affine` (output in
+`output/affine.md`) computes cc2Formula with C4's definitions and compares it with both.
 
-| type | here | C4 |
+Against the **published** Theorem 5.3, two values are wrong:
+
+| type | cc2Formula here | published |
 |---|---|---|
-| C̃₃ | 3 + 5 + 4 = 12 | 3 + 5 + 3 = 11 |
-| B̃₄ | 2 + 5 + 5 + 4 = 16 | 2 + 5 + 5 + 2 = 14 |
-| C̃₄ | 3 + 6 + 7 + 5 = 21 | 3 + 6 + 7 + 4 = 20 |
+| C̃ₙ, n = 4, …, 9 | 21, 33, 49, 69, 94, 124 | 20, 30, 42, 56, 72, 90 (formula for n ≥ 4) |
+| Ẽ₈ | 15 | 14 |
 
-In each case only the top term differs. That term can be checked independently of the k-odd graphs:
-- The rank-(n−1) involutions of an affine Weyl group W₀ ⋉ Q^∨ of rank n are the point reflections
-  x ↦ −x + v, v ∈ Q^∨.
-- Their conjugacy classes are the W₀-orbits on Q^∨ / 2Q^∨. For C̃_{n−1} (Q^∨ = ℤ^{n−1}) this gives
-  n classes, one for each possible number of odd coordinates. For B̃_{n−1} (Q^∨ = D_{n−1}) the
-  orbits are computed by brute force.
+- The C̃ₙ values for n ≤ 9 are computed in `search.py affine`. They were also confirmed for C̃₃, B̃₄,
+  C̃₄, C̃₅, B̃₅ by brute-force conjugacy classes of involutions in Q^∨ ⋊ W₀, and through
+  Richardson–Deodhar classification of W-classes of J with w_J = −1.
+- Ẽ₈ (rank 9): it is the Γ⁷ term that differs. Γ⁷ has the two vertices E₇ and D₆ × A₁, which are not
+  conjugate, so that term is at least 2 where the published count uses 1.
 
-This check gives 4, 4 and 5, matching the values here. The tabulated values are lower (3, 2 and 4)
-and agree with neither computation.
+The arXiv v1 tables additionally list C̃₃ = 11 and B̃₄ = 14, which contradict the paper's own formulas
+(12 and 16) and are corrected in the journal version; v1 also has wrong entries for B̃₅ and beyond,
+C̃₅ and beyond, and D̃₆. Here C̃₃ attains f(4) = 12.
 
-In particular C̃₃ attains f(4) = 12, although C4 lists 11 for it. Ẽ₈ (rank 9) shows a similar
-mismatch in the Γ⁷ term: here E₇ and D₆ × A₁ are two vertices of Γ⁷ that cannot be conjugate,
-while C4 lists 1 for that term. We have not investigated this further.
+The top term |π₀(Γ^{n−1})| can be checked without the k-odd graphs: the rank-(n−1) involutions of an
+affine Weyl group W₀ ⋉ Q^∨ are the point reflections x ↦ −x + v, and their conjugacy classes are the
+W₀-orbits on Q^∨ / 2Q^∨. For C̃_{n−1} this gives n classes, and for B̃_{n−1} (Q^∨ = D_{n−1}) the orbits are
+computed by brute force; this gives 4, 4, 5 for C̃₃, B̃₄, C̃₄, matching the values here.
 
 ## Reproducing
 
@@ -165,7 +168,7 @@ All commands were run with `nice -n 19` on one core.
 | `python3 -I search.py rank4` | 10 s | `output/rank4.md`, `output/rank4_irreducible_orbits.json` |
 | `python3 -I search.py rank5 I 4` for I = 0, …, 3 | 5–15 min each, two at a time | `output/rank5_chunk_*.json` |
 | `python3 -I search.py merge5 4` | | `output/rank5.md`, `output/rank5_top_orbits.json` |
-| `python3 -I search.py affine` | | `output/affine.md` |
+| `python3 -I search.py affine` | < 1 min | `output/affine.md` (includes C̃ₙ for n ≤ 9) |
 | `python3 -I local_search.py 6 420 1` | 7 min | see `output/local_search.md` |
 | `python3 -I crosscheck5.py 30000 7` | 3 min | prints the number of mismatches |
 

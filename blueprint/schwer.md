@@ -517,7 +517,7 @@ The assessment of each item is collected in the ranking table of §4.
     call the extremal groups infinite); attained by C̃₃ and by the all-even paths;
   - f(5) = 23: the lower bound is proved in Lean, the upper bound is computed;
   - the tribonacci pattern of all-even paths fails from rank 6 on.
-  - See Plan 3, which also records discrepancies in C4's affine tables (C̃₃, B̃₄, C̃₄, Ẽ₈).
+  - See Plan 3, which also records errata in the published C̃ₙ formula (n ≥ 4) and the Ẽ₈ value of C4.
 
 **C4-c. Classes of elements of order m.**
 - Where: C4, item c.
@@ -892,14 +892,18 @@ write-up must say that the CAT(0) conclusion relies on the cited, unformalised g
     finds 45 > 43 in rank 6 (C̃₄ with a 4-leaf at the middle vertex) and 85 > 80 in rank 7.
   - So f(n) ≥ T(n) − 1 for all n, strictly for n = 6, 7. We have no conjecture for the exact
     value.
-- **A discrepancy with C4's tables.**
-  - Computed with C4's definitions, cc2Formula is 12 for C̃₃, 16 for B̃₄ and 21 for C̃₄. C4
-    tabulates 11, 14 and 20, and their closed formula for C̃_{2k} gives 20 for C̃₄.
-  - In each case only the top term |π₀(Γ^{n−1})| differs. That term is the number of classes of
-    point reflections x ↦ −x + v. This is the number of W₀-orbits on Q^∨/2Q^∨, which an independent
-    brute-force count confirms is 4, 4, 5 (`scripts/schwer/search.py affine`).
-  - Similarly, for Ẽ₈, Γ⁷ has the two non-isomorphic vertices E₇ and D₆ × A₁, while C4 lists 1.
-  - C̃₃, the rank-4 extremal example, is one of the affected entries.
+- **Errata in C4 (Algebr. Represent. Theory 28, 2025).**
+  - The published version has no affine tables; Theorem 5.3 gives closed formulas. Computed with C4's
+    definitions, cc2Formula for C̃ₙ, n = 4, …, 9, is 21, 33, 49, 69, 94, 124, whereas the formula of
+    Theorem 5.3 gives 20, 30, 42, 56, 72, 90 (`scripts/schwer/search.py affine`).
+  - For Ẽ₈ the published value is 14 and the computed one is 15. It is the Γ⁷ term that differs: Γ⁷
+    contains both E₇ and D₆ × A₁, which are not conjugate.
+  - The arXiv v1 tables list C̃₃ = 11 and B̃₄ = 14, contradicting the paper's own formulas (12 and 16);
+    this is fixed in the journal version. The v1 tables are also wrong for B̃₅ and beyond, C̃₅ and
+    beyond, and D̃₆.
+  - These values were confirmed three ways: C4's definitions, Richardson–Deodhar classification of
+    W-classes of J with w_J = −1, and brute force in Q^∨ ⋊ W₀ (C̃₃, B̃₄, C̃₄, C̃₅, B̃₅). C̃₃ = 12 is the
+    rank-4 extremal example.
 
 **Reduction to a finite problem (checked, and proved in Lean for `cc2Formula`).**
 - Γ^k depends on the diagram only through three things:
@@ -935,7 +939,7 @@ write-up must say that the CAT(0) conclusion relies on the cited, unformalised g
   - C4's Thm 1.1;
   - Coxeter's classification, which identifies the table-based `IsSpherical` with finiteness of W
     and the central types with the types of nontrivial centre.
-- *Computed only*: the rank-5 upper bound cc2Formula ≤ 23 and the list of its 13 extremal orbits. Two independent Python implementations
+- *Computed only*: the rank-5 upper bound cc2Formula ≤ 23 and the list of its 13 extremal orbits. Two Python implementations (sharing the table-based definition)
   agree on all rank-4 diagrams and on 30 098 rank-5 samples, and the Lean checker's rank-4 maximum
   matches the Python result.
 - *Heuristic*: the rank-6 and rank-7 lower bounds 45 and 85.
@@ -945,7 +949,7 @@ write-up must say that the CAT(0) conclusion relies on the cited, unformalised g
   branch-and-bound over partial diagrams with a proved monotone bound.
 - Decide whether f(n) grows like the tribonacci numbers. The rank-6 and rank-7 examples
   (C̃-paths with 4-leaves) suggest a family to analyse.
-- Report the discrepancies in C4's affine tables to the authors.
+- Report to the authors the errors in the published Theorem 5.3 (C̃ₙ, n ≥ 4) and in the Ẽ₈ value.
 
 ### Also worth planning next (rank 4)
 
