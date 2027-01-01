@@ -1,6 +1,6 @@
-"""Stabilizer generators with braid words, one per non-trivial candidate of the stabilizer
-chains: for the representative w, level i and live candidate z, a bidirectional search from w to
-the conjugates conj a w by the elements a of the stabilizer fixing the base points b_0, ...,
+"""Stabilizer generators with braid words, one per non-trivial live candidate of the chains of
+`chains.py`: for the representative w, level i and live candidate z, a bidirectional search from w
+to the conjugates conj a w by the elements a of the stabilizer fixing the base points b_0, ...,
 b_{i-1} and mapping b_i to z (so the covering word of z is the generator alone). For the
 representatives with the whole group as stabilizer: the simple reflections. Usage:
 `python3 stabgens.py LO HI MAXN SECONDS`; checkpoints `stabgens_LO_HI.pkl` (dict rep index ->
@@ -13,34 +13,27 @@ import stabs as SS
 STABS = pickle.load(open(os.path.join(HERE, 'stabs.pkl'), 'rb'))
 reps, rks, rgs = pickle.load(open(os.path.join(HERE, 'reps.pkl'), 'rb'))
 
-def sub_elements(st, i):
-    """the elements of the stabilizer fixing b_0, ..., b_{i-1}: U_i U_{i+1} ..."""
-    base, ord_, trans, order = st
-    els = [ID]
-    for U in reversed(trans[i:]):
-        els = [mul(u, e) for u in U.values() for e in els]
-    return els
+CHAINS = pickle.load(open(os.path.join(HERE, 'chains.pkl'), 'rb'))
 
 def row(i, maxn):
     w = reps[i]; st = STABS[i]
-    base, ord_, trans, order = st
-    if order == ORDER:
+    if st[3] == ORDER:
         out = []
         for k in range(RANK):
             word = [] if not w else bibfs(w, {conjt(S[k], w)}, maxn)
             out.append(('simple', k, S[k], word))
         return out
+    base, ord_, levels = CHAINS[i][0]
+    els = SS.elements(st)
     out = []
-    for lv, U in enumerate(trans):
+    for lv, lev in enumerate(levels):
         b = base[lv]
-        if len(U) == 1: continue
-        rest = sub_elements(st, lv + 1)
-        for z, u in U.items():
-            if z == b: continue
+        fix = [g for g in els if all(g[bb] == bb for bb in base[:lv])]
+        for z, live, _ in lev:
+            if not live or z == b: continue
             tg = {}
-            for e in rest:
-                a = mul(u, e)
-                tg.setdefault(conjt(a, w), a)
+            for a in fix:
+                if a[b] == z: tg.setdefault(conjt(a, w), a)
             word = bibfs(w, set(tg), maxn)
             a = tg[run(w, word)] if word is not None else None
             out.append((lv, z, a, word))

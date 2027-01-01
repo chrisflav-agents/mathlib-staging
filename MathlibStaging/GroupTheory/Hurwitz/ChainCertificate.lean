@@ -111,17 +111,21 @@ def porb (c : ℕ) : ℕ → ℕ → List ℕ
   | 0, _ => []
   | k + 1, y => y :: porb c k (D.orb.pval c y)
 
-/-- The multiplier of `mix`. -/
-def mixMul : ℕ := 11400714819323198485
-
 /-- The increment of `mix`. -/
-def mixAdd : ℕ := 7046029254386353131
+def mixA : ℕ := 0x9E3779B97F4A7C15
 
-/-- The modulus of `mix` (the largest prime below `2 ^ 64`). -/
-def mixMod : ℕ := 18446744073709551557
+/-- The first multiplier of `mix`. -/
+def mixB : ℕ := 0xBF58476D1CE4E5B9
 
-/-- A hash of natural numbers. -/
-def mix (a : ℕ) : ℕ := (a * mixMul + mixAdd) % mixMod
+/-- The second multiplier of `mix`. -/
+def mixC : ℕ := 0x94D049BB133111EB
+
+/-- A hash of natural numbers (the finalizer of SplitMix64, of the argument plus `mixA`). -/
+def mix (a : ℕ) : ℕ :=
+  let z := (a + mixA) % 2 ^ 64
+  let z := (z ^^^ (z >>> 30)) * mixB % 2 ^ 64
+  let z := (z ^^^ (z >>> 27)) * mixC % 2 ^ 64
+  z ^^^ (z >>> 31)
 
 /-- The colour of the point `z` for a representative with subgroup mask `m`, odd mask `o` and
 product code `c`: membership of `rf z` in the subgroup and in the odd classes, and the values of
@@ -253,6 +257,269 @@ def checkGlobal : Bool :=
         D.orb.applyU (OrbitCertificate.Data.word e.1) (D.sroots.headD 0) == e.2) &&
     decide (0 < d) && decide (D.chains.length = D.orb.reps.length) &&
     OrbitCertificate.Data.increasing (D.chains.map (·.fp)) && D.orb.reps.any (·.w == [])
+
+end Data
+
+/-! ### Braid words on codes of lists -/
+
+/-- The code of a list of entries `< 64`: its digits in base `64`, least significant first. -/
+def lcode : List ℕ → ℕ
+  | [] => 0
+  | a :: l => a + 64 * lcode l
+
+/-- The Hurwitz move `m` (as `Hurwitz.Certificate.Tables.move`) on the code `s` of a list of
+length `len`, by arithmetic on the digits. -/
+def nmove (cj : ℕ → ℕ → ℕ) (len m s : ℕ) : ℕ :=
+  if m / 2 + 1 < len then
+    let p := 64 ^ (m / 2)
+    let a := s / p % 64
+    let b := s / (64 * p) % 64
+    let s₀ := s - a * p - b * (64 * p)
+    if m % 2 = 0 then s₀ + cj a b * p + a * (64 * p) else s₀ + b * p + cj b a * (64 * p)
+  else s
+
+/-- The braid word encoded by `c` (base `32`, digits `move + 1`, as
+`Hurwitz.Certificate.Tables.runBase 32`) on the code `s` of a list of length `len`. The test
+`s' = 0` makes the kernel evaluate every intermediate code, so that no long chain of pending
+moves is built. -/
+def nrun (cj : ℕ → ℕ → ℕ) (len : ℕ) : ℕ → ℕ → ℕ → ℕ
+  | 0, _, s => s
+  | f + 1, c, s =>
+    if c = 0 then s else
+      let s' := nmove cj len (c % 32 - 1) s
+      if s' = 0 then nrun cj len f (c / 32) 0 else nrun cj len f (c / 32) s'
+
+/-- The check of one table entry (as `Hurwitz.OrbitCertificate.Data.checkEntry`), with the
+braid word run on the code of the list (`nrun`). -/
+def checkEntryN (D : OrbitCertificate.Data) (w : List ℕ) (t : ℕ)
+    (e : ℕ × ℕ × List ℕ × ℕ) : Bool :=
+  let r := D.rep e.1
+  let u := OrbitCertificate.Data.word e.2.1
+  let tgt := r.w.map (D.conjU u) ++ pairs e.2.2.1
+  decide (e.1 < D.reps.length) && u.all (decide <| · < D.n) &&
+    (w ++ [t]).all (decide <| · < 64) && tgt.all (decide <| · < 64) &&
+    tgt.length == w.length + 1 &&
+    nrun D.cj (w.length + 1) D.mfuel e.2.2.2 (lcode (w ++ [t])) == lcode tgt &&
+    e.2.2.1.all fun p => decide (p < D.n) && (D.sub r.sub).mask.testBit (D.conjU u.reverse p)
+
+/-- The check of the row `i` of the table with `checkEntryN`. -/
+def checkRowN (D : OrbitCertificate.Data) (i : ℕ) : Bool :=
+  let row := D.table.getD i []
+  row.length == D.n &&
+    ((List.range D.n).zip row).all fun y => checkEntryN D (D.rep i).w y.1 y.2
+
+/-- The checks of the rows with indices in `[lo, lo + len)` with `checkEntryN`. -/
+def checkRowsN (D : OrbitCertificate.Data) (lo len : ℕ) : Bool :=
+  (List.range' lo len).all (checkRowN D)
+
+/-! ### Codes of lists -/
+
+theorem lcode_append (u v : List ℕ) : lcode (u ++ v) = lcode u + 64 ^ u.length * lcode v := by
+  induction u with
+  | nil => simp [lcode]
+  | cons a u ih =>
+    simp only [List.cons_append, lcode, ih, List.length_cons, pow_succ]
+    ring
+
+theorem lcode_lt {u : List ℕ} (h : ∀ x ∈ u, x < 64) : lcode u < 64 ^ u.length := by
+  induction u with
+  | nil => simp [lcode]
+  | cons a u ih =>
+    have ha := h a (by simp)
+    have ih := ih fun x hx => h x (by simp [hx])
+    simp only [lcode, List.length_cons, pow_succ]
+    omega
+
+theorem lcode_inj : ∀ {u v : List ℕ}, (∀ x ∈ u, x < 64) → (∀ x ∈ v, x < 64) →
+    u.length = v.length → lcode u = lcode v → u = v
+  | [], [], _, _, _, _ => rfl
+  | a :: u, b :: v, hu, hv, hl, h => by
+    have ha := hu a (by simp)
+    have hb := hv b (by simp)
+    simp only [lcode] at h
+    have e1 : a = b := by omega
+    have e2 : lcode u = lcode v := by omega
+    rw [e1, lcode_inj (fun x hx => hu x (by simp [hx])) (fun x hx => hv x (by simp [hx]))
+      (by simpa using hl) e2]
+  | [], _ :: _, _, _, hl, _ => absurd hl (by simp)
+  | _ :: _, [], _, _, hl, _ => absurd hl (by simp)
+
+section move
+
+variable (D : Tables) (hcj : ∀ a b, D.cj a b < 64)
+include hcj
+
+omit hcj in
+theorem move_length (m : ℕ) (l : List ℕ) : (D.move m l).length = l.length := by
+  unfold Tables.move
+  split
+  · rename_i a b r h
+    have := congrArg List.length h
+    simp only [List.length_drop, List.length_cons] at this
+    split_ifs <;> simp <;> omega
+  · rfl
+
+theorem move_lt64 (m : ℕ) {l : List ℕ} (hl : ∀ x ∈ l, x < 64) : ∀ x ∈ D.move m l, x < 64 := by
+  unfold Tables.move
+  split
+  · rename_i a b r h
+    have hd : ∀ x ∈ l.drop (m / 2), x < 64 := fun x hx => hl x (List.mem_of_mem_drop hx)
+    rw [h] at hd
+    intro x hx
+    simp only [List.mem_append] at hx
+    rcases hx with hx | hx
+    · exact hl x (List.mem_of_mem_take hx)
+    · split_ifs at hx with hm
+      · simp only [List.mem_cons] at hx
+        rcases hx with rfl | rfl | hx
+        · exact hcj _ _
+        · exact hd _ (by simp)
+        · exact hd _ (by simp [hx])
+      · simp only [List.mem_cons] at hx
+        rcases hx with rfl | rfl | hx
+        · exact hd _ (by simp)
+        · exact hcj _ _
+        · exact hd _ (by simp [hx])
+  · exact hl
+
+omit hcj in
+theorem nmove_spec (m : ℕ) {l : List ℕ} (hl : ∀ x ∈ l, x < 64) :
+    nmove D.cj l.length m (lcode l) = lcode (D.move m l) := by
+  have hlen : (l.drop (m / 2)).length = l.length - m / 2 := List.length_drop ..
+  rcases hd : l.drop (m / 2) with _ | ⟨a, _ | ⟨b, r⟩⟩
+  · have hc : ¬ m / 2 + 1 < l.length := by rw [hd] at hlen; simp at hlen; omega
+    simp only [nmove, hc, ↓reduceIte, Tables.move, hd]
+  · have hc : ¬ m / 2 + 1 < l.length := by rw [hd] at hlen; simp at hlen; omega
+    simp only [nmove, hc, ↓reduceIte, Tables.move, hd]
+  · rw [hd] at hlen
+    simp only [List.length_cons] at hlen
+    have hc : m / 2 + 1 < l.length := by omega
+    have hdl : ∀ x ∈ l.drop (m / 2), x < 64 := fun x hx => hl x (List.mem_of_mem_drop hx)
+    rw [hd] at hdl
+    have ha : a < 64 := hdl a (by simp)
+    have hb : b < 64 := hdl b (by simp)
+    have htl : (l.take (m / 2)).length = m / 2 := by simp; omega
+    have hA := lcode_lt (u := l.take (m / 2)) fun x hx => hl x (List.mem_of_mem_take hx)
+    rw [htl] at hA
+    have hl' : l = l.take (m / 2) ++ a :: b :: r := by rw [← hd, List.take_append_drop]
+    simp only [Tables.move, hd]
+    unfold nmove
+    simp only [hc, ↓reduceIte]
+    set A := lcode (l.take (m / 2))
+    set P := 64 ^ (m / 2)
+    set R := lcode r
+    have hP : 0 < P := pow_pos (by norm_num) _
+    have hs : lcode l = A + P * (a + 64 * (b + 64 * R)) := by
+      conv_lhs => rw [hl']
+      rw [lcode_append, htl]
+      simp [lcode, P, A, R]
+    have h1 : lcode l / P = a + 64 * (b + 64 * R) := by
+      rw [hs, Nat.add_mul_div_left _ _ hP, Nat.div_eq_of_lt hA, zero_add]
+    have h2 : lcode l / P % 64 = a := by
+      rw [h1, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt ha]
+    have h3 : lcode l / (64 * P) % 64 = b := by
+      rw [mul_comm, ← Nat.div_div_eq_div_mul, h1, Nat.add_mul_div_left _ _ (by norm_num),
+        Nat.div_eq_of_lt ha, zero_add, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hb]
+    have h4 : lcode l - a * P - b * (64 * P) = A + P * (64 * (64 * R)) := by
+      have : A + P * (a + 64 * (b + 64 * R)) =
+          A + P * (64 * (64 * R)) + b * (64 * P) + a * P := by ring
+      rw [hs, this, Nat.add_sub_cancel, Nat.add_sub_cancel]
+    simp only [h2, h3, h4]
+    rw [lcode_append, htl]
+    split_ifs
+    · simp only [lcode, P, A, R]
+      ring
+    · simp only [lcode, P, A, R]
+      ring
+
+theorem nrun_spec : ∀ (f c : ℕ) {l : List ℕ}, (∀ x ∈ l, x < 64) →
+    nrun D.cj l.length f c (lcode l) = lcode (D.runBase 32 f c l)
+  | 0, _, _, _ => rfl
+  | f + 1, c, l, hl => by
+    have hm := nmove_spec D (c % 32 - 1) hl
+    have ih := nrun_spec f (c / 32) (move_lt64 D hcj (c % 32 - 1) hl)
+    rw [move_length] at ih
+    simp only [nrun, Tables.runBase]
+    split_ifs with hc h0
+    · rfl
+    · have : lcode (D.move (c % 32 - 1) l) = 0 := hm ▸ h0
+      rw [this] at ih
+      exact ih
+    · rw [hm]
+      exact ih
+
+omit hcj in
+theorem Tables.runBase_length : ∀ (f c : ℕ) (l : List ℕ), (D.runBase 32 f c l).length = l.length
+  | 0, _, _ => rfl
+  | f + 1, c, l => by
+    simp only [Tables.runBase]
+    split_ifs
+    · rfl
+    · rw [Tables.runBase_length f, move_length]
+
+theorem Tables.runBase_lt' : ∀ (f c : ℕ) (l : List ℕ), (∀ x ∈ l, x < 64) →
+    ∀ x ∈ D.runBase 32 f c l, x < 64
+  | 0, _, _, hl => hl
+  | f + 1, c, l, hl => by
+    simp only [Tables.runBase]
+    split_ifs
+    · exact hl
+    · exact Tables.runBase_lt' f _ _ (move_lt64 D hcj _ hl)
+
+end move
+
+theorem checkEntry_of_checkEntryN {D : OrbitCertificate.Data} (hcj : ∀ a b, D.cj a b < 64)
+    {w : List ℕ} {t : ℕ} {e : ℕ × ℕ × List ℕ × ℕ} (h : checkEntryN D w t e = true) :
+    D.checkEntry w t e = true := by
+  simp only [checkEntryN, OrbitCertificate.Data.checkEntry, Bool.and_eq_true, decide_eq_true_eq,
+    beq_iff_eq, List.all_eq_true] at h ⊢
+  obtain ⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩ := h
+  refine ⟨⟨⟨h1, h2⟩, ?_⟩, h7⟩
+  have hl : (w ++ [t]).length = w.length + 1 := by simp
+  have := nrun_spec D.tables hcj D.mfuel e.2.2.2 h3
+  rw [OrbitCertificate.Data.tables_cj, hl, h6] at this
+  refine lcode_inj (Tables.runBase_lt' D.tables hcj _ _ _ h3) h4 ?_ this.symm
+  rw [h5, Tables.runBase_length, hl]
+
+theorem checkRows_of_checkRowsN {D : OrbitCertificate.Data} (hcj : ∀ a b, D.cj a b < 64)
+    {lo len : ℕ} (h : checkRowsN D lo len = true) : D.checkRows lo len = true := by
+  simp only [checkRowsN, checkRowN, OrbitCertificate.Data.checkRows,
+    OrbitCertificate.Data.checkRow, List.all_eq_true, Bool.and_eq_true, beq_iff_eq] at h ⊢
+  exact fun i hi => ⟨(h i hi).1, fun y hy => checkEntry_of_checkEntryN hcj ((h i hi).2 y hy)⟩
+
+theorem checkRowsN_add (D : OrbitCertificate.Data) (lo a b : ℕ) :
+    checkRowsN D lo (a + b) = (checkRowsN D lo a && checkRowsN D (lo + a) b) := by
+  rw [checkRowsN, checkRowsN, checkRowsN, ← List.range'_append_1, List.all_append]
+
+theorem checkRowsN_mul (D : OrbitCertificate.Data) (lo s k : ℕ)
+    (h : ∀ c < k, checkRowsN D (lo + c * s) s = true) : checkRowsN D lo (k * s) = true := by
+  induction k with
+  | zero => simp [checkRowsN]
+  | succ k ih =>
+    rw [checkRowsN, Nat.succ_mul, ← List.range'_append_1, List.all_append]
+    rw [checkRowsN] at ih
+    rw [ih fun c hc => h c (by omega)]
+    simpa [checkRowsN] using h k (by omega)
+
+/-! ### Combining checks -/
+
+namespace Data
+
+variable {D : Data}
+
+theorem checkReps_add (lo a b : ℕ) :
+    D.checkReps lo (a + b) = (D.checkReps lo a && D.checkReps (lo + a) b) := by
+  rw [checkReps, checkReps, checkReps, ← List.range'_append_1, List.all_append]
+
+theorem checkReps_mul (lo s k : ℕ) (h : ∀ c < k, D.checkReps (lo + c * s) s = true) :
+    D.checkReps lo (k * s) = true := by
+  induction k with
+  | zero => simp [checkReps]
+  | succ k ih =>
+    rw [checkReps, Nat.succ_mul, ← List.range'_append_1, List.all_append]
+    rw [checkReps] at ih
+    rw [ih fun c hc => h c (by omega)]
+    simpa [checkReps] using h k (by omega)
 
 end Data
 

@@ -9,8 +9,14 @@ from model import *
 
 NV = 5
 K = 2
-MIXMUL, MIXADD, MIXMOD = 11400714819323198485, 7046029254386353131, 18446744073709551557
-def mix(a): return (a * MIXMUL + MIXADD) % MIXMOD
+MIXA, MIXB, MIXC = 0x9E3779B97F4A7C15, 0xBF58476D1CE4E5B9, 0x94D049BB133111EB
+M64 = 2 ** 64
+def mix(a):
+    """the finalizer of SplitMix64, of a + MIXA (as `Hurwitz.ChainCertificate.Data.mix`)"""
+    z = (a + MIXA) % M64
+    z = (z ^ (z >> 30)) * MIXB % M64
+    z = (z ^ (z >> 27)) * MIXC % M64
+    return z ^ (z >> 31)
 VAL = [[IP[z][y] + 2 for y in range(NR)] for z in range(NR)]
 RM = [[sum(1 << z for z in range(NR) if VAL[z][y] == v) for y in range(NR)] for v in range(NV)]
 def rf(z): return z % NP
