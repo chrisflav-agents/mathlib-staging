@@ -105,6 +105,8 @@ structure Data where
   cj : ℕ → ℕ → ℕ
   /-- Number of iterations used to compute conjugacy orbits. -/
   fuel : ℕ
+  /-- The maximal number of moves of a braid word. -/
+  mfuel : ℕ := 256
   /-- The base points of the orbit keys and of the stabilizer elements. -/
   base : List ℕ
   /-- Indices of elements of `T` generating the group. -/
@@ -229,7 +231,7 @@ def checkSubs : Bool := D.subs.all D.checkSub
 
 /-- The check of a stabilizer generator of `w`. -/
 def checkGen (w : List ℕ) (g : List ℕ × ℕ) : Bool :=
-  g.1.all (decide <| · < D.n) && D.tables.runBase 32 256 g.2 w == w.map (D.conjU g.1)
+  g.1.all (decide <| · < D.n) && D.tables.runBase 32 D.mfuel g.2 w == w.map (D.conjU g.1)
 
 /-- The check of the representative `r`: a normal form (its entries are in the subgroup, whose
 elements of `T` are conjugates of entries by entries), the odd classes, the code of the
@@ -258,7 +260,7 @@ def checkEntry (w : List ℕ) (t : ℕ) (e : ℕ × ℕ × List ℕ × ℕ) : Bo
   let r := D.rep e.1
   let u := word e.2.1
   decide (e.1 < D.reps.length) && u.all (decide <| · < D.n) &&
-    D.tables.runBase 32 256 e.2.2.2 (w ++ [t]) == r.w.map (D.conjU u) ++ pairs e.2.2.1 &&
+    D.tables.runBase 32 D.mfuel e.2.2.2 (w ++ [t]) == r.w.map (D.conjU u) ++ pairs e.2.2.1 &&
     e.2.2.1.all fun p => decide (p < D.n) && (D.sub r.sub).mask.testBit (D.conjU u.reverse p)
 
 /-- The check of the row of the table for the representative with index `i`. -/
@@ -1008,7 +1010,7 @@ theorem gens_mem {r : Rep} (hr : D.NFOK r) (hgens : ∀ g ∈ r.gens, D.checkGen
   simp only [checkGen, Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq,
     beq_iff_eq] at this
   obtain ⟨hun, hrun⟩ := this
-  have hmove := Tables.runBase_equiv (tables_isModel hM) 32 256 g.2 hwn
+  have hmove := Tables.runBase_equiv (tables_isModel hM) 32 D.mfuel g.2 hwn
   rw [hrun, conj_map_conjU hM hun hwn] at hmove
   exact ⟨hun, hmove.symm⟩
 
@@ -1232,7 +1234,7 @@ theorem lewisConjecture (hr : D.checkReps 0 D.reps.length = true)
         rcases hy' with hy' | rfl
         · exact hx.lt_of_mem hs hy'
         · exact hk'
-      have := Tables.runBase_equiv (tables_isModel hM) 32 256 e.2.2.2 hl
+      have := Tables.runBase_equiv (tables_isModel hM) 32 D.mfuel e.2.2.2 hl
       rw [he2] at this
       simp only [List.map_append, map_pairs] at this
       rw [conj_map_conjU hM hu (fun y hy' => hy.lt_of_mem hs hy')] at this

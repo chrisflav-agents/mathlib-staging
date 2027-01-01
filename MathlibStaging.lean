@@ -155,6 +155,7 @@ import MathlibStaging.GroupTheory.Coxeter.InvolutionClasses.Rank4
 import MathlibStaging.GroupTheory.Coxeter.InvolutionClasses.Rank4Checker
 import MathlibStaging.GroupTheory.Coxeter.InvolutionClasses.Reindex
 import MathlibStaging.GroupTheory.Coxeter.InvolutionClasses.SmallSubsets
+import MathlibStaging.GroupTheory.Coxeter.NestedCosetModel
 import MathlibStaging.GroupTheory.Hurwitz
 import MathlibStaging.GroupTheory.Hurwitz.Certificate
 import MathlibStaging.GroupTheory.Hurwitz.Conj
