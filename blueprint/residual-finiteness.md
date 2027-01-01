@@ -216,7 +216,8 @@ a four-edge loop, whose group element is a *rectangular word*.
 * **Independent rebuild with the pinned toolchain** (Lean v4.34.1, Mathlib `d13f23b`, the
   versions of `openai/math`). The 29 files were fetched from GitHub (the `lean/` directory,
   2026-12-31 state), then compiled module by module and `#print axioms OAI.Release075.main` was
-  run. Result: see §5, row V1.
+  run. Result: all 29 modules compile without errors, warnings or `sorry`, and the axioms are
+  `[propext, Classical.choice, Quot.sound]` (§5, row V1).
 * **Statement check.** The definitions `TorsionFree`, `Geodesic`, `SideThin`, `WordHyperbolic`
   in `OAI/GroupTheory/Hyperbolic/Model.lean` coincide verbatim with the comparator challenge file.
   They are copied, again verbatim, to `Group.Cayley.*` in CayleyGraph.lean. We prove in Lean
@@ -388,7 +389,7 @@ hypothesis fails for it.
 | S4 | Olshanskii's normal-subgroup quotient theorem | cited hypothesis (paper; derivation in §3.2) |
 | S5 | the definition `IsHyperbolic` is the usual one | paper (§0); Lean sanity checks F2–F4, F11 |
 | S6 | there is a non-elementary hyperbolic group without proper finite-index subgroups | Lean `Group.Cayley.exists_no_properFiniteIndex`, from S3, S4 and `NonRFStatement` |
-| V1 | `OAI.Release075.main` rebuilt with Lean v4.34.1 / Mathlib `d13f23b`; axioms | see the PR description for the outcome of the rebuild |
+| V1 | `OAI.Release075.main` rebuilt with Lean v4.34.1 / Mathlib `d13f23b`; axioms | **Lean (external), rebuilt 2027-01-01**: all 29 modules compile with no errors, warnings or `sorry`; `#print axioms OAI.Release075.main` = `[propext, Classical.choice, Quot.sound]`; the definitions in `Model.lean` coincide with the challenge file |
 | V2 | port to Lean v4.38.0-rc2 / Mathlib `8fb93f0`, unconditional `Group.not_hyperbolicRF` | see the PR description |
 | A1–A5 | positive strategies | known to fail / heuristic (§4) |
 
