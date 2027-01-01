@@ -117,6 +117,7 @@ import MathlibStaging.FieldTheory.PurelyInseparable.JacobsonExamples
 import MathlibStaging.FieldTheory.Separable
 import MathlibStaging.FieldTheory.SeparablyGenerated
 import MathlibStaging.GroupTheory.Coxeter.InvolutionClasses.Basic
+import MathlibStaging.GroupTheory.Coxeter.InvolutionClasses.Components
 import MathlibStaging.GroupTheory.Coxeter.InvolutionClasses.LabelReduction
 import MathlibStaging.GroupTheory.Coxeter.InvolutionClasses.Reindex
 import MathlibStaging.GroupTheory.Coxeter.InvolutionClasses.SmallSubsets
