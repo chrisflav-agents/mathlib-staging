@@ -174,9 +174,9 @@ theorem oddAdj_iff_c4 (J K : Finset B) : M.OddAdj J K ↔ M.C4OddAdj J K := by
 /-- The `k`-odd graph `Γ^k`: its vertices are the `k`-subsets `J` such that `W_J` is spherical with
 central longest element, and its edges are given by odd-adjacency. -/
 def oddGraph (k : ℕ) : SimpleGraph {J : Finset B // J.card = k ∧ M.IsCentral J} where
-  Adj J K := M.OddAdj J.1 K.1
+  Adj J K := M.OddAdj J.val K.val
   symm := ⟨fun _ _ h => M.oddAdj_symm h⟩
-  loopless := ⟨fun J h => M.not_oddAdj_self J.1 h⟩
+  loopless := ⟨fun J h => M.not_oddAdj_self J.val h⟩
 
 /-- The right hand side `∑_{k=1}^{n} |π₀(Γ^k)|` of the counting formula of C4, Theorem 1.1. -/
 noncomputable def cc2Formula [Fintype B] : ℕ :=
