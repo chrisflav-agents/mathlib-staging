@@ -94,8 +94,8 @@ lemma iterateExpChar_add {R : Type*} [CommRing R] [Algebra R A] {D E : Derivatio
     rw [commute_iff_lie_eq, ← commutator_coe_linear_map, h, coe_zero_linearMap]
   have key (a : A) : (((D + E : Derivation R A A) : Module.End R A) ^ p) a =
       ((D : Module.End R A) ^ p) a + ((E : Module.End R A) ^ p) a := by
-    rw [coe_add_linearMap, hc.add_pow', LinearMap.sum_apply]
-    simp only [LinearMap.smul_apply]
+    rw [coe_add_linearMap, hc.add_pow', sum_apply]
+    simp only [smul_apply]
     rw [ExpChar.sum_antidiagonal_choose_nsmul (A := A) p
       (fun i j ↦ ((D : Module.End R A) ^ i * (E : Module.End R A) ^ j) a)]
     simp [add_comm]

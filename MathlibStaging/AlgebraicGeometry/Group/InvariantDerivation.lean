@@ -303,10 +303,10 @@ theorem lie_eq_zero {D E : Derivation k (G.left.presheaf.stalk (genericPoint G.l
   have hD₁fst (f) : D₁ (φ₁ f) = φ₁ (D f) := prodDerivation_fst _ D (fun i ↦ by
     rw [Sum.elim_inl, ← hc]; exact (Over.stalkMapOfSpecializes_algebraMap _ _ _).symm) f
   have hD₁snd (f) : D₁ (φ₂ f) = 0 := (prodDerivation_snd _ 0 (fun i ↦ by
-    rw [Sum.elim_inr, Pi.zero_apply, Over.kaehlerStalkPairing_zero, LinearMap.zero_apply,
+    rw [Sum.elim_inr, Pi.zero_apply, Over.kaehlerStalkPairing_zero, zero_apply,
       map_zero]) f).trans (by rw [zero_apply, map_zero])
   have hE₂fst (f) : E₂ (φ₁ f) = 0 := (prodDerivation_fst _ 0 (fun i ↦ by
-    rw [Sum.elim_inl, Pi.zero_apply, Over.kaehlerStalkPairing_zero, LinearMap.zero_apply,
+    rw [Sum.elim_inl, Pi.zero_apply, Over.kaehlerStalkPairing_zero, zero_apply,
       map_zero]) f).trans (by rw [zero_apply, map_zero])
   have hE₂snd (f) : E₂ (φ₂ f) = φ₂ (E f) := prodDerivation_snd _ E (fun i ↦ by
     rw [Sum.elim_inr, ← hd]; exact (Over.stalkMapOfSpecializes_algebraMap _ _ _).symm) f
@@ -318,19 +318,19 @@ theorem lie_eq_zero {D E : Derivation k (G.left.presheaf.stalk (genericPoint G.l
     exact (Over.stalkMapOfSpecializes_algebraMap _ _ _).symm) f
   have hcomm : ⁅D₁, E₂⁆ = 0 := by
     refine Over.kaehlerStalkPairing_injective ((basisProd G).ext fun i ↦ ?_)
-    rw [Over.kaehlerStalkPairing_zero, LinearMap.zero_apply, basisProd_apply]
+    rw [Over.kaehlerStalkPairing_zero, zero_apply, basisProd_apply]
     rcases i with i | i
     · have := (Over.forall_derivation_stalkMap_iff (fst G G)
         (specializes_of_eq (Over.fst_genericPoint η[G])) ⁅D₁, E₂⁆ 0).mp (fun f ↦ by
           rw [Derivation.commutator_apply, hE₂fst, hD₁fst, hE₂fst, map_zero, sub_zero,
             zero_apply, map_zero]) (invariantBasis G i)
-      rw [Over.kaehlerStalkPairing_zero, LinearMap.zero_apply, map_zero] at this
+      rw [Over.kaehlerStalkPairing_zero, zero_apply, map_zero] at this
       exact this
     · have := (Over.forall_derivation_stalkMap_iff (snd G G)
         (specializes_of_eq (Over.snd_genericPoint η[G])) ⁅D₁, E₂⁆ 0).mp (fun f ↦ by
           rw [Derivation.commutator_apply, hE₂snd, hD₁snd, hD₁snd, map_zero, sub_zero,
             zero_apply, map_zero]) (invariantBasis G i)
-      rw [Over.kaehlerStalkPairing_zero, LinearMap.zero_apply, map_zero] at this
+      rw [Over.kaehlerStalkPairing_zero, zero_apply, map_zero] at this
       exact this
   ext f
   refine m.injective ?_
@@ -378,7 +378,7 @@ lemma kaehlerStalkPairing_smul (c : k)
     (ω : G.hom.KaehlerStalk (genericPoint G.left)) :
     Over.kaehlerStalkPairing (c • D) ω = algebraMap k _ c * Over.kaehlerStalkPairing D ω := by
   rw [← algebraMap_smul (G.left.presheaf.stalk (genericPoint G.left)) c D,
-    map_smul, LinearMap.smul_apply, smul_eq_mul]
+    map_smul, smul_apply, smul_eq_mul]
 
 /-- Invariant differentials are the `k`-linear combinations of `invariantBasis G`. -/
 lemma exists_eq_sum_invariantBasis {ω : G.hom.KaehlerStalk (genericPoint G.left)}
@@ -428,9 +428,9 @@ lemma pairing_injective : Function.Injective (pairing G) := by
   refine (injective_iff_map_eq_zero _).mpr fun D hD ↦ Subtype.ext ?_
   refine Over.kaehlerStalkPairing_injective (((invariantBasis G).ext fun i ↦ ?_).trans
     Over.kaehlerStalkPairing_zero.symm)
-  rw [LinearMap.zero_apply]
+  rw [zero_apply]
   have := algebraMap_pairing D (invariantBasisElem G i)
-  rw [hD, LinearMap.zero_apply, map_zero] at this
+  rw [hD, zero_apply, map_zero] at this
   exact this.symm
 
 variable (G) in
