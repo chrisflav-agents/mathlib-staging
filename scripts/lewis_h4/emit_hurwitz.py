@@ -150,8 +150,8 @@ def chunked(name, doc, xs, size, typ):
     out = []
     parts = [xs[i:i + size] for i in range(0, len(xs), size)] or [[]]
     for c, p in enumerate(parts):
-        out.append(f"/-- A chunk of `{name}`. -/\ndef {name}_{c} : {typ} := {L(p)}")
-    out.append(f"/-- {doc} -/\ndef {name} : {typ} :=\n  " + " ++ ".join(f"{name}_{c}" for c in range(len(parts))))
+        out.append(f"/-- A chunk of `{name}`. -/\ndef {name}c{c} : {typ} := {L(p)}")
+    out.append(f"/-- {doc} -/\ndef {name} : {typ} :=\n  " + " ++ ".join(f"{name}c{c}" for c in range(len(parts))))
     return out
 
 hd = open(os.path.join(HERE, 'header_hurwitz.txt')).read()

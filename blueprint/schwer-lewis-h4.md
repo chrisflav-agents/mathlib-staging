@@ -123,7 +123,8 @@ generators (a few thousand moves); orbit keys of the transversals about 4.4 · 1
 (84241 elements: three root images of the conjugated product, and the conjugated masks of the
 subgroup and the odd classes, computed sparsely from the ≤ 16 reflections of a proper subgroup,
 759420 mask entries); stabilizer enumerations 11606 elements; a coset model with 480 rewriting
-certificates. Total roughly 10–20 minutes, split into files of a few minutes each.
+certificates. Total roughly 10–20 minutes, split into files of a few minutes each (measured: about 9
+minutes, §4 H4).
 
 ---
 
@@ -200,7 +201,10 @@ elements, transversals with 84241 elements, 8220 table entries (151511 moves).
 
 **H4. Kernel checks** (`H4/Reps0.lean`–`H4/Reps3.lean`, `H4/Rows0.lean`–`H4/Rows3.lean`,
 `H4/Lewis.lean`). One `decide +kernel` theorem per representative and per row of the table.
-%TIMES% — **staging**.
+Build times (`lake build`, this machine): the representatives 85–105 s per
+file (about 6.5 minutes together), the table rows about 20 s per file, the model 15 s, the
+reflections 7 s, the certificate and the subgroups 9 s; peak memory 2.4 GB per file. So the
+whole H₄ proof checks in about 9 minutes, well within the budget of §2. — **staging**.
 
 **Theorem.** `CoxeterMatrix.H₄.lewisConjecture` and `CoxeterMatrix.H₄.hurwitzEquiv_iff`, for
 every Coxeter system of type H₄, sorry-free, axioms pinned in `H4/LewisExamples.lean`.

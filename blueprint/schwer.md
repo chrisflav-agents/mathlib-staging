@@ -583,9 +583,10 @@ The assessment of each item is collected in the ranking table of §4.
   | max length | 6 | 8 | 12 | 12 | 14 | 16 |
 
   So the conjecture is **open exactly for H₃, H₄, F₄, E₆, E₇, E₈**, each reduced to a finite check.
-- Status in this repository: H₃ and F₄ are proved (`CoxeterMatrix.H₃.lewisConjecture`,
+- Status in this repository: H₃, F₄ and H₄ are proved (`CoxeterMatrix.H₃.lewisConjecture`,
   `blueprint/schwer-lewis-h3.md`; `CoxeterMatrix.F₄.lewisConjecture`,
-  `blueprint/schwer-lewis-f4.md`). H₄, E₆, E₇, E₈ remain open.
+  `blueprint/schwer-lewis-f4.md`; `CoxeterMatrix.H₄.lewisConjecture`,
+  `blueprint/schwer-lewis-h4.md`). E₆, E₇, E₈ remain open.
 - Context: this conjecture is Lewis's. It is adjacent to Schwer's work (Heller–Schwer, C5, and the Hurwitz action), but it is not her own question.
 
 **R-C2. Adin–Roichman conjectures.**
