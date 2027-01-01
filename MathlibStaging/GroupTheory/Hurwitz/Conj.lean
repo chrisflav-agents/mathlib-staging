@@ -144,6 +144,9 @@ def SameInv (v v' : List G) : Prop :=
 
 theorem SameInv.refl (v : List G) : SameInv v v := ⟨rfl, rfl, fun _ => Iff.rfl⟩
 
+theorem SameInv.of_equiv {v v' : List G} (h : v ∼ₕ v') : SameInv v v' :=
+  ⟨h.prod_eq, h.closure_eq, fun c => by rw [h.classes_eq le_rfl]⟩
+
 theorem SameInv.symm {v v' : List G} (h : SameInv v v') : SameInv v' v := by
   obtain ⟨h₁, h₂, h₃⟩ := h
   refine ⟨h₁.symm, h₂.symm, ?_⟩

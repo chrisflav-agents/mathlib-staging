@@ -140,7 +140,7 @@ def parMask(cls, w):
     return acc
 def keyOf(w, m, pi, e):
     return prodIdx(conjt(e, w)) + NG * (cjm(e, m) + 2 ** n * cjm(e, pi))
-canon = []; sfuel = 0
+canon = []; sfuel = 0; trans = []
 stabrows = []
 for i, w in enumerate(reps):
     rm, els, cls = sublist[repj[i]]
@@ -148,18 +148,28 @@ for i, w in enumerate(reps):
     ks = [keyOf(w, rm, pi, e) for e in range(NG)]
     c = min(ks); canon.append((c, ks.index(c)))
     gens = [u for u, _ in stab[i][0]]
-    # the closure as computed by `gclos`
-    cur = 1; it = 0
-    while True:
-        nxt = cur
-        for e in range(NG):
-            if cur >> e & 1:
-                for u in gens: nxt |= 1 << prod(u, e)
-        if nxt == cur: break
-        cur = nxt; it += 1
-    sfuel = max(sfuel, it)
+    # a transversal: the first element with each key, starting with 0
+    seen = {}; A = []
     for e in range(NG):
-        if ks[e] == ks[0]: assert cur >> e & 1
+        if ks[e] not in seen: seen[ks[e]] = e; A.append(e)
+    assert A[0] == 0
+    trans.append(A)
+    # the breadth-first search of `cover`
+    mask = 0
+    for a in A: mask |= 1 << a
+    front = list(A); it = 0
+    while front:
+        nf = []
+        for e in front:
+            for u in gens:
+                f = prod(u, e)
+                if not mask >> f & 1: mask |= 1 << f; nf.append(f)
+        front = nf
+        if front: it += 1
+    it += 1
+    assert mask == 2 ** NG - 1
+    sfuel = max(sfuel, it)
+    for a in A[1:]: assert ks[a] != ks[0]
     for u, p in stab[i][0]:
         cu = [x for x in w]
         def conjU(u, k):
@@ -231,6 +241,12 @@ for c in range(tch):
 out.append("/-- For every representative `w` and reflection `t`: the target representative, the "
            "conjugator, the pairs and the braid word (base `32`). -/\n"
            "def table : List (List (ℕ × ℕ × List ℕ × ℕ)) :=\n  " + " ++ ".join(f"table{c}" for c in range(tch)))
+trows = [L(trans[i]) for i in range(R)]
+for c in range(tch):
+    out.append(f"/-- A chunk of `trans`. -/\ndef trans{c} : List (List ℕ) := [\n  " +
+               ",\n  ".join(trows[c * CT:(c + 1) * CT]) + "]")
+out.append("/-- For every representative: a transversal of the stabilizer of its invariants. -/\n"
+           "def trans : List (List ℕ) :=\n  " + " ++ ".join(f"trans{c}" for c in range(tch)))
 srows = ["[" + ", ".join(f"({L(u)}, {enc(p, 32)})" for u, p in stabrows[i]) + "]" for i in range(R)]
 for c in range(tch):
     out.append(f"/-- A chunk of `stab`. -/\ndef stab{c} : List (List (List ℕ × ℕ)) := [\n  " +

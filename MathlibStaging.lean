@@ -116,6 +116,13 @@ import MathlibStaging.FieldTheory.PurelyInseparable.Jacobson
 import MathlibStaging.FieldTheory.PurelyInseparable.JacobsonExamples
 import MathlibStaging.FieldTheory.Separable
 import MathlibStaging.FieldTheory.SeparablyGenerated
+import MathlibStaging.GroupTheory.Coxeter.F4.Basic
+import MathlibStaging.GroupTheory.Coxeter.F4.BasicData
+import MathlibStaging.GroupTheory.Coxeter.F4.Certificate
+import MathlibStaging.GroupTheory.Coxeter.F4.HurwitzData
+import MathlibStaging.GroupTheory.Coxeter.F4.Lewis
+import MathlibStaging.GroupTheory.Coxeter.F4.LewisExamples
+import MathlibStaging.GroupTheory.Coxeter.F4.Reps
 import MathlibStaging.GroupTheory.Coxeter.FiniteModel
 import MathlibStaging.GroupTheory.Coxeter.H3.Basic
 import MathlibStaging.GroupTheory.Coxeter.H3.BasicData
