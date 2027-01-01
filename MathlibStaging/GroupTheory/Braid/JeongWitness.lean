@@ -26,6 +26,48 @@ theorem mem_ncInner_iff {n : ℕ} {a : List ℕ} :
   simp only [ncInner, nc, List.mem_filter, mem_setPartitions, Bool.and_eq_true,
     decide_eq_true_eq, and_assoc]
 
+/-- All extensions of `a` by `k` further entries, the entry at position `j` being at most `j`. -/
+def extend : List ℕ → ℕ → List (List ℕ)
+  | a, 0 => [a]
+  | a, k + 1 => (List.range (a.length + 1)).flatMap fun v => extend (a ++ [v]) k
+
+theorem mem_extend_of {k : ℕ} :
+    ∀ {a s : List ℕ}, s.length = k → (∀ i < k, s.getD i 0 ≤ a.length + i) →
+      a ++ s ∈ extend a k := by
+  induction k with
+  | zero => intro a s hs _; simp [List.length_eq_zero_iff.1 hs, extend]
+  | succ k ih =>
+    intro a s hs hb
+    obtain ⟨v, s, rfl⟩ : ∃ v s', s = v :: s' := by
+      cases s with
+      | nil => simp at hs
+      | cons v s' => exact ⟨v, s', rfl⟩
+    simp only [List.length_cons, Nat.add_right_cancel_iff] at hs
+    simp only [extend, List.mem_flatMap, List.mem_range]
+    refine ⟨v, by have := hb 0 (by omega); simp at this; omega, ?_⟩
+    have := ih (a := a ++ [v]) (s := s) hs fun i hi => by
+      have := hb (i + 1) (by omega)
+      simp only [List.getD_cons_succ] at this
+      simp only [List.length_append, List.length_singleton]
+      omega
+    simpa using this
+
+/-- Every block-minimum sequence of length `m + k` extends one of length `m`. -/
+theorem mem_extend_take {m k : ℕ} {b : List ℕ} (hb : b ∈ seqs (m + k)) :
+    b.take m ∈ seqs m ∧ b ∈ extend (b.take m) k := by
+  rw [mem_seqs] at hb
+  refine ⟨mem_seqs.2 ⟨by simp [hb.1], fun i hi => ?_⟩, ?_⟩
+  · have := hb.2 i (by omega)
+    rwa [List.getD_eq_getElem?_getD, List.getElem?_take_of_lt hi,
+      ← List.getD_eq_getElem?_getD]
+  · have h := mem_extend_of (a := b.take m) (s := b.drop m) (k := k) (by simp [hb.1])
+      fun i hi => by
+        have := hb.2 (m + i) (by omega)
+        rw [List.getD_eq_getElem?_getD, List.getElem?_drop, ← List.getD_eq_getElem?_getD]
+        simp only [List.length_take, hb.1]
+        omega
+    simpa using h
+
 end Braid.NCP
 
 namespace Braid.Jeong
@@ -37,6 +79,26 @@ open Braid.NCP
 def maximalCheck (n : ℕ) (C : List (List ℕ)) : Bool :=
   (setPartitions n).all fun x => C.contains x || C.any (fun y => !lt n x y && !lt n y x) ||
     !(isNoncrossing n x && decide (1 ≤ rank n x) && decide (rank n x ≤ n - 2))
+
+/-- `maximalCheck`, restricted to the sequences extending `pre`. -/
+def maximalCheckFrom (n : ℕ) (C : List (List ℕ)) (pre : List ℕ) : Bool :=
+  (extend pre (n - pre.length)).all fun x => !IsMinSeq x || C.contains x ||
+    C.any (fun y => !lt n x y && !lt n y x) ||
+    !(isNoncrossing n x && decide (1 ≤ rank n x) && decide (rank n x ≤ n - 2))
+
+theorem maximalCheck_of_from {n m : ℕ} (hm : m ≤ n) {C : List (List ℕ)}
+    (h : ∀ pre ∈ seqs m, maximalCheckFrom n C pre = true) : maximalCheck n C = true := by
+  simp only [maximalCheck, List.all_eq_true]
+  intro x hx
+  rw [setPartitions, List.mem_filter] at hx
+  obtain ⟨hx, hmin⟩ := hx
+  rw [show n = m + (n - m) by omega] at hx
+  obtain ⟨h1, h2⟩ := mem_extend_take hx
+  have := h _ h1
+  simp only [maximalCheckFrom, List.all_eq_true] at this
+  have hl : (x.take m).length = m := (mem_seqs.1 h1).1
+  rw [hl] at this
+  simpa [hmin] using this x h2
 
 theorem isMaximalChain_of_check {n : ℕ} {C : List (List ℕ)} (hC : IsChain n C)
     (h : maximalCheck n C = true) : IsMaximalChain n C := by

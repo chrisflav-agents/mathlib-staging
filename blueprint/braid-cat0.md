@@ -193,10 +193,10 @@ computed in Python only.
 2. Whether any of them is a genuine obstruction, i.e. a turning face of an actual locally
    geodesic loop of length `< 2π` in the 5-dimensional link, is not decided here. That would
    need a search for short closed local geodesics, which is a continuous problem, not a finite
-   chain condition. **So `B₈` remains open.** The natural next step is to add to Conditions
-   I–IV further necessary conditions on turning faces: HKS Lemma 3.15 with the actual faces
-   `E±`, and the fact that a loop has at least two turning points at distance `≥ π/2`. Then
-   rerun the search.
+   chain condition. **So `B₈` remains open.** A natural next step is to strengthen
+   Conditions I–IV by further necessary conditions on turning faces (for instance HKS
+   Lemma 3.15 applied to the actual faces `E±` around the turning point, rather than to an
+   arbitrary crossing pair in a gap), then rerun the search on the 17 212 survivors.
 
 ### 2.5 The implication (J4): cited, not proved
 
@@ -207,3 +207,34 @@ used as an argument, not as an axiom. `CATZeroRoute.catZero_seven` derives "`B�
 these citations and the kernel-checked `criterion_seven`. Nothing about CAT(κ) geometry is
 formalized.
 
+## 3. Certificate sizes and build times
+
+Measured in the task sandbox (12 GB memory limit, 2 CPUs), each module built alone with
+`lake build`. All kernel checks are `decide +kernel`.
+
+| module | content | build time |
+|---|---|---|
+| `Jeong7Data` | 427 elements, per-element tables, crossing table (`2¹⁴` bits), 231 minimal vectors; 106 KB | 12 s |
+| `Jeong7Tables1` | `ncInner 7 = elems` (enumerates all 5 040 sequences), per-element data | ≈ 2 min |
+| `Jeong7Tables2` | below/above lists, rank facts, crossing table | ≈ 1 min |
+| `Jeong7Search0`–`6` | 35 slices of the 6 468 pairs `(x, y)`, about 2 500 chains each | 50–120 s each |
+| `Jeong7` | singleton chains, assembly, `criterion_seven` | 50 s |
+| `Jeong8` | two chains and their duals, 4 maximality checks (24 prefixes each) | ≈ 7.5 min |
+
+Total for `n = 7`: about 12 minutes. Memory: the kernel keeps its caches for the whole of a
+declaration, at roughly 1 MB per checked chain. So one `decide` over all 85 099 chains exceeds
+12 GB, and the search is split into slices (`Check.SliceChecks`, `Data.criterion_of_slices`).
+For the same reason, a single `maximalCheck 8` runs out of memory, and it is split by the first
+four entries of the sequence (`maximalCheck_of_from`). Build the modules one at a time. The
+axioms of `criterion_seven`, `not_criterion_eight` and `CATZeroRoute.catZero_seven` are pinned
+to `[propext, Classical.choice, Quot.sound]` in `JeongExamples.lean`.
+
+## 4. Summary
+
+- **Step 0:** the OpenAI Artin obstruction does not transfer to braid groups (§1). No `n`.
+- **`n = 7`:** Jeong's criterion holds, kernel-checked (`Braid.Jeong.criterion_seven`). With the
+  cited Theorem 12 and Brady–McCammond / HKS this gives `B₇` CAT(0)
+  (`Braid.CATZeroRoute.catZero_seven`; the geometric statements are hypotheses).
+- **`n = 8`:** Jeong's criterion fails, kernel-checked (`Braid.Jeong.not_criterion_eight`). There
+  are exactly 22 268 failing chains (802 orbits), computed in Python. 17 212 of them also
+  survive the sharper HKS shortcut test. **Whether `B₈` is CAT(0) remains open.**

@@ -18,27 +18,46 @@ for name, s, desc, a, b in out:
     body.append(f"""/-! ### {desc[0].upper() + desc[1:]} -/
 
 /-- The chain `{s}` (points `1, …, 8`). -/
-def chain_{name} : List (List ℕ) := {L(a['F'])}
+def chain{name.capitalize()} : List (List ℕ) := {L(a['F'])}
 
-theorem chain_{name}_isChain : IsChain 8 chain_{name} := isChain_of_check (by decide +kernel)
+theorem chain{name.capitalize()}_isChain : IsChain 8 chain{name.capitalize()} := isChain_of_check (by decide +kernel)
 
-theorem dualChain_{name} : dualChain 8 chain_{name} = {L(b['F'])} := by decide +kernel
+theorem dualChain_{name} : dualChain 8 chain{name.capitalize()} = {L(b['F'])} := by decide +kernel
 """)
-    for tag, wt, tgt in (("", a, f"chain_{name}"), ("_dual", b, L(b['F']))):
+    for tag, wt, tgt in (("", a, f"chain{name.capitalize()}"), ("_dual", b, L(b['F']))):
         cl = ",\n  ".join(L(x) for x in wt['C'])
         body.append(f"""/-- A maximal chain witnessing Condition IV. -/
-def maxChain_{name}{tag} : List (List ℕ) := [
+def maxChain{name.capitalize()}{tag.replace('_dual', 'Dual')} : List (List ℕ) := [
   {cl}]
-
-theorem maximal_{name}{tag} : maximalCheck 8 maxChain_{name}{tag} = true := by
+""")
+        bnd = list(range(3, 24, 3))
+        starts = [0] + bnd; ends = bnd + [None]
+        for j, (a0, b0) in enumerate(zip(starts, ends)):
+            if b0 is None:
+                stmt = f"((seqs 4).drop {a0}).all (maximalCheckFrom 8 maxChain{name.capitalize()}{tag.replace('_dual', 'Dual')}) = true"
+            else:
+                stmt = (f"(((seqs 4).drop {a0}).take ({b0} - {a0})).all\n"
+                        f"      (maximalCheckFrom 8 maxChain{name.capitalize()}{tag.replace('_dual', 'Dual')}) = true")
+            body.append(f"""theorem maximal_{name}{tag}_{j} :
+    {stmt} := by
   decide +kernel
+""")
+        import textwrap
+        pieces = "\n        ".join(textwrap.wrap(", ".join(f"maximal_{name}{tag}_{j}" for j in range(len(starts))), 88))
+        body.append(f"""theorem maximal_{name}{tag} : maximalCheck 8 maxChain{name.capitalize()}{tag.replace('_dual', 'Dual')} = true :=
+  maximalCheck_of_from (m := 4) (by omega) fun pre hpre => by
+    have h := Check.all_drop_of_sliceChecks (l := seqs 4)
+      (p := maximalCheckFrom 8 maxChain{name.capitalize()}{tag.replace('_dual', 'Dual')}) (a := 0) (bs := {L(bnd)})
+      ⟨{pieces}⟩
+    simp only [List.drop_zero, List.all_eq_true] at h
+    exact h pre hpre
 
 theorem conditions_{name}{tag} : Conditions 8 {tgt} :=
   conditions_of_witness (by decide +kernel) (by decide +kernel)
     (g := {gap_expr(wt['F'], wt['gap'])}) (by decide +kernel)
     (P := {L(wt['P'])}) (by decide +kernel)
     (Q := {L(wt['Q'])}) (by decide +kernel) (by decide +kernel)
-    (C := maxChain_{name}{tag})
+    (C := maxChain{name.capitalize()}{tag.replace('_dual', 'Dual')})
     (by decide +kernel) maximal_{name}{tag} (by decide +kernel)
 """)
 hdr = """/-
@@ -48,7 +67,7 @@ Authors: Christian Merten
 -/
 module
 
-public import MathlibStaging.GroupTheory.Braid.JeongWitness
+public import MathlibStaging.GroupTheory.Braid.JeongWitness\npublic import MathlibStaging.GroupTheory.Braid.JeongCheck
 
 /-!
 # Jeong's criterion fails for `n = 8`
@@ -85,12 +104,12 @@ open Eight in
 /-- **Jeong's criterion fails for `n = 8`**: the chain `{1234|5678}` of `𝒩𝒞𝒫₈` and its dual both
 satisfy Conditions I–IV. -/
 theorem not_criterion_eight : ¬ Criterion 8 := fun h =>
-  h chain_one chain_one_isChain ⟨conditions_one, dualChain_one ▸ conditions_one_dual⟩
+  h chainOne chainOne_isChain ⟨conditions_one, dualChain_one ▸ conditions_one_dual⟩
 
 open Eight in
 /-- Jeong's example `{12|34|56|78}` and its dual both satisfy Conditions I–IV. -/
 theorem conditions_jeong_example :
-    Conditions 8 chain_two ∧ Conditions 8 (dualChain 8 chain_two) :=
+    Conditions 8 chainTwo ∧ Conditions 8 (dualChain 8 chainTwo) :=
   ⟨conditions_two, dualChain_two ▸ conditions_two_dual⟩
 
 end Braid.Jeong

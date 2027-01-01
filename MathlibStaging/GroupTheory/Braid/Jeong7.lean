@@ -46,8 +46,14 @@ theorem valid : data.Valid = true := by
 theorem checkTops : data.checkTops = true := by decide +kernel
 
 /-- All slices of pairs pass the check. -/
-theorem sliceChecks : SliceChecks data.allPairs data.checkPair 0 [21, 130, 151, 260, 348, 402, 514, 607, 768, 850, 932, 1107, 1218, 1343, 1649, 1700, 1913, 2068, 2220, 2352, 2447, 2915, 3192, 3248, 3575, 3850, 4092, 4236, 4336, 4409, 4465, 4740, 5215, 5852] :=
-  ⟨slice_0, slice_1, slice_2, slice_3, slice_4, slice_5, slice_6, slice_7, slice_8, slice_9, slice_10, slice_11, slice_12, slice_13, slice_14, slice_15, slice_16, slice_17, slice_18, slice_19, slice_20, slice_21, slice_22, slice_23, slice_24, slice_25, slice_26, slice_27, slice_28, slice_29, slice_30, slice_31, slice_32, slice_33, slice_34⟩
+theorem sliceChecks : SliceChecks data.allPairs data.checkPair 0
+      [21, 130, 151, 260, 348, 402, 514, 607, 768, 850, 932, 1107, 1218, 1343, 1649, 1700, 1913,
+      2068, 2220, 2352, 2447, 2915, 3192, 3248, 3575, 3850, 4092, 4236, 4336, 4409, 4465, 4740,
+      5215, 5852] :=
+  ⟨slice_0, slice_1, slice_2, slice_3, slice_4, slice_5, slice_6, slice_7, slice_8, slice_9,
+    slice_10, slice_11, slice_12, slice_13, slice_14, slice_15, slice_16, slice_17, slice_18,
+    slice_19, slice_20, slice_21, slice_22, slice_23, slice_24, slice_25, slice_26, slice_27,
+    slice_28, slice_29, slice_30, slice_31, slice_32, slice_33, slice_34⟩
 
 end Braid.Jeong.Check.Data7
 
