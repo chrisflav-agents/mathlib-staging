@@ -213,7 +213,8 @@ every Coxeter system of type H₄, sorry-free, axioms pinned in `H4/LewisExample
 
 ## 5. Next steps
 
-- **E₆** (order 51840, 36 reflections in one class). The checker of G2 applies unchanged; only
+- **E₆** (order 51840, 36 reflections in one class). **Done**, see `blueprint/schwer-lewis-e6.md`
+  (with a nested coset model). The checker of G2 applies unchanged; only
   the reflections and their conjugation are tabulated. The coset model of G1 needs a parabolic
   subgroup of type D₅ or A₅ (index 27 or 72) whose own model is again a coset model (nested) or a
   finite model. The key search of `scripts/lewis_h4` works up to conjugation and scales with

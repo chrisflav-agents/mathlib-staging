@@ -105,6 +105,8 @@ structure Data where
   cj : ℕ → ℕ → ℕ
   /-- Number of iterations used to compute conjugacy orbits. -/
   fuel : ℕ
+  /-- The maximal number of moves of a braid word. -/
+  mfuel : ℕ := 256
   /-- The base points of the orbit keys and of the stabilizer elements. -/
   base : List ℕ
   /-- Indices of elements of `T` generating the group. -/
@@ -206,6 +208,19 @@ def points (y : ℕ) : ℕ → List ℕ
 /-- The code of the image of the tuple with code `y` of `m` points under `ρ k`. -/
 def imgCode (m k y : ℕ) : ℕ := D.code ((D.points y m).map (D.rp k))
 
+/-- Membership of `y` in the point set of the subgroup `s`, given the mask `P` of its codes: by
+the mask if the base has at most two points, by a search in the list otherwise (then the mask
+would be too large for the kernel). -/
+def memPts (s : Sub) (P y : ℕ) : Bool :=
+  if s.base.length ≤ 2 then P.testBit y else s.pts.contains y
+
+theorem memPts_bitsOf (s : Sub) (y : ℕ) :
+    memPts s (bitsOf s.pts) y = (bitsOf s.pts).testBit y := by
+  unfold memPts
+  split_ifs
+  · rfl
+  · rw [Bool.eq_iff_iff, List.contains_iff_mem, testBit_bitsOf]
+
 /-- The check of a subgroup: the elements and classes are as in
 `Hurwitz.Certificate.Tables.checkSub`, and unless the subgroup contains all of `T`, the codes
 `pts` contain the base tuple and are closed under the generators, and the images of the base
@@ -220,16 +235,16 @@ def checkSub (s : Sub) : Bool :=
         s.elts.all (fun t => (D.tables.elts c.2).all fun k => c.2.testBit (D.cj t k)) &&
         Tables.subset c.2 (D.tables.orbit s.elts (2 ^ c.1))) &&
     (m == 2 ^ D.n - 1 ||
-      (s.base.all (decide <| · < D.d) && P.testBit (D.code s.base) &&
-        s.pts.all (fun y => s.elts.all fun k => P.testBit (D.imgCode s.base.length k y)) &&
-        (List.range D.n).all fun k => m.testBit k || !P.testBit (D.code (s.base.map (D.rp k)))))
+      (s.base.all (decide <| · < D.d) && memPts s P (D.code s.base) &&
+        s.pts.all (fun y => s.elts.all fun k => memPts s P (D.imgCode s.base.length k y)) &&
+        (List.range D.n).all fun k => m.testBit k || !memPts s P (D.code (s.base.map (D.rp k)))))
 
 /-- The checks of the subgroups. -/
 def checkSubs : Bool := D.subs.all D.checkSub
 
 /-- The check of a stabilizer generator of `w`. -/
 def checkGen (w : List ℕ) (g : List ℕ × ℕ) : Bool :=
-  g.1.all (decide <| · < D.n) && D.tables.runBase 32 256 g.2 w == w.map (D.conjU g.1)
+  g.1.all (decide <| · < D.n) && D.tables.runBase 32 D.mfuel g.2 w == w.map (D.conjU g.1)
 
 /-- The check of the representative `r`: a normal form (its entries are in the subgroup, whose
 elements of `T` are conjugates of entries by entries), the odd classes, the code of the
@@ -253,12 +268,34 @@ def checkRep (r : Rep) : Bool :=
 /-- The checks of the representatives with indices in `[lo, lo + len)`. -/
 def checkReps (lo len : ℕ) : Bool := (List.range' lo len).all fun i => D.checkRep (D.rep i)
 
+/-- The check of the representative `r` without its transversal: the checks of `checkRep` for a
+representative whose stabilizer is listed, except those of the transversal, which are done in
+windows by `checkTransChunk` (see `checkRep_of_chunks`). This keeps single kernel checks small
+for large orbits. -/
+def checkRepCore (r : Rep) : Bool :=
+  let s := D.sub r.sub
+  decide (r.sub < D.subs.length) && r.w.all (s.mask.testBit ·) &&
+    Tables.subset s.mask (D.tables.orbit r.w (bitsOf r.w)) &&
+    bitsOf r.odd == parMask s.cls r.w &&
+    (List.range D.d).all (fun y => D.pval r.pcode y == D.applyU r.w y) &&
+    r.gens.all (D.checkGen r.w) &&
+    r.elems.all (fun c => (decode 8 32 c).all (decide <| · < r.gens.length)) &&
+    increasing (r.elems.map (D.elemKey r)) &&
+    decide (D.N ≤ r.elems.length * r.trans.length)
+
+/-- The check of the window of the `len + 1` elements of the transversal of `r` starting at `lo`
+(consecutive windows overlap in one element). -/
+def checkTransChunk (r : Rep) (lo len : ℕ) : Bool :=
+  let l := (r.trans.drop lo).take (len + 1)
+  l.all (fun c => (word c).all (decide <| · < D.n)) &&
+    increasing (l.map fun c => D.key r (D.sub r.sub) (word c))
+
 /-- The check of one table entry for the representative `w` and `t`. -/
 def checkEntry (w : List ℕ) (t : ℕ) (e : ℕ × ℕ × List ℕ × ℕ) : Bool :=
   let r := D.rep e.1
   let u := word e.2.1
   decide (e.1 < D.reps.length) && u.all (decide <| · < D.n) &&
-    D.tables.runBase 32 256 e.2.2.2 (w ++ [t]) == r.w.map (D.conjU u) ++ pairs e.2.2.1 &&
+    D.tables.runBase 32 D.mfuel e.2.2.2 (w ++ [t]) == r.w.map (D.conjU u) ++ pairs e.2.2.1 &&
     e.2.2.1.all fun p => decide (p < D.n) && (D.sub r.sub).mask.testBit (D.conjU u.reverse p)
 
 /-- The check of the row of the table for the representative with index `i`. -/
@@ -426,8 +463,8 @@ structure SubOK (s : Sub) : Prop where
 
 omit [Group G] hM in
 theorem subOK_of_checkSub {s : Sub} (h : D.checkSub s = true) : D.SubOK s := by
-  simp only [checkSub, Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq, List.all_eq_true,
-    Bool.or_eq_true, List.mem_range, Bool.not_eq_true', Tables.subset_iff] at h
+  simp only [checkSub, memPts_bitsOf, Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq,
+    List.all_eq_true, Bool.or_eq_true, List.mem_range, Bool.not_eq_true', Tables.subset_iff] at h
   obtain ⟨⟨⟨⟨hlt, he⟩, hu⟩, hc⟩, hp⟩ := h
   refine ⟨hlt, he, hu, fun c hc' => (hc c hc').1.1.1, fun c hc' => (hc c hc').1.1.2,
     fun c hc' t ht k hk hb => ?_, fun c hc' => (hc c hc').2, ?_⟩
@@ -1008,7 +1045,7 @@ theorem gens_mem {r : Rep} (hr : D.NFOK r) (hgens : ∀ g ∈ r.gens, D.checkGen
   simp only [checkGen, Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq,
     beq_iff_eq] at this
   obtain ⟨hun, hrun⟩ := this
-  have hmove := Tables.runBase_equiv (tables_isModel hM) 32 256 g.2 hwn
+  have hmove := Tables.runBase_equiv (tables_isModel hM) 32 D.mfuel g.2 hwn
   rw [hrun, conj_map_conjU hM hun hwn] at hmove
   exact ⟨hun, hmove.symm⟩
 
@@ -1141,6 +1178,66 @@ theorem checkReps_mul (lo s k : ℕ) (h : ∀ c < k, D.checkReps (lo + c * s) s 
     simpa [checkReps] using h k (by omega)
 
 omit hM hs in
+theorem increasing_iff : ∀ {l : List ℕ}, increasing l = true ↔
+    ∀ i (h : i + 1 < l.length), l[i] < l[i + 1]
+  | [] => by simp [increasing]
+  | [a] => by simp [increasing]
+  | a :: b :: l => by
+    rw [increasing, Bool.and_eq_true, decide_eq_true_eq, increasing_iff]
+    constructor
+    · rintro ⟨h1, h2⟩ i hi
+      cases i with
+      | zero => simpa using h1
+      | succ i => exact h2 i (by simp only [List.length_cons] at hi ⊢; omega)
+    · intro h
+      exact ⟨h 0 (by simp), fun i hi => h (i + 1) (by simp only [List.length_cons] at hi ⊢; omega)⟩
+
+omit hM hs in
+/-- Every index below `k * B` is `c * B + r` with `c < k` and `r < B`. -/
+theorem exists_chunk {i k B : ℕ} (hi : i < k * B) : ∃ c < k, ∃ r < B, i = c * B + r := by
+  have hB : 0 < B := Nat.pos_of_ne_zero fun h => by simp [h] at hi
+  refine ⟨i / B, ?_, i % B, Nat.mod_lt _ hB, ?_⟩
+  · exact (Nat.div_lt_iff_lt_mul hB).2 hi
+  · rw [Nat.mul_comm]; exact (Nat.div_add_mod i B).symm
+
+omit hM hs in
+theorem increasing_of_chunks {l : List ℕ} {B k : ℕ} (hk : l.length ≤ k * B)
+    (h : ∀ c < k, increasing ((l.drop (c * B)).take (B + 1)) = true) : increasing l = true := by
+  rw [increasing_iff]
+  intro i hi
+  obtain ⟨c, hc, r, hr, rfl⟩ := exists_chunk (lt_of_lt_of_le (Nat.lt_of_succ_lt hi) hk)
+  have := (increasing_iff.1 (h c hc)) r (by simp; omega)
+  simpa [List.getElem_take, List.getElem_drop, Nat.add_assoc] using this
+
+omit hM hs in
+theorem all_of_chunks {l : List ℕ} {p : ℕ → Bool} {B k : ℕ} (hk : l.length ≤ k * B)
+    (h : ∀ c < k, ((l.drop (c * B)).take (B + 1)).all p = true) : l.all p = true := by
+  rw [List.all_eq_true]
+  intro x hx
+  obtain ⟨i, hi, rfl⟩ := List.getElem_of_mem hx
+  obtain ⟨c, hc, r, hr, rfl⟩ := exists_chunk (lt_of_lt_of_le hi hk)
+  have := List.all_eq_true.1 (h c hc)
+  have hmem : ((l.drop (c * B)).take (B + 1))[r]'(by simp; omega) ∈
+      (l.drop (c * B)).take (B + 1) := List.getElem_mem _
+  simpa [List.getElem_take, List.getElem_drop] using this _ hmem
+
+omit hM hs in
+/-- The check of a representative from the check without its transversal and the checks of the
+windows of the transversal. -/
+theorem checkRep_of_chunks {r : Rep} {B k : ℕ} (hcore : D.checkRepCore r = true)
+    (hk : r.trans.length ≤ k * B) (h : ∀ c < k, D.checkTransChunk r (c * B) B = true) :
+    D.checkRep r = true := by
+  simp only [checkTransChunk, Bool.and_eq_true] at h
+  have hall := all_of_chunks hk fun c hc => (h c hc).1
+  have hinc : increasing (r.trans.map fun c => D.key r (D.sub r.sub) (word c)) = true :=
+    increasing_of_chunks (by simpa using hk) fun c hc => by
+      rw [← List.map_drop, ← List.map_take]; exact (h c hc).2
+  simp only [checkRepCore, Bool.and_eq_true] at hcore
+  simp only [checkRep, Bool.and_eq_true, Bool.or_eq_true]
+  obtain ⟨⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩, h8⟩, h9⟩ := hcore
+  exact ⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, Or.inr ⟨⟨⟨⟨h7, h8⟩, hall⟩, hinc⟩, h9⟩⟩
+
+omit hM hs in
 theorem checkRows_mul (lo s k : ℕ) (h : ∀ c < k, D.checkRows (lo + c * s) s = true) :
     D.checkRows lo (k * s) = true := by
   induction k with
@@ -1232,7 +1329,7 @@ theorem lewisConjecture (hr : D.checkReps 0 D.reps.length = true)
         rcases hy' with hy' | rfl
         · exact hx.lt_of_mem hs hy'
         · exact hk'
-      have := Tables.runBase_equiv (tables_isModel hM) 32 256 e.2.2.2 hl
+      have := Tables.runBase_equiv (tables_isModel hM) 32 D.mfuel e.2.2.2 hl
       rw [he2] at this
       simp only [List.map_append, map_pairs] at this
       rw [conj_map_conjU hM hu (fun y hy' => hy.lt_of_mem hs hy')] at this
