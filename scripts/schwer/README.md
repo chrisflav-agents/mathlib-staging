@@ -65,15 +65,15 @@ results, "6" stands for any even m ≥ 6 and "7" for any odd m ≥ 7.
 The blueprint also listed a separate "large even" label. It is not needed, because by (3) the
 labels 6 and 8 behave identically.
 
-The Lean file `MathlibStaging/Combinatorics/CoxeterDiagram/LabelReduction.lean` proves this
-reduction for its definition of `cc2Formula`.
+The Lean file `MathlibStaging/GroupTheory/Coxeter/InvolutionClasses/LabelReduction.lean` proves
+this reduction for its definition of `cc2Formula` (`CoxeterMatrix.cc2Formula_reduce`).
 
 ## Results
 
 | n | f(n) | extremal S_n-orbits over the representative labels | file |
 |---|---|---|---|
-| 4 | **12** | 7 | `output/rank4.md` |
-| 5 | **23** | 13 | `output/rank5.md` |
+| 4 | **12** | 7 | `output/rank4.md` (also proved in Lean, see below) |
+| 5 | **23** | 13 | `output/rank5.md` (computed only) |
 
 **Rank 4.** The extremal diagrams are:
 - the affine diagram C̃₃, with labels 4–3–4 and terms 3 + 5 + 4;
@@ -107,6 +107,27 @@ finds:
 See `output/local_search.md`. The rank-5 extremal tree is the rank-5 member of the rank-6 family:
 C̃₃ with a leaf attached by a 4-edge. So f(n) ≥ T(n) − 1 for all n ≥ 3, with strict inequality for
 n = 6, 7. We have no conjecture for the exact growth.
+
+For comparison, the largest value over *reducible* infinite rank-4 diagrams is 13, for example
+A₁ ⊔ C̃₂. This matches the reducible example with 13 mentioned in C4.
+
+## What is proved in Lean
+
+The Lean files are in `MathlibStaging/GroupTheory/Coxeter/InvolutionClasses/`. For rank 4 the
+result is machine-checked. The main theorems are `CoxeterMatrix.Rank4.cc2Formula_eq_twelve_iff`
+and `CoxeterMatrix.Rank4.involutionClassCount_rank_four`. They say:
+- every irreducible Coxeter matrix on 4 generators, with arbitrary labels, has `cc2Formula ≤ 12`;
+- equality holds exactly for the 10 normal forms in `CoxeterMatrix.Rank4.extremal`, which are the
+  7 orbits listed above;
+- C̃₃ attains 12 and is not spherical.
+
+The proof uses no `native_decide`. It reduces the labels, puts the diagram in a normal form under
+relabelling, and then runs a checker. The checker has been proved correct once, and the kernel
+runs it with `decide +kernel` on all 9786 normal forms (in 28 pieces).
+
+The rank-5 value f(5) = 23 is only computed. A kernel check along the same lines would need about
+2.4 million normal forms. As a consistency check, `crosscheck5.py` compares `coxeter.py` with
+`fast.py` on all top rank-5 orbits and on 30000 random rank-5 diagrams, with no mismatch.
 
 ## A discrepancy with the tables of C4
 
@@ -145,6 +166,7 @@ All commands were run with `nice -n 19` on one core.
 | `python3 -I search.py merge5 4` | | `output/rank5.md`, `output/rank5_top_orbits.json` |
 | `python3 -I search.py affine` | | `output/affine.md` |
 | `python3 -I local_search.py 6 420 1` | 7 min | see `output/local_search.md` |
+| `python3 -I crosscheck5.py 30000 7` | 3 min | prints the number of mismatches |
 
 Rank 5 is enumerated as one-vertex extensions of the 5726 S₄-orbits of irreducible rank-4 diagrams
 (13.7 million extensions). Every irreducible rank-5 diagram is reached: a spanning tree has a leaf,
