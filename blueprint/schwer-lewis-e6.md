@@ -175,9 +175,16 @@ A₅) and simple roots. 564 coset certificates with 2688 steps, coset words of l
 784 stabilizer generators, 27380 stabilizer elements, transversals with 407953 elements, 7092
 table entries. `CoxeterMatrix.E₆.isModel`, `CoxeterMatrix.E₆.checkSubs_eq`. — **staging**.
 
-**E4. Kernel checks** (`E6/Reps0.lean`–`E6/Reps11.lean`, `E6/Rows0.lean`–`E6/Rows3.lean`,
-`E6/Lewis.lean`). One `decide +kernel` theorem per representative and per row of the table.
-BUILD_TIMES — **staging**.
+**E4. Kernel checks** (`E6/Reps0.lean`–`E6/Reps36.lean`, `E6/Rows0.lean`–`E6/Rows3.lean`,
+`E6/Lewis.lean`). One `decide +kernel` theorem per representative and per row of the table; a
+representative with more than 1024 transversal elements is checked by `checkRepCore` and
+windows of 1024 elements (`checkRep_of_chunks`). A single kernel check uses about 1 MB of memory
+per transversal element (12 GB for the largest orbit in one theorem), hence the windows, and
+memory grows slowly with the number of theorems in a file, hence at most about 14000
+transversal elements per file. Build times (`lake build`, this machine, five files in
+parallel): the representatives 40–180 s per file (about 45 minutes of CPU time together), the
+table rows 29–47 s per file, the model 12 s, the reflections 7 s, the certificate 9 s; peak
+memory about 3 GB per file. — **staging**.
 
 **Theorem.** `CoxeterMatrix.E₆.lewisConjecture` and `CoxeterMatrix.E₆.hurwitzEquiv_iff`, for
 every Coxeter system of type E₆, sorry-free, axioms pinned in `E6/LewisExamples.lean`.
