@@ -32,6 +32,9 @@ All computations are checked by the kernel.
 
 @[expose] public section
 
+-- The kernel checks below use several GB of memory each; check them one at a time.
+set_option Elab.async false
+
 namespace CoxeterMatrix.F₄
 
 open Hurwitz

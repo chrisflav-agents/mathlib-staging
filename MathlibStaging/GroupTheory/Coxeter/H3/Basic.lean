@@ -61,10 +61,11 @@ theorem isLiftable_genPerm : CoxeterMatrix.H₃.IsLiftable genPerm := by
 
 /-- The finite model of the Coxeter groups of type H₃. -/
 def model : CoxeterMatrix.H₃.FiniteModel where
+  mTab i j := ([[1, 3, 2], [3, 1, 5], [2, 5, 1]].getD i []).getD j 0
   N := 120
   words := words
   smul := smul
-  certs := certs
+  certs := CoxeterMatrix.FiniteModel.chunksOf 3 120 certs
   d := 12
   genPerm := genPerm
   liftable := isLiftable_genPerm
@@ -74,16 +75,29 @@ def model : CoxeterMatrix.H₃.FiniteModel where
   reflIdx := reflIdx
   reflConj := reflConj
 
+theorem checkCerts_all : model.checkCerts 0 120 = true := by decide +kernel
+
+theorem checkCodes_all : model.checkCodes 0 120 = true := by decide +kernel
+
+theorem checkReflAll_all : model.checkReflAll 0 120 = true := by decide +kernel
+
 theorem valid : model.Valid where
+  mTab := by decide +kernel
   words_zero := rfl
-  certs := by decide +kernel
+  certs := model.certs_of_chunks (by decide +kernel) (by decide +kernel) 120 1 rfl fun c hc => by
+    obtain rfl : c = 0 := by omega
+    exact checkCerts_all
   genCodes := by decide +kernel
-  codes := by decide +kernel
+  codes := model.codes_of_chunks (by decide +kernel) (by decide +kernel) 120 1 rfl fun c hc => by
+    obtain rfl : c = 0 := by omega
+    exact checkCodes_all
   nodup := by decide +kernel
   length := by decide +kernel
   nr_pos := by decide
   reflConj := by decide +kernel
-  reflAll := by decide +kernel
+  reflAll := model.reflAll_of_chunks (by decide +kernel) 120 1 rfl fun c hc => by
+    obtain rfl : c = 0 := by omega
+    exact checkReflAll_all
 
 /-! ### The elements and the reflections -/
 

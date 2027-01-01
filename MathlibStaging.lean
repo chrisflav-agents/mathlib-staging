@@ -122,6 +122,7 @@ import MathlibStaging.GroupTheory.Coxeter.F4.Certificate
 import MathlibStaging.GroupTheory.Coxeter.F4.HurwitzData
 import MathlibStaging.GroupTheory.Coxeter.F4.Lewis
 import MathlibStaging.GroupTheory.Coxeter.F4.LewisExamples
+import MathlibStaging.GroupTheory.Coxeter.F4.Model
 import MathlibStaging.GroupTheory.Coxeter.F4.Reps
 import MathlibStaging.GroupTheory.Coxeter.FiniteModel
 import MathlibStaging.GroupTheory.Coxeter.H3.Basic

@@ -17,6 +17,9 @@ The check `Hurwitz.ConjCertificate.Data.checkReps` of the 325 representatives of
 
 @[expose] public section
 
+-- The kernel checks below use several GB of memory each; check them one at a time.
+set_option Elab.async false
+
 namespace CoxeterMatrix.F₄
 
 theorem reps_length : data.reps.length = 25 * 13 := by decide +kernel

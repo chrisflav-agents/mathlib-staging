@@ -75,34 +75,33 @@ theorem map_altN {r : ℕ} [NeZero r] (i j m : ℕ) :
 
 variable {r : ℕ} [NeZero r] (M : CoxeterMatrix (Fin r))
 
-/-- The entries of the Coxeter matrix, indexed by natural numbers. -/
-def mN (i j : ℕ) : ℕ := M (letter r i) (letter r j)
-
 /-- A rewriting step `(p, i, j)` at position `p`: for `i = j` the cancellation of `i i`, for
 `i ≠ j` the braid relation replacing the alternating word ending in `j` of length `m i j` by the
-one ending in `i`. -/
-def applyOp (op : ℕ × ℕ × ℕ) (w : List ℕ) : Option (List ℕ) :=
+one ending in `i`. Here `m` is a table of the entries of a Coxeter matrix of rank `r`. -/
+def applyOp (r : ℕ) (m : ℕ → ℕ → ℕ) (op : ℕ × ℕ × ℕ) (w : List ℕ) : Option (List ℕ) :=
   if op.2.1 < r ∧ op.2.2 < r then
     if op.2.1 = op.2.2 then
       if (w.drop op.1).take 2 = [op.2.1, op.2.1] then some (w.take op.1 ++ w.drop (op.1 + 2))
       else none
     else
-      if (w.drop op.1).take (M.mN op.2.1 op.2.2) = altN op.2.1 op.2.2 (M.mN op.2.1 op.2.2) then
-        some (w.take op.1 ++ altN op.2.2 op.2.1 (M.mN op.2.1 op.2.2) ++
-          w.drop (op.1 + M.mN op.2.1 op.2.2))
+      if (w.drop op.1).take (m op.2.1 op.2.2) = altN op.2.1 op.2.2 (m op.2.1 op.2.2) then
+        some (w.take op.1 ++ altN op.2.2 op.2.1 (m op.2.1 op.2.2) ++
+          w.drop (op.1 + m op.2.1 op.2.2))
       else none
   else none
 
 /-- Apply a list of rewriting steps. -/
-def applyOps : List (ℕ × ℕ × ℕ) → List ℕ → Option (List ℕ)
+def applyOps (r : ℕ) (m : ℕ → ℕ → ℕ) : List (ℕ × ℕ × ℕ) → List ℕ → Option (List ℕ)
   | [], w => some w
-  | op :: ops, w => (M.applyOp op w).bind (applyOps ops)
+  | op :: ops, w => (applyOp r m op w).bind (applyOps r m ops)
 
 section rewriting
 
-variable {M} {W : Type*} [Group W] (cs : CoxeterSystem M W)
+variable {M} {W : Type*} [Group W] (cs : CoxeterSystem M W) {m : ℕ → ℕ → ℕ}
+  (hm : ∀ i < r, ∀ j < r, m i j = M (letter r i) (letter r j))
+include hm
 
-theorem wordProd_applyOp {op : ℕ × ℕ × ℕ} {w w' : List ℕ} (h : M.applyOp op w = some w') :
+theorem wordProd_applyOp {op : ℕ × ℕ × ℕ} {w w' : List ℕ} (h : applyOp r m op w = some w') :
     cs.wordProd (w.map (letter r)) = cs.wordProd (w'.map (letter r)) := by
   obtain ⟨p, i, j⟩ := op
   simp only [applyOp] at h
@@ -116,8 +115,9 @@ theorem wordProd_applyOp {op : ℕ × ℕ × ℕ} {w w' : List ℕ} (h : M.apply
       CoxeterSystem.wordProd_cons, CoxeterSystem.wordProd_nil, mul_one]
     rw [CoxeterSystem.simple_mul_simple_self, mul_one]
   · cases h
-    have : w = w.take p ++ altN i j (M.mN i j) ++ w.drop (p + M.mN i j) := by
+    have : w = w.take p ++ altN i j (m i j) ++ w.drop (p + m i j) := by
       rw [← hw, ← List.drop_drop, List.append_assoc, List.take_append_drop, List.take_append_drop]
+    rw [hm i hij.1 j hij.2] at this ⊢
     conv_lhs => rw [this]
     simp only [List.map_append, CoxeterSystem.wordProd_append, map_altN]
     congr 2
@@ -127,14 +127,14 @@ theorem wordProd_applyOp {op : ℕ × ℕ × ℕ} {w w' : List ℕ} (h : M.apply
     exact h
 
 theorem wordProd_applyOps {ops : List (ℕ × ℕ × ℕ)} {w w' : List ℕ}
-    (h : M.applyOps ops w = some w') :
+    (h : applyOps r m ops w = some w') :
     cs.wordProd (w.map (letter r)) = cs.wordProd (w'.map (letter r)) := by
   induction ops generalizing w with
   | nil => simp only [applyOps, Option.some.injEq] at h; rw [h]
   | cons op ops ih =>
     simp only [applyOps, Option.bind_eq_some_iff] at h
     obtain ⟨v, hv, h⟩ := h
-    exact (wordProd_applyOp cs hv).trans (ih h)
+    exact (wordProd_applyOp cs hm hv).trans (ih h)
 
 end rewriting
 
@@ -159,6 +159,8 @@ theorem code_one (d : ℕ) : code (1 : Equiv.Perm (Fin d)) = List.range d := by
 
 /-- A finite model of the Coxeter groups of type `M`, see the module docstring. -/
 structure FiniteModel where
+  /-- The entries of the Coxeter matrix, as a table indexed by natural numbers. -/
+  mTab : ℕ → ℕ → ℕ
   /-- The order of the group. -/
   N : ℕ
   /-- The normal words of the elements. -/
@@ -166,8 +168,9 @@ structure FiniteModel where
   /-- `smul e i` is the index of the product of the element `e` and the simple reflection `i`,
   for `i < r`. -/
   smul : ℕ → ℕ → ℕ
-  /-- Rewriting certificates: entry `r * e + i` turns `words e ++ [i]` into `words (smul e i)`. -/
-  certs : List (List (ℕ × ℕ × ℕ))
+  /-- Rewriting certificates: entry `i` of entry `e` turns `words e ++ [i]` into
+  `words (smul e i)`. -/
+  certs : List (List (List (ℕ × ℕ × ℕ)))
   /-- The degree of the permutation representation. -/
   d : ℕ
   /-- The permutations of `Fin d` given by the simple reflections. -/
@@ -192,20 +195,47 @@ variable {M} (P : M.FiniteModel)
 /-- The index of the product of the element `e` and the element `f`. -/
 def mulIdx (e f : ℕ) : ℕ := (P.words.getD f []).foldl (fun e g => P.smul e (g % r)) e
 
-/-- The check of the rewriting certificates with indices in `[lo, lo + len)`. -/
-def checkCerts (lo len : ℕ) : Bool :=
-  (List.range' lo len).all fun x =>
-    decide (P.smul (x / r) (x % r) < P.N) &&
-      M.applyOps (P.certs.getD x []) (P.words.getD (x / r) [] ++ [x % r]) ==
-        some (P.words.getD (P.smul (x / r) (x % r)) [])
+/-- The check of the rewriting certificates `cs` of the element `e` with normal word `w`. -/
+def certRow (e : ℕ) (w : List ℕ) (cs : List (List (ℕ × ℕ × ℕ))) : Bool :=
+  (List.range r).all fun i =>
+    decide (P.smul e i < P.N) &&
+      applyOps r P.mTab (cs.getD i []) (w ++ [i]) == some (P.words.getD (P.smul e i) [])
 
 /-- The permutation of the word `ω`, computed on lists. -/
 def wordCode (ω : List ℕ) : List ℕ :=
   ω.foldl (fun c g => mulCode c (P.genCodes.getD (g % r) [])) (List.range P.d)
 
-/-- The check of the permutations of the normal words with indices in `[lo, lo + len)`. -/
+/-- The check that the conjugates of the simple reflections by the element `e` with normal word
+`w` are reflections. -/
+def reflRow (e : ℕ) (w : List ℕ) : Bool :=
+  (List.range r).all fun i => (List.range P.nr).any fun k =>
+    w.foldl (fun a g => P.smul a (g % r)) (P.reflIdx.getD k 0) == P.smul e i
+
+omit [NeZero r] in
+variable (r) in
+/-- Split a list into pieces of length `r` (with at most `n` pieces). -/
+def chunksOf {α : Type*} : ℕ → List α → List (List α)
+  | 0, _ => []
+  | _ + 1, [] => []
+  | n + 1, a :: l => (a :: l).take r :: chunksOf n ((a :: l).drop r)
+
+/-- `f e a` for the entries `a` of `l`, numbered from `e`. -/
+def allIdx {α : Type*} (f : ℕ → α → Bool) : ℕ → List α → Bool
+  | _, [] => true
+  | e, a :: l => f e a && allIdx f (e + 1) l
+
+/-- The check of the rewriting certificates of the elements in `[lo, lo + len)`. The lists are
+traversed in order (random access in the loop would make the check quadratic). -/
+def checkCerts (lo len : ℕ) : Bool :=
+  allIdx (fun e p => P.certRow e p.1 p.2) lo (((P.words.drop lo).zip (P.certs.drop lo)).take len)
+
+/-- The check of the permutations of the elements in `[lo, lo + len)`. -/
 def checkCodes (lo len : ℕ) : Bool :=
-  (List.range' lo len).all fun e => P.wordCode (P.words.getD e []) == P.codes.getD e []
+  allIdx (fun _ p => P.wordCode p.1 == p.2) lo (((P.words.drop lo).zip (P.codes.drop lo)).take len)
+
+/-- The check of `reflRow` for the elements in `[lo, lo + len)`. -/
+def checkReflAll (lo len : ℕ) : Bool :=
+  allIdx (fun e p => P.reflRow e p.1) lo (((P.words.drop lo).zip (P.words.drop lo)).take len)
 
 /-- The check of the reflection data: `reflConj` gives conjugators. -/
 def checkReflConj : Bool :=
@@ -214,12 +244,6 @@ def checkReflConj : Bool :=
       decide (P.reflIdx.getD k 0 < P.N) &&
       P.mulIdx (P.reflIdx.getD k 0) (P.reflConj.getD k (0, 0)).1 ==
         P.smul (P.reflConj.getD k (0, 0)).1 (P.reflConj.getD k (0, 0)).2
-
-/-- The check that the conjugates of the simple reflections by the elements with indices in
-`[lo, lo + len)` are reflections. -/
-def checkReflAll (lo len : ℕ) : Bool :=
-  (List.range' lo len).all fun e => (List.range r).all fun i =>
-    (List.range P.nr).any fun k => P.mulIdx (P.reflIdx.getD k 0) e == P.smul e i
 
 /-- Whether a list of natural numbers is strictly increasing. -/
 def increasing : List ℕ → Bool
@@ -238,29 +262,90 @@ def checkOrder (order : List ℕ) : Bool :=
 
 /-- The checks of a finite model. -/
 structure Valid : Prop where
+  mTab : ∀ i < r, ∀ j < r, P.mTab i j = M (letter r i) (letter r j)
   words_zero : P.words.getD 0 [] = []
-  certs : P.checkCerts 0 (r * P.N) = true
+  certs : ∀ e < P.N, P.certRow e (P.words.getD e []) (P.certs.getD e []) = true
   genCodes : ∀ g < r, code (P.genPerm (letter r g)) = P.genCodes.getD g []
-  codes : P.checkCodes 0 P.N = true
+  codes : ∀ e < P.N, P.wordCode (P.words.getD e []) = P.codes.getD e []
   nodup : P.codes.Nodup
   length : P.codes.length = P.N
   nr_pos : 0 < P.nr
   reflConj : P.checkReflConj = true
-  reflAll : P.checkReflAll 0 P.N = true
-
-theorem checkCerts_add (lo a b : ℕ) :
-    P.checkCerts lo (a + b) = (P.checkCerts lo a && P.checkCerts (lo + a) b) := by
-  rw [checkCerts, checkCerts, checkCerts, ← List.range'_append_1, List.all_append]
+  reflAll : ∀ e < P.N, P.reflRow e (P.words.getD e []) = true
 
 omit [NeZero r] in
-theorem checkCodes_add (lo a b : ℕ) :
-    P.checkCodes lo (a + b) = (P.checkCodes lo a && P.checkCodes (lo + a) b) := by
-  rw [checkCodes, checkCodes, checkCodes, ← List.range'_append_1, List.all_append]
+theorem allIdx_spec {α : Type*} {f : ℕ → α → Bool} :
+    ∀ {e : ℕ} {l : List α}, allIdx f e l = true → ∀ k (hk : k < l.length), f (e + k) l[k] = true
+  | _, [], _, _, hk => absurd hk (Nat.not_lt_zero _)
+  | e, a :: l, h, k, hk => by
+    simp only [allIdx, Bool.and_eq_true] at h
+    rcases k with _ | k
+    · simpa using h.1
+    · have := allIdx_spec h.2 k (by simpa using hk)
+      simpa [Nat.add_assoc, Nat.add_comm 1 k] using this
 
 omit [NeZero r] in
-theorem checkReflAll_add (lo a b : ℕ) :
-    P.checkReflAll lo (a + b) = (P.checkReflAll lo a && P.checkReflAll (lo + a) b) := by
-  rw [checkReflAll, checkReflAll, checkReflAll, ← List.range'_append_1, List.all_append]
+/-- The specification of a check traversing two lists in order. -/
+theorem spec_of_allIdx {α β : Type*} {f : ℕ → α → β → Bool} {l₁ : List α} {l₂ : List β}
+    {d₁ : α} {d₂ : β} {lo len : ℕ} (h₁ : lo + len ≤ l₁.length) (h₂ : lo + len ≤ l₂.length)
+    (h : allIdx (fun e p => f e p.1 p.2) lo (((l₁.drop lo).zip (l₂.drop lo)).take len) = true) :
+    ∀ j < len, f (lo + j) (l₁.getD (lo + j) d₁) (l₂.getD (lo + j) d₂) = true := by
+  intro j hj
+  have hl : j < (((l₁.drop lo).zip (l₂.drop lo)).take len).length := by
+    simp only [List.length_take, List.length_zip, List.length_drop]
+    omega
+  have := allIdx_spec h j hl
+  simp only [List.getElem_take, List.getElem_zip, List.getElem_drop] at this
+  rwa [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by omega), Option.getD_some,
+    List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by omega), Option.getD_some]
+
+omit [NeZero r] in
+/-- A statement for all `e < k * s`, from statements for the chunks `[c * s, (c + 1) * s)`. -/
+theorem forall_lt_of_chunks {p : ℕ → Prop} (s k : ℕ) (h : ∀ c < k, ∀ j < s, p (c * s + j)) :
+    ∀ e < k * s, p e := by
+  intro e he
+  have hs : 0 < s := by
+    rcases Nat.eq_zero_or_pos s with rfl | hs
+    · simp at he
+    · exact hs
+  have := h (e / s) (by rw [Nat.div_lt_iff_lt_mul hs]; exact he) (e % s) (Nat.mod_lt _ hs)
+  rwa [Nat.mul_comm, Nat.div_add_mod] at this
+
+omit [NeZero r] in
+theorem certs_of_chunks (hw : P.words.length = P.N) (hc : P.certs.length = P.N) (s k : ℕ)
+    (hks : k * s = P.N) (h : ∀ c < k, P.checkCerts (c * s) s = true) :
+    ∀ e < P.N, P.certRow e (P.words.getD e []) (P.certs.getD e []) = true := by
+  rw [← hks]
+  refine forall_lt_of_chunks s k fun c hc j hj => ?_
+  have hle : c * s + s ≤ k * s := by
+    have := Nat.mul_le_mul_right s (Nat.succ_le_of_lt hc)
+    rwa [Nat.succ_mul] at this
+  exact spec_of_allIdx (f := fun e w cs => P.certRow e w cs) (by omega) (by omega) (h c hc) j hj
+
+omit [NeZero r] in
+theorem codes_of_chunks (hw : P.words.length = P.N) (hc : P.codes.length = P.N) (s k : ℕ)
+    (hks : k * s = P.N) (h : ∀ c < k, P.checkCodes (c * s) s = true) :
+    ∀ e < P.N, P.wordCode (P.words.getD e []) = P.codes.getD e [] := by
+  rw [← hks]
+  refine forall_lt_of_chunks s k fun c hc j hj => ?_
+  have hle : c * s + s ≤ k * s := by
+    have := Nat.mul_le_mul_right s (Nat.succ_le_of_lt hc)
+    rwa [Nat.succ_mul] at this
+  have := spec_of_allIdx (f := fun _ w c => P.wordCode w == c) (d₁ := []) (d₂ := [])
+    (by omega) (by omega) (h c hc) j hj
+  simpa using this
+
+omit [NeZero r] in
+theorem reflAll_of_chunks (hw : P.words.length = P.N) (s k : ℕ) (hks : k * s = P.N)
+    (h : ∀ c < k, P.checkReflAll (c * s) s = true) :
+    ∀ e < P.N, P.reflRow e (P.words.getD e []) = true := by
+  rw [← hks]
+  refine forall_lt_of_chunks s k fun c hc j hj => ?_
+  have hle : c * s + s ≤ k * s := by
+    have := Nat.mul_le_mul_right s (Nat.succ_le_of_lt hc)
+    rwa [Nat.succ_mul] at this
+  exact spec_of_allIdx (f := fun e w _ => P.reflRow e w) (d₂ := []) (by omega) (by omega)
+    (h c hc) j hj
 
 /-- A check is true on `[lo, lo + k * s)` if it is true on the chunks
 `[lo + c * s, lo + (c + 1) * s)`. -/
@@ -340,28 +425,19 @@ theorem reflIdx_lt {k : ℕ} (hk : k < P.nr) : P.reflIdx.getD k 0 < P.N := by
 theorem N_pos : 0 < P.N := lt_of_le_of_lt (Nat.zero_le _) (reflIdx_lt hP hP.nr_pos)
 
 theorem cert_spec {e : ℕ} (he : e < P.N) (g : ℕ) :
-    P.smul e (g % r) < P.N ∧ M.applyOps (P.certs.getD (r * e + g % r) [])
+    P.smul e (g % r) < P.N ∧ applyOps r P.mTab ((P.certs.getD e []).getD (g % r) [])
       (P.words.getD e [] ++ [g % r]) = some (P.words.getD (P.smul e (g % r)) []) := by
-  have := hP.certs
-  simp only [checkCerts, List.all_eq_true, List.mem_range'_1, Bool.and_eq_true,
+  have := hP.certs e he
+  simp only [certRow, List.all_eq_true, List.mem_range, Bool.and_eq_true,
     decide_eq_true_eq, beq_iff_eq] at this
-  have hr := NeZero.pos r
-  have h := this (r * e + g % r) ⟨Nat.zero_le _, by
-    have := Nat.mod_lt g hr
-    have : r * e + r ≤ r * P.N := by rw [← Nat.mul_succ]; exact Nat.mul_le_mul_left _ he
-    omega⟩
-  have h1 : (r * e + g % r) / r = e := by
-    rw [Nat.add_comm, Nat.add_mul_div_left _ _ hr, Nat.div_eq_of_lt (Nat.mod_lt g hr), zero_add]
-  have h2 : (r * e + g % r) % r = g % r := by
-    rw [Nat.add_comm, Nat.add_mul_mod_self_left, Nat.mod_mod]
-  rwa [h1, h2] at h
+  exact this _ (Nat.mod_lt g (NeZero.pos r))
 
 theorem smul_lt {e : ℕ} (he : e < P.N) (g : ℕ) : P.smul e (g % r) < P.N :=
   (cert_spec hP he g).1
 
 theorem elem_smul {e : ℕ} (he : e < P.N) (g : ℕ) :
     P.elem cs (P.smul e (g % r)) = P.elem cs e * cs.simple (letter r g) := by
-  have := wordProd_applyOps cs (cert_spec hP he g).2
+  have := wordProd_applyOps cs hP.mTab (cert_spec hP he g).2
   rw [elem, ← this]
   simp [CoxeterSystem.wordProd_append, elem, letter]
 
@@ -416,9 +492,7 @@ theorem elem_injective {e f : ℕ} (he : e < P.N) (hf : f < P.N) (h : P.elem cs 
     have h := key (P.words.getD e []) 1
     rw [one_mul, map_one, code_one] at h
     rw [elem, h]
-    have := hP.codes
-    simp only [checkCodes, List.all_eq_true, List.mem_range'_1, beq_iff_eq] at this
-    exact this e ⟨Nat.zero_le _, by simpa using he⟩
+    exact hP.codes e he
   have := congrArg (fun x => code (φ x)) h
   simp only [hc e he, hc f hf] at this
   have hl := hP.length
@@ -444,14 +518,13 @@ theorem isReflection_iff (t : W) : cs.IsReflection t ↔ t ∈ Set.range (P.refl
   have h₂ := hP.reflAll
   simp only [checkReflConj, List.all_eq_true, List.mem_range, Bool.and_eq_true,
     decide_eq_true_eq, beq_iff_eq] at h₁
-  simp only [checkReflAll, List.all_eq_true, List.mem_range'_1, List.mem_range, beq_iff_eq,
-    List.any_eq_true] at h₂
+  simp only [reflRow, List.all_eq_true, List.mem_range, beq_iff_eq, List.any_eq_true] at h₂
   constructor
   · rintro ⟨w, i, rfl⟩
     obtain ⟨e, he, rfl⟩ := exists_elem_eq hP cs w
-    obtain ⟨k, hk, hke⟩ := h₂ e ⟨Nat.zero_le _, by simpa using he⟩ i i.isLt
+    obtain ⟨k, hk, hke⟩ := h₂ e he i i.isLt
     refine ⟨k, ?_⟩
-    have h := congrArg (P.elem cs) hke
+    have h := congrArg (P.elem cs) (show P.mulIdx (P.reflIdx.getD k 0) e = P.smul e i from hke)
     rw [(mulIdx_spec hP cs (reflIdx_lt hP hk) e).2, ← Nat.mod_eq_of_lt i.isLt,
       elem_smul hP cs he, letter_of_lt] at h
     rw [refl_eq cs hk, eq_mul_inv_iff_mul_eq, h]

@@ -5,8 +5,7 @@ Authors: Christian Merten
 -/
 module
 
-public import MathlibStaging.GroupTheory.Coxeter.FiniteModel
-public import MathlibStaging.GroupTheory.Coxeter.F4.BasicData
+public import MathlibStaging.GroupTheory.Coxeter.F4.Model
 public import Mathlib.Tactic.IntervalCases
 
 /-!
@@ -28,7 +27,7 @@ computations with natural numbers that the kernel checks (`decide +kernel`):
 
 ## Main results
 
-* `CoxeterMatrix.F₄.model`, `CoxeterMatrix.F₄.valid`: the finite model and its checks.
+* `CoxeterMatrix.F₄.valid`: the checks of the finite model `CoxeterMatrix.F₄.model`.
 * `CoxeterMatrix.F₄.elem`: the enumeration `ℕ → W` of the elements.
 * `CoxeterMatrix.F₄.mulIdx_spec`: multiplication, as a table.
 * `CoxeterMatrix.F₄.exists_elem_eq`, `CoxeterMatrix.F₄.elem_injective`: the enumeration is a
@@ -38,82 +37,12 @@ computations with natural numbers that the kernel checks (`decide +kernel`):
 
 @[expose] public section
 
+-- The kernel checks below use several GB of memory each; check them one at a time.
+set_option Elab.async false
+
 namespace CoxeterMatrix.F₄
 
-/-! ### The finite model -/
-
-/-- The index of the product of the element `e` and the simple reflection `g`. -/
-def smul (e g : ℕ) : ℕ := (smulTab >>> (11 * (4 * e + g % 4))) % 2048
-
-/-- The permutation of the short roots given by the simple reflection `0`. -/
-def gen0 : Equiv.Perm (Fin 24) := Function.Involutive.toPerm gen0Fun fun x => by revert x; decide
-
-/-- The permutation of the short roots given by the simple reflection `1`. -/
-def gen1 : Equiv.Perm (Fin 24) := Function.Involutive.toPerm gen1Fun fun x => by revert x; decide
-
-/-- The permutation of the short roots given by the simple reflection `2`. -/
-def gen2 : Equiv.Perm (Fin 24) := Function.Involutive.toPerm gen2Fun fun x => by revert x; decide
-
-/-- The permutation of the short roots given by the simple reflection `3`. -/
-def gen3 : Equiv.Perm (Fin 24) := Function.Involutive.toPerm gen3Fun fun x => by revert x; decide
-
-/-- The permutations of the short roots given by the simple reflections. -/
-def genPerm (i : Fin 4) : Equiv.Perm (Fin 24) := ![gen0, gen1, gen2, gen3] i
-
-theorem isLiftable_genPerm : CoxeterMatrix.F₄.IsLiftable genPerm := by
-  unfold CoxeterMatrix.IsLiftable
-  decide +kernel
-
-/-- The finite model of the Coxeter groups of type F₄. -/
-def model : CoxeterMatrix.F₄.FiniteModel where
-  N := 1152
-  words := words
-  smul := smul
-  certs := certs
-  d := 24
-  genPerm := genPerm
-  liftable := isLiftable_genPerm
-  genCodes := genCodes
-  codes := codes
-  nr := 24
-  reflIdx := reflIdx
-  reflConj := reflConj
-
-theorem checkCerts_0 : model.checkCerts 0 256 = true := by decide +kernel
-
-theorem checkCerts_1 : model.checkCerts 256 256 = true := by decide +kernel
-
-theorem checkCerts_2 : model.checkCerts 512 256 = true := by decide +kernel
-
-theorem checkCerts_3 : model.checkCerts 768 256 = true := by decide +kernel
-
-theorem checkCerts_4 : model.checkCerts 1024 256 = true := by decide +kernel
-
-theorem checkCerts_5 : model.checkCerts 1280 256 = true := by decide +kernel
-
-theorem checkCerts_6 : model.checkCerts 1536 256 = true := by decide +kernel
-
-theorem checkCerts_7 : model.checkCerts 1792 256 = true := by decide +kernel
-
-theorem checkCerts_8 : model.checkCerts 2048 256 = true := by decide +kernel
-
-theorem checkCerts_9 : model.checkCerts 2304 256 = true := by decide +kernel
-
-theorem checkCerts_10 : model.checkCerts 2560 256 = true := by decide +kernel
-
-theorem checkCerts_11 : model.checkCerts 2816 256 = true := by decide +kernel
-
-theorem checkCerts_12 : model.checkCerts 3072 256 = true := by decide +kernel
-
-theorem checkCerts_13 : model.checkCerts 3328 256 = true := by decide +kernel
-
-theorem checkCerts_14 : model.checkCerts 3584 256 = true := by decide +kernel
-
-theorem checkCerts_15 : model.checkCerts 3840 256 = true := by decide +kernel
-
-theorem checkCerts_16 : model.checkCerts 4096 256 = true := by decide +kernel
-
-theorem checkCerts_17 : model.checkCerts 4352 256 = true := by decide +kernel
+/-! ### The checks -/
 
 theorem checkCodes_0 : model.checkCodes 0 96 = true := by decide +kernel
 
@@ -168,9 +97,9 @@ theorem checkReflConj : model.checkReflConj = true := by decide +kernel
 theorem checkOrder : model.checkOrder codeOrder = true := by decide +kernel
 
 theorem valid : model.Valid where
+  mTab := by decide +kernel
   words_zero := rfl
-  certs := by
-    refine FiniteModel.all_range'_mul 0 256 18 fun c hc => ?_
+  certs := model.certs_of_chunks (by decide +kernel) (by decide +kernel) 144 8 rfl fun c hc => by
     interval_cases c
     · exact checkCerts_0
     · exact checkCerts_1
@@ -180,19 +109,8 @@ theorem valid : model.Valid where
     · exact checkCerts_5
     · exact checkCerts_6
     · exact checkCerts_7
-    · exact checkCerts_8
-    · exact checkCerts_9
-    · exact checkCerts_10
-    · exact checkCerts_11
-    · exact checkCerts_12
-    · exact checkCerts_13
-    · exact checkCerts_14
-    · exact checkCerts_15
-    · exact checkCerts_16
-    · exact checkCerts_17
   genCodes := by decide +kernel
-  codes := by
-    refine FiniteModel.all_range'_mul 0 96 12 fun c hc => ?_
+  codes := model.codes_of_chunks (by decide +kernel) (by decide +kernel) 96 12 rfl fun c hc => by
     interval_cases c
     · exact checkCodes_0
     · exact checkCodes_1
@@ -210,8 +128,7 @@ theorem valid : model.Valid where
   length := by decide +kernel
   nr_pos := by decide
   reflConj := checkReflConj
-  reflAll := by
-    refine FiniteModel.all_range'_mul 0 96 12 fun c hc => ?_
+  reflAll := model.reflAll_of_chunks (by decide +kernel) 96 12 rfl fun c hc => by
     interval_cases c
     · exact checkReflAll_0
     · exact checkReflAll_1

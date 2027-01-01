@@ -22,6 +22,9 @@ of the certificate are in `MathlibStaging.GroupTheory.Coxeter.F4.Reps` and
 
 @[expose] public section
 
+-- The kernel checks below use several GB of memory each; check them one at a time.
+set_option Elab.async false
+
 namespace CoxeterMatrix.F₄
 
 open Hurwitz HurwitzData
