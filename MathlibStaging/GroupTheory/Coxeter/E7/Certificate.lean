@@ -41,7 +41,8 @@ def valN (z y : ℕ) : ℕ := (valRow z >>> (3 * y)) % 8
 /-- The mask of the roots `z` with `valN z y = v`. -/
 def rmN (v y : ℕ) : ℕ := (rmTab >>> (126 * (5 * y + v))) % 2 ^ 126
 
-/-- The tables, subgroups, representatives and braid words of the certificate. -/
+/-- The tables, subgroups and representatives of the certificate (the table of braid words is
+that of `CoxeterMatrix.E₇.data`). -/
 def orbData : Hurwitz.OrbitCertificate.Data where
   n := 63
   d := 126
@@ -55,7 +56,7 @@ def orbData : Hurwitz.OrbitCertificate.Data where
   simple := simpleIdx
   subs := subs
   reps := reps
-  table := table
+  table := []
 
 /-- The certificate for Lewis's conjecture in type E₇. -/
 def data : Hurwitz.ChainCertificate.Data where
@@ -69,6 +70,7 @@ def data : Hurwitz.ChainCertificate.Data where
   K := 2
   dfuel := 64
   chains := chains
+  table := table
 
 theorem letter_seven {j : ℕ} (hj : j < 7) : letter 7 j = ⟨j, hj⟩ := by
   ext

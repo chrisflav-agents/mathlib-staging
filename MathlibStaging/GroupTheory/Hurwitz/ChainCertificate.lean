@@ -61,6 +61,46 @@ namespace Hurwitz.ChainCertificate
 
 open Hurwitz.Certificate Hurwitz.Certificate.Tables Hurwitz.OrbitCertificate
 
+/-! ### Braid words on codes of lists -/
+
+/-- The code of a list of entries `< 64`: its digits in base `64`, least significant first. -/
+def lcode : List ℕ → ℕ
+  | [] => 0
+  | a :: l => a + 64 * lcode l
+
+/-- The Hurwitz move `m` (as `Hurwitz.Certificate.Tables.move`) on the code `s` of a list of
+length `len`, by arithmetic on the digits. -/
+def nmove (cj : ℕ → ℕ → ℕ) (len m s : ℕ) : ℕ :=
+  if m / 2 + 1 < len then
+    let p := 64 ^ (m / 2)
+    let a := s / p % 64
+    let b := s / (64 * p) % 64
+    let s₀ := s - a * p - b * (64 * p)
+    if m % 2 = 0 then s₀ + cj a b * p + a * (64 * p) else s₀ + b * p + cj b a * (64 * p)
+  else s
+
+/-- The braid word encoded by `c` (base `32`, digits `move + 1`, as
+`Hurwitz.Certificate.Tables.runBase 32`) on the code `s` of a list of length `len`. The test
+`s' = 0` makes the kernel evaluate every intermediate code, so that no long chain of pending
+moves is built. -/
+def nrun (cj : ℕ → ℕ → ℕ) (len : ℕ) : ℕ → ℕ → ℕ → ℕ
+  | 0, _, s => s
+  | f + 1, c, s =>
+    if c = 0 then s else
+      let s' := nmove cj len (c % 32 - 1) s
+      if s' = 0 then nrun cj len f (c / 32) 0 else nrun cj len f (c / 32) s'
+
+/-- A braid word given as a list of chunks, each a braid word encoded in base `32` (see
+`nrun`), on the code `s` of a list of length `len`. Splitting long braid words into chunks keeps
+the numbers decoded by the kernel small. -/
+def nrunL (cj : ℕ → ℕ → ℕ) (len f : ℕ) (cs : List ℕ) (s : ℕ) : ℕ :=
+  cs.foldl (fun s c => nrun cj len f c s) s
+
+/-- A braid word given as a list of chunks, on lists (`Hurwitz.Certificate.Tables.runBase 32` for
+each chunk). -/
+def runL (D : Tables) (f : ℕ) (cs : List ℕ) (l : List ℕ) : List ℕ :=
+  cs.foldl (fun l c => D.runBase 32 f c l) l
+
 /-- The chain certificate of a representative. -/
 structure Chain where
   /-- The branching order of the points; its first `levels.length` entries are the base
@@ -98,6 +138,11 @@ structure Data where
   dfuel : ℕ
   /-- The chain certificates of the representatives. -/
   chains : List Chain
+  /-- For every representative `w` and `t < n`: (index of the target representative `w'`, the
+  word `u` in `T` (base `64`), the list of pair elements, the braid word taking `w ++ [t]` to
+  `conj (g_u) w' ++ pairs ps`, as a list of chunks (see `nrunL`)). The table of `orb` is not
+  used. -/
+  table : List (List (ℕ × ℕ × List ℕ × List ℕ))
 
 namespace Data
 
@@ -236,6 +281,34 @@ def checkRep (i : ℕ) : Bool :=
 /-- The checks of the representatives with indices in `[lo, lo + len)`. -/
 def checkReps (lo len : ℕ) : Bool := (List.range' lo len).all D.checkRep
 
+/-- The check of one table entry for the representative `w` and `t` (as
+`Hurwitz.OrbitCertificate.Data.checkEntry`), with the braid word run on the code of the list, in
+chunks (`nrunL`). -/
+def checkEntryC (w : List ℕ) (t : ℕ) (e : ℕ × ℕ × List ℕ × List ℕ) : Bool :=
+  let r := D.orb.rep e.1
+  let u := OrbitCertificate.Data.word e.2.1
+  let tgt := r.w.map (D.orb.conjU u) ++ pairs e.2.2.1
+  decide (e.1 < D.orb.reps.length) && u.all (decide <| · < D.orb.n) &&
+    (w ++ [t]).all (decide <| · < 64) && tgt.all (decide <| · < 64) &&
+    tgt.length == w.length + 1 &&
+    nrunL D.orb.cj (w.length + 1) D.orb.mfuel e.2.2.2 (lcode (w ++ [t])) == lcode tgt &&
+    e.2.2.1.all fun p => decide (p < D.orb.n) &&
+      (D.orb.sub r.sub).mask.testBit (D.orb.conjU u.reverse p)
+
+/-- The check of the entry `t` of the row `i` of the table. -/
+def checkEntryAt (i t : ℕ) : Bool :=
+  D.checkEntryC (D.orb.rep i).w t ((D.table.getD i []).getD t default)
+
+/-- The checks of the entries `t ∈ [lo, lo + len)` of the row `i` of the table. -/
+def checkEntriesC (i lo len : ℕ) : Bool := (List.range' lo len).all (D.checkEntryAt i)
+
+/-- The check of the row `i` of the table. -/
+def checkRowC (i : ℕ) : Bool :=
+  (D.table.getD i []).length == D.orb.n && D.checkEntriesC i 0 D.orb.n
+
+/-- The checks of the rows with indices in `[lo, lo + len)`. -/
+def checkRowsC (lo len : ℕ) : Bool := (List.range' lo len).all D.checkRowC
+
 /-- The check that `val` is invariant under the simple generator `s`. -/
 def checkValGen (s : ℕ) : Bool :=
   (List.range D.orb.d).all fun y => (List.range D.orb.d).all fun z =>
@@ -273,58 +346,6 @@ def checkGlobal : Bool :=
   D.orb.simple.all D.checkValGen && D.checkRmRows 0 D.orb.d && D.checkRest
 
 end Data
-
-/-! ### Braid words on codes of lists -/
-
-/-- The code of a list of entries `< 64`: its digits in base `64`, least significant first. -/
-def lcode : List ℕ → ℕ
-  | [] => 0
-  | a :: l => a + 64 * lcode l
-
-/-- The Hurwitz move `m` (as `Hurwitz.Certificate.Tables.move`) on the code `s` of a list of
-length `len`, by arithmetic on the digits. -/
-def nmove (cj : ℕ → ℕ → ℕ) (len m s : ℕ) : ℕ :=
-  if m / 2 + 1 < len then
-    let p := 64 ^ (m / 2)
-    let a := s / p % 64
-    let b := s / (64 * p) % 64
-    let s₀ := s - a * p - b * (64 * p)
-    if m % 2 = 0 then s₀ + cj a b * p + a * (64 * p) else s₀ + b * p + cj b a * (64 * p)
-  else s
-
-/-- The braid word encoded by `c` (base `32`, digits `move + 1`, as
-`Hurwitz.Certificate.Tables.runBase 32`) on the code `s` of a list of length `len`. The test
-`s' = 0` makes the kernel evaluate every intermediate code, so that no long chain of pending
-moves is built. -/
-def nrun (cj : ℕ → ℕ → ℕ) (len : ℕ) : ℕ → ℕ → ℕ → ℕ
-  | 0, _, s => s
-  | f + 1, c, s =>
-    if c = 0 then s else
-      let s' := nmove cj len (c % 32 - 1) s
-      if s' = 0 then nrun cj len f (c / 32) 0 else nrun cj len f (c / 32) s'
-
-/-- The check of one table entry (as `Hurwitz.OrbitCertificate.Data.checkEntry`), with the
-braid word run on the code of the list (`nrun`). -/
-def checkEntryN (D : OrbitCertificate.Data) (w : List ℕ) (t : ℕ)
-    (e : ℕ × ℕ × List ℕ × ℕ) : Bool :=
-  let r := D.rep e.1
-  let u := OrbitCertificate.Data.word e.2.1
-  let tgt := r.w.map (D.conjU u) ++ pairs e.2.2.1
-  decide (e.1 < D.reps.length) && u.all (decide <| · < D.n) &&
-    (w ++ [t]).all (decide <| · < 64) && tgt.all (decide <| · < 64) &&
-    tgt.length == w.length + 1 &&
-    nrun D.cj (w.length + 1) D.mfuel e.2.2.2 (lcode (w ++ [t])) == lcode tgt &&
-    e.2.2.1.all fun p => decide (p < D.n) && (D.sub r.sub).mask.testBit (D.conjU u.reverse p)
-
-/-- The check of the row `i` of the table with `checkEntryN`. -/
-def checkRowN (D : OrbitCertificate.Data) (i : ℕ) : Bool :=
-  let row := D.table.getD i []
-  row.length == D.n &&
-    ((List.range D.n).zip row).all fun y => checkEntryN D (D.rep i).w y.1 y.2
-
-/-- The checks of the rows with indices in `[lo, lo + len)` with `checkEntryN`. -/
-def checkRowsN (D : OrbitCertificate.Data) (lo len : ℕ) : Bool :=
-  (List.range' lo len).all (checkRowN D)
 
 /-! ### Codes of lists -/
 
@@ -482,38 +503,42 @@ theorem Tables.runBase_lt' : ∀ (f c : ℕ) (l : List ℕ), (∀ x ∈ l, x < 6
 
 end move
 
-theorem checkEntry_of_checkEntryN {D : OrbitCertificate.Data} (hcj : ∀ a b, D.cj a b < 64)
-    {w : List ℕ} {t : ℕ} {e : ℕ × ℕ × List ℕ × ℕ} (h : checkEntryN D w t e = true) :
-    D.checkEntry w t e = true := by
-  simp only [checkEntryN, OrbitCertificate.Data.checkEntry, Bool.and_eq_true, decide_eq_true_eq,
-    beq_iff_eq, List.all_eq_true] at h ⊢
-  obtain ⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩ := h
-  refine ⟨⟨⟨h1, h2⟩, ?_⟩, h7⟩
-  have hl : (w ++ [t]).length = w.length + 1 := by simp
-  have := nrun_spec D.tables hcj D.mfuel e.2.2.2 h3
-  rw [OrbitCertificate.Data.tables_cj, hl, h6] at this
-  refine lcode_inj (Tables.runBase_lt' D.tables hcj _ _ _ h3) h4 ?_ this.symm
-  rw [h5, Tables.runBase_length, hl]
+theorem nrunL_spec {D : Tables} (hcj : ∀ a b, D.cj a b < 64) (f : ℕ) :
+    ∀ (cs : List ℕ) {l : List ℕ}, (∀ x ∈ l, x < 64) →
+      nrunL D.cj l.length f cs (lcode l) = lcode (runL D f cs l)
+  | [], _, _ => rfl
+  | c :: cs, l, hl => by
+    have ih := nrunL_spec hcj f cs (Tables.runBase_lt' D hcj f c l hl)
+    rw [Tables.runBase_length, ← nrun_spec D hcj f c hl] at ih
+    exact ih
 
-theorem checkRows_of_checkRowsN {D : OrbitCertificate.Data} (hcj : ∀ a b, D.cj a b < 64)
-    {lo len : ℕ} (h : checkRowsN D lo len = true) : D.checkRows lo len = true := by
-  simp only [checkRowsN, checkRowN, OrbitCertificate.Data.checkRows,
-    OrbitCertificate.Data.checkRow, List.all_eq_true, Bool.and_eq_true, beq_iff_eq] at h ⊢
-  exact fun i hi => ⟨(h i hi).1, fun y hy => checkEntry_of_checkEntryN hcj ((h i hi).2 y hy)⟩
+theorem runL_length (D : Tables) (f : ℕ) :
+    ∀ (cs : List ℕ) (l : List ℕ), (runL D f cs l).length = l.length
+  | [], _ => rfl
+  | c :: cs, l => (runL_length D f cs (D.runBase 32 f c l)).trans (Tables.runBase_length D f c l)
 
-theorem checkRowsN_add (D : OrbitCertificate.Data) (lo a b : ℕ) :
-    checkRowsN D lo (a + b) = (checkRowsN D lo a && checkRowsN D (lo + a) b) := by
-  rw [checkRowsN, checkRowsN, checkRowsN, ← List.range'_append_1, List.all_append]
+theorem runL_lt64 {D : Tables} (hcj : ∀ a b, D.cj a b < 64) (f : ℕ) :
+    ∀ (cs : List ℕ) {l : List ℕ}, (∀ x ∈ l, x < 64) → ∀ x ∈ runL D f cs l, x < 64
+  | [], _, hl => hl
+  | c :: cs, l, hl => runL_lt64 hcj f cs (Tables.runBase_lt' D hcj f c l hl)
 
-theorem checkRowsN_mul (D : OrbitCertificate.Data) (lo s k : ℕ)
-    (h : ∀ c < k, checkRowsN D (lo + c * s) s = true) : checkRowsN D lo (k * s) = true := by
-  induction k with
-  | zero => simp [checkRowsN]
-  | succ k ih =>
-    rw [checkRowsN, Nat.succ_mul, ← List.range'_append_1, List.all_append]
-    rw [checkRowsN] at ih
-    rw [ih fun c hc => h c (by omega)]
-    simpa [checkRowsN] using h k (by omega)
+section runL
+
+variable {G : Type*} [Group G] {D : Tables} {elem ρ : ℕ → G} (hM : D.IsModel elem ρ)
+include hM
+
+theorem runL_lt (f : ℕ) : ∀ (cs : List ℕ) {l : List ℕ}, (∀ x ∈ l, x < D.n) →
+    ∀ x ∈ runL D f cs l, x < D.n
+  | [], _, hl => hl
+  | c :: cs, _, hl => runL_lt f cs (Tables.runBase_lt hM 32 f c hl)
+
+theorem runL_equiv (f : ℕ) : ∀ (cs : List ℕ) {l : List ℕ}, (∀ x ∈ l, x < D.n) →
+    l.map ρ ∼ₕ (runL D f cs l).map ρ
+  | [], _, _ => HurwitzEquiv.refl _
+  | c :: cs, _, hl => (Tables.runBase_equiv hM 32 f c hl).trans
+      (runL_equiv f cs (Tables.runBase_lt hM 32 f c hl))
+
+end runL
 
 /-! ### Combining checks -/
 
@@ -524,6 +549,46 @@ variable {D : Data}
 theorem checkReps_add (lo a b : ℕ) :
     D.checkReps lo (a + b) = (D.checkReps lo a && D.checkReps (lo + a) b) := by
   rw [checkReps, checkReps, checkReps, ← List.range'_append_1, List.all_append]
+
+theorem checkEntriesC_add (i lo a b : ℕ) :
+    D.checkEntriesC i lo (a + b) = (D.checkEntriesC i lo a && D.checkEntriesC i (lo + a) b) := by
+  rw [checkEntriesC, checkEntriesC, checkEntriesC, ← List.range'_append_1, List.all_append]
+
+theorem checkRowC_of {i : ℕ} (hl : (D.table.getD i []).length = D.orb.n)
+    (h : D.checkEntriesC i 0 D.orb.n = true) : D.checkRowC i = true := by
+  rw [checkRowC, hl, h, beq_self_eq_true, Bool.and_self]
+
+theorem checkRowsC_add (lo a b : ℕ) :
+    D.checkRowsC lo (a + b) = (D.checkRowsC lo a && D.checkRowsC (lo + a) b) := by
+  rw [checkRowsC, checkRowsC, checkRowsC, ← List.range'_append_1, List.all_append]
+
+theorem checkRowsC_mul (lo s k : ℕ) (h : ∀ c < k, D.checkRowsC (lo + c * s) s = true) :
+    D.checkRowsC lo (k * s) = true := by
+  induction k with
+  | zero => simp [checkRowsC]
+  | succ k ih =>
+    rw [checkRowsC, Nat.succ_mul, ← List.range'_append_1, List.all_append]
+    rw [checkRowsC] at ih
+    rw [ih fun c hc => h c (by omega)]
+    simpa [checkRowsC] using h k (by omega)
+
+theorem checkEntryC_spec (hcj : ∀ a b, D.orb.cj a b < 64) {w : List ℕ} {t : ℕ}
+    {e : ℕ × ℕ × List ℕ × List ℕ} (h : D.checkEntryC w t e = true) :
+    e.1 < D.orb.reps.length ∧ (∀ x ∈ OrbitCertificate.Data.word e.2.1, x < D.orb.n) ∧
+      runL D.orb.tables D.orb.mfuel e.2.2.2 (w ++ [t]) =
+        (D.orb.rep e.1).w.map (D.orb.conjU (OrbitCertificate.Data.word e.2.1)) ++
+          pairs e.2.2.1 ∧
+      ∀ p ∈ e.2.2.1, p < D.orb.n ∧ (D.orb.sub (D.orb.rep e.1).sub).mask.testBit
+        (D.orb.conjU (OrbitCertificate.Data.word e.2.1).reverse p) = true := by
+  simp only [checkEntryC, Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq,
+    List.all_eq_true] at h
+  obtain ⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩ := h
+  refine ⟨h1, h2, ?_, h7⟩
+  have hl : (w ++ [t]).length = w.length + 1 := by simp
+  have := nrunL_spec (D := D.orb.tables) hcj D.orb.mfuel e.2.2.2 h3
+  rw [OrbitCertificate.Data.tables_cj, hl, h6] at this
+  refine lcode_inj (runL_lt64 hcj _ _ h3) h4 ?_ this.symm
+  rw [h5, runL_length, hl]
 
 theorem checkReps_mul (lo s k : ℕ) (h : ∀ c < k, D.checkReps (lo + c * s) s = true) :
     D.checkReps lo (k * s) = true := by
@@ -1157,9 +1222,9 @@ end Data
 and a faithful `φ`, and all checks pass, then Lewis's conjecture holds for `Set.range ρ`. -/
 theorem Data.lewisConjecture {D : Data} {G : Type*} [Group G] {ρ : ℕ → G}
     {φ : G →* Equiv.Perm (Fin D.orb.d)} (hM : D.orb.IsModel ρ φ) (hinj : Function.Injective φ)
-    (hs : D.orb.checkSubs = true) (hg : D.checkGlobal = true)
+    (hcj : ∀ a b, D.orb.cj a b < 64) (hs : D.orb.checkSubs = true) (hg : D.checkGlobal = true)
     (hr : D.checkReps 0 D.orb.reps.length = true)
-    (ht : D.orb.checkRows 0 D.orb.reps.length = true) :
+    (ht : D.checkRowsC 0 D.orb.reps.length = true) :
     LewisConjecture (Set.range ρ) := by
   have hg := Data.globalOK_of_check hg
   have hsq : ∀ t ∈ Set.range ρ, t * t = 1 := by
@@ -1180,20 +1245,14 @@ theorem Data.lewisConjecture {D : Data} {G : Type*} [Group G] {ρ : ℕ → G}
     set k' := k % D.orb.n
     have hk' : k' < D.orb.n := Nat.mod_lt _ hM.n_pos
     have hrow := ht
-    simp only [OrbitCertificate.Data.checkRows, List.all_eq_true, List.mem_range'_1] at hrow
+    simp only [Data.checkRowsC, List.all_eq_true, List.mem_range'_1] at hrow
     have hrow := hrow i ⟨Nat.zero_le _, by simpa using hi⟩
-    simp only [OrbitCertificate.Data.checkRow, Bool.and_eq_true, beq_iff_eq,
-      List.all_eq_true] at hrow
-    obtain ⟨hrl, hrow⟩ := hrow
-    set row := D.orb.table.getD i []
-    have hmem : (k', row[k']'(hrl ▸ hk')) ∈ (List.range D.orb.n).zip row := by
-      rw [List.mem_iff_getElem]
-      exact ⟨k', by simp [hrl, hk'], by simp⟩
-    have he := hrow _ hmem
-    simp only [OrbitCertificate.Data.checkEntry, Bool.and_eq_true, decide_eq_true_eq,
-      beq_iff_eq, List.all_eq_true] at he
-    obtain ⟨⟨⟨he1, hu⟩, he2⟩, he3⟩ := he
-    set e := row[k']'(hrl ▸ hk')
+    simp only [Data.checkRowC, Data.checkEntriesC, Bool.and_eq_true, beq_iff_eq,
+      List.all_eq_true, List.mem_range'_1] at hrow
+    obtain ⟨-, hrow⟩ := hrow
+    obtain ⟨he1, hu, he2, he3⟩ :=
+      Data.checkEntryC_spec hcj (hrow k' ⟨Nat.zero_le _, by simpa using hk'⟩)
+    set e := (D.table.getD i []).getD k' default
     set u := OrbitCertificate.Data.word e.2.1
     have hy := (Data.checkRep_spec hM hg hinj hs (hrep e.1 he1)).1
     refine ⟨W ρ (D.orb.rep e.1), ⟨e.1, he1, rfl⟩, prodW ρ u, e.2.2.1.map ρ, ?_, ?_⟩
@@ -1209,8 +1268,7 @@ theorem Data.lewisConjecture {D : Data} {G : Type*} [Group G] {ρ : ℕ → G}
         rcases hy' with hy' | rfl
         · exact hx.lt_of_mem hs hy'
         · exact hk'
-      have := Tables.runBase_equiv (OrbitCertificate.Data.tables_isModel hM) 32 D.orb.mfuel
-        e.2.2.2 hl
+      have := runL_equiv (OrbitCertificate.Data.tables_isModel hM) D.orb.mfuel e.2.2.2 hl
       rw [he2] at this
       simp only [List.map_append, map_pairs] at this
       rw [OrbitCertificate.Data.conj_map_conjU hM hu (fun y hy' => hy.lt_of_mem hs hy')] at this

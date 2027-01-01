@@ -13,6 +13,15 @@ public import MathlibStaging.GroupTheory.Coxeter.E7.Reps2
 public import MathlibStaging.GroupTheory.Coxeter.E7.Reps3
 public import MathlibStaging.GroupTheory.Coxeter.E7.Reps4
 public import MathlibStaging.GroupTheory.Coxeter.E7.Reps5
+public import MathlibStaging.GroupTheory.Coxeter.E7.Reps6
+public import MathlibStaging.GroupTheory.Coxeter.E7.Reps7
+public import MathlibStaging.GroupTheory.Coxeter.E7.Reps8
+public import MathlibStaging.GroupTheory.Coxeter.E7.Reps9
+public import MathlibStaging.GroupTheory.Coxeter.E7.Reps10
+public import MathlibStaging.GroupTheory.Coxeter.E7.Reps11
+public import MathlibStaging.GroupTheory.Coxeter.E7.Reps12
+public import MathlibStaging.GroupTheory.Coxeter.E7.Reps13
+public import MathlibStaging.GroupTheory.Coxeter.E7.Reps14
 public import MathlibStaging.GroupTheory.Coxeter.E7.Rows0
 public import MathlibStaging.GroupTheory.Coxeter.E7.Rows1
 public import MathlibStaging.GroupTheory.Coxeter.E7.Rows2
@@ -60,23 +69,22 @@ open Hurwitz Hurwitz.ChainCertificate Hurwitz.ChainCertificate.Data
 theorem reps_length : data.orb.reps.length = 832 := by decide +kernel
 
 theorem checkReps_all : data.checkReps 0 data.orb.reps.length = true := by
-  rw [reps_length, show (832 : ℕ) = 144 + 145 + 146 + 146 + 145 + 106 from rfl]
+  rw [reps_length, show (832 : ℕ) = 58 + 59 + 59 + 59 + 59 + 59 + 59 + 59 + 59 + 59 + 59 + 59 +
+    59 + 59 + 7 from rfl]
   repeat rw [checkReps_add]
   simp only [Nat.reduceAdd, Bool.and_self,
     checkReps_part0, checkReps_part1, checkReps_part2, checkReps_part3, checkReps_part4,
-    checkReps_part5]
+    checkReps_part5, checkReps_part6, checkReps_part7, checkReps_part8, checkReps_part9,
+    checkReps_part10, checkReps_part11, checkReps_part12, checkReps_part13, checkReps_part14]
 
-theorem checkRowsN_all : checkRowsN data.orb 0 data.orb.reps.length = true := by
+theorem checkRows_all : data.checkRowsC 0 data.orb.reps.length = true := by
   rw [reps_length, show (832 : ℕ) = 48 + 60 + 75 + 63 + 64 + 72 + 74 + 73 + 85 + 60 + 67 + 54 + 37
     from rfl]
-  repeat rw [checkRowsN_add]
+  repeat rw [checkRowsC_add]
   simp only [Nat.reduceAdd, Bool.and_self,
     checkRows_part0, checkRows_part1, checkRows_part2, checkRows_part3, checkRows_part4,
     checkRows_part5, checkRows_part6, checkRows_part7, checkRows_part8, checkRows_part9,
     checkRows_part10, checkRows_part11, checkRows_part12]
-
-theorem checkRows_all : data.orb.checkRows 0 data.orb.reps.length = true :=
-  checkRows_of_checkRowsN (fun _ _ => Nat.mod_lt _ (by norm_num)) checkRowsN_all
 
 variable {W : Type*} [Group W] (cs : CoxeterSystem CoxeterMatrix.E₇ W)
 
@@ -89,7 +97,8 @@ theorem lewisConjecture : LewisConjecture {t | cs.IsReflection t} := by
   have : {t | cs.IsReflection t} = Set.range (refl cs) := Set.ext (isReflection_iff cs)
   rw [this]
   exact Hurwitz.ChainCertificate.Data.lewisConjecture (isModel cs) (perm_injective cs)
-    checkSubs_eq checkGlobal_eq checkReps_all checkRows_all
+    (fun _ _ => Nat.mod_lt _ (by norm_num)) checkSubs_eq checkGlobal_eq checkReps_all
+    checkRows_all
 
 /-- **Lewis's conjecture for E₇**, spelled out: two reflection factorizations `l` and `l'` in a
 Coxeter group of type E₇ are Hurwitz equivalent if and only if they are factorizations of the

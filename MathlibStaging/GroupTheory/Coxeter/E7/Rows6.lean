@@ -23,159 +23,174 @@ set_option Elab.async false
 
 namespace CoxeterMatrix.E₇
 
-open Hurwitz.ChainCertificate
+open Hurwitz.ChainCertificate.Data
 
 
-theorem rows_382 : checkRowsN data.orb 382 1 = true := by decide +kernel
+theorem rows_382 : data.checkRowsC 382 1 = true := by decide +kernel
 
-theorem rows_383 : checkRowsN data.orb 383 1 = true := by decide +kernel
+theorem rows_383 : data.checkRowsC 383 1 = true := by decide +kernel
 
-theorem rows_384 : checkRowsN data.orb 384 1 = true := by decide +kernel
+theorem rows_384 : data.checkRowsC 384 1 = true := by decide +kernel
 
-theorem rows_385 : checkRowsN data.orb 385 1 = true := by decide +kernel
+theorem rows_385 : data.checkRowsC 385 1 = true := by decide +kernel
 
-theorem rows_386 : checkRowsN data.orb 386 1 = true := by decide +kernel
+theorem rows_386 : data.checkRowsC 386 1 = true := by decide +kernel
 
-theorem rows_387 : checkRowsN data.orb 387 1 = true := by decide +kernel
+theorem rows_387 : data.checkRowsC 387 1 = true := by decide +kernel
 
-theorem rows_388 : checkRowsN data.orb 388 1 = true := by decide +kernel
+theorem rows_388 : data.checkRowsC 388 1 = true := by decide +kernel
 
-theorem rows_389 : checkRowsN data.orb 389 1 = true := by decide +kernel
+theorem rows_389 : data.checkRowsC 389 1 = true := by decide +kernel
 
-theorem rows_390 : checkRowsN data.orb 390 1 = true := by decide +kernel
+theorem rows_390 : data.checkRowsC 390 1 = true := by decide +kernel
 
-theorem rows_391 : checkRowsN data.orb 391 1 = true := by decide +kernel
+theorem rows_391 : data.checkRowsC 391 1 = true := by decide +kernel
 
-theorem rows_392 : checkRowsN data.orb 392 1 = true := by decide +kernel
+theorem rows_392 : data.checkRowsC 392 1 = true := by decide +kernel
 
-theorem rows_393 : checkRowsN data.orb 393 1 = true := by decide +kernel
+theorem rows_393 : data.checkRowsC 393 1 = true := by decide +kernel
 
-theorem rows_394 : checkRowsN data.orb 394 1 = true := by decide +kernel
+theorem rows_394 : data.checkRowsC 394 1 = true := by decide +kernel
 
-theorem rows_395 : checkRowsN data.orb 395 1 = true := by decide +kernel
+theorem rows_395 : data.checkRowsC 395 1 = true := by decide +kernel
 
-theorem rows_396 : checkRowsN data.orb 396 1 = true := by decide +kernel
+theorem rows_396 : data.checkRowsC 396 1 = true := by decide +kernel
 
-theorem rows_397 : checkRowsN data.orb 397 1 = true := by decide +kernel
+theorem rows_397 : data.checkRowsC 397 1 = true := by decide +kernel
 
-theorem rows_398 : checkRowsN data.orb 398 1 = true := by decide +kernel
+theorem rows_398 : data.checkRowsC 398 1 = true := by decide +kernel
 
-theorem rows_399 : checkRowsN data.orb 399 1 = true := by decide +kernel
+theorem rows_399 : data.checkRowsC 399 1 = true := by decide +kernel
 
-theorem rows_400 : checkRowsN data.orb 400 1 = true := by decide +kernel
+theorem rows_400 : data.checkRowsC 400 1 = true := by decide +kernel
 
-theorem rows_401 : checkRowsN data.orb 401 1 = true := by decide +kernel
+theorem rows_401 : data.checkRowsC 401 1 = true := by decide +kernel
 
-theorem rows_402 : checkRowsN data.orb 402 1 = true := by decide +kernel
+theorem rows_402 : data.checkRowsC 402 1 = true := by decide +kernel
 
-theorem rows_403 : checkRowsN data.orb 403 1 = true := by decide +kernel
+theorem rows_403 : data.checkRowsC 403 1 = true := by decide +kernel
 
-theorem rows_404 : checkRowsN data.orb 404 1 = true := by decide +kernel
+theorem rows_404 : data.checkRowsC 404 1 = true := by decide +kernel
 
-theorem rows_405 : checkRowsN data.orb 405 1 = true := by decide +kernel
+theorem rows_405 : data.checkRowsC 405 1 = true := by decide +kernel
 
-theorem rows_406 : checkRowsN data.orb 406 1 = true := by decide +kernel
+theorem rows_406 : data.checkRowsC 406 1 = true := by decide +kernel
 
-theorem rows_407 : checkRowsN data.orb 407 1 = true := by decide +kernel
+theorem rows_407 : data.checkRowsC 407 1 = true := by decide +kernel
 
-theorem rows_408 : checkRowsN data.orb 408 1 = true := by decide +kernel
+theorem rows_408 : data.checkRowsC 408 1 = true := by decide +kernel
 
-theorem rows_409 : checkRowsN data.orb 409 1 = true := by decide +kernel
+theorem rows_409 : data.checkRowsC 409 1 = true := by decide +kernel
 
-theorem rows_410 : checkRowsN data.orb 410 1 = true := by decide +kernel
+theorem rows_410 : data.checkRowsC 410 1 = true := by decide +kernel
 
-theorem rows_411 : checkRowsN data.orb 411 1 = true := by decide +kernel
+theorem rows_411 : data.checkRowsC 411 1 = true := by decide +kernel
 
-theorem rows_412 : checkRowsN data.orb 412 1 = true := by decide +kernel
+theorem rows_412 : data.checkRowsC 412 1 = true := by decide +kernel
 
-theorem rows_413 : checkRowsN data.orb 413 1 = true := by decide +kernel
+theorem rows_413 : data.checkRowsC 413 1 = true := by decide +kernel
 
-theorem rows_414 : checkRowsN data.orb 414 1 = true := by decide +kernel
+theorem rows_414 : data.checkRowsC 414 1 = true := by decide +kernel
 
-theorem rows_415 : checkRowsN data.orb 415 1 = true := by decide +kernel
+theorem rows_415 : data.checkRowsC 415 1 = true := by decide +kernel
 
-theorem rows_416 : checkRowsN data.orb 416 1 = true := by decide +kernel
+theorem rows_416 : data.checkRowsC 416 1 = true := by decide +kernel
 
-theorem rows_417 : checkRowsN data.orb 417 1 = true := by decide +kernel
+theorem rows_417 : data.checkRowsC 417 1 = true := by decide +kernel
 
-theorem rows_418 : checkRowsN data.orb 418 1 = true := by decide +kernel
+theorem rows_418 : data.checkRowsC 418 1 = true := by decide +kernel
 
-theorem rows_419 : checkRowsN data.orb 419 1 = true := by decide +kernel
+theorem rows_419 : data.checkRowsC 419 1 = true := by decide +kernel
 
-theorem rows_420 : checkRowsN data.orb 420 1 = true := by decide +kernel
+theorem rows_420 : data.checkRowsC 420 1 = true := by decide +kernel
 
-theorem rows_421 : checkRowsN data.orb 421 1 = true := by decide +kernel
+theorem rows_421 : data.checkRowsC 421 1 = true := by decide +kernel
 
-theorem rows_422 : checkRowsN data.orb 422 1 = true := by decide +kernel
+theorem rows_422 : data.checkRowsC 422 1 = true := by decide +kernel
 
-theorem rows_423 : checkRowsN data.orb 423 1 = true := by decide +kernel
+theorem rows_423 : data.checkRowsC 423 1 = true := by decide +kernel
 
-theorem rows_424 : checkRowsN data.orb 424 1 = true := by decide +kernel
+theorem rows_424 : data.checkRowsC 424 1 = true := by decide +kernel
 
-theorem rows_425 : checkRowsN data.orb 425 1 = true := by decide +kernel
+theorem rows_425 : data.checkRowsC 425 1 = true := by decide +kernel
 
-theorem rows_426 : checkRowsN data.orb 426 1 = true := by decide +kernel
+theorem rows_426 : data.checkRowsC 426 1 = true := by decide +kernel
 
-theorem rows_427 : checkRowsN data.orb 427 1 = true := by decide +kernel
+theorem rows_427 : data.checkRowsC 427 1 = true := by decide +kernel
 
-theorem rows_428 : checkRowsN data.orb 428 1 = true := by decide +kernel
+theorem rows_428 : data.checkRowsC 428 1 = true := by decide +kernel
 
-theorem rows_429 : checkRowsN data.orb 429 1 = true := by decide +kernel
+theorem rows_429 : data.checkRowsC 429 1 = true := by decide +kernel
 
-theorem rows_430 : checkRowsN data.orb 430 1 = true := by decide +kernel
+theorem rows_430 : data.checkRowsC 430 1 = true := by decide +kernel
 
-theorem rows_431 : checkRowsN data.orb 431 1 = true := by decide +kernel
+theorem rows_431 : data.checkRowsC 431 1 = true := by decide +kernel
 
-theorem rows_432 : checkRowsN data.orb 432 1 = true := by decide +kernel
+theorem rows_432 : data.checkRowsC 432 1 = true := by decide +kernel
 
-theorem rows_433 : checkRowsN data.orb 433 1 = true := by decide +kernel
+theorem rows_433 : data.checkRowsC 433 1 = true := by decide +kernel
 
-theorem rows_434 : checkRowsN data.orb 434 1 = true := by decide +kernel
+theorem rows_434 : data.checkRowsC 434 1 = true := by decide +kernel
 
-theorem rows_435 : checkRowsN data.orb 435 1 = true := by decide +kernel
+theorem rows_435 : data.checkRowsC 435 1 = true := by decide +kernel
 
-theorem rows_436 : checkRowsN data.orb 436 1 = true := by decide +kernel
+theorem rows_436 : data.checkRowsC 436 1 = true := by decide +kernel
 
-theorem rows_437 : checkRowsN data.orb 437 1 = true := by decide +kernel
+theorem rows_437 : data.checkRowsC 437 1 = true := by decide +kernel
 
-theorem rows_438 : checkRowsN data.orb 438 1 = true := by decide +kernel
+theorem rows_438 : data.checkRowsC 438 1 = true := by decide +kernel
 
-theorem rows_439 : checkRowsN data.orb 439 1 = true := by decide +kernel
+theorem rows_439 : data.checkRowsC 439 1 = true := by decide +kernel
 
-theorem rows_440 : checkRowsN data.orb 440 1 = true := by decide +kernel
+theorem rows_440 : data.checkRowsC 440 1 = true := by decide +kernel
 
-theorem rows_441 : checkRowsN data.orb 441 1 = true := by decide +kernel
+theorem rows_441 : data.checkRowsC 441 1 = true := by decide +kernel
 
-theorem rows_442 : checkRowsN data.orb 442 1 = true := by decide +kernel
+theorem rows_442 : data.checkRowsC 442 1 = true := by decide +kernel
 
-theorem rows_443 : checkRowsN data.orb 443 1 = true := by decide +kernel
+theorem rows_443 : data.checkRowsC 443 1 = true := by decide +kernel
 
-theorem rows_444 : checkRowsN data.orb 444 1 = true := by decide +kernel
+theorem rows_444 : data.checkRowsC 444 1 = true := by decide +kernel
 
-theorem rows_445 : checkRowsN data.orb 445 1 = true := by decide +kernel
+theorem rows_445 : data.checkRowsC 445 1 = true := by decide +kernel
 
-theorem rows_446 : checkRowsN data.orb 446 1 = true := by decide +kernel
+theorem rows_446 : data.checkRowsC 446 1 = true := by decide +kernel
 
-theorem rows_447 : checkRowsN data.orb 447 1 = true := by decide +kernel
+theorem rows_447 : data.checkRowsC 447 1 = true := by decide +kernel
 
-theorem rows_448 : checkRowsN data.orb 448 1 = true := by decide +kernel
+theorem rows_448 : data.checkRowsC 448 1 = true := by decide +kernel
 
-theorem rows_449 : checkRowsN data.orb 449 1 = true := by decide +kernel
+theorem rows_449 : data.checkRowsC 449 1 = true := by decide +kernel
 
-theorem rows_450 : checkRowsN data.orb 450 1 = true := by decide +kernel
+theorem rows_450 : data.checkRowsC 450 1 = true := by decide +kernel
 
-theorem rows_451 : checkRowsN data.orb 451 1 = true := by decide +kernel
+theorem rows_451 : data.checkRowsC 451 1 = true := by decide +kernel
 
-theorem rows_452 : checkRowsN data.orb 452 1 = true := by decide +kernel
+theorem rows_452_0 : data.checkEntriesC 452 0 23 = true := by
+  decide +kernel
 
-theorem rows_453 : checkRowsN data.orb 453 1 = true := by decide +kernel
+theorem rows_452_1 : data.checkEntriesC 452 23 17 = true := by
+  decide +kernel
 
-theorem rows_454 : checkRowsN data.orb 454 1 = true := by decide +kernel
+theorem rows_452_2 : data.checkEntriesC 452 40 23 = true := by
+  decide +kernel
 
-theorem rows_455 : checkRowsN data.orb 455 1 = true := by decide +kernel
+theorem rows_452 : data.checkRowsC 452 1 = true := by
+  have hl : (data.table.getD 452 []).length = data.orb.n := by decide +kernel
+  have h : data.checkEntriesC 452 0 data.orb.n = true := by
+    rw [show data.orb.n = 23 + 17 + 23 from rfl]
+    repeat rw [checkEntriesC_add]
+    simp only [Nat.reduceAdd, Bool.and_self, rows_452_0, rows_452_1, rows_452_2]
+  simpa [checkRowsC] using checkRowC_of hl h
 
-theorem checkRows_part6 : checkRowsN data.orb 382 74 = true := by
-  have := checkRowsN_mul data.orb 382 1 74 fun c hc => by
+theorem rows_453 : data.checkRowsC 453 1 = true := by decide +kernel
+
+theorem rows_454 : data.checkRowsC 454 1 = true := by decide +kernel
+
+theorem rows_455 : data.checkRowsC 455 1 = true := by decide +kernel
+
+theorem checkRows_part6 : data.checkRowsC 382 74 = true := by
+  have := Hurwitz.ChainCertificate.Data.checkRowsC_mul (D := data) 382 1 74 fun c hc => by
     interval_cases c <;>
     simp only [Nat.reduceMul, Nat.reduceAdd, rows_382, rows_383, rows_384, rows_385, rows_386,
       rows_387, rows_388, rows_389, rows_390, rows_391, rows_392, rows_393, rows_394, rows_395,

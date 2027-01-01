@@ -74,7 +74,7 @@ for s in subs:
 for r in reps:
     r['odd'] = r.pop('ol')
     r['gens'] = [(u, enc(p, 32)) for u, p in r['gens']]
-print('fuel', FUEL, 'mfuel', MFUEL)
+print('fuel', FUEL)
 
 def checkSub(s):
     m = s['mask']; P = bitsOf(s['pts']); Ps = set(s['pts'])
@@ -130,13 +130,19 @@ def checkRep(r):
     pi = [(x, x) for x in ord_[:len(levels)]]
     assert all(Cx.cmask(pi, s_) == 1 << s_ for s_ in SROOTS)
 for r in reps: checkRep(r)
-T = [[(j, enc(u, 64), ps, enc(wd, 32)) for j, u, ps, wd in row] for row in table]
+CHUNK = 64
+def chunks(wd): return [enc(wd[i:i + CHUNK], 32) for i in range(0, len(wd), CHUNK)]
+MFUEL = max([CHUNK] + [len(decode(32, 10 ** 7, c)) for r in reps for _, c in r['gens']])
+T = [[(j, enc(u, 64), ps, chunks(wd)) for j, u, ps, wd in row] for row in table]
 for i, row in enumerate(T):
     assert len(row) == n
     for t, (j, uc, ps, c) in enumerate(row):
         u = word(uc); r = reps[j]
         assert all(x < n for x in u)
-        assert runBase(32, MFUEL, c, reps[i]['w'] + [t]) == [conjU(u, k) for k in r['w']] + pairs(ps)
+        l = reps[i]['w'] + [t]
+        for c_ in c: l = runBase(32, MFUEL, c_, l)
+        assert l == [conjU(u, k) for k in r['w']] + pairs(ps)
+        assert all(x < 64 for x in reps[i]['w'] + [t]) and all(x < 64 for x in l)
         assert all(p < n and subs[r['sub']]['mask'] >> conjU(list(reversed(u)), p) & 1 for p in ps)
 # the global checks
 VAL = LC.VAL; RM = LC.RM
@@ -147,7 +153,7 @@ assert all(s_ < D and e % n == s_ for s_, e in zip(SIMPLE, SROOTS))
 rw = [enc(u, 64) for u in C['rwords']]
 assert all(all(x < n for x in word(c)) and applyU(word(c), SROOTS[0]) == y for y, c in enumerate(rw))
 assert increasing([r['chain']['fp'] for r in reps]) and any(r['w'] == [] for r in reps)
-print('all checks pass')
+print('all checks pass, mfuel', MFUEL)
 
 # ------------------------------------------------------------------ write
 def L(xs): return "[" + ", ".join(str(x) for x in xs) + "]"
@@ -214,7 +220,7 @@ if __name__ == '__main__':
     write('HurwitzData.lean', 'subgroups, representatives and chains', out, imports)
     # the table, in parts of about equal numbers of moves
     TP = int(sys.argv[2]) if len(sys.argv) > 2 else 24
-    mv = [sum(len(decode(32, 10 ** 7, e[3])) + 20 for e in row) for row in T]
+    mv = [sum(len(table[i][t][3]) + 20 for t in range(n)) for i in range(len(T))]
     tot = sum(mv); tb = [0]; acc = 0
     for i, c in enumerate(mv):
         acc += c
@@ -223,10 +229,11 @@ if __name__ == '__main__':
     for p in range(TP):
         out = []
         for i in range(tb[p], tb[p + 1]):
-            out.append(f"/-- The row `{i}` of the table. -/\ndef row{i} : List (ℕ × ℕ × List ℕ × ℕ) := [\n  " +
-                       ",\n  ".join(f"({j}, {uc}, {L(ps)}, {c})" for j, uc, ps, c in T[i]) + "]")
+            out.append(f"/-- The row `{i}` of the table. -/\n"
+                       f"def row{i} : List (ℕ × ℕ × List ℕ × List ℕ) := [\n  " +
+                       ",\n  ".join(f"({j}, {uc}, {L(ps)}, {L(c)})" for j, uc, ps, c in T[i]) + "]")
         write(f'TableData{p}.lean', f'table, rows {tb[p]}–{tb[p + 1] - 1}', out)
-    out = ["/-- The table. -/\ndef table : List (List (ℕ × ℕ × List ℕ × ℕ)) := [\n  " +
+    out = ["/-- The table. -/\ndef table : List (List (ℕ × ℕ × List ℕ × List ℕ)) := [\n  " +
            ",\n  ".join(f"row{i}" for i in range(len(T))) + "]"]
     imports = "".join(f"public import MathlibStaging.GroupTheory.Coxeter.E7.TableData{p}\n" for p in range(TP))
     write('TableData.lean', 'table', out, imports)

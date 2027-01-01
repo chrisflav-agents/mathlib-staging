@@ -52,7 +52,8 @@ theorem lewisConjecture : LewisConjecture {t | cs.IsReflection t} := by
   have : {t | cs.IsReflection t} = Set.range (refl cs) := Set.ext (isReflection_iff cs)
   rw [this]
   exact Hurwitz.ChainCertificate.Data.lewisConjecture (isModel cs) (perm_injective cs)
-    checkSubs_eq checkGlobal_eq checkReps_all checkRows_all
+    (fun _ _ => Nat.mod_lt _ (by norm_num)) checkSubs_eq checkGlobal_eq checkReps_all
+    checkRows_all
 
 /-- **Lewis's conjecture for E₇**, spelled out: two reflection factorizations `l` and `l'` in a
 Coxeter group of type E₇ are Hurwitz equivalent if and only if they are factorizations of the

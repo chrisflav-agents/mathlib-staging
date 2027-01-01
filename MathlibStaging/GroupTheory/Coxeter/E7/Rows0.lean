@@ -23,107 +23,197 @@ set_option Elab.async false
 
 namespace CoxeterMatrix.E₇
 
-open Hurwitz.ChainCertificate
+open Hurwitz.ChainCertificate.Data
 
 
-theorem rows_0 : checkRowsN data.orb 0 1 = true := by decide +kernel
+theorem rows_0_0 : data.checkEntriesC 0 0 32 = true := by
+  decide +kernel
 
-theorem rows_1 : checkRowsN data.orb 1 1 = true := by decide +kernel
+theorem rows_0_1 : data.checkEntriesC 0 32 31 = true := by
+  decide +kernel
 
-theorem rows_2 : checkRowsN data.orb 2 1 = true := by decide +kernel
+theorem rows_0 : data.checkRowsC 0 1 = true := by
+  have hl : (data.table.getD 0 []).length = data.orb.n := by decide +kernel
+  have h : data.checkEntriesC 0 0 data.orb.n = true := by
+    rw [show data.orb.n = 32 + 31 from rfl]
+    repeat rw [checkEntriesC_add]
+    simp only [Nat.reduceAdd, Bool.and_self, rows_0_0, rows_0_1]
+  simpa [checkRowsC] using checkRowC_of hl h
 
-theorem rows_3 : checkRowsN data.orb 3 1 = true := by decide +kernel
+theorem rows_1 : data.checkRowsC 1 1 = true := by decide +kernel
 
-theorem rows_4 : checkRowsN data.orb 4 1 = true := by decide +kernel
+theorem rows_2 : data.checkRowsC 2 1 = true := by decide +kernel
 
-theorem rows_5 : checkRowsN data.orb 5 1 = true := by decide +kernel
+theorem rows_3 : data.checkRowsC 3 1 = true := by decide +kernel
 
-theorem rows_6 : checkRowsN data.orb 6 1 = true := by decide +kernel
+theorem rows_4_0 : data.checkEntriesC 4 0 27 = true := by
+  decide +kernel
 
-theorem rows_7 : checkRowsN data.orb 7 1 = true := by decide +kernel
+theorem rows_4_1 : data.checkEntriesC 4 27 32 = true := by
+  decide +kernel
 
-theorem rows_8 : checkRowsN data.orb 8 1 = true := by decide +kernel
+theorem rows_4_2 : data.checkEntriesC 4 59 4 = true := by
+  decide +kernel
 
-theorem rows_9 : checkRowsN data.orb 9 1 = true := by decide +kernel
+theorem rows_4 : data.checkRowsC 4 1 = true := by
+  have hl : (data.table.getD 4 []).length = data.orb.n := by decide +kernel
+  have h : data.checkEntriesC 4 0 data.orb.n = true := by
+    rw [show data.orb.n = 27 + 32 + 4 from rfl]
+    repeat rw [checkEntriesC_add]
+    simp only [Nat.reduceAdd, Bool.and_self, rows_4_0, rows_4_1, rows_4_2]
+  simpa [checkRowsC] using checkRowC_of hl h
 
-theorem rows_10 : checkRowsN data.orb 10 1 = true := by decide +kernel
+theorem rows_5 : data.checkRowsC 5 1 = true := by decide +kernel
 
-theorem rows_11 : checkRowsN data.orb 11 1 = true := by decide +kernel
+theorem rows_6 : data.checkRowsC 6 1 = true := by decide +kernel
 
-theorem rows_12 : checkRowsN data.orb 12 1 = true := by decide +kernel
+theorem rows_7 : data.checkRowsC 7 1 = true := by decide +kernel
 
-theorem rows_13 : checkRowsN data.orb 13 1 = true := by decide +kernel
+theorem rows_8_0 : data.checkEntriesC 8 0 43 = true := by
+  decide +kernel
 
-theorem rows_14 : checkRowsN data.orb 14 1 = true := by decide +kernel
+theorem rows_8_1 : data.checkEntriesC 8 43 20 = true := by
+  decide +kernel
 
-theorem rows_15 : checkRowsN data.orb 15 1 = true := by decide +kernel
+theorem rows_8 : data.checkRowsC 8 1 = true := by
+  have hl : (data.table.getD 8 []).length = data.orb.n := by decide +kernel
+  have h : data.checkEntriesC 8 0 data.orb.n = true := by
+    rw [show data.orb.n = 43 + 20 from rfl]
+    repeat rw [checkEntriesC_add]
+    simp only [Nat.reduceAdd, Bool.and_self, rows_8_0, rows_8_1]
+  simpa [checkRowsC] using checkRowC_of hl h
 
-theorem rows_16 : checkRowsN data.orb 16 1 = true := by decide +kernel
+theorem rows_9 : data.checkRowsC 9 1 = true := by decide +kernel
 
-theorem rows_17 : checkRowsN data.orb 17 1 = true := by decide +kernel
+theorem rows_10 : data.checkRowsC 10 1 = true := by decide +kernel
 
-theorem rows_18 : checkRowsN data.orb 18 1 = true := by decide +kernel
+theorem rows_11_0 : data.checkEntriesC 11 0 48 = true := by
+  decide +kernel
 
-theorem rows_19 : checkRowsN data.orb 19 1 = true := by decide +kernel
+theorem rows_11_1 : data.checkEntriesC 11 48 15 = true := by
+  decide +kernel
 
-theorem rows_20 : checkRowsN data.orb 20 1 = true := by decide +kernel
+theorem rows_11 : data.checkRowsC 11 1 = true := by
+  have hl : (data.table.getD 11 []).length = data.orb.n := by decide +kernel
+  have h : data.checkEntriesC 11 0 data.orb.n = true := by
+    rw [show data.orb.n = 48 + 15 from rfl]
+    repeat rw [checkEntriesC_add]
+    simp only [Nat.reduceAdd, Bool.and_self, rows_11_0, rows_11_1]
+  simpa [checkRowsC] using checkRowC_of hl h
 
-theorem rows_21 : checkRowsN data.orb 21 1 = true := by decide +kernel
+theorem rows_12 : data.checkRowsC 12 1 = true := by decide +kernel
 
-theorem rows_22 : checkRowsN data.orb 22 1 = true := by decide +kernel
+theorem rows_13_0 : data.checkEntriesC 13 0 26 = true := by
+  decide +kernel
 
-theorem rows_23 : checkRowsN data.orb 23 1 = true := by decide +kernel
+theorem rows_13_1 : data.checkEntriesC 13 26 35 = true := by
+  decide +kernel
 
-theorem rows_24 : checkRowsN data.orb 24 1 = true := by decide +kernel
+theorem rows_13_2 : data.checkEntriesC 13 61 2 = true := by
+  decide +kernel
 
-theorem rows_25 : checkRowsN data.orb 25 1 = true := by decide +kernel
+theorem rows_13 : data.checkRowsC 13 1 = true := by
+  have hl : (data.table.getD 13 []).length = data.orb.n := by decide +kernel
+  have h : data.checkEntriesC 13 0 data.orb.n = true := by
+    rw [show data.orb.n = 26 + 35 + 2 from rfl]
+    repeat rw [checkEntriesC_add]
+    simp only [Nat.reduceAdd, Bool.and_self, rows_13_0, rows_13_1, rows_13_2]
+  simpa [checkRowsC] using checkRowC_of hl h
 
-theorem rows_26 : checkRowsN data.orb 26 1 = true := by decide +kernel
+theorem rows_14 : data.checkRowsC 14 1 = true := by decide +kernel
 
-theorem rows_27 : checkRowsN data.orb 27 1 = true := by decide +kernel
+theorem rows_15 : data.checkRowsC 15 1 = true := by decide +kernel
 
-theorem rows_28 : checkRowsN data.orb 28 1 = true := by decide +kernel
+theorem rows_16 : data.checkRowsC 16 1 = true := by decide +kernel
 
-theorem rows_29 : checkRowsN data.orb 29 1 = true := by decide +kernel
+theorem rows_17_0 : data.checkEntriesC 17 0 43 = true := by
+  decide +kernel
 
-theorem rows_30 : checkRowsN data.orb 30 1 = true := by decide +kernel
+theorem rows_17_1 : data.checkEntriesC 17 43 20 = true := by
+  decide +kernel
 
-theorem rows_31 : checkRowsN data.orb 31 1 = true := by decide +kernel
+theorem rows_17 : data.checkRowsC 17 1 = true := by
+  have hl : (data.table.getD 17 []).length = data.orb.n := by decide +kernel
+  have h : data.checkEntriesC 17 0 data.orb.n = true := by
+    rw [show data.orb.n = 43 + 20 from rfl]
+    repeat rw [checkEntriesC_add]
+    simp only [Nat.reduceAdd, Bool.and_self, rows_17_0, rows_17_1]
+  simpa [checkRowsC] using checkRowC_of hl h
 
-theorem rows_32 : checkRowsN data.orb 32 1 = true := by decide +kernel
+theorem rows_18 : data.checkRowsC 18 1 = true := by decide +kernel
 
-theorem rows_33 : checkRowsN data.orb 33 1 = true := by decide +kernel
+theorem rows_19 : data.checkRowsC 19 1 = true := by decide +kernel
 
-theorem rows_34 : checkRowsN data.orb 34 1 = true := by decide +kernel
+theorem rows_20 : data.checkRowsC 20 1 = true := by decide +kernel
 
-theorem rows_35 : checkRowsN data.orb 35 1 = true := by decide +kernel
+theorem rows_21 : data.checkRowsC 21 1 = true := by decide +kernel
 
-theorem rows_36 : checkRowsN data.orb 36 1 = true := by decide +kernel
+theorem rows_22 : data.checkRowsC 22 1 = true := by decide +kernel
 
-theorem rows_37 : checkRowsN data.orb 37 1 = true := by decide +kernel
+theorem rows_23 : data.checkRowsC 23 1 = true := by decide +kernel
 
-theorem rows_38 : checkRowsN data.orb 38 1 = true := by decide +kernel
+theorem rows_24 : data.checkRowsC 24 1 = true := by decide +kernel
 
-theorem rows_39 : checkRowsN data.orb 39 1 = true := by decide +kernel
+theorem rows_25 : data.checkRowsC 25 1 = true := by decide +kernel
 
-theorem rows_40 : checkRowsN data.orb 40 1 = true := by decide +kernel
+theorem rows_26 : data.checkRowsC 26 1 = true := by decide +kernel
 
-theorem rows_41 : checkRowsN data.orb 41 1 = true := by decide +kernel
+theorem rows_27 : data.checkRowsC 27 1 = true := by decide +kernel
 
-theorem rows_42 : checkRowsN data.orb 42 1 = true := by decide +kernel
+theorem rows_28_0 : data.checkEntriesC 28 0 35 = true := by
+  decide +kernel
 
-theorem rows_43 : checkRowsN data.orb 43 1 = true := by decide +kernel
+theorem rows_28_1 : data.checkEntriesC 28 35 28 = true := by
+  decide +kernel
 
-theorem rows_44 : checkRowsN data.orb 44 1 = true := by decide +kernel
+theorem rows_28 : data.checkRowsC 28 1 = true := by
+  have hl : (data.table.getD 28 []).length = data.orb.n := by decide +kernel
+  have h : data.checkEntriesC 28 0 data.orb.n = true := by
+    rw [show data.orb.n = 35 + 28 from rfl]
+    repeat rw [checkEntriesC_add]
+    simp only [Nat.reduceAdd, Bool.and_self, rows_28_0, rows_28_1]
+  simpa [checkRowsC] using checkRowC_of hl h
 
-theorem rows_45 : checkRowsN data.orb 45 1 = true := by decide +kernel
+theorem rows_29 : data.checkRowsC 29 1 = true := by decide +kernel
 
-theorem rows_46 : checkRowsN data.orb 46 1 = true := by decide +kernel
+theorem rows_30 : data.checkRowsC 30 1 = true := by decide +kernel
 
-theorem rows_47 : checkRowsN data.orb 47 1 = true := by decide +kernel
+theorem rows_31 : data.checkRowsC 31 1 = true := by decide +kernel
 
-theorem checkRows_part0 : checkRowsN data.orb 0 48 = true := by
-  have := checkRowsN_mul data.orb 0 1 48 fun c hc => by
+theorem rows_32 : data.checkRowsC 32 1 = true := by decide +kernel
+
+theorem rows_33 : data.checkRowsC 33 1 = true := by decide +kernel
+
+theorem rows_34 : data.checkRowsC 34 1 = true := by decide +kernel
+
+theorem rows_35 : data.checkRowsC 35 1 = true := by decide +kernel
+
+theorem rows_36 : data.checkRowsC 36 1 = true := by decide +kernel
+
+theorem rows_37 : data.checkRowsC 37 1 = true := by decide +kernel
+
+theorem rows_38 : data.checkRowsC 38 1 = true := by decide +kernel
+
+theorem rows_39 : data.checkRowsC 39 1 = true := by decide +kernel
+
+theorem rows_40 : data.checkRowsC 40 1 = true := by decide +kernel
+
+theorem rows_41 : data.checkRowsC 41 1 = true := by decide +kernel
+
+theorem rows_42 : data.checkRowsC 42 1 = true := by decide +kernel
+
+theorem rows_43 : data.checkRowsC 43 1 = true := by decide +kernel
+
+theorem rows_44 : data.checkRowsC 44 1 = true := by decide +kernel
+
+theorem rows_45 : data.checkRowsC 45 1 = true := by decide +kernel
+
+theorem rows_46 : data.checkRowsC 46 1 = true := by decide +kernel
+
+theorem rows_47 : data.checkRowsC 47 1 = true := by decide +kernel
+
+theorem checkRows_part0 : data.checkRowsC 0 48 = true := by
+  have := Hurwitz.ChainCertificate.Data.checkRowsC_mul (D := data) 0 1 48 fun c hc => by
     interval_cases c <;>
     simp only [Nat.reduceMul, Nat.reduceAdd, rows_0, rows_1, rows_2, rows_3, rows_4, rows_5,
       rows_6, rows_7, rows_8, rows_9, rows_10, rows_11, rows_12, rows_13, rows_14, rows_15,

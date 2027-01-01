@@ -50,7 +50,7 @@ set_option linter.longDeclaration false
 namespace CoxeterMatrix.E₇
 
 /-- The table. -/
-def table : List (List (ℕ × ℕ × List ℕ × ℕ)) := [
+def table : List (List (ℕ × ℕ × List ℕ × List ℕ)) := [
   row0,
   row1,
   row2,

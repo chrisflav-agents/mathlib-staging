@@ -12,7 +12,7 @@ C = pickle.load(open(os.path.join(HERE, 'cert.pkl'), 'rb'))
 reps, table = C['reps'], C['table']
 n = 63
 MOVE = 0.0003
-REP = 2.0
+REP = 5.0
 
 HEAD = """/-
 Copyright (c) 2027 Christian Merten. All rights reserved.
@@ -103,6 +103,37 @@ def block(thm, call, addlem, partname, parts, nreps):
     lines.append(cur)
     return "\n".join(lines) + "\n"
 
+ENTRYCAP = 50000
+
+def row_theorem(i):
+    """a kernel check of the row i; rows with more than ENTRYCAP moves are checked in blocks of
+    entries (memory grows with the moves of a single kernel check)"""
+    mv = [len(e[3]) for e in table[i]]
+    if sum(mv) <= ENTRYCAP:
+        return f"theorem rows_{i} : data.checkRowsC {i} 1 = true := by decide +kernel\n"
+    blocks = []; lo = 0; acc = 0
+    for t, m in enumerate(mv):
+        if acc + m > ENTRYCAP and t > lo:
+            blocks.append((lo, t)); lo = t; acc = 0
+        acc += m
+    blocks.append((lo, len(mv)))
+    out = []
+    for b, (lo, hi) in enumerate(blocks):
+        out.append(f"theorem rows_{i}_{b} : data.checkEntriesC {i} {lo} {hi - lo} = true := by\n"
+                   f"  decide +kernel\n")
+    sizes = " + ".join(str(hi - lo) for lo, hi in blocks)
+    names = simp_lines(["Nat.reduceAdd", "Bool.and_self"] +
+                       [f"rows_{i}_{b}" for b in range(len(blocks))], "    ")
+    out.append(f"""theorem rows_{i} : data.checkRowsC {i} 1 = true := by
+  have hl : (data.table.getD {i} []).length = data.orb.n := by decide +kernel
+  have h : data.checkEntriesC {i} 0 data.orb.n = true := by
+    rw [show data.orb.n = {sizes} from rfl]
+    repeat rw [checkEntriesC_add]
+{names}
+  simpa [checkRowsC] using checkRowC_of hl h
+""")
+    return "\n".join(out)
+
 if __name__ == '__main__':
     rsecs, tsecs = float(sys.argv[1]), float(sys.argv[2])
     for f in os.listdir(OUTDIR):
@@ -117,9 +148,8 @@ if __name__ == '__main__':
     tc = [MOVE * (sum(len(e[3]) for e in row) + n * 20) for row in table]
     row_parts = split_by(tc, tsecs)
     for k, (lo, hi) in enumerate(row_parts):
-        write('Rows', 'checkRowsN data.orb', 'checkRowsN_mul data.orb', 'Hurwitz.ChainCertificate',
-              lo, hi, k,
-              lambda i: f"theorem rows_{i} : checkRowsN data.orb {i} 1 = true := by decide +kernel\n")
+        write('Rows', 'data.checkRowsC', 'Hurwitz.ChainCertificate.Data.checkRowsC_mul (D := data)',
+              'Hurwitz.ChainCertificate.Data', lo, hi, k, row_theorem)
     print('Reps files', len(rep_parts), 'est. s', [round(sum(rc[lo:hi])) for lo, hi in rep_parts])
     print('Rows files', len(row_parts), 'est. s', [round(sum(tc[lo:hi])) for lo, hi in row_parts])
     imports = "".join(f"public import MathlibStaging.GroupTheory.Coxeter.E7.Reps{k}\n"
@@ -128,10 +158,8 @@ if __name__ == '__main__':
                       for k in range(len(row_parts)))
     checks = (block('checkReps_all', 'data.checkReps', 'checkReps_add', 'checkReps', rep_parts,
                     len(reps)) + "\n" +
-              block('checkRowsN_all', 'checkRowsN data.orb', 'checkRowsN_add', 'checkRows',
-                    row_parts, len(reps)) + "\n" +
-              "theorem checkRows_all : data.orb.checkRows 0 data.orb.reps.length = true :=\n"
-              "  checkRows_of_checkRowsN (fun _ _ => Nat.mod_lt _ (by norm_num)) checkRowsN_all\n")
+              block('checkRows_all', 'data.checkRowsC', 'checkRowsC_add', 'checkRows',
+                    row_parts, len(reps)))
     pickle.dump(dict(imports=imports, checks=checks, nreps=len(reps)),
                 open(os.path.join(HERE, 'checks.pkl'), 'wb'))
     t = open(os.path.join(HERE, 'lewis_template.lean')).read()

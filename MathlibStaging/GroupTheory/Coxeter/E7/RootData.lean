@@ -38,6 +38,6 @@ def rwords : List ℕ := [0, 974, 193, 648, 1102, 1557, 2011, 3, 968, 641, 1096,
 def orbitFuel : ℕ := 16
 
 /-- The maximal number of moves of a braid word of the certificate. -/
-def moveFuel : ℕ := 15675
+def moveFuel : ℕ := 4590
 
 end CoxeterMatrix.E₇
