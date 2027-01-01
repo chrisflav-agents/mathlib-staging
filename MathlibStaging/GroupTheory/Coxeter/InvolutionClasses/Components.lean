@@ -16,8 +16,8 @@ public import Mathlib.Data.Set.Finite.Lemmas
 Two elementary bounds on the number of connected components of a finite graph, in the form used by
 the certificates for the higher rank odd graphs:
 
-* `SimpleGraph.card_connectedComponent_le`: given an injective `r : V → ℕ`, there are at most as many
-  components as vertices without a neighbour of smaller `r` (the `r`-minimal vertex of each
+* `SimpleGraph.card_connectedComponent_le`: given an injective `r : V → ℕ`, there are at most as
+  many components as vertices without a neighbour of smaller `r` (the `r`-minimal vertex of each
   component is such a vertex);
 * `SimpleGraph.card_range_le_card_connectedComponent`: a function that is constant along edges
   takes at most as many values as there are components.

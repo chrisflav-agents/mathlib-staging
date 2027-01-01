@@ -112,6 +112,18 @@ theorem not_oddAdj_self (J : Finset B) : ¬M.OddAdj J J := by
   rintro ⟨l, hl, m, hm, hlK, -⟩
   exact hlK hl
 
+/-- Odd-adjacency, with the neighbour `K = (J \ {l}) ∪ {m}` made explicit. -/
+theorem oddAdj_iff_exists (J K : Finset B) :
+    M.OddAdj J K ↔ ∃ l ∈ J, ∃ m ∉ J, K = insert m (J.erase l) ∧ Odd (M l m) ∧
+      ∀ y ∈ J.erase l, M l y = 2 ∧ M m y = 2 := by
+  constructor
+  · rintro ⟨l, hl, m, hm, hlK, hmJ, he, ho, hy⟩
+    exact ⟨l, hl, m, hmJ, by rw [he, Finset.insert_erase hm], ho, hy⟩
+  · rintro ⟨l, hl, m, hmJ, rfl, ho, hy⟩
+    have hlm : l ≠ m := fun h => hmJ (h ▸ hl)
+    refine ⟨l, hl, m, Finset.mem_insert_self _ _, by simp [hlm], hmJ, ?_, ho, hy⟩
+    rw [Finset.erase_insert (fun h => hmJ (Finset.mem_of_mem_erase h))]
+
 /-- The odd-adjacency of C4, Definition 3.3, written out combinatorially: there are `L`, `L'`,
 `X` with
 1. `W_J = W_L × W_X` and `W_K = W_{L'} × W_X`, i.e. `J = L ⊔ X`, `K = L' ⊔ X` with all labels
