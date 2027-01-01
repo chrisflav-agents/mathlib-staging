@@ -5,6 +5,7 @@ Authors: Christian Merten
 -/
 module
 
+public import MathlibStaging.GroupTheory.HyperbolicRF.FreeGroup
 public import MathlibStaging.GroupTheory.HyperbolicRF.KapovichWise
 
 /-!
@@ -44,6 +45,12 @@ info: 'Group.nonelementaryHasProperFiniteIndex_of_linear' depends on axioms: [pr
 -/
 #guard_msgs (whitespace := lax) in
 #print axioms Group.nonelementaryHasProperFiniteIndex_of_linear
+
+/--
+info: 'FreeGroup.isHyperbolic' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms FreeGroup.isHyperbolic
 
 /--
 info: 'Int.isHyperbolic_multiplicative' depends on axioms: [propext, Classical.choice, Quot.sound]

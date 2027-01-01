@@ -162,6 +162,7 @@ import MathlibStaging.GroupTheory.Hurwitz.ConjCertificate
 import MathlibStaging.GroupTheory.Hurwitz.OrbitCertificate
 import MathlibStaging.GroupTheory.HyperbolicRF.Examples
 import MathlibStaging.GroupTheory.HyperbolicRF.FiniteResidual
+import MathlibStaging.GroupTheory.HyperbolicRF.FreeGroup
 import MathlibStaging.GroupTheory.HyperbolicRF.Hyperbolic
 import MathlibStaging.GroupTheory.HyperbolicRF.KapovichWise
 import MathlibStaging.Init
