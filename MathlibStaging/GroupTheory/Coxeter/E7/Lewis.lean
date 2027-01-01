@@ -35,6 +35,19 @@ public import MathlibStaging.GroupTheory.Coxeter.E7.Rows9
 public import MathlibStaging.GroupTheory.Coxeter.E7.Rows10
 public import MathlibStaging.GroupTheory.Coxeter.E7.Rows11
 public import MathlibStaging.GroupTheory.Coxeter.E7.Rows12
+public import MathlibStaging.GroupTheory.Coxeter.E7.Rows13
+public import MathlibStaging.GroupTheory.Coxeter.E7.Rows14
+public import MathlibStaging.GroupTheory.Coxeter.E7.Rows15
+public import MathlibStaging.GroupTheory.Coxeter.E7.Rows16
+public import MathlibStaging.GroupTheory.Coxeter.E7.Rows17
+public import MathlibStaging.GroupTheory.Coxeter.E7.Rows18
+public import MathlibStaging.GroupTheory.Coxeter.E7.Rows19
+public import MathlibStaging.GroupTheory.Coxeter.E7.Rows20
+public import MathlibStaging.GroupTheory.Coxeter.E7.Rows21
+public import MathlibStaging.GroupTheory.Coxeter.E7.Rows22
+public import MathlibStaging.GroupTheory.Coxeter.E7.Rows23
+public import MathlibStaging.GroupTheory.Coxeter.E7.Rows24
+public import MathlibStaging.GroupTheory.Coxeter.E7.Rows25
 
 /-!
 # Lewis's conjecture for the Coxeter group of type E₇
@@ -78,13 +91,16 @@ theorem checkReps_all : data.checkReps 0 data.orb.reps.length = true := by
     checkReps_part10, checkReps_part11, checkReps_part12, checkReps_part13, checkReps_part14]
 
 theorem checkRows_all : data.checkRowsC 0 data.orb.reps.length = true := by
-  rw [reps_length, show (832 : ℕ) = 48 + 60 + 75 + 63 + 64 + 72 + 74 + 73 + 85 + 60 + 67 + 54 + 37
-    from rfl]
+  rw [reps_length, show (832 : ℕ) = 21 + 27 + 29 + 31 + 39 + 36 + 30 + 33 + 32 + 32 + 35 + 37 +
+    38 + 36 + 36 + 37 + 43 + 42 + 28 + 32 + 34 + 33 + 29 + 25 + 19 + 18 from rfl]
   repeat rw [checkRowsC_add]
   simp only [Nat.reduceAdd, Bool.and_self,
     checkRows_part0, checkRows_part1, checkRows_part2, checkRows_part3, checkRows_part4,
     checkRows_part5, checkRows_part6, checkRows_part7, checkRows_part8, checkRows_part9,
-    checkRows_part10, checkRows_part11, checkRows_part12]
+    checkRows_part10, checkRows_part11, checkRows_part12, checkRows_part13, checkRows_part14,
+    checkRows_part15, checkRows_part16, checkRows_part17, checkRows_part18, checkRows_part19,
+    checkRows_part20, checkRows_part21, checkRows_part22, checkRows_part23, checkRows_part24,
+    checkRows_part25]
 
 variable {W : Type*} [Group W] (cs : CoxeterSystem CoxeterMatrix.E₇ W)
 
