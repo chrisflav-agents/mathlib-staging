@@ -667,7 +667,8 @@ def oddSet (v : List G) : Set G := {x | Odd ((classes (closure v) v).count (Quot
 
 open scoped Classical in
 /-- The elements of `T` in classes with an odd number of entries of a normal form. -/
-theorem mem_oddSet_iff {r : Rep} (hr : D.NFOK r) (hodd : bitsOf r.odd = parMask (D.sub r.sub).cls r.w)
+theorem mem_oddSet_iff {r : Rep} (hr : D.NFOK r)
+    (hodd : bitsOf r.odd = parMask (D.sub r.sub).cls r.w)
     {k : ℕ} (hk : k < D.n) : ρ k ∈ oddSet (W ρ r) ↔ k ∈ r.odd := by
   have hsub := subOK_sub hs hr.lt
   rw [← testBit_bitsOf, hodd, testBit_parMask, oddSet, Set.mem_ofPred_eq, Nat.odd_iff]
@@ -1060,8 +1061,7 @@ theorem checkRep_spec {r : Rep} (h : D.checkRep r = true) :
       have := (hgen g hg).2
       rw [beq_iff_eq] at hgk
       rw [hgk] at this
-      simp [prodW] at this
-      exact this
+      simpa [prodW] using this
     have hstab : ∀ a : G, a • x = x := fun a =>
       equivStab_le _ (htop ▸ Subgroup.mem_top a : a ∈ equivStab (W ρ r))
     have hcanon : D.canon r = keyAbs D ρ φ x := by
@@ -1118,6 +1118,16 @@ theorem checkRep_spec {r : Rep} (h : D.checkRep r = true) :
       · exact le_rfl
       · exact (lt_of_increasing_cons htinc _ (List.mem_map_of_mem hc)).le
     · exact ⟨_, MulAction.mem_orbit x _, hcanon.symm⟩
+
+omit hM hs in
+theorem checkReps_add (lo a b : ℕ) :
+    D.checkReps lo (a + b) = (D.checkReps lo a && D.checkReps (lo + a) b) := by
+  rw [checkReps, checkReps, checkReps, ← List.range'_append_1, List.all_append]
+
+omit hM hs in
+theorem checkRows_add (lo a b : ℕ) :
+    D.checkRows lo (a + b) = (D.checkRows lo a && D.checkRows (lo + a) b) := by
+  rw [checkRows, checkRows, checkRows, ← List.range'_append_1, List.all_append]
 
 omit hM hs in
 theorem checkReps_mul (lo s k : ℕ) (h : ∀ c < k, D.checkReps (lo + c * s) s = true) :

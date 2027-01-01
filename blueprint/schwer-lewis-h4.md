@@ -6,8 +6,11 @@ conjugacy class). This continues `blueprint/schwer-lewis-h3.md` (notation, §0�
 `blueprint/schwer-lewis-f4.md` (the checker up to conjugation), and is part of the survey
 `blueprint/schwer.md` (R-C1).
 
-**Status: in progress.** The size analysis (§1) and the cost analysis (§2) are done; the
-certificate search is done in Python (§1); the Lean checker of §3 is being implemented.
+**Status: done.** `CoxeterMatrix.H₄.lewisConjecture` proves the conjecture for every Coxeter
+system of type `CoxeterMatrix.H₄`, for all reflection subgroups and all lengths. It is sorry-free
+and uses only the standard axioms (`propext`, `Classical.choice`, `Quot.sound`; pinned by
+`#guard_msgs` in `H4/LewisExamples.lean`). All finite computations are checked by the kernel
+(`decide +kernel` on Boolean checkers proved correct once); there is no `native_decide`.
 
 Status legend: **staging** (in this repository, with the declaration name), **mathlib**,
 **missing**.
@@ -124,31 +127,96 @@ certificates. Total roughly 10–20 minutes, split into files of a few minutes e
 
 ---
 
-## 3. The checker (design)
+## 3. Generic factoring
 
-Notation: `G` a group with `T = ρ '' [0, 60)`, `φ : G →* Perm (Fin 120)` (for a Coxeter system
-of type H₄, `cs.lift` of the permutations of the roots), injective.
+**G1. Coset models** (`MathlibStaging/GroupTheory/Coxeter/CosetModel.lean`). A
+`CoxeterMatrix.CosetModel M` consists of normal words `pw h` of a parabolic subgroup `P` with
+rewriting certificates for right multiplication by its simple reflections, words `cw c` of
+representatives of the cosets `P c` with certificates turning `cw c ++ [j]` into `cw c'` or
+`[k] ++ cw c'` (`k` a letter of `P`; Deodhar's lemma for minimal coset representatives), and a
+permutation representation satisfying the Coxeter relations, with a point `x₀` fixed by `P`,
+distinct points `(cw c)⁻¹ x₀` and base points separating the elements of `P`. The checks form
+`CosetModel.Valid`; from them, for every `cs : CoxeterSystem M W`: `exists_elem_eq` (every element
+is `pw h * cw c`), `finite`, `card_le` (at most `np * nc` elements), `perm_injective` (`cs.lift`
+is faithful). — new — **staging**.
 
-**M1. Coset model.** Instead of normal words for all 14400 elements, the right cosets of the
-parabolic subgroup `P = ⟨s₁, s₂, s₃⟩` (of type H₃, with H₃'s normal words) and 120 coset
-representatives with rewriting certificates `c ++ [j] → [k] ++ c'` or `c ++ [j] → c'` (Deodhar's
-lemma), 480 in total. This bounds the group by 14400 elements. Injectivity: `P` fixes a root `x₀`
-and the roots `φ(c)⁻¹ x₀` are distinct, and `φ` separates the 120 elements of `P` on three roots.
+**G2. The checker by orbit counting**
+(`MathlibStaging/GroupTheory/Hurwitz/OrbitCertificate.lean`). For a group `G` with involutions
+`ρ k` (`k < n`), a homomorphism `φ : G →* Perm (Fin d)`, the tables `cj` (conjugation in `T`) and
+`rp` (the permutations `φ (ρ k)`), and `|G| ≤ N` (`Hurwitz.OrbitCertificate.Data.IsModel`):
 
-**M2. Orbits and stabilizers by counting.** For a representative `w` with invariants
-`x = (w.prod, closure w, odd classes)`, the subgroup `E = {a | conj a w ∼ w}` lies in the
-stabilizer of `x`. The certificate gives generators of `E` (reflection words with braid words),
-`s` elements of `E` with distinct images of three base roots (so `|E| ≥ s`), and `o` elements `a`
-(reflection words) with distinct orbit keys `F(a • x)`, so the orbit has at least `o` elements.
-If `s · o ≥ 14400`, the orbit–stabilizer theorem gives `E = Stab x` and the transversal is
-complete. The orbit key `F` is the images of three base roots under the conjugated product and
-the masks of the conjugated subgroup and odd classes: a complete invariant, so the least key over
-the transversal is a canonical key, and distinct canonical keys show that distinct
-representatives are never conjugate with the same invariants (no joins are needed, S2).
+- *Invariants.* `inv v = (v.prod, closure v, oddSet v)`, where `oddSet v` is the set of elements
+  whose class has an odd number of entries; `G` acts on invariants by conjugation
+  (`Hurwitz.OrbitCertificate.Invt`), `inv (conj a v) = a • inv v` (`inv_conj`) and
+  `SameInv v v' ↔ inv v = inv v'` (`sameInv_iff`).
+- *Subgroups.* For a representative `w`, the mask of `T ∩ closure w`: the lower bound by orbits
+  under conjugation by the entries (as for H₃, F₄), the upper bound without any element table
+  (`testBit_of_mem_closure`): a set of codes of tuples of points containing a base tuple and
+  closed under the generators, not containing the images of the base tuple under the other
+  elements of `T`. The classes and the odd classes are described by masks as for F₄
+  (`mk_eq_mk_iff_testBit`, `mem_oddSet_iff`).
+- *Orbit key* (`keyAbs`): the images of the base points under the product, and the masks of `T`
+  in the subgroup and in the odd classes. For the conjugate by the product of a word `u` in `T`
+  it is computed from `u` alone (`key_eq`): the conjugated masks sparsely from the listed
+  elements of `T ∩ H` (or `T` itself if `H` contains all of `T`), the product from the
+  permutation of `w.prod` (`pcode`, checked once per representative).
+- *Counting* (`stabilizer_eq_of_card`): if `E ≤ Stab x` contains `s` distinct elements and `o`
+  elements `a` have distinct `a • x`, and `s * o ≥ N ≥ |G|`, then `E = Stab x` and the `a • x`
+  form the orbit (orbit–stabilizer theorem, `MulAction.index_stabilizer`). Here
+  `E = equivStab w = {a | conj a w ∼ₕ w}`, the `s` elements are products of the stabilizer
+  generators with strictly increasing images of the base points, the `o` elements are the
+  transversal with strictly increasing orbit keys. If the stabilizer generators contain the
+  simple reflections, `E = ⊤` directly.
+- *Canonical keys* (`checkRep_spec`): the least orbit key in the orbit is the key of the first
+  element of the transversal; distinct representatives have distinct canonical keys
+  (`checkCanon`), so no two of them have conjugates with the same invariants, and a conjugate of
+  a representative with its invariants is Hurwitz equivalent to it. With the table this gives
+  Lewis's conjecture (`Hurwitz.OrbitCertificate.Data.lewisConjecture`, via
+  `Hurwitz.lewisConjecture_of_conj_table`). — new — **staging**.
 
-**M3. Subgroups without elements.** `ρ k ∈ closure w ↔ k ∈ mask`: the image of a base pair of
-roots under the subgroup is a set of pairs closed under the generators; a reflection outside the
-mask moves the base pair outside this set.
+---
 
-**M4. Conjugation by reflection words.** Conjugators are words of length ≤ 4 in `T` (every
-element of H₄ has reflection length ≤ 4), so conjugation uses only the 60 × 60 table `cj`.
+## 4. H₄
+
+**H1. The model** (`H4/ModelData.lean`, `H4/Model.lean`). The parabolic subgroup
+`⟨s₁, s₂, s₃⟩` of type H₃ (120 normal words, 360 certificates with 576 steps), its 120 minimal
+coset representatives (words of length ≤ 45; 480 certificates with 3328 steps), the root `0`
+fixed by the parabolic subgroup, the base roots `0, 2, 8`. `CoxeterMatrix.H₄.finite`,
+`CoxeterMatrix.H₄.card_le` (at most 14400 elements), `CoxeterMatrix.H₄.perm_injective`. The
+liftability of the four permutations of the 120 roots is checked by `decide +kernel`. Build
+time about 15 s. — **staging**.
+
+**H2. Reflections** (`H4/Basic.lean`). The 60 reflections `refl cs k = x * s i * x⁻¹` along a
+tree (words of length ≤ 22): the table `rpN` of their permutations of the roots is checked along
+the tree (`rpN_eq`), the conjugation by simple reflections with full permutations, the general
+conjugation table `cjN` on the base roots only, using that the reflections are separated by the
+images of the base roots (`sig_nodup`). `CoxeterMatrix.H₄.isReflection_iff`,
+`CoxeterMatrix.H₄.refl_cj`. Build time about 7 s. — **staging**.
+
+**H3. The certificate** (`H4/HurwitzData.lean`, `H4/TableData.lean`, `H4/Certificate.lean`).
+20 subgroups, 137 representatives with 487 stabilizer generators (2543 moves), 11606 stabilizer
+elements, transversals with 84241 elements, 8220 table entries (151511 moves).
+`CoxeterMatrix.H₄.isModel`. — **staging**.
+
+**H4. Kernel checks** (`H4/Reps0.lean`–`H4/Reps3.lean`, `H4/Rows0.lean`–`H4/Rows3.lean`,
+`H4/Lewis.lean`). One `decide +kernel` theorem per representative and per row of the table.
+%TIMES% — **staging**.
+
+**Theorem.** `CoxeterMatrix.H₄.lewisConjecture` and `CoxeterMatrix.H₄.hurwitzEquiv_iff`, for
+every Coxeter system of type H₄, sorry-free, axioms pinned in `H4/LewisExamples.lean`.
+
+---
+
+## 5. Next steps
+
+- **E₆** (order 51840, 36 reflections in one class). The checker of G2 applies unchanged; only
+  the reflections and their conjugation are tabulated. The coset model of G1 needs a parabolic
+  subgroup of type D₅ or A₅ (index 27 or 72) whose own model is again a coset model (nested) or a
+  finite model. The key search of `scripts/lewis_h4` works up to conjugation and scales with
+  the number of orbits, not of keys; the table search is the expensive part (composition of
+  entries of shorter representatives, as for H₄).
+- **E₇, E₈** (orders 2903040 and 696729600): a transversal per orbit is still linear in the
+  orbit size; the route is Wegener's reduction (`Hurwitz.equiv_of_forall_count_le`) with a proof
+  of the normal form (NF), or an orbit counting argument that does not list the orbit.
+- **Upstreaming**: `Coxeter/CosetModel.lean` and `Hurwitz/OrbitCertificate.lean` are
+  independent of the data.

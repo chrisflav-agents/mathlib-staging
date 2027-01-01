@@ -207,7 +207,8 @@ theorem sig_eq {k : ℕ} (hk : k < 60) :
     sig k = pv cs (refl cs k) 0 + 120 * (pv cs (refl cs k) 2 + 120 * pv cs (refl cs k) 8) := by
   rw [sig, rpN_eq cs hk (by norm_num), rpN_eq cs hk (by norm_num), rpN_eq cs hk (by norm_num)]
 
-theorem refl_inj {k k' : ℕ} (hk : k < 60) (hk' : k' < 60) (h : refl cs k = refl cs k') : k = k' := by
+theorem refl_inj {k k' : ℕ} (hk : k < 60) (hk' : k' < 60) (h : refl cs k = refl cs k') :
+    k = k' := by
   have e : sig k = sig k' := by rw [sig_eq cs hk, sig_eq cs hk', h]
   have := sig_nodup
   exact (this.getElem_inj_iff (i := k) (j := k') (hi := by simpa using hk)
