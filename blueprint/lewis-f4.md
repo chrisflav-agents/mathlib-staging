@@ -164,15 +164,11 @@ rest 52 s. — **staging**.
 
 ## 5. Next steps
 
-- **H₄** (order 14400, 60 reflections in one class). The checker of §3 applies unchanged. Costs
-  scale with the group order: the cover check per representative is linear in it (12 times F₄),
-  `cjE` has 864000 entries, and the model needs 57600 rewriting certificates (12 times F₄, with
-  longer normal words); the target lookup `words.getD (smul e i)` in the certificate check is
-  still random access and should be replaced by an ordered traversal. The number of representatives up to
-  conjugation is not known yet: the first step is the analogue of S1–S3 (the key search of
-  `keys.py` with 60 reflections needs a faster implementation, and the count of reflection
-  subgroups up to conjugation). Cheaper stabilizer checks would help: orbit–stabilizer counting
-  (the key orbit has `N/|Stab|` elements) instead of a cover of the whole group.
+- **H₄** (order 14400, 60 reflections in one class). **Done**, see `blueprint/lewis-h4.md`.
+  The checker of §3 does not scale to H₄ (tables indexed by all 14400 elements, a cover of the
+  whole group per representative, 57600 rewriting certificates); H₄ uses a new checker by orbit
+  counting (`Hurwitz.OrbitCertificate`) with only tables indexed by reflections, and a coset model
+  (`CoxeterMatrix.CosetModel`) with 840 rewriting certificates.
 - **E₆, E₇, E₈** (orders 51840, 2903040, 696729600). A complete table is out of reach even up
   to conjugation, and so is a model by normal words. The route is Wegener's reduction L5
   (`Hurwitz.equiv_of_forall_count_le`) with a proof of the normal form (NF), i.e. Wegener's
