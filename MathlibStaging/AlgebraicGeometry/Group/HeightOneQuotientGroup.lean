@@ -660,7 +660,7 @@ theorem pairing_pullbackAt_toHeightOneQuotient_eq_zero {D : invariant A} (hD : D
       (pullbackAt (toHeightOneQuotient n p) (genericPoint A.left) ω) = 0 := by
   have h := specializes_of_eq (toHeightOneQuotient_genericPoint n p)
   have key := Over.forall_derivation_stalkMap_iff (toHeightOneQuotient n p) h D.val 0
-  simp only [zero_apply, map_zero, zero_apply] at key
+  simp only [zero_apply, map_zero] at key
   rw [pullbackAt_of_eq_genericPoint _ (toHeightOneQuotient_genericPoint n p) ω]
   refine key.mp (fun f ↦ mem_constantsField.mp ?_ D hD) ω
   -- the pullbacks of functions on `A / n` lie in `k(A)^n`
@@ -686,7 +686,7 @@ theorem pairing_pullbackAt_toHeightOneQuotient_eq_zero_iff (hn : ∀ D ∈ n, pM
   -- `D` kills the pullbacks of all functions on `A / n` iff it pairs trivially with the
   -- pullbacks of all differentials
   have key := Over.forall_derivation_stalkMap_iff (toHeightOneQuotient n p) h D.val 0
-  simp only [zero_apply, map_zero, zero_apply] at key
+  simp only [zero_apply, map_zero] at key
   have hpb (ω : InvariantDifferential.invariant (heightOneQuotient A n p)) :
       pullbackAt (toHeightOneQuotient n p) (genericPoint A.left) ω =
         Over.kaehlerStalkMap (toHeightOneQuotient n p) h ω :=
