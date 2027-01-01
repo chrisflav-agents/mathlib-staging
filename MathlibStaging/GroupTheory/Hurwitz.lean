@@ -234,6 +234,11 @@ theorem pairs_cons (r : α) (ps : List α) : pairs (r :: ps) = r :: r :: pairs p
 theorem pairs_append (ps ps' : List α) : pairs (ps ++ ps') = pairs ps ++ pairs ps' := by
   simp [pairs]
 
+theorem map_pairs {β : Type*} (f : α → β) (ps : List α) : (pairs ps).map f = pairs (ps.map f) := by
+  induction ps with
+  | nil => rfl
+  | cons r ps ih => simp [ih]
+
 @[simp]
 theorem mem_pairs {ps : List α} {x : α} : x ∈ pairs ps ↔ x ∈ ps := by
   simp [pairs]
