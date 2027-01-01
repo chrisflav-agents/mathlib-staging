@@ -11,10 +11,17 @@ import os, sys, pickle, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from chaintest import *
 
+REFINE = os.environ.get('REFINE') == '1'
+KMAX = int(os.environ.get('KMAX', '1000'))
+
 class Rep:
     def __init__(self, p, H, O):
-        self.ps = powers(p); self.H = H; self.O = O
+        self.ps = powers(p)[:KMAX]; self.H = H; self.O = O
         self.col = [colour(y, self.ps, H, O) for y in range(NR)]
+        if REFINE:
+            c1 = self.col
+            self.col = [(c1[y], tuple(sorted((c1[z], IP[y][z]) for z in range(NR))))
+                        for y in range(NR)]
         # rel[y][z] = (<y, p^k z>)_k
         self.rel = [[tuple(IP[y][q[z]] for q in self.ps) for z in range(NR)] for y in range(NR)]
         self.bycol = {}
@@ -25,6 +32,15 @@ class Rep:
                 if all(rel[z][y] == rel[r][b] for b, y in pi)]
     def dead(self, pi, roots=range(NR)):
         return any(not self.cands(r, pi) for r in roots)
+
+def greedy2(R):
+    base = []; sizes = []
+    while True:
+        pi = [(b, b) for b in base]
+        ys = {b: len(R.cands(b, pi)) for b in range(NR)}
+        if all(ys[i] == 1 for i in range(RANK)): return base, sizes
+        b = min((b for b in ys if ys[b] > 1), key=lambda b: (ys[b], b))
+        base.append(b); sizes.append(ys[b])
 
 def search(R, base, pi, budget):
     """(live, nodes): whether some g in S_π could exist (a full consistent leaf), nodes used"""
@@ -66,7 +82,7 @@ if __name__ == '__main__':
         w = tuple_of(levels, L, k)
         p, H, O = invariants(w)
         R = Rep(p, H, O)
-        base, sz = greedy(R.ps, H, O)
+        base, sz = greedy2(R)
         a = analyse(R, base)
         prod = 1
         for _, live, _ in a: prod *= live
@@ -76,4 +92,4 @@ if __name__ == '__main__':
         worst.append((dn, idx, a))
     worst.sort(reverse=True)
     print(lo, hi, dict(tot), 'worst', worst[:5], round(time.time() - t0, 1), flush=True)
-    pickle.dump(res, open(f'tree_{lo}_{hi}.pkl', 'wb'))
+    pickle.dump(res, open(f'tree{int(REFINE)}k{KMAX}_{lo}_{hi}.pkl', 'wb'))

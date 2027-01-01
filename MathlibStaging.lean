@@ -211,6 +211,7 @@ import MathlibStaging.GroupTheory.Coxeter.InvolutionClasses.SmallSubsets
 import MathlibStaging.GroupTheory.Coxeter.NestedCosetModel
 import MathlibStaging.GroupTheory.Hurwitz
 import MathlibStaging.GroupTheory.Hurwitz.Certificate
+import MathlibStaging.GroupTheory.Hurwitz.ChainCertificate
 import MathlibStaging.GroupTheory.Hurwitz.Conj
 import MathlibStaging.GroupTheory.Hurwitz.ConjCertificate
 import MathlibStaging.GroupTheory.Hurwitz.OrbitCertificate

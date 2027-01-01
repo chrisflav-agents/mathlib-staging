@@ -191,7 +191,8 @@ def checkCand (r : Rep) (cs2 : List (ℕ × ℕ)) (fixed ord : List ℕ) (b z : 
     (e : ℕ × List ℕ) : Bool :=
   if e.2 = [] then
     let u := expandW r e.1
-    (OrbitCertificate.Data.decode 64 32 e.1).all (decide <| · < r.gens.length) && u.all (decide <| · < D.orb.n) &&
+    (OrbitCertificate.Data.decode 64 32 e.1).all (decide <| · < r.gens.length) &&
+      u.all (decide <| · < D.orb.n) &&
       fixed.all (fun b' => D.orb.applyU u b' == b') && D.orb.applyU u b == z
   else D.dead cs2 r.pcode D.dfuel (fixed.map (fun b' => (b', b')) ++ [(b, z)]) ord e.2 == some []
 
@@ -248,13 +249,16 @@ def checkGlobal : Bool :=
     (D.orb.simple.zip D.sroots).all (fun e => decide (e.2 < d) && D.rf e.2 == e.1) &&
     D.rwords.length == d &&
     (D.rwords.zipIdx.all fun e =>
-      (OrbitCertificate.Data.word e.1).all (decide <| · < D.orb.n) && D.orb.applyU (OrbitCertificate.Data.word e.1) (D.sroots.headD 0) == e.2) &&
+      (OrbitCertificate.Data.word e.1).all (decide <| · < D.orb.n) &&
+        D.orb.applyU (OrbitCertificate.Data.word e.1) (D.sroots.headD 0) == e.2) &&
     decide (0 < d) && decide (D.chains.length = D.orb.reps.length) &&
     OrbitCertificate.Data.increasing (D.chains.map (·.fp)) && D.orb.reps.any (·.w == [])
 
 end Data
 
 /-! ### Soundness of the checker -/
+
+open Hurwitz.OrbitCertificate.Data (W prodW)
 
 namespace Data
 
@@ -545,6 +549,395 @@ theorem fingerprint_smul {x : Invt G} {m o c m' o' c' : ℕ} (hx : RepSpec D ρ 
     fingerprint (D.cols2 m' o' c') = fingerprint (D.cols2 m o c) :=
   fingerprintWith_smul hM hg mix hx g hx'
 
+/-! #### Candidates -/
+
+omit hM hg in
+theorem testBit_colMask {F : ℕ → ℕ × ℕ} {b : ℕ} (hb : b < D.orb.d) (y : ℕ) :
+    (colMask ((List.range D.orb.d).map F) b).testBit y = true ↔ y < D.orb.d ∧ F y = F b := by
+  have hgb : ((List.range D.orb.d).map F).getD b (0, 0) = F b := by
+    rw [getD_eq (by simpa using hb)]
+    simp
+  simp only [colMask, hgb, testBit_bitsOf, zipIdx_map_range, List.map_map, List.filter_map,
+    List.mem_map, List.mem_filter, List.mem_range, Function.comp_apply, beq_iff_eq]
+  constructor
+  · rintro ⟨y', ⟨hy', e⟩, rfl⟩
+    exact ⟨hy', e⟩
+  · rintro ⟨hy, e⟩
+    exact ⟨y, ⟨hy, e⟩, rfl⟩
+
+omit hM hg in
+theorem testBit_cmask_foldl (M : ℕ × ℕ → ℕ) (c : ℕ) :
+    ∀ (π : List (ℕ × ℕ)) (init z : ℕ),
+      (π.foldl (fun acc e => ((D.porb c D.K e.1).zip (D.porb c D.K e.2)).foldl
+        (fun acc f => acc &&& M f) acc) init).testBit z = true ↔
+      init.testBit z = true ∧ ∀ e ∈ π, ∀ f ∈ (D.porb c D.K e.1).zip (D.porb c D.K e.2),
+        (M f).testBit z = true
+  | [], init, z => by simp
+  | e :: π, init, z => by
+    rw [List.foldl_cons, testBit_cmask_foldl M c π, testBit_foldl_and]
+    simp only [List.mem_cons, forall_eq_or_imp]
+    tauto
+
+/-- The candidates: an element `g` of the stabilizer of `x` mapping the points `bⱼ` to `yⱼ`
+maps `b` into the candidate mask. -/
+theorem testBit_cmask {x : Invt G} {m o c : ℕ} (hx : RepSpec D ρ φ x m o c) {g : G}
+    (hgx : g • x = x) {π : List (ℕ × ℕ)} (hπ : ∀ e ∈ π, e.1 < D.orb.d ∧ pv g e.1 = e.2) {b : ℕ}
+    (hb : b < D.orb.d) : (D.cmask (D.cols2 m o c) c π b).testBit (pv g b) = true := by
+  have hx' : RepSpec D ρ φ (g • x) m o c := by rw [hgx]; exact hx
+  have hgb := OrbitCertificate.Data.pv_lt (φ := φ) (g := g) hb
+  unfold cmask
+  rw [testBit_cmask_foldl]
+  refine ⟨?_, fun e he f hf => ?_⟩
+  · rw [cols2, cols2With_eq, testBit_colMask hb]
+    refine ⟨hgb, ?_⟩
+    rw [col_pv hM hg hx g hx' hb, refine_pv hM hg mix hx g hx' hb]
+  · obtain ⟨he1, he2⟩ := hπ e he
+    rw [← he2, porb_pv hx g hx' D.K he1] at hf
+    obtain ⟨hf1, hf2⟩ := zip_map_self _ hf
+    have hf1' := porb_lt hx D.K he1 _ hf1
+    rw [hf2, hg.rm_iff _ (OrbitCertificate.Data.pv_lt hf1') _ (hg.val_lt _ hf1' _ hb) _ hgb,
+      val_pv hM hg g hf1' hb, beq_self_eq_true]
+
+omit hM hg in
+theorem mem_candList {m z : ℕ} (hz : z < D.orb.d) (h : m.testBit z = true) : z ∈ D.candList m :=
+  List.mem_filter.2 ⟨List.mem_range.2 hz, h⟩
+
+/-- **Dead subtrees**: no element of the stabilizer of `x` maps the points `bⱼ` to `yⱼ`. -/
+theorem dead_spec {x : Invt G} {m o c : ℕ} (hx : RepSpec D ρ φ x m o c) {g : G}
+    (hgx : g • x = x) : ∀ (f : ℕ) (π : List (ℕ × ℕ)) (ord hs rest : List ℕ),
+      D.dead (D.cols2 m o c) c f π ord hs = some rest →
+      (∀ e ∈ π, e.1 < D.orb.d ∧ pv g e.1 = e.2) → (∀ b ∈ ord, b < D.orb.d) → False
+  | 0, _, _, _, _, h, _, _ => by simp [dead] at h
+  | _ + 1, _, _, [], _, h, _, _ => by simp [dead] at h
+  | f + 1, π, ord, h :: hs, rest, hd, hπ, hord => by
+    unfold dead at hd
+    split_ifs at hd with h0 h1
+    · rcases ord with _ | ⟨b, ord'⟩
+      · simp at hd
+      · simp only at hd
+        have hb := hord b (by simp)
+        obtain ⟨h₁, h₂, e⟩ := foldl_bind_eq_some _ _ hs rest hd (pv g b)
+          (mem_candList (OrbitCertificate.Data.pv_lt hb) (testBit_cmask hM hg hx hgx hπ hb))
+        refine dead_spec hx hgx f _ ord' h₁ h₂ e (fun e' he' => ?_)
+          fun b' hb' => hord b' (by simp [hb'])
+        rcases List.mem_append.1 he' with he' | he'
+        · exact hπ e' he'
+        · rw [List.mem_singleton] at he'
+          subst he'
+          exact ⟨hb, rfl⟩
+    · have := testBit_cmask hM hg hx hgx hπ h1.1
+      rw [h1.2, Nat.zero_testBit] at this
+      exact Bool.false_ne_true this
+
+/-! #### Stabilizer chains -/
+
+omit hM hg in
+theorem pv_inv {h : G} {y y' : ℕ} (hy : y < D.orb.d) (e : pv h y = y') : pv h⁻¹ y' = y := by
+  rw [← e, ← OrbitCertificate.Data.pv_mul _ _ hy, inv_mul_cancel, OrbitCertificate.Data.pv_one]
+
+omit hM hg in
+/-- The products of words in the stabilizer generators lie in `equivStab`. -/
+theorem expandW_mem {r : Rep}
+    (hgen : ∀ g ∈ r.gens, (∀ y ∈ g.1, y < D.orb.n) ∧ prodW ρ g.1 ∈ equivStab (W ρ r)) {c : ℕ}
+    (hc : ∀ i ∈ OrbitCertificate.Data.decode 64 32 c, i < r.gens.length) :
+    (∀ y ∈ expandW r c, y < D.orb.n) ∧ prodW ρ (expandW r c) ∈ equivStab (W ρ r) := by
+  rw [expandW]
+  generalize OrbitCertificate.Data.decode 64 32 c = l at hc ⊢
+  induction l with
+  | nil => exact ⟨by simp, by simp [prodW]⟩
+  | cons i l ih =>
+    have hil : i < r.gens.length := hc i (by simp)
+    obtain ⟨ih1, ih2⟩ := ih fun j hj => hc j (by simp [hj])
+    have hmem : r.gens.getD i ([], 0) ∈ r.gens := by
+      rw [getD_eq hil]
+      exact List.getElem_mem hil
+    obtain ⟨hg1, hg2⟩ := hgen _ hmem
+    simp only [List.flatMap_cons, List.mem_append, prodW, List.map_append, List.prod_append]
+    exact ⟨fun y hy => hy.elim (hg1 y) (ih1 y), (equivStab _).mul_mem hg2 ih2⟩
+
+/-- An element of the stabilizer fixing the base points is `1`, if the simple roots have no
+other candidates. -/
+theorem eq_one_of_fix (hinj : Function.Injective φ) {x : Invt G} {m o c : ℕ}
+    (hx : RepSpec D ρ φ x m o c) {π : List (ℕ × ℕ)}
+    (hs : ∀ s ∈ D.sroots, D.cmask (D.cols2 m o c) c π s = 2 ^ s) {a : G} (ha : a • x = x)
+    (hπ : ∀ e ∈ π, e.1 < D.orb.d ∧ pv a e.1 = e.2) : a = 1 := by
+  have hzip2 : (D.orb.simple.zip D.sroots).map Prod.snd = D.sroots :=
+    List.map_snd_zip (by rw [hg.sroots_len])
+  have hzip1 : (D.orb.simple.zip D.sroots).map Prod.fst = D.orb.simple :=
+    List.map_fst_zip (by rw [hg.sroots_len])
+  have hsd : ∀ s ∈ D.sroots, s < D.orb.d := by
+    intro s hs'
+    rw [← hzip2] at hs'
+    obtain ⟨e, he, rfl⟩ := List.mem_map.1 hs'
+    exact (hg.sroots e he).1
+  have hfix : ∀ s ∈ D.sroots, pv a s = s := by
+    intro s hs'
+    have := testBit_cmask hM hg hx ha hπ (hsd s hs')
+    rw [hs s hs', Nat.testBit_two_pow, decide_eq_true_eq] at this
+    exact this.symm
+  have hcomm : ∀ k ∈ D.orb.simple, a * ρ k = ρ k * a := by
+    intro k hk
+    rw [← hzip1] at hk
+    obtain ⟨e, he, rfl⟩ := List.mem_map.1 hk
+    obtain ⟨he1, he2⟩ := hg.sroots e he
+    have := rf_pv hM hg a he1
+    rw [hfix e.2 (hzip2 ▸ List.mem_map_of_mem he), he2] at this
+    calc a * ρ e.1 = a * ρ e.1 * a⁻¹ * a := by group
+      _ = ρ e.1 * a := by rw [← this]
+  have hcen : ∀ g : G, a * g = g * a := by
+    refine induction_simple hM (P := fun g => a * g = g * a) (by group) fun s hs' g ih => ?_
+    rw [← mul_assoc, hcomm s hs', mul_assoc, ih, mul_assoc]
+  set r₀ := D.sroots.headD 0
+  have hr₀ : r₀ ∈ D.sroots := by
+    rcases h : D.sroots with _ | ⟨s, l⟩
+    · exact absurd h hg.sroots_ne
+    · simp [r₀, h]
+  have hall : ∀ y < D.orb.d, pv a y = y := by
+    intro y hy
+    have hy' : y < D.rwords.length := by rw [hg.rwords_len]; exact hy
+    have hmem : (D.rwords[y], y) ∈ D.rwords.zipIdx := by
+      have := List.getElem_mem (l := D.rwords.zipIdx) (n := y) (by simpa using hy')
+      simpa using this
+    obtain ⟨hu, happ⟩ := hg.rwords _ hmem
+    rw [OrbitCertificate.Data.applyU_eq hM hu (hsd r₀ hr₀)] at happ
+    simp only at happ
+    rw [← happ, ← OrbitCertificate.Data.pv_mul _ _ (hsd r₀ hr₀), hcen,
+      OrbitCertificate.Data.pv_mul _ _ (hsd r₀ hr₀), hfix r₀ hr₀]
+  refine hinj ?_
+  ext i
+  have := hall i i.isLt
+  simp only [OrbitCertificate.Data.pv, i.isLt, dite_true] at this
+  simp [this]
+
+omit hM hg in
+theorem fixed_pairs {a : G} {l : List ℕ} (hl : ∀ b ∈ l, b < D.orb.d) (h : ∀ b ∈ l, pv a b = b) :
+    ∀ e ∈ l.map (fun b' => (b', b')), e.1 < D.orb.d ∧ pv a e.1 = e.2 := by
+  intro e he
+  obtain ⟨b, hb, rfl⟩ := List.mem_map.1 he
+  exact ⟨hl b hb, h b hb⟩
+
+/-- **Stabilizer chains.** If the chain of a representative `r` is correct, every element of
+the stabilizer of the invariants of `r` is in `equivStab`. -/
+theorem stabilizer_sub_of_chain (hinj : Function.Injective φ) {r : Rep} {m o : ℕ}
+    (hx : RepSpec D ρ φ (inv (W ρ r)) m o r.pcode)
+    (hgen : ∀ g ∈ r.gens, (∀ y ∈ g.1, y < D.orb.n) ∧ prodW ρ g.1 ∈ equivStab (W ρ r))
+    {ch : Chain} (hch : D.checkChain r (D.cols2 m o r.pcode) ch = true) (a : G)
+    (ha : a • inv (W ρ r) = inv (W ρ r)) : a ∈ equivStab (W ρ r) := by
+  simp only [checkChain, Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq,
+    beq_iff_eq] at hch
+  obtain ⟨⟨⟨hord, hlen⟩, hlev⟩, hsr⟩ := hch
+  set x := inv (W ρ r)
+  set cs2 := D.cols2 m o r.pcode
+  set M := ch.levels.length
+  have hordd : ∀ {l : List ℕ}, l ⊆ ch.ord → ∀ b ∈ l, b < D.orb.d := fun hl b hb => hord b (hl hb)
+  have key : ∀ j ≤ M, ∀ a : G, a • x = x → (∀ b ∈ ch.ord.take (M - j), pv a b = b) →
+      a ∈ equivStab (W ρ r) := by
+    intro j
+    induction j with
+    | zero =>
+      intro _ a ha hfix
+      rw [Nat.sub_zero] at hfix
+      rw [eq_one_of_fix hM hg hinj hx hsr ha
+        (fixed_pairs (hordd (List.take_subset _ _)) hfix)]
+      exact (equivStab _).one_mem
+    | succ j ih =>
+      intro hj a ha hfix
+      set i := M - (j + 1)
+      have hi : i < M := by omega
+      have hi1 : i + 1 = M - j := by omega
+      have hio : i < ch.ord.length := lt_of_lt_of_le hi hlen
+      have hlevi := hlev (ch.levels[i], i) (by
+        have := List.getElem_mem (l := ch.levels.zipIdx) (n := i) (by simpa using hi)
+        simpa using this)
+      simp only [checkLevel, Bool.and_eq_true, beq_iff_eq, List.all_eq_true] at hlevi
+      obtain ⟨hcl, hcands⟩ := hlevi
+      set b := ch.ord.getD i 0
+      have hb : b = ch.ord[i] := getD_eq hio 0
+      have hbd : b < D.orb.d := hord b (hb ▸ List.getElem_mem hio)
+      set fixed := ch.ord.take i
+      have hfx := fixed_pairs (hordd (List.take_subset _ _)) hfix
+      set cl := D.candList (D.cmask cs2 r.pcode (fixed.map fun b' => (b', b')) b)
+      have hz : pv a b ∈ cl :=
+        mem_candList (OrbitCertificate.Data.pv_lt hbd) (testBit_cmask hM hg hx ha hfx hbd)
+      obtain ⟨k, hk, hkz⟩ := List.mem_iff_getElem.1 hz
+      have hk' : k < ch.levels[i].length := hcl ▸ hk
+      have hmem : (cl[k], ch.levels[i][k]) ∈ cl.zip ch.levels[i] := by
+        have := List.getElem_mem (l := cl.zip ch.levels[i]) (n := k) (by simp [hk, hk'])
+        simpa using this
+      have hc := hcands _ hmem
+      simp only [hkz] at hc
+      unfold checkCand at hc
+      split_ifs at hc with he
+      · simp only [Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq, beq_iff_eq] at hc
+        obtain ⟨⟨⟨hdec, hu⟩, hfu⟩, hbz⟩ := hc
+        obtain ⟨hu', hE⟩ := expandW_mem hgen hdec
+        set h := prodW ρ (expandW r (ch.levels[i][k]).1)
+        have hfu' : ∀ b' ∈ fixed, pv h b' = b' := fun b' hb' => by
+          rw [← OrbitCertificate.Data.applyU_eq hM hu' (hordd (List.take_subset _ _) b' hb')]
+          exact hfu b' hb'
+        have hbz' : pv h b = pv a b := by
+          rw [← OrbitCertificate.Data.applyU_eq hM hu' hbd]
+          exact hbz
+        have hstab : h⁻¹ • x = x := by
+          have := equivStab_le _ ((equivStab _).inv_mem hE)
+          rwa [MulAction.mem_stabilizer_iff] at this
+        have ha' : (h⁻¹ * a) • x = x := by rw [mul_smul, ha, hstab]
+        have hfix' : ∀ b' ∈ ch.ord.take (M - j), pv (h⁻¹ * a) b' = b' := by
+          intro b' hb'
+          have hb'd : b' < D.orb.d := hord b' (List.mem_of_mem_take hb')
+          rw [← hi1, List.take_add_one, List.getElem?_eq_getElem hio, Option.toList_some,
+            List.mem_append, List.mem_singleton] at hb'
+          rw [OrbitCertificate.Data.pv_mul _ _ hb'd]
+          rcases hb' with hb' | rfl
+          · rw [hfix b' hb']
+            exact pv_inv hb'd (hfu' b' hb')
+          · rw [← hb]
+            exact pv_inv hbd hbz'
+        have := ih (by omega) _ ha' hfix'
+        have e : a = h * (h⁻¹ * a) := by group
+        rw [e]
+        exact (equivStab _).mul_mem hE this
+      · exfalso
+        rw [beq_iff_eq] at hc
+        refine dead_spec hM hg hx ha _ _ _ _ _ hc (fun e' he' => ?_) fun b' hb' =>
+          hord b' (List.mem_of_mem_drop hb')
+        rcases List.mem_append.1 he' with he' | he'
+        · exact hfx e' he'
+        · rw [List.mem_singleton] at he'
+          subst he'
+          exact ⟨hbd, rfl⟩
+  exact key M le_rfl a ha (by simp)
+
+/-! #### The representatives -/
+
+/-- The facts extracted from `checkRep`: the representative is a normal form, the elements `a`
+with `a • inv w = inv w` give Hurwitz equivalent conjugates, and the fingerprint is that of the
+invariants. -/
+theorem checkRep_spec (hinj : Function.Injective φ) (hs : D.orb.checkSubs = true) {i : ℕ}
+    (h : D.checkRep i = true) :
+    D.orb.NFOK (D.orb.rep i) ∧
+      (∀ a ∈ MulAction.stabilizer G (inv (W ρ (D.orb.rep i))),
+        conj a (W ρ (D.orb.rep i)) ∼ₕ W ρ (D.orb.rep i)) ∧
+      RepSpec D ρ φ (inv (W ρ (D.orb.rep i))) (D.orb.sub (D.orb.rep i).sub).mask
+        (bitsOf (D.orb.rep i).odd) (D.orb.rep i).pcode ∧
+      (D.chain i).fp = fingerprint (D.cols2 (D.orb.sub (D.orb.rep i).sub).mask
+        (bitsOf (D.orb.rep i).odd) (D.orb.rep i).pcode) := by
+  simp only [checkRep, Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq, List.all_eq_true,
+    Tables.subset_iff, List.mem_range, Bool.or_eq_true] at h
+  obtain ⟨⟨⟨⟨⟨⟨⟨hlt, hsub'⟩, horb⟩, hodd⟩, hpc⟩, hgens⟩, hfp⟩, hcase⟩ := h
+  set r := D.orb.rep i
+  have hr : D.orb.NFOK r := ⟨hlt, hsub', horb⟩
+  have hwn : ∀ k ∈ r.w, k < D.orb.n := fun k hk => hr.lt_of_mem hs hk
+  have hgen := OrbitCertificate.Data.gens_mem hM hs hr hgens
+  have hx : RepSpec D ρ φ (inv (W ρ r)) (D.orb.sub r.sub).mask (bitsOf r.odd) r.pcode :=
+    ⟨fun k hk => (OrbitCertificate.Data.mem_closure_iff hM hs hr hk).symm,
+      fun k hk => by
+        rw [testBit_bitsOf, ← OrbitCertificate.Data.mem_oddSet_iff hM hs hr hodd hk]
+        rfl,
+      fun y hy => by
+        rw [hpc y hy, OrbitCertificate.Data.applyU_eq hM hwn hy]
+        rfl⟩
+  refine ⟨hr, fun a ha => ?_, hx, hfp⟩
+  rcases hcase with hsimple | hch
+  · have htop : equivStab (W ρ r) = ⊤ := by
+      rw [eq_top_iff, ← hM.closure_simple, Subgroup.closure_le]
+      rintro _ ⟨k, hk, rfl⟩
+      obtain ⟨g, hg', hgk⟩ := List.any_eq_true.1 (hsimple k hk)
+      have := (hgen g hg').2
+      rw [beq_iff_eq] at hgk
+      rw [hgk] at this
+      simpa [prodW] using this
+    exact (htop ▸ Subgroup.mem_top a : a ∈ equivStab (W ρ r))
+  · exact stabilizer_sub_of_chain hM hg hinj hx hgen hch a (MulAction.mem_stabilizer_iff.1 ha)
+
 end Data
+
+/-- **Soundness of the checker.** If the tables of `D.orb` satisfy their specification for `ρ`
+and a faithful `φ`, and all checks pass, then Lewis's conjecture holds for `Set.range ρ`. -/
+theorem Data.lewisConjecture {D : Data} {G : Type*} [Group G] {ρ : ℕ → G}
+    {φ : G →* Equiv.Perm (Fin D.orb.d)} (hM : D.orb.IsModel ρ φ) (hinj : Function.Injective φ)
+    (hs : D.orb.checkSubs = true) (hg : D.checkGlobal = true)
+    (hr : D.checkReps 0 D.orb.reps.length = true)
+    (ht : D.orb.checkRows 0 D.orb.reps.length = true) :
+    LewisConjecture (Set.range ρ) := by
+  have hg := Data.globalOK_of_check hg
+  have hsq : ∀ t ∈ Set.range ρ, t * t = 1 := by
+    rintro _ ⟨k, rfl⟩
+    exact hM.ρ_sq k
+  have hrep : ∀ i < D.orb.reps.length, D.checkRep i = true := by
+    simp only [Data.checkReps, List.all_eq_true, List.mem_range'_1] at hr
+    exact fun i hi => hr i ⟨Nat.zero_le _, by simpa using hi⟩
+  obtain ⟨r₀, hr₀, hr₀'⟩ := hg.nil_mem
+  refine lewisConjecture_of_conj_table hsq (OrbitCertificate.Data.conj_mem_range hM)
+    {v | ∃ i < D.orb.reps.length, v = W ρ (D.orb.rep i)} ?_ ?_ ?_
+  · obtain ⟨i, hi, rfl⟩ := List.mem_iff_getElem.1 hr₀
+    refine ⟨i, hi, ?_⟩
+    rw [OrbitCertificate.Data.rep, getD_eq hi]
+    simp [W, hr₀']
+  · rintro _ ⟨i, hi, rfl⟩ _ ⟨k, rfl⟩
+    have hx := (Data.checkRep_spec hM hg hinj hs (hrep i hi)).1
+    set k' := k % D.orb.n
+    have hk' : k' < D.orb.n := Nat.mod_lt _ hM.n_pos
+    have hrow := ht
+    simp only [OrbitCertificate.Data.checkRows, List.all_eq_true, List.mem_range'_1] at hrow
+    have hrow := hrow i ⟨Nat.zero_le _, by simpa using hi⟩
+    simp only [OrbitCertificate.Data.checkRow, Bool.and_eq_true, beq_iff_eq,
+      List.all_eq_true] at hrow
+    obtain ⟨hrl, hrow⟩ := hrow
+    set row := D.orb.table.getD i []
+    have hmem : (k', row[k']'(hrl ▸ hk')) ∈ (List.range D.orb.n).zip row := by
+      rw [List.mem_iff_getElem]
+      exact ⟨k', by simp [hrl, hk'], by simp⟩
+    have he := hrow _ hmem
+    simp only [OrbitCertificate.Data.checkEntry, Bool.and_eq_true, decide_eq_true_eq,
+      beq_iff_eq, List.all_eq_true] at he
+    obtain ⟨⟨⟨he1, hu⟩, he2⟩, he3⟩ := he
+    set e := row[k']'(hrl ▸ hk')
+    set u := OrbitCertificate.Data.word e.2.1
+    have hy := (Data.checkRep_spec hM hg hinj hs (hrep e.1 he1)).1
+    refine ⟨W ρ (D.orb.rep e.1), ⟨e.1, he1, rfl⟩, prodW ρ u, e.2.2.1.map ρ, ?_, ?_⟩
+    · intro y hy'
+      obtain ⟨p, hp, rfl⟩ := List.mem_map.1 hy'
+      obtain ⟨hpn, hpm⟩ := he3 p hp
+      refine ⟨⟨p, rfl⟩, ?_⟩
+      rw [mem_closure_conj, ← OrbitCertificate.Data.conjU_reverse hM hu hpn]
+      exact OrbitCertificate.Data.mem_closure_of_testBit hM hs hy hpm
+    · have hl : ∀ y ∈ (D.orb.rep i).w ++ [k'], y < D.orb.n := by
+        intro y hy'
+        simp only [List.mem_append, List.mem_singleton] at hy'
+        rcases hy' with hy' | rfl
+        · exact hx.lt_of_mem hs hy'
+        · exact hk'
+      have := Tables.runBase_equiv (OrbitCertificate.Data.tables_isModel hM) 32 D.orb.mfuel
+        e.2.2.2 hl
+      rw [he2] at this
+      simp only [List.map_append, map_pairs] at this
+      rw [OrbitCertificate.Data.conj_map_conjU hM hu (fun y hy' => hy.lt_of_mem hs hy')] at this
+      simpa [hM.ρ_mod k] using this
+  · rintro _ ⟨i, hi, rfl⟩ _ ⟨j, hj, rfl⟩ a hsame
+    have hi' := Data.checkRep_spec hM hg hinj hs (hrep i hi)
+    have hj' := Data.checkRep_spec hM hg hinj hs (hrep j hj)
+    have hinv : inv (W ρ (D.orb.rep i)) = a • inv (W ρ (D.orb.rep j)) := by
+      rw [← inv_conj, ← sameInv_iff]
+      exact hsame
+    have hxi := hi'.2.2.1
+    rw [hinv] at hxi
+    have hfp : (D.chain i).fp = (D.chain j).fp := by
+      rw [hi'.2.2.2, hj'.2.2.2]
+      exact Data.fingerprint_smul hM hg hj'.2.2.1 a hxi
+    have hij : i = j := by
+      have hnd := OrbitCertificate.Data.nodup_of_increasing hg.fp_inc
+      have hic : i < D.chains.length := hg.chains_len ▸ hi
+      have hjc : j < D.chains.length := hg.chains_len ▸ hj
+      have := (hnd.getElem_inj_iff (i := i) (j := j) (hi := by simpa using hic)
+        (hj := by simpa using hjc)).1
+      simp only [List.getElem_map] at this
+      refine this ?_
+      rwa [Data.chain, Data.chain, getD_eq hic, getD_eq hjc] at hfp
+    subst hij
+    have ha : a ∈ MulAction.stabilizer G (inv (W ρ (D.orb.rep i))) := by
+      rw [MulAction.mem_stabilizer_iff]
+      exact hinv.symm
+    exact compatible_of_equiv hsq (hi'.2.1 a ha).symm
 
 end Hurwitz.ChainCertificate
