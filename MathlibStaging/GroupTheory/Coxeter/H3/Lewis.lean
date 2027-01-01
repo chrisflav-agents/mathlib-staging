@@ -179,7 +179,7 @@ same element, generate the same subgroup `H` and have the same multiset of `H`-c
 classes. -/
 theorem hurwitzEquiv_iff {l l' : List W} (hl : ∀ t ∈ l, cs.IsReflection t)
     (hl' : ∀ t ∈ l', cs.IsReflection t) :
-    Hurwitz.Equiv l l' ↔ l.prod = l'.prod ∧ Hurwitz.closure l = Hurwitz.closure l' ∧
+    Hurwitz.HurwitzEquiv l l' ↔ l.prod = l'.prod ∧ Hurwitz.closure l = Hurwitz.closure l' ∧
       Hurwitz.classes (Hurwitz.closure l) l = Hurwitz.classes (Hurwitz.closure l) l' :=
   lewisConjecture cs l l' hl hl'
 

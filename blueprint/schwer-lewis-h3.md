@@ -2,7 +2,7 @@
 
 Goal: a machine-checked proof of Lewis's conjecture on reflection factorizations for the finite
 Coxeter group of type H₃ (the symmetry group of the icosahedron, order 120, 15 reflections). This
-is Plan 1 of the survey `blueprint/schwer.md` (PR #79).
+is treated in the survey `blueprint/schwer.md`.
 
 **Status: done.** `CoxeterMatrix.H₃.lewisConjecture` proves the conjecture for every Coxeter
 system of type `CoxeterMatrix.H₃`, for all reflection subgroups and all lengths. It is sorry-free
@@ -108,7 +108,7 @@ general case follows by induction on `h`. Consequence: two blocks of pairs after
 generating `H` are equivalent if they have the same multiset of `H`-classes. — L3 —
 **staging**: `Hurwitz.equiv_append_pair_conj`, `Hurwitz.equiv_append_pairs_of_classes_eq`.
 
-**L5. Wegener's reduction `thm:box` (Wegener, Theorem 2.5), generic form.** Let `T` be a set of
+**L5. Wegener's reduction (Wegener, Theorem 2.5), generic form.** Let `T` be a set of
 involutions, `H ≤ G` and `β` a bound for each `H`-class. Assume (NF): every list of elements of
 `T` generating `H` is equivalent to `w ++ pairs ps`, where `w` generates `H` and has at most
 `β C` entries in each class `C`. Assume also property (F) for the lists all of whose class counts

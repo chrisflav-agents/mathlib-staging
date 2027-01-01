@@ -297,14 +297,14 @@ theorem move_equiv (m : ℕ) {l : List ℕ} (hl : ∀ x ∈ l, x < D.n) :
     split_ifs
     · have := Step.mk (L.map ρ) (r.map ρ) (ρ a) (ρ b)
       rw [← hM.ρ_cj a hab.1 b hab.2] at this
-      simpa using Equiv.of_step this
+      simpa using HurwitzEquiv.of_step this
     · have := Step.mk (L.map ρ) (r.map ρ) (ρ b) (ρ (D.cj b a))
       have e : ρ b * ρ (D.cj b a) * (ρ b)⁻¹ = ρ a := by
         rw [hM.ρ_cj b hab.2 a hab.1]
         have h1 : (ρ b)⁻¹ = ρ b := inv_eq_of_mul_eq_one_right (hM.ρ_sq b)
         rw [h1, ← mul_assoc, ← mul_assoc, hM.ρ_sq b, one_mul, mul_assoc, hM.ρ_sq b, mul_one]
       rw [e] at this
-      simpa using (Equiv.of_step this).symm
+      simpa using (HurwitzEquiv.of_step this).symm
   · rfl
 
 theorem run_lt (f c : ℕ) {l : List ℕ} (hl : ∀ x ∈ l, x < D.n) : ∀ x ∈ D.run f c l, x < D.n := by
