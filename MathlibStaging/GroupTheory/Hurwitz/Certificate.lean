@@ -576,6 +576,22 @@ theorem checkRows_add (lo a b : ℕ) :
     D.checkRows lo (a + b) = (D.checkRows lo a && D.checkRows (lo + a) b) := by
   rw [checkRows, checkRows, checkRows, ← List.range'_append_1, List.all_append]
 
+theorem checkNFs_mul (lo s k : ℕ) (h : ∀ c < k, D.checkNFs (lo + c * s) s = true) :
+    D.checkNFs lo (k * s) = true := by
+  induction k with
+  | zero => simp [checkNFs]
+  | succ k ih =>
+    rw [Nat.succ_mul, checkNFs_add, ih fun c hc => h c (by omega), h k (by omega)]
+    rfl
+
+theorem checkRows_mul (lo s k : ℕ) (h : ∀ c < k, D.checkRows (lo + c * s) s = true) :
+    D.checkRows lo (k * s) = true := by
+  induction k with
+  | zero => simp [checkRows]
+  | succ k ih =>
+    rw [Nat.succ_mul, checkRows_add, ih fun c hc => h c (by omega), h k (by omega)]
+    rfl
+
 theorem getD_eq {α : Type*} {l : List α} {i : ℕ} (hi : i < l.length) (d : α) :
     l.getD i d = l[i] := by
   simp [List.getElem?_eq_getElem hi]
