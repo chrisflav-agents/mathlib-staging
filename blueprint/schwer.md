@@ -224,8 +224,8 @@ DOI 10.1016/j.jalgebra.2023.12.006, arXiv 2211.17038.
 groups*, Algebr. Represent. Theory 28 (2025). DOI 10.1007/s10468-025-10332-x, arXiv 2404.03283.
 - Thm 1.1: the number of conjugacy classes of involutions is cc₂(W_Γ) = Σ_k |π₀(Γ^k)|, summed over
   the "k-odd graphs" Γ^k on the rank-k spherical parabolics with central longest element.
-- Bounds: cc₂ ≤ 2ⁿ−1 for finite W, and cc₂ ≤ 2ⁿ−2 for infinite W, attained only by triangle groups
-  Δ(2p,2q,2r).
+- Bounds: cc₂ ≤ 2ⁿ−1 for finite W, and cc₂ ≤ 2ⁿ−2 for infinite W, attained, for rank ≥ 3, only by triangle groups
+  Δ(2p,2q,2r) (the infinite dihedral group also reaches 2ⁿ−2).
 - Explicit values for many families.
 
 **C5.** J. Heller, P. Schwer, *Generalized non-crossing partitions and buildings*, Electron. J.
@@ -377,7 +377,8 @@ The assessment of each item is collected in the ranking table of §4.
   Λ with Λ = 2Λ that is not an ordered field. It asks:
   > "Question 1. Let $\Lambda$ be a non-trivial ordered abelian group. Is axiom (2) independent of
   > the axioms (1) and (3)?"
-  - Its explicit open test case is Λ = ℤ[1/2].
+  - Its explicit open test case is Λ = ℤ[1/2]. Appenzeller's paper says part of this is already
+    formalised in Lean, so check that development first.
 
 **S-AFJ. Morphisms of Λ-buildings.**
 - Where: R. Appenzeller, X. Flamm, V. Jaeck, *Morphisms of generalized affine buildings*,
@@ -460,8 +461,9 @@ The assessment of each item is collected in the ranking table of §4.
 - State: partial.
   - Lotz, arXiv 2303.09300 and 2406.05218.
   - Fournier-Facio–Lotz–Marquis, *Stable reflection length in Coxeter groups*, arXiv 2504.00229.
-    Thm A there characterises, in terms of the Coxeter graph, when Coxeter elements have bounded
-    reflection length on their powers.
+    The abstract claims a complete characterisation of the elements whose reflection length is
+    unbounded on powers. (We have only confirmed the Coxeter-element case, Thm A, in terms of the
+    Coxeter graph.)
   - Lotz (2406.05218) conjectures exact formulas for ℓ_R((s₁⋯s_n)^λ ⋯) in the groups W^n_k with
     all labels equal to k. Quote: "we conjecture that the upper bounds from Theorem [n=3] and
     Theorem [n≥4] are equal to the reflection length function itself".
@@ -471,8 +473,10 @@ The assessment of each item is collected in the ranking table of §4.
 - Quote: "the product $r_1 \cdots r_k$ of reflections in a spherical Coxeter group has reflection
   length $k$ if and only if the associated roots are linearly independent. Is there a similar
   criterion for affine Coxeter groups?"
-- State: solved in type Ã by P. Wegener, *The Hurwitz action in the affine symmetric group*,
-  arXiv 2608.26808. Open in other affine types.
+- State: open. Related: P. Wegener, *The Hurwitz action in the affine symmetric group*,
+  arXiv 2608.26808, classifies the Hurwitz orbits on reduced reflection factorizations in Ã_n
+  (Thms B–D) and re-proves the LMPS length formula (Thm A), but gives no root-theoretic
+  criterion of the kind asked for.
 
 **C1-Q3. Local generating functions.**
 - Where: C1 §3; McCammond–Petersen arXiv 1009.4918.
@@ -573,7 +577,7 @@ The assessment of each item is collected in the ranking table of §4.
   | max length | 6 | 8 | 12 | 12 | 14 | 16 |
 
   So the conjecture is **open exactly for H₃, H₄, F₄, E₆, E₇, E₈**, each reduced to a finite check.
-- Context: Heller–Schwer (C5) and the Hurwitz action are one of Schwer's themes.
+- Context: this conjecture is Lewis's. It is adjacent to Schwer's work (Heller–Schwer, C5, and the Hurwitz action), but it is not her own question.
 
 **R-C2. Adin–Roichman conjectures.**
 - Where: Adin–Roichman, JCTA 125 (2014), DOI 10.1016/j.jcta.2014.02.002, arXiv 1201.4669, §11.
@@ -708,7 +712,7 @@ relative to `Mathlib/`.
 | length, reduced words, descents | **mathlib** | `CoxeterSystem.length` (noncomputable), `IsReduced`, `IsLeftDescent`, `lengthParity` (`GroupTheory/Coxeter/Length.lean`) |
 | reflections, inversion sequences | **mathlib** | `CoxeterSystem.IsReflection`, `leftInvSeq`, `rightInvSeq`, `IsReduced.nodup_rightInvSeq` (`GroupTheory/Coxeter/Inversion.lean`) |
 | reflection length, exchange/deletion, Matsumoto, Bruhat order, parabolics, longest element | **missing** | Matsumoto and the geometric representation are TODOs in `Basic.lean` |
-| word metric for a generating family | **mathlib** | `wordLength`, `IsGeodesic` (`Geometry/Group/WordMetric.lean`); usable with T as the family |
+| word metric for a generating family | **mathlib** | `Group.Generators.wordLength`, `Group.Generators.IsGeodesic` (`Geometry/Group/WordMetric.lean`); usable with T as the family |
 | root pairings, bases, Weyl group, Cartan/Dynkin classification | **mathlib** | `RootPairing`, `RootPairing.Base`, `RootPairing.weylGroup`, `Matrix.IsFiniteCartan.hasDynkinType` (`LinearAlgebra/RootSystem/*`) |
 | link from `weylGroup` to `CoxeterSystem`; affine Weyl groups; alcoves | **missing** | — |
 | braid/Artin groups, Hurwitz action, Coxeter elements, non-crossing partitions | **missing** | only `catalan` and `DyckWord` exist (`Combinatorics/Enumerative/`) |
@@ -784,8 +788,8 @@ classes are Hurwitz equivalent.
 
 | node | content | status | size |
 |---|---|---|---|
-| H0 | Concrete model of W(H₃) as a subgroup of `Equiv.Perm (Fin 12)`, acting faithfully on the 12 vertices of the icosahedron (or of `Perm (Fin 30)`, acting on the 30 roots), generated by 3 simple reflections. Prove order 120 by `decide`; fix the 15 reflections as an explicit `Finset`. | missing | 150 |
-| H1 | Hurwitz action: `σᵢ • (t₁,…,t_m) = (…, tᵢ t_{i+1} tᵢ⁻¹, tᵢ, …)` on `List G`, the equivalence relation it generates, and invariance of product, generated subgroup and class multiset. Generic group theory. | missing | 250 |
+| H0 | Concrete model of W(H₃) as a subgroup of `Equiv.Perm (Fin 12)`, acting faithfully on the 12 vertices of the icosahedron (or of `Perm (Fin 30)`, acting on the 30 roots), generated by 3 simple reflections. Give the 120 elements as an explicit list and check that it is closed under multiplication by the generators (and contains 1), so it is the whole subgroup, of order 120; fix the 15 reflections as an explicit `Finset`. | missing | 150 |
+| H1 | Hurwitz action: `σᵢ⁻¹ • (t₁,…,t_m) = (…, tᵢ t_{i+1} tᵢ⁻¹, tᵢ, …)` (Wegener's convention, so certificates line up with the source; σᵢ is the inverse move) on `List G`, the equivalence relation it generates, and invariance of product, generated subgroup and class multiset. Generic group theory. | missing | 250 |
 | H2 | Property (F) for lengths ≤ 6 in H₃. Statement: for every m ≤ 6 and all full factorizations t, t′ ∈ T^m with equal product and class count, t ∼ t′. H₃ has 1 reflection class, so "same class count" means "same length". Proof by certificate: for each orbit, a canonical representative and an explicit braid word for every tuple, checked by `decide`/`native_decide`. | missing | 200 (+ generated data) |
 | H3 | Wegener's reduction `thm:box` for H₃: (F) up to length b_C + n = 6 implies (F) in every length. The proof is elementary induction plus Hurwitz moves, but uses Lemma `GenPrefix`, whose input is Lewis–Reiner Cor. 1.4 (arXiv 1603.05969). For H₃ that input is itself a finite statement. Either prove it by the same certificate method, or take it as a hypothesis and say so. | missing | 400 |
 | H4 | The conjecture for all reflection subgroups of H₃: type A via Douvropoulos–Lewis or Kluitmann, the dihedral case via Berger, products via sorting. For a self-contained Lean proof, run the certificate method of H2 directly on the subgroups, which are tiny. | missing | 200 |
@@ -859,9 +863,14 @@ write-up must say that the CAT(0) conclusion relies on the cited, unformalised g
     E₇, E₈, F₄, H₃, H₄, I₂(even);
   - odd-adjacency, determined by the odd labels.
 - So labels can be replaced by finitely many representatives, for example
-  {2, 3, 4, 5, 6, a large odd, a large even, ∞}. This must be justified carefully in the first
-  node: spherical rank-3 subdiagrams only use labels ≤ 5, and I₂(m) only depends on the parity
-  of m.
+  {2, 3, 4, 5, 6, a large odd, a large even, ∞}. This must be justified carefully in the
+  first node, using the correct lemma: irreducible spherical diagrams of rank ≥ 3 use labels
+  ≤ 5, so a label m ≥ 6 matters only through its parity and through reducible spherical
+  subdiagrams containing an I₂(m) factor (A₁ × I₂(m) is spherical for every m). For such an
+  I₂(m), w_J is central iff m is even and the odd-adjacency depends only on m being odd, so
+  only parity counts. The representative set above stays complete: 6 and "large even" are
+  interchangeable, 7 (or "large odd") stands for all odd m ≥ 7, 3 and 5 are kept as the odd
+  labels occurring in rank ≥ 3 spherical types, and ∞ is kept since it is non-spherical.
 
 **Publishable result.**
 - A short note "The maximal number of conjugacy classes of involutions in infinite irreducible
@@ -873,7 +882,7 @@ write-up must say that the CAT(0) conclusion relies on the cited, unformalised g
 |---|---|---|---|
 | I0 | Coxeter diagrams on `Fin n` with labels in `Option ℕ` (none = ∞), as computable data. Spherical subsets by the finite classification (positive-definite Gram matrix), implemented as a decidable check on diagrams of rank ≤ 5 via the list of connected spherical diagrams. Mathlib has the Cartan classification `Matrix.IsFiniteCartan.hasDynkinType`, but not the Coxeter-matrix classification, so take a table as definition and cross-check it against Gram determinants. | missing | 300 |
 | I1 | k-odd graphs Γ^k and their components, and `cc2Formula Γ := Σ_k card (components Γ^k)`, all computable. | missing | 200 |
-| I2 | Label-reduction lemma: cc2Formula is invariant under replacing labels by their representatives. This is a finitary statement proved by case analysis, and it is what makes the enumeration complete. | missing | 250 |
+| I2 | Label-reduction lemma: cc2Formula is invariant under replacing labels by their representatives. The proof uses: irreducible spherical diagrams of rank ≥ 3 have labels ≤ 5; labels ≥ 6 enter only via parity and reducible I₂(m) factors. This is a finitary statement proved by case analysis, and it is what makes the enumeration complete. | missing | 250 |
 | I3 | Enumeration certificate: `∀ Γ` with n = 4 (and 5) over the representative labels, irreducible and non-spherical ⇒ `cc2Formula Γ ≤ f(n)`, with equality for listed Γ. This is `decide`/`native_decide` over 8^6 ≈ 2.6·10⁵ diagrams for n = 4 and 8^10 for n = 5; for n = 5, reduce by the symmetric group action first. | missing | 100 + data |
 | I4 | Link to actual groups: cc₂(W_Γ) = cc2Formula Γ is C4's Thm 1.1. Formalising it is a large project: it needs parabolic subgroups, Richardson's classification of involutions and Deodhar–Howlett. **Cite it.** Optional partial check: for affine examples, compare against the explicit values tabulated in C4. | missing (out of scope) | — |
 
