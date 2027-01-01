@@ -194,4 +194,124 @@ theorem isIso_triple_iff (T : CoxeterMatrix (Fin 3)) {a b c : B} (hab : a ≠ b)
     · exact key c b a hbc.symm hac.symm hab.symm (by ext; simp; tauto) (by rw [hM]; exact h3)
         (by rw [hM]; exact h2) (by rw [hM]; exact h1)
 
+/-! ### Central subsets with at most three elements -/
+
+theorem isCentral_singleton (i : B) : M.IsCentral {i} := by
+  intro j hj
+  rw [Set.mem_singleton_iff] at hj
+  subst hj
+  rw [M.component_eq_singleton (by simp)]
+  exact M.isCentralType_singleton j
+
+theorem isCentral_iff_of_connected {J : Set B} {i : B} (hi : i ∈ J)
+    (h : ∀ j ∈ J, M.component J j = J) : M.IsCentral J ↔ M.IsCentralType J :=
+  ⟨fun hc => h i hi ▸ hc i hi, fun hc j hj => (h j hj).symm ▸ hc⟩
+
+/-- A pair `{a, b}` is central iff it is of type `A₁ × A₁` or `I₂(2m)`. -/
+theorem isCentral_pair_iff {a b : B} (hab : a ≠ b) :
+    M.IsCentral {a, b} ↔ M a b = 2 ∨ (M a b ≠ 0 ∧ Even (M a b)) := by
+  by_cases h : M a b = 2
+  · simp only [h, true_or, iff_true]
+    intro i hi
+    rcases hi with rfl | rfl
+    · rw [M.component_eq_singleton (by simp [h])]
+      exact M.isCentralType_singleton _
+    · rw [M.component_eq_singleton (by simpa [M.symmetric i a] using fun _ => h)]
+      exact M.isCentralType_singleton _
+  · have hc : ∀ j ∈ ({a, b} : Set B), M.component {a, b} j = {a, b} := by
+      rintro j (rfl | rfl)
+      · exact M.component_eq_pair (by simp) (by simp) hab h (by simp)
+      · rw [Set.pair_comm]
+        exact M.component_eq_pair (by simp) (by simp) hab.symm (by rwa [M.symmetric]) (by simp)
+    rw [M.isCentral_iff_of_connected (i := a) (by simp) hc, M.isCentralType_pair_iff hab]
+    simp [h]
+
+/-- The condition on the labels `p = m(a, b)`, `q = m(a, c)`, `r = m(b, c)` for `{a, b, c}` to be
+central: of type `A₁³`, `A₁ × I₂(2m)`, `B₃` or `H₃`. -/
+def Central3 (p q r : ℕ) : Prop :=
+  (q = 2 ∧ r = 2 ∧ (p = 2 ∨ (p ≠ 0 ∧ Even p))) ∨ (p = 2 ∧ r = 2 ∧ q ≠ 2 ∧ q ≠ 0 ∧ Even q) ∨
+  (p = 2 ∧ q = 2 ∧ r ≠ 2 ∧ r ≠ 0 ∧ Even r) ∨ IsPerm3 p q r 3 2 4 ∨ IsPerm3 p q r 3 2 5
+
+instance (p q r : ℕ) : Decidable (Central3 p q r) := by unfold Central3; infer_instance
+
+/-- The case of a triple with a single edge `a — b`. -/
+theorem isCentral_triple_of_single {a b c : B} (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c)
+    (hp : M a b ≠ 2) (hq : M a c = 2) (hr : M b c = 2) :
+    M.IsCentral {a, b, c} ↔ M a b ≠ 0 ∧ Even (M a b) := by
+  have hca : M c a = 2 := by rw [M.symmetric]; exact hq
+  have hcb : M c b = 2 := by rw [M.symmetric]; exact hr
+  have hcomp_a : M.component {a, b, c} a = {a, b} :=
+    M.component_eq_pair (J := {a, b, c}) (by simp) (by simp) hab hp fun y hy h1 h2 => by
+      rcases hy with rfl | rfl | rfl
+      exacts [absurd rfl h1, absurd rfl h2, ⟨hq, hr⟩]
+  have hcomp_b : M.component {a, b, c} b = {a, b} := by
+    rw [Set.pair_comm a b]
+    exact M.component_eq_pair (J := {a, b, c}) (by simp) (by simp) hab.symm
+      (by rwa [M.symmetric]) fun y hy h1 h2 => by
+        rcases hy with rfl | rfl | rfl
+        exacts [absurd rfl h2, absurd rfl h1, ⟨hr, hq⟩]
+  have hcomp_c : M.component {a, b, c} c = {c} :=
+    M.component_eq_singleton (J := {a, b, c}) fun y hy h1 => by
+      rcases hy with rfl | rfl | rfl
+      exacts [hca, hcb, absurd rfl h1]
+  constructor
+  · intro h
+    have := h a (by simp)
+    rw [hcomp_a, M.isCentralType_pair_iff hab] at this
+    exact ⟨this.1, this.2.2⟩
+  · rintro ⟨h0, he⟩ i (rfl | rfl | rfl)
+    · rw [hcomp_a, M.isCentralType_pair_iff hab]; exact ⟨h0, hp, he⟩
+    · rw [hcomp_b, M.isCentralType_pair_iff hab]; exact ⟨h0, hp, he⟩
+    · rw [hcomp_c]; exact M.isCentralType_singleton _
+
+/-- The case of a connected triple. -/
+theorem isCentral_triple_of_connected {a b c : B} (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c)
+    (h : (M a b ≠ 2 ∧ M a c ≠ 2) ∨ (M a b ≠ 2 ∧ M b c ≠ 2) ∨ (M a c ≠ 2 ∧ M b c ≠ 2)) :
+    M.IsCentral {a, b, c} ↔
+      IsPerm3 (M a b) (M a c) (M b c) 3 2 4 ∨ IsPerm3 (M a b) (M a c) (M b c) 3 2 5 := by
+  have hc : ∀ j ∈ ({a, b, c} : Set B), M.component {a, b, c} j = {a, b, c} := by
+    intro j hj
+    rcases h with ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩
+    · exact M.component_eq_triple hab hac h1 h2 hj
+    · have e : ({a, b, c} : Set B) = {b, a, c} := Set.insert_comm _ _ _
+      rw [e] at hj ⊢
+      exact M.component_eq_triple hab.symm hbc (by rwa [M.symmetric]) h2 hj
+    · have e : ({a, b, c} : Set B) = {c, a, b} := by ext; simp; tauto
+      rw [e] at hj ⊢
+      exact M.component_eq_triple hac.symm hbc.symm (by rwa [M.symmetric])
+        (by rwa [M.symmetric]) hj
+  rw [M.isCentral_iff_of_connected (i := a) (by simp) hc, M.isCentralType_triple_iff hab hac hbc,
+    M.isIso_triple_iff _ hab hac hbc, M.isIso_triple_iff _ hab hac hbc]
+  rfl
+
+/-- A triple `{a, b, c}` of distinct generators is central iff its labels satisfy `Central3`. -/
+theorem isCentral_triple_iff {a b c : B} (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c) :
+    M.IsCentral {a, b, c} ↔ Central3 (M a b) (M a c) (M b c) := by
+  by_cases hp : M a b = 2 <;> by_cases hq : M a c = 2 <;> by_cases hr : M b c = 2
+  · simp only [Central3, hp, hq, hr, true_or, true_and, iff_true]
+    have hba : M b a = 2 := by rw [M.symmetric]; exact hp
+    have hca : M c a = 2 := by rw [M.symmetric]; exact hq
+    have hcb : M c b = 2 := by rw [M.symmetric]; exact hr
+    rintro i (rfl | rfl | rfl) <;>
+    · rw [M.component_eq_singleton]
+      · exact M.isCentralType_singleton _
+      · rintro y (rfl | rfl | rfl) hne <;> first | exact absurd rfl hne | assumption
+  · have e : ({a, b, c} : Set B) = {b, c, a} := by ext; simp; tauto
+    rw [e, M.isCentral_triple_of_single hbc hab.symm hac.symm hr (by rwa [M.symmetric])
+      (by rwa [M.symmetric])]
+    simp [Central3, IsPerm3, hp, hq, hr]
+  · have e : ({a, b, c} : Set B) = {a, c, b} := by ext; simp; tauto
+    rw [e, M.isCentral_triple_of_single hac hab hbc.symm hq hp (by rwa [M.symmetric])]
+    simp [Central3, IsPerm3, hp, hq, hr]
+  · rw [M.isCentral_triple_of_connected hab hac hbc (by tauto)]
+    simp [Central3, IsPerm3, hp, hq, hr]
+  · rw [M.isCentral_triple_of_single hab hac hbc hp hq hr]
+    simp [Central3, IsPerm3, hp, hq, hr]
+  · rw [M.isCentral_triple_of_connected hab hac hbc (by tauto)]
+    simp [Central3, IsPerm3, hp, hq, hr]
+  · rw [M.isCentral_triple_of_connected hab hac hbc (by tauto)]
+    simp [Central3, IsPerm3, hp, hq, hr]
+  · rw [M.isCentral_triple_of_connected hab hac hbc (by tauto)]
+    simp [Central3, IsPerm3, hp, hq, hr]
+
 end CoxeterMatrix
