@@ -45,7 +45,7 @@ points is modulo `n`, so cyclic notions (consecutive blocks, the duality) are un
 
 ## Main results
 
-* `Braid.NCP.card_nc`: `NCₙ` has the Catalan number `catalan n` of elements, for `n ≤ 7`.
+* `Braid.NCP.card_nc_le_six`: `NCₙ` has the Catalan number `catalan n` of elements, for `n ≤ 6`.
 -/
 
 @[expose] public section

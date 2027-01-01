@@ -57,7 +57,9 @@ structure CATZeroRoute where
   LinkCATOne : ℕ → Prop
   /-- The braid group `Bₙ` is CAT(0). -/
   CATZero : ℕ → Prop
-  /-- Jeong, arXiv:2009.09350v1, Theorem 12 (contrapositive). -/
+  /-- Jeong, arXiv:2009.09350v1, Theorem 12 (contrapositive). This field assumes only
+  `3 ≤ m < n` for the smaller links, whereas Jeong assumes `m < n`. Jeong's Theorem 11/12 is
+  only a sketch, relying on HKS Lemma 3.37. -/
   jeong : ∀ n, (∀ m, 3 ≤ m → m < n → LinkCATOne m) → Jeong.Criterion n → LinkCATOne n
   /-- Brady–McCammond (`m ≤ 5`) and Haettel–Kielak–Schwer (`m = 6`). -/
   small : ∀ m, 3 ≤ m → m ≤ 6 → LinkCATOne m

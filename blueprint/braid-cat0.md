@@ -133,7 +133,7 @@ Files under `MathlibStaging/GroupTheory/Braid/`.
     `i_{j+1} = π⁻¹(i_j + 1)`).
   - Sanity checks by `decide +kernel`: `|setPartitions n| = Bell(n)` and `|NCₙ| = Catalan(n)`
     for `n ≤ 6`. For `n = 7` the list of 427 elements of `𝒩𝒞𝒫₇` is pinned by
-    `Jeong7Tables1.ncInner_eq`, so `|NC₇| = 429 = Catalan(7)`.
+    `Braid.Jeong.Check.Data7.ncInner_eq` (which proves `(ncInner 7 == elems) = true`), so `|NC₇| = 429 = Catalan(7)`.
 - `JeongCriterion.lean`. Chains (`IsChain`: nonempty, strictly increasing, in `𝒩𝒞𝒫ₙ`), maximal
   chains (`IsMaximalChain`: no element of `𝒩𝒞𝒫ₙ` can be added), and Jeong's Conditions I–IV of
   §2.7: `condI` (the corank contains consecutive integers), `condII` (a non-universal element),
@@ -168,7 +168,9 @@ search: for `n = 7` **no** chain satisfies I–IV at all, so the dual is never n
 `Braid.Jeong.not_criterion_eight : ¬ Criterion 8` (`Jeong8.lean`), with explicit witnesses for the
 chain `F = {1234|5678}` (rank 6), whose dual is `F* = {48}` (rank 1). The same file checks
 Jeong's own example `{12|34|56|78}` (dual `{2468}`), which he gives in a commented-out
-"Future direction" paragraph of the LaTeX source of arXiv:2009.09350v1.
+"Future direction" paragraph of the LaTeX source of arXiv:2009.09350v1. That paragraph claims
+Conditions I–IV only for `F = {12|34|56|78}`, not for its dual `F*`, and it is absent from the
+compiled paper.
 
 Exact list (Python, `scripts/braid_cat0/run_both.py 8`, a brute-force implementation of the
 literal definitions): of the 1 892 052 chains of `𝒩𝒞𝒫₈`, **22 268** chains `F` have both `F`
@@ -176,8 +178,8 @@ and `F*` satisfying I–IV. This is also exactly the number of chains satisfying
 set is closed under duality. They form **802 orbits** under the dihedral group `D₈` (order 16)
 and duality (16 of length 1, 157 of length 2, 374 of length 3, 255 of length 4). The orbit
 representatives are in `scripts/braid_cat0/failing8_orbits.txt`. `analyze8.py` writes all 22 268
-chains to `failing8_all.txt` (not committed, 0.5 MB). The Lean statement covers the two witnesses above. The full count is
-computed in Python only.
+chains to `failing8_all.txt` (not committed, 0.5 MB). The Lean statement covers the two
+witnesses above. The full count is computed in Python only.
 
 **What the failures tell us.** The criterion is only sufficient, so a failing chain is a
 *candidate* turning face, not a short geodesic loop. Two observations:
