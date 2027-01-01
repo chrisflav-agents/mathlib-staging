@@ -17,11 +17,35 @@ public import MathlibStaging.GroupTheory.Coxeter.E6.Reps8
 public import MathlibStaging.GroupTheory.Coxeter.E6.Reps9
 public import MathlibStaging.GroupTheory.Coxeter.E6.Reps10
 public import MathlibStaging.GroupTheory.Coxeter.E6.Reps11
+public import MathlibStaging.GroupTheory.Coxeter.E6.Reps12
+public import MathlibStaging.GroupTheory.Coxeter.E6.Reps13
+public import MathlibStaging.GroupTheory.Coxeter.E6.Reps14
+public import MathlibStaging.GroupTheory.Coxeter.E6.Reps15
+public import MathlibStaging.GroupTheory.Coxeter.E6.Reps16
+public import MathlibStaging.GroupTheory.Coxeter.E6.Reps17
+public import MathlibStaging.GroupTheory.Coxeter.E6.Reps18
+public import MathlibStaging.GroupTheory.Coxeter.E6.Reps19
+public import MathlibStaging.GroupTheory.Coxeter.E6.Reps20
+public import MathlibStaging.GroupTheory.Coxeter.E6.Reps21
+public import MathlibStaging.GroupTheory.Coxeter.E6.Reps22
+public import MathlibStaging.GroupTheory.Coxeter.E6.Reps23
+public import MathlibStaging.GroupTheory.Coxeter.E6.Reps24
+public import MathlibStaging.GroupTheory.Coxeter.E6.Reps25
+public import MathlibStaging.GroupTheory.Coxeter.E6.Reps26
+public import MathlibStaging.GroupTheory.Coxeter.E6.Reps27
+public import MathlibStaging.GroupTheory.Coxeter.E6.Reps28
+public import MathlibStaging.GroupTheory.Coxeter.E6.Reps29
+public import MathlibStaging.GroupTheory.Coxeter.E6.Reps30
+public import MathlibStaging.GroupTheory.Coxeter.E6.Reps31
+public import MathlibStaging.GroupTheory.Coxeter.E6.Reps32
+public import MathlibStaging.GroupTheory.Coxeter.E6.Reps33
+public import MathlibStaging.GroupTheory.Coxeter.E6.Reps34
+public import MathlibStaging.GroupTheory.Coxeter.E6.Reps35
+public import MathlibStaging.GroupTheory.Coxeter.E6.Reps36
 public import MathlibStaging.GroupTheory.Coxeter.E6.Rows0
 public import MathlibStaging.GroupTheory.Coxeter.E6.Rows1
 public import MathlibStaging.GroupTheory.Coxeter.E6.Rows2
 public import MathlibStaging.GroupTheory.Coxeter.E6.Rows3
-
 /-!
 # Lewis's conjecture for the Coxeter group of type E₆
 
@@ -55,20 +79,25 @@ open Hurwitz Hurwitz.OrbitCertificate.Data
 theorem reps_length : data.reps.length = 197 := by decide +kernel
 
 theorem checkReps_all : data.checkReps 0 data.reps.length = true := by
-  rw [reps_length, show (197 : ℕ) = 29 + 12 + 10 + 14 + 10 + 13 + 9 + 13 + 13 + 18 + 23 + 33
-    from rfl,
-    checkReps_add, checkReps_add, checkReps_add, checkReps_add, checkReps_add, checkReps_add,
-    checkReps_add, checkReps_add, checkReps_add, checkReps_add, checkReps_add]
-  simp only [Nat.reduceAdd, checkReps_part0, checkReps_part1, checkReps_part2, checkReps_part3,
-    checkReps_part4, checkReps_part5, checkReps_part6, checkReps_part7, checkReps_part8,
-    checkReps_part9, checkReps_part10, checkReps_part11,
-    Bool.and_self]
+  rw [reps_length, show (197 : ℕ) = 13 + 6 + 9 + 2 + 4 + 5 + 2 + 5 + 2 + 6 + 8 + 2 + 2 + 3 + 5 +
+    4 + 2 + 6 + 4 + 3 + 4 + 2 + 6 + 5 + 3 + 4 + 7 + 6 + 5 + 5 + 4 + 5 + 14 + 7 + 12 + 13 + 2
+    from rfl]
+  repeat rw [checkReps_add]
+  simp only [Nat.reduceAdd, Bool.and_self,
+    checkReps_part0, checkReps_part1, checkReps_part2, checkReps_part3, checkReps_part4,
+    checkReps_part5, checkReps_part6, checkReps_part7, checkReps_part8, checkReps_part9,
+    checkReps_part10, checkReps_part11, checkReps_part12, checkReps_part13, checkReps_part14,
+    checkReps_part15, checkReps_part16, checkReps_part17, checkReps_part18, checkReps_part19,
+    checkReps_part20, checkReps_part21, checkReps_part22, checkReps_part23, checkReps_part24,
+    checkReps_part25, checkReps_part26, checkReps_part27, checkReps_part28, checkReps_part29,
+    checkReps_part30, checkReps_part31, checkReps_part32, checkReps_part33, checkReps_part34,
+    checkReps_part35, checkReps_part36]
 
 theorem checkRows_all : data.checkRows 0 data.reps.length = true := by
-  rw [reps_length, show (197 : ℕ) = 81 + 39 + 43 + 34 from rfl,
-    checkRows_add, checkRows_add, checkRows_add]
-  simp only [Nat.reduceAdd, checkRows_part0, checkRows_part1, checkRows_part2, checkRows_part3,
-    Bool.and_self]
+  rw [reps_length, show (197 : ℕ) = 81 + 39 + 43 + 34 from rfl]
+  repeat rw [checkRows_add]
+  simp only [Nat.reduceAdd, Bool.and_self,
+    checkRows_part0, checkRows_part1, checkRows_part2, checkRows_part3]
 
 theorem checkCanon_eq : data.checkCanon = true := by decide +kernel
 

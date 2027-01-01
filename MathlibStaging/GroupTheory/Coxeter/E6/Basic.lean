@@ -28,11 +28,19 @@ and of their conjugation (`cjN`), using the faithful permutation representation 
 
 namespace CoxeterMatrix.E₆
 
+/-- The permutation of the roots given by the reflection `k`, as a row of `rpTab`. The kernel
+computes each row once, so that a lookup `rpN k i` only shifts a number of `504` bits (shifting
+all of `rpTab` in every lookup uses much more memory). -/
+def rpRow (k : ℕ) : ℕ := (rpTab >>> (504 * k)) % 2 ^ 504
+
 /-- The image of the root `i` under the reflection `k`. -/
-def rpN (k i : ℕ) : ℕ := (rpTab >>> (7 * (72 * k + i))) % 128
+def rpN (k i : ℕ) : ℕ := (rpRow k >>> (7 * i)) % 128
+
+/-- The conjugates of the reflections by the reflection `a`, as a row of `cjTab`. -/
+def cjRow (a : ℕ) : ℕ := (cjTab >>> (216 * a)) % 2 ^ 216
 
 /-- The index of the conjugate of the reflection `b` by the reflection `a`. -/
-def cjN (a b : ℕ) : ℕ := (cjTab >>> (6 * (36 * a + b))) % 64
+def cjN (a b : ℕ) : ℕ := (cjRow a >>> (6 * b)) % 64
 
 /-- The check of the tree of reflections: a simple reflection acts as `gvN`, and a reflection
 `s j * t k' * s j` as the conjugate of `rpN k'` by `gvN j`. -/

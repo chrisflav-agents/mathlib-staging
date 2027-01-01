@@ -583,10 +583,11 @@ The assessment of each item is collected in the ranking table of §4.
   | max length | 6 | 8 | 12 | 12 | 14 | 16 |
 
   So the conjecture is **open exactly for H₃, H₄, F₄, E₆, E₇, E₈**, each reduced to a finite check.
-- Status in this repository: H₃, F₄ and H₄ are proved (`CoxeterMatrix.H₃.lewisConjecture`,
+- Status in this repository: H₃, F₄, H₄ and E₆ are proved (`CoxeterMatrix.H₃.lewisConjecture`,
   `blueprint/schwer-lewis-h3.md`; `CoxeterMatrix.F₄.lewisConjecture`,
   `blueprint/schwer-lewis-f4.md`; `CoxeterMatrix.H₄.lewisConjecture`,
-  `blueprint/schwer-lewis-h4.md`). E₆, E₇, E₈ remain open.
+  `blueprint/schwer-lewis-h4.md`; `CoxeterMatrix.E₆.lewisConjecture`,
+  `blueprint/schwer-lewis-e6.md`). E₇ and E₈ remain open.
 - Context: this conjecture is Lewis's. It is adjacent to Schwer's work (Heller–Schwer, C5, and the Hurwitz action), but it is not her own question.
 
 **R-C2. Adin–Roichman conjectures.**
@@ -794,7 +795,8 @@ classes are Hurwitz equivalent.
 **Publishable result.**
 - "Lewis's conjecture holds for H₃", with a Lean-checked proof.
 - Stretch goals: F₄ (length ≤ 12, two reflection classes) and H₄ (length ≤ 8).
-- Together with Wegener (types A, B, D) this would leave only E₆, E₇, E₈.
+- Together with Wegener (types A, B, D) this would leave only E₆, E₇, E₈; E₆ is now also done
+  (`blueprint/schwer-lewis-e6.md`).
 
 | node | content | status | size |
 |---|---|---|---|

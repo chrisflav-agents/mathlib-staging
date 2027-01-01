@@ -268,6 +268,28 @@ def checkRep (r : Rep) : Bool :=
 /-- The checks of the representatives with indices in `[lo, lo + len)`. -/
 def checkReps (lo len : ℕ) : Bool := (List.range' lo len).all fun i => D.checkRep (D.rep i)
 
+/-- The check of the representative `r` without its transversal: the checks of `checkRep` for a
+representative whose stabilizer is listed, except those of the transversal, which are done in
+windows by `checkTransChunk` (see `checkRep_of_chunks`). This keeps single kernel checks small
+for large orbits. -/
+def checkRepCore (r : Rep) : Bool :=
+  let s := D.sub r.sub
+  decide (r.sub < D.subs.length) && r.w.all (s.mask.testBit ·) &&
+    Tables.subset s.mask (D.tables.orbit r.w (bitsOf r.w)) &&
+    bitsOf r.odd == parMask s.cls r.w &&
+    (List.range D.d).all (fun y => D.pval r.pcode y == D.applyU r.w y) &&
+    r.gens.all (D.checkGen r.w) &&
+    r.elems.all (fun c => (decode 8 32 c).all (decide <| · < r.gens.length)) &&
+    increasing (r.elems.map (D.elemKey r)) &&
+    decide (D.N ≤ r.elems.length * r.trans.length)
+
+/-- The check of the window of the `len + 1` elements of the transversal of `r` starting at `lo`
+(consecutive windows overlap in one element). -/
+def checkTransChunk (r : Rep) (lo len : ℕ) : Bool :=
+  let l := (r.trans.drop lo).take (len + 1)
+  l.all (fun c => (word c).all (decide <| · < D.n)) &&
+    increasing (l.map fun c => D.key r (D.sub r.sub) (word c))
+
 /-- The check of one table entry for the representative `w` and `t`. -/
 def checkEntry (w : List ℕ) (t : ℕ) (e : ℕ × ℕ × List ℕ × ℕ) : Bool :=
   let r := D.rep e.1
@@ -1154,6 +1176,66 @@ theorem checkReps_mul (lo s k : ℕ) (h : ∀ c < k, D.checkReps (lo + c * s) s 
     rw [checkReps] at ih
     rw [ih fun c hc => h c (by omega)]
     simpa [checkReps] using h k (by omega)
+
+omit hM hs in
+theorem increasing_iff : ∀ {l : List ℕ}, increasing l = true ↔
+    ∀ i (h : i + 1 < l.length), l[i] < l[i + 1]
+  | [] => by simp [increasing]
+  | [a] => by simp [increasing]
+  | a :: b :: l => by
+    rw [increasing, Bool.and_eq_true, decide_eq_true_eq, increasing_iff]
+    constructor
+    · rintro ⟨h1, h2⟩ i hi
+      cases i with
+      | zero => simpa using h1
+      | succ i => exact h2 i (by simp only [List.length_cons] at hi ⊢; omega)
+    · intro h
+      exact ⟨h 0 (by simp), fun i hi => h (i + 1) (by simp only [List.length_cons] at hi ⊢; omega)⟩
+
+omit hM hs in
+/-- Every index below `k * B` is `c * B + r` with `c < k` and `r < B`. -/
+theorem exists_chunk {i k B : ℕ} (hi : i < k * B) : ∃ c < k, ∃ r < B, i = c * B + r := by
+  have hB : 0 < B := Nat.pos_of_ne_zero fun h => by simp [h] at hi
+  refine ⟨i / B, ?_, i % B, Nat.mod_lt _ hB, ?_⟩
+  · exact (Nat.div_lt_iff_lt_mul hB).2 hi
+  · rw [Nat.mul_comm]; exact (Nat.div_add_mod i B).symm
+
+omit hM hs in
+theorem increasing_of_chunks {l : List ℕ} {B k : ℕ} (hk : l.length ≤ k * B)
+    (h : ∀ c < k, increasing ((l.drop (c * B)).take (B + 1)) = true) : increasing l = true := by
+  rw [increasing_iff]
+  intro i hi
+  obtain ⟨c, hc, r, hr, rfl⟩ := exists_chunk (lt_of_lt_of_le (Nat.lt_of_succ_lt hi) hk)
+  have := (increasing_iff.1 (h c hc)) r (by simp; omega)
+  simpa [List.getElem_take, List.getElem_drop, Nat.add_assoc] using this
+
+omit hM hs in
+theorem all_of_chunks {l : List ℕ} {p : ℕ → Bool} {B k : ℕ} (hk : l.length ≤ k * B)
+    (h : ∀ c < k, ((l.drop (c * B)).take (B + 1)).all p = true) : l.all p = true := by
+  rw [List.all_eq_true]
+  intro x hx
+  obtain ⟨i, hi, rfl⟩ := List.getElem_of_mem hx
+  obtain ⟨c, hc, r, hr, rfl⟩ := exists_chunk (lt_of_lt_of_le hi hk)
+  have := List.all_eq_true.1 (h c hc)
+  have hmem : ((l.drop (c * B)).take (B + 1))[r]'(by simp; omega) ∈
+      (l.drop (c * B)).take (B + 1) := List.getElem_mem _
+  simpa [List.getElem_take, List.getElem_drop] using this _ hmem
+
+omit hM hs in
+/-- The check of a representative from the check without its transversal and the checks of the
+windows of the transversal. -/
+theorem checkRep_of_chunks {r : Rep} {B k : ℕ} (hcore : D.checkRepCore r = true)
+    (hk : r.trans.length ≤ k * B) (h : ∀ c < k, D.checkTransChunk r (c * B) B = true) :
+    D.checkRep r = true := by
+  simp only [checkTransChunk, Bool.and_eq_true] at h
+  have hall := all_of_chunks hk fun c hc => (h c hc).1
+  have hinc : increasing (r.trans.map fun c => D.key r (D.sub r.sub) (word c)) = true :=
+    increasing_of_chunks (by simpa using hk) fun c hc => by
+      rw [← List.map_drop, ← List.map_take]; exact (h c hc).2
+  simp only [checkRepCore, Bool.and_eq_true] at hcore
+  simp only [checkRep, Bool.and_eq_true, Bool.or_eq_true]
+  obtain ⟨⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩, h8⟩, h9⟩ := hcore
+  exact ⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, Or.inr ⟨⟨⟨⟨h7, h8⟩, hall⟩, hinc⟩, h9⟩⟩
 
 omit hM hs in
 theorem checkRows_mul (lo s k : ℕ) (h : ∀ c < k, D.checkRows (lo + c * s) s = true) :
