@@ -17,6 +17,9 @@ These files have been modified: they were ported to Lean v4.38.0-rc2 and the cur
 and docstrings and line breaks were added. The changes made to each file are listed in its
 module docstring.
 
-The upstream files carried no copyright header. The header in each ported file
-("Copyright (c) 2026 OpenAI. Released under Apache 2.0 license ...") was added by this port to
-record the upstream copyright holder and the licence.
+The upstream files carried no copyright header. The header in each ported file ("Copyright (c)
+2026 OpenAI. All rights reserved. / Released under Apache 2.0 license as described in the file
+LICENSE. / Authors: OpenAI") was added by this port, in the form required by the repository's
+header linter, to record the upstream copyright holder. The "All rights reserved" wording is
+that linter's required form only: the files are licensed under the Apache License 2.0 (see
+LICENSE), and they are modified versions as described above.
