@@ -70,8 +70,9 @@ multiplication table by simple reflections, rewriting certificates (cancellation
 relations), a permutation representation satisfying the Coxeter relations (`liftable`), the
 permutations of the elements and the reflections with conjugators. The checks form
 `FiniteModel.Valid`; from them, for every `cs : CoxeterSystem M W`: `exists_elem_eq`,
-`elem_injective` (via `cs.lift`), `mulIdx_spec`, `isReflection_iff`. The checks are chunked
-(`checkCerts_add`, `all_range'_mul`), and the distinctness of the permutation codes has a linear
+`elem_injective` (via `cs.lift`), `mulIdx_spec`, `isReflection_iff`. The checks traverse the
+lists in order and are chunked (`certs_of_chunks`, `codes_of_chunks`, `reflAll_of_chunks`), and
+the distinctness of the permutation codes has a linear
 certificate (`checkOrder`: an ordering of the elements with increasing keys and a covering mask;
 `nodup_of_checkOrder`), since deciding `List.Nodup` for 1152 codes times out. — new — **staging**:
 `MathlibStaging/GroupTheory/Coxeter/FiniteModel.lean`. H₃ (`CoxeterMatrix.H₃.model`) is an
@@ -147,20 +148,27 @@ few entries of the rows 295–324 are obtained by composing other entries, `comp
 stabilizer generators, transversals with 15617 elements in total, one join (representatives 184 and 225).
 `CoxeterMatrix.F₄.isModel` checks the tables against F1. — **staging**.
 
-**F3. Kernel checks** (`F4/Reps.lean`, `F4/Lewis.lean`). About 40 µs per kernel evaluation step
-and about 0.75 MB of kernel memory per rewriting certificate: the checks are split into chunks
-(256 certificates, 96 elements, 13 representatives, 25 rows) to stay below 4 GB each. The whole
-F₄ development builds in about 15 minutes (F₄ model ≈ 8 min, representatives ≈ 5 min, the rest
-≈ 2 min). — **staging**.
+**F3. Kernel checks** (`F4/Model.lean`, `F4/Basic.lean`, `F4/Certificate.lean`, `F4/Reps.lean`,
+`F4/Lewis.lean`). A kernel evaluation step costs about 40 µs and every intermediate term is
+cached, so two things matter: no random access `l.getD i` inside loops over all elements (the
+model checks walk the lists in order, `FiniteModel.allIdx`), and no evaluation of the Coxeter
+matrix `!![…]` through `Fin` inside loops (the model carries a table `mTab` of natural numbers,
+checked once against `M`; this made the rewriting certificates about seven times faster). The
+checks are split into chunks (144 elements of certificates, 96 elements of codes and reflections,
+13 representatives, 25 table rows) and checked one at a time (`set_option Elab.async false`), so
+that the peak memory stays near 5 GB. Build times: model and its checks about 2 minutes, the
+tables of the certificate 46 s, the representatives about 5.5 minutes, the table rows and the
+rest 52 s. — **staging**.
 
 ---
 
 ## 5. Next steps
 
 - **H₄** (order 14400, 60 reflections in one class). The checker of §3 applies unchanged. Costs
-  scale badly: the cover check per representative is linear in the group order (12 times F₄),
-  `cjE` has 864000 entries, and the model needs 57600 rewriting certificates (about 30 times the
-  F₄ certificate memory; chunking is necessary). The number of representatives up to
+  scale with the group order: the cover check per representative is linear in it (12 times F₄),
+  `cjE` has 864000 entries, and the model needs 57600 rewriting certificates (12 times F₄, with
+  longer normal words); the target lookup `words.getD (smul e i)` in the certificate check is
+  still random access and should be replaced by an ordered traversal. The number of representatives up to
   conjugation is not known yet: the first step is the analogue of S1–S3 (the key search of
   `keys.py` with 60 reflections needs a faster implementation, and the count of reflection
   subgroups up to conjugation). Cheaper stabilizer checks would help: orbit–stabilizer counting
