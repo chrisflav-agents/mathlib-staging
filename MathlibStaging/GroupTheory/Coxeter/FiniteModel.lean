@@ -203,35 +203,120 @@ def checkCerts (lo len : ℕ) : Bool :=
 def wordCode (ω : List ℕ) : List ℕ :=
   ω.foldl (fun c g => mulCode c (P.genCodes.getD (g % r) [])) (List.range P.d)
 
-/-- The check of the permutations of the normal words. -/
-def checkCodes : Bool :=
-  (List.range P.N).all fun e => P.wordCode (P.words.getD e []) == P.codes.getD e []
+/-- The check of the permutations of the normal words with indices in `[lo, lo + len)`. -/
+def checkCodes (lo len : ℕ) : Bool :=
+  (List.range' lo len).all fun e => P.wordCode (P.words.getD e []) == P.codes.getD e []
 
-/-- The check of the reflection data: `reflConj` gives conjugators, and every conjugate of a
-simple reflection is one of the reflections. -/
-def checkRefl : Bool :=
-  (List.range P.nr).all (fun k =>
-      decide ((P.reflConj.getD k (0, 0)).1 < P.N) && decide ((P.reflConj.getD k (0, 0)).2 < r) &&
+/-- The check of the reflection data: `reflConj` gives conjugators. -/
+def checkReflConj : Bool :=
+  (List.range P.nr).all fun k =>
+    decide ((P.reflConj.getD k (0, 0)).1 < P.N) && decide ((P.reflConj.getD k (0, 0)).2 < r) &&
       decide (P.reflIdx.getD k 0 < P.N) &&
       P.mulIdx (P.reflIdx.getD k 0) (P.reflConj.getD k (0, 0)).1 ==
-        P.smul (P.reflConj.getD k (0, 0)).1 (P.reflConj.getD k (0, 0)).2) &&
-    (List.range P.N).all fun e => (List.range r).all fun i =>
-      (List.range P.nr).any fun k => P.mulIdx (P.reflIdx.getD k 0) e == P.smul e i
+        P.smul (P.reflConj.getD k (0, 0)).1 (P.reflConj.getD k (0, 0)).2
+
+/-- The check that the conjugates of the simple reflections by the elements with indices in
+`[lo, lo + len)` are reflections. -/
+def checkReflAll (lo len : ℕ) : Bool :=
+  (List.range' lo len).all fun e => (List.range r).all fun i =>
+    (List.range P.nr).any fun k => P.mulIdx (P.reflIdx.getD k 0) e == P.smul e i
+
+/-- Whether a list of natural numbers is strictly increasing. -/
+def increasing : List ℕ → Bool
+  | a :: b :: l => decide (a < b) && increasing (b :: l)
+  | _ => true
+
+/-- The mask of a list of natural numbers. -/
+def maskOf (l : List ℕ) : ℕ := l.foldr (fun k acc => acc ||| 2 ^ k) 0
+
+/-- A certificate that the codes are distinct: `order` lists every index `e < N` (checked with a
+mask) and the keys of the codes (read in base `d`) along `order` are strictly increasing. This is
+linear in `N`, unlike a direct check of `List.Nodup`. -/
+def checkOrder (order : List ℕ) : Bool :=
+  maskOf order == 2 ^ P.codes.length - 1 &&
+    increasing (order.map fun e => (P.codes.getD e []).foldr (fun x acc => x + P.d * acc) 0)
 
 /-- The checks of a finite model. -/
 structure Valid : Prop where
   words_zero : P.words.getD 0 [] = []
   certs : P.checkCerts 0 (r * P.N) = true
   genCodes : ∀ g < r, code (P.genPerm (letter r g)) = P.genCodes.getD g []
-  codes : P.checkCodes = true
+  codes : P.checkCodes 0 P.N = true
   nodup : P.codes.Nodup
   length : P.codes.length = P.N
   nr_pos : 0 < P.nr
-  refl : P.checkRefl = true
+  reflConj : P.checkReflConj = true
+  reflAll : P.checkReflAll 0 P.N = true
 
 theorem checkCerts_add (lo a b : ℕ) :
     P.checkCerts lo (a + b) = (P.checkCerts lo a && P.checkCerts (lo + a) b) := by
   rw [checkCerts, checkCerts, checkCerts, ← List.range'_append_1, List.all_append]
+
+omit [NeZero r] in
+theorem checkCodes_add (lo a b : ℕ) :
+    P.checkCodes lo (a + b) = (P.checkCodes lo a && P.checkCodes (lo + a) b) := by
+  rw [checkCodes, checkCodes, checkCodes, ← List.range'_append_1, List.all_append]
+
+omit [NeZero r] in
+theorem checkReflAll_add (lo a b : ℕ) :
+    P.checkReflAll lo (a + b) = (P.checkReflAll lo a && P.checkReflAll (lo + a) b) := by
+  rw [checkReflAll, checkReflAll, checkReflAll, ← List.range'_append_1, List.all_append]
+
+/-- A check is true on `[lo, lo + k * s)` if it is true on the chunks
+`[lo + c * s, lo + (c + 1) * s)`. -/
+theorem all_range'_mul {p : ℕ → Bool} (lo s k : ℕ)
+    (h : ∀ c < k, (List.range' (lo + c * s) s).all p = true) :
+    (List.range' lo (k * s)).all p = true := by
+  induction k with
+  | zero => simp
+  | succ k ih =>
+    rw [Nat.succ_mul, ← List.range'_append_1, List.all_append, ih fun c hc => h c (by omega),
+      h k (by omega)]
+    rfl
+
+omit [NeZero r] in
+theorem testBit_maskOf (l : List ℕ) (k : ℕ) : (maskOf l).testBit k = true ↔ k ∈ l := by
+  induction l with
+  | nil => simp [maskOf]
+  | cons x l ih =>
+    simp only [maskOf, List.foldr_cons] at ih ⊢
+    rw [Nat.testBit_or, Bool.or_eq_true, ih, Nat.testBit_two_pow, decide_eq_true_eq,
+      List.mem_cons, eq_comm, or_comm]
+
+omit [NeZero r] in
+theorem pairwise_of_increasing : ∀ {l : List ℕ}, increasing l = true → l.Pairwise (· < ·)
+  | [] , _ => List.Pairwise.nil
+  | [_], _ => List.pairwise_singleton _ _
+  | a :: b :: l, h => by
+    simp only [increasing, Bool.and_eq_true, decide_eq_true_eq] at h
+    have ih := pairwise_of_increasing h.2
+    refine List.Pairwise.cons (fun c hc => ?_) ih
+    rcases List.mem_cons.1 hc with rfl | hc
+    · exact h.1
+    · exact h.1.trans (List.rel_of_pairwise_cons ih hc)
+
+omit [NeZero r] in
+theorem nodup_of_checkOrder {order : List ℕ} (h : P.checkOrder order = true) : P.codes.Nodup := by
+  simp only [checkOrder, Bool.and_eq_true, beq_iff_eq] at h
+  obtain ⟨hmask, hinc⟩ := h
+  have hmem : ∀ i < P.codes.length, i ∈ order := by
+    intro i hi
+    rw [← testBit_maskOf, hmask, Nat.testBit_two_pow_sub_one, decide_eq_true_eq]
+    exact hi
+  have hnd := (pairwise_of_increasing hinc).imp (fun h => ne_of_lt h) |>.nodup
+  rw [List.nodup_iff_injective_get]
+  intro ⟨i, hi⟩ ⟨j, hj⟩ hij
+  simp only [List.get_eq_getElem] at hij
+  obtain ⟨p, hp, hpi⟩ := List.getElem_of_mem (hmem i hi)
+  obtain ⟨q, hq, hqj⟩ := List.getElem_of_mem (hmem j hj)
+  have : p = q := by
+    refine (hnd.getElem_inj_iff (hi := by simpa using hp) (hj := by simpa using hq)).1 ?_
+    simp only [List.getElem_map, hpi, hqj, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hi,
+      List.getElem?_eq_getElem hj, Option.getD_some, hij]
+  subst this
+  ext
+  simp only
+  rw [← hpi, ← hqj]
 
 variable {P} (hP : P.Valid) {W : Type*} [Group W] (cs : CoxeterSystem M W)
 include hP
@@ -247,10 +332,10 @@ theorem elem_zero : P.elem cs 0 = 1 := by
   simp
 
 theorem reflIdx_lt {k : ℕ} (hk : k < P.nr) : P.reflIdx.getD k 0 < P.N := by
-  have := hP.refl
-  simp only [checkRefl, List.all_eq_true, List.mem_range, Bool.and_eq_true,
+  have := hP.reflConj
+  simp only [checkReflConj, List.all_eq_true, List.mem_range, Bool.and_eq_true,
     decide_eq_true_eq] at this
-  exact (this.1 k hk).1.2
+  exact (this k hk).1.2
 
 theorem N_pos : 0 < P.N := lt_of_le_of_lt (Nat.zero_le _) (reflIdx_lt hP hP.nr_pos)
 
@@ -332,8 +417,8 @@ theorem elem_injective {e f : ℕ} (he : e < P.N) (hf : f < P.N) (h : P.elem cs 
     rw [one_mul, map_one, code_one] at h
     rw [elem, h]
     have := hP.codes
-    simp only [checkCodes, List.all_eq_true, List.mem_range, beq_iff_eq] at this
-    exact this e he
+    simp only [checkCodes, List.all_eq_true, List.mem_range'_1, beq_iff_eq] at this
+    exact this e ⟨Nat.zero_le _, by simpa using he⟩
   have := congrArg (fun x => code (φ x)) h
   simp only [hc e he, hc f hf] at this
   have hl := hP.length
@@ -355,14 +440,16 @@ theorem refl_eq {k : ℕ} (hk : k < P.nr) : P.refl cs k = P.elem cs (P.reflIdx.g
 
 /-- The reflections of `cs` are the elements `refl cs k`. -/
 theorem isReflection_iff (t : W) : cs.IsReflection t ↔ t ∈ Set.range (P.refl cs) := by
-  have := hP.refl
-  simp only [checkRefl, List.all_eq_true, List.mem_range, Bool.and_eq_true,
-    decide_eq_true_eq, beq_iff_eq, List.any_eq_true] at this
-  obtain ⟨h₁, h₂⟩ := this
+  have h₁ := hP.reflConj
+  have h₂ := hP.reflAll
+  simp only [checkReflConj, List.all_eq_true, List.mem_range, Bool.and_eq_true,
+    decide_eq_true_eq, beq_iff_eq] at h₁
+  simp only [checkReflAll, List.all_eq_true, List.mem_range'_1, List.mem_range, beq_iff_eq,
+    List.any_eq_true] at h₂
   constructor
   · rintro ⟨w, i, rfl⟩
     obtain ⟨e, he, rfl⟩ := exists_elem_eq hP cs w
-    obtain ⟨k, hk, hke⟩ := h₂ e he i i.isLt
+    obtain ⟨k, hk, hke⟩ := h₂ e ⟨Nat.zero_le _, by simpa using he⟩ i i.isLt
     refine ⟨k, ?_⟩
     have h := congrArg (P.elem cs) hke
     rw [(mulIdx_spec hP cs (reflIdx_lt hP hk) e).2, ← Nat.mod_eq_of_lt i.isLt,

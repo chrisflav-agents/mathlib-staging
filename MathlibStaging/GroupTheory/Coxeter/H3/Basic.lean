@@ -82,7 +82,8 @@ theorem valid : model.Valid where
   nodup := by decide +kernel
   length := by decide +kernel
   nr_pos := by decide
-  refl := by decide +kernel
+  reflConj := by decide +kernel
+  reflAll := by decide +kernel
 
 /-! ### The elements and the reflections -/
 
