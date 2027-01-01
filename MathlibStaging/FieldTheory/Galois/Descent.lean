@@ -254,7 +254,7 @@ theorem isBaseChange_of_surjective
   let ψ : V →ₗ[R] S ⊗[R] W := ∑ p ∈ s, (TensorProduct.mk R S W p.1) ∘ₗ FixedPoints.sumSMul R V ∘ₗ
     (LinearMap.lsmul S V p.2).restrictScalars R
   have hψ (v : V) : ψ v = ∑ p ∈ s, p.1 ⊗ₜ FixedPoints.sumSMul R V (p.2 • v) := by
-    simp [ψ, LinearMap.sum_apply]
+    simp [ψ, sum_apply]
   have hu (v : V) : u (ψ v) = v := by
     simp only [hψ, map_sum, u, LinearMap.liftBaseChange_tmul, coe_sumSMul_apply,
       Submodule.subtype_apply, Finset.smul_sum, smul_distrib_smul,

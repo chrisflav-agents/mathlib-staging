@@ -74,9 +74,9 @@ differential `ω`. -/
 noncomputable def cartierFunctional (ω : InvariantDifferential.invariant A) :
     Module.Dual k (invariant A) where
   toFun D := (frobeniusEquiv k p).symm (pairing A (pMap A p D) ω)
-  map_add' D E := by rw [map_add, map_add, LinearMap.add_apply, map_add]
+  map_add' D E := by rw [map_add, map_add, add_apply, map_add]
   map_smul' c D := by
-    rw [LinearMap.map_smulₛₗ, map_smul, LinearMap.smul_apply, smul_eq_mul, map_mul,
+    rw [LinearMap.map_smulₛₗ, map_smul, smul_apply, smul_eq_mul, map_mul,
       frobeniusEquiv_symm_apply_frobenius, RingHom.id_apply, smul_eq_mul]
 
 lemma cartierFunctional_apply (ω : InvariantDifferential.invariant A) (D : invariant A) :
@@ -278,7 +278,7 @@ lemma pullbackOrthogonal_eq_top_iff :
   refine ⟨fun h ω hω ↦ (pairing A).flip.toPerfPair.injective (LinearMap.ext fun D ↦ ?_),
     fun h ↦ eq_top_iff.mpr fun D _ ↦ (mem_pullbackOrthogonal_iff γ D).mpr fun ω hω ↦ by
       rw [h ω hω, map_zero]⟩
-  rw [LinearMap.toPerfPair_apply, LinearMap.flip_apply, map_zero, LinearMap.zero_apply]
+  rw [LinearMap.toPerfPair_apply, LinearMap.flip_apply, map_zero, zero_apply]
   exact (mem_pullbackOrthogonal_iff γ D).mp (h ▸ LieSubalgebra.mem_top D) ω hω
 
 variable (p : ℕ) [Fact p.Prime] [CharP k p]

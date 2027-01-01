@@ -104,7 +104,7 @@ lemma fstDerivation_fstMap : fstDerivation D (fstMap A f) = fstMap A (D f) :=
 lemma fstDerivation_sndMap : fstDerivation D (sndMap A f) = 0 := by
   have := prodDerivation_snd
     (Sum.elim (fun i ↦ fstMap A (Over.kaehlerStalkPairing D (invariantBasis A i))) 0) 0 (fun i ↦ by
-      rw [Over.kaehlerStalkPairing_zero, LinearMap.zero_apply, map_zero]; rfl) f
+      rw [Over.kaehlerStalkPairing_zero, zero_apply, map_zero]; rfl) f
   rw [zero_apply, map_zero] at this
   exact this
 
@@ -114,7 +114,7 @@ lemma sndDerivation_sndMap : sndDerivation D (sndMap A f) = sndMap A (D f) :=
 lemma sndDerivation_fstMap : sndDerivation D (fstMap A f) = 0 := by
   have := prodDerivation_fst
     (Sum.elim 0 (fun i ↦ sndMap A (Over.kaehlerStalkPairing D (invariantBasis A i)))) 0 (fun i ↦ by
-      rw [Over.kaehlerStalkPairing_zero, LinearMap.zero_apply, map_zero]; rfl) f
+      rw [Over.kaehlerStalkPairing_zero, zero_apply, map_zero]; rfl) f
   rw [zero_apply, map_zero] at this
   exact this
 
@@ -456,7 +456,7 @@ lemma derivation_invMap {D : Derivation k (A.left.presheaf.stalk (genericPoint A
         rw [LinearMap.comp_apply, kaehlerStalkMap_inv_invariantBasis, map_neg, ← hc,
           Over.stalkMapOfSpecializes_algebraMap]
         rw [show Over.kaehlerStalkPairing (-D) = -Over.kaehlerStalkPairing D from map_neg _ D,
-          LinearMap.neg_apply, neg_neg, hc]) ω) f
+          neg_apply, neg_neg, hc]) ω) f
   rw [neg_apply] at key
   rw [← key, neg_neg]
 
@@ -660,7 +660,7 @@ theorem pairing_pullbackAt_toHeightOneQuotient_eq_zero {D : invariant A} (hD : D
       (pullbackAt (toHeightOneQuotient n p) (genericPoint A.left) ω) = 0 := by
   have h := specializes_of_eq (toHeightOneQuotient_genericPoint n p)
   have key := Over.forall_derivation_stalkMap_iff (toHeightOneQuotient n p) h D.val 0
-  simp only [zero_apply, map_zero, LinearMap.zero_apply] at key
+  simp only [zero_apply, map_zero, zero_apply] at key
   rw [pullbackAt_of_eq_genericPoint _ (toHeightOneQuotient_genericPoint n p) ω]
   refine key.mp (fun f ↦ mem_constantsField.mp ?_ D hD) ω
   -- the pullbacks of functions on `A / n` lie in `k(A)^n`
@@ -686,7 +686,7 @@ theorem pairing_pullbackAt_toHeightOneQuotient_eq_zero_iff (hn : ∀ D ∈ n, pM
   -- `D` kills the pullbacks of all functions on `A / n` iff it pairs trivially with the
   -- pullbacks of all differentials
   have key := Over.forall_derivation_stalkMap_iff (toHeightOneQuotient n p) h D.val 0
-  simp only [zero_apply, map_zero, LinearMap.zero_apply] at key
+  simp only [zero_apply, map_zero, zero_apply] at key
   have hpb (ω : InvariantDifferential.invariant (heightOneQuotient A n p)) :
       pullbackAt (toHeightOneQuotient n p) (genericPoint A.left) ω =
         Over.kaehlerStalkMap (toHeightOneQuotient n p) h ω :=
@@ -696,10 +696,10 @@ theorem pairing_pullbackAt_toHeightOneQuotient_eq_zero_iff (hn : ∀ D ∈ n, pM
   have H' := key.mpr fun ω ↦ (semilinearMap_eq_of_invariantBasis
     (G := heightOneQuotient A n p)
     ((Over.kaehlerStalkPairing D.val).comp (Over.kaehlerStalkMap _ h)) 0 (fun i ↦ by
-      rw [LinearMap.comp_apply, LinearMap.zero_apply, map_zero]
+      rw [LinearMap.comp_apply, zero_apply, map_zero]
       have := H (invariantBasisElem _ i)
       rw [hpb] at this
-      exact this) ω).trans (by rw [LinearMap.zero_apply, map_zero])
+      exact this) ω).trans (by rw [zero_apply, map_zero])
   intro e he
   obtain ⟨W, hW, s, t, hst, ht⟩ := HeightOneQuotient.exists_germ_app_eq_mul
     (constantsField A n).toSubfield (pow_mem_constantsField p n) he
