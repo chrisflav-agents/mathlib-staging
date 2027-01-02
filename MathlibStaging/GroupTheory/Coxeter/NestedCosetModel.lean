@@ -115,6 +115,32 @@ def checkChain : List ℕ → List CosetLevel → Bool
   | L, [] => L.isEmpty
   | L, lv :: lvs => P.checkLevel L lv && checkChain lv.pl lvs
 
+/-- The first checks of `checkLevel`, those not indexed by the cosets. -/
+def checkLevelHead (L : List ℕ) (lv : CosetLevel) : Bool :=
+  lv.pl.all (L.contains ·) && lv.cw.length == lv.nc && lv.cw.getD 0 [] == [] &&
+    decide (0 < lv.nc) && lv.cw.all (·.all (L.contains ·)) && decide (lv.x₀ < P.d) &&
+    lv.pl.all (fun k => P.gv k lv.x₀ == lv.x₀) &&
+    decide (lv.cw.map fun w => P.applyInvW w lv.x₀).Nodup
+
+/-- The checks of `checkLevel` for the `n` cosets `a, …, a + n - 1`, to split large levels into
+several kernel checks. -/
+def checkCosets (L : List ℕ) (lv : CosetLevel) (a n : ℕ) : Bool :=
+  (List.range' a n).all fun c => L.all fun j =>
+    decide ((lv.ctab c j).2 < lv.nc) &&
+      ((lv.ctab c j).1 == 0 || lv.pl.contains ((lv.ctab c j).1 - 1)) &&
+      applyOps r P.mTab ((lv.ccerts.getD c []).getD j []) (lv.cw.getD c [] ++ [j]) ==
+        some (target lv (lv.ctab c j).1 (lv.ctab c j).2)
+
+omit [NeZero r] in
+theorem checkLevel_eq (L : List ℕ) (lv : CosetLevel) :
+    P.checkLevel L lv = (P.checkLevelHead L lv && P.checkCosets L lv 0 lv.nc) := by
+  rw [checkLevel, checkLevelHead, checkCosets, List.range_eq_range']
+
+omit [NeZero r] in
+theorem checkCosets_add (L : List ℕ) (lv : CosetLevel) (a m n : ℕ) :
+    P.checkCosets L lv a (m + n) = (P.checkCosets L lv a m && P.checkCosets L lv (a + m) n) := by
+  simp only [checkCosets, ← List.range'_append_1, List.all_append]
+
 /-- The checks of a nested coset model. -/
 structure Valid : Prop where
   mTab : ∀ i < r, ∀ j < r, P.mTab i j = M (letter r i) (letter r j)
