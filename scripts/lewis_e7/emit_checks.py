@@ -44,8 +44,8 @@ open {ns}
 """
 
 REC_COMMENT = (
-    "-- The kernel needs a recursion depth above 650 for some of these checks (the default 512 is not\n"
-    "-- enough); 800 suffices for all of them.\n")
+    "-- The kernel needs a recursion depth above 1000 for some of these checks (the default 512 is not\n"
+    "-- enough); 1100 suffices for all of them.\n")
 
 def simp_lines(names, indent):
     out = []; cur = indent + "simp only ["
@@ -148,7 +148,7 @@ if __name__ == '__main__':
     for k, (lo, hi) in enumerate(rep_parts):
         write('Reps', 'data.checkReps', 'Hurwitz.ChainCertificate.Data.checkReps_mul (D := data)',
               'Hurwitz.ChainCertificate.Data', lo, hi, k,
-              lambda i: ("set_option maxRecDepth 800 in\n"
+              lambda i: ("set_option maxRecDepth 1100 in\n"
                          f"theorem reps_{i} : data.checkReps {i} 1 = true := by decide +kernel\n"))
     tc = [MOVE * (sum(len(e[3]) for e in row) + n * 20) for row in table]
     row_parts = split_by(tc, tsecs)
