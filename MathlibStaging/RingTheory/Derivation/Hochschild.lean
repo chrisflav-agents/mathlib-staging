@@ -119,20 +119,20 @@ lemma eval_one_twistedSymbol (m : ℕ) :
 
 /-- The differential operator `∑ₗ Qₗ ∂^l` on `A[X]` with symbol `Q`. -/
 noncomputable def symbolApply (Q g : A[X]) : A[X] :=
-  Q.sum fun l a ↦ C a * derivative^[l] g
+  Q.coeff.sum fun l a ↦ C a * derivative^[l] g
 
 lemma symbolApply_add (Q Q' g : A[X]) :
     symbolApply (Q + Q') g = symbolApply Q g + symbolApply Q' g :=
-  sum_add_index _ _ _ (fun _ ↦ by simp) (fun _ _ _ ↦ by rw [C_add, add_mul])
+  Finsupp.sum_add_index' (fun _ ↦ by simp) (fun _ _ _ ↦ by rw [C_add, add_mul])
 
 @[simp]
 lemma symbolApply_monomial (n : ℕ) (a : A) (g : A[X]) :
     symbolApply (monomial n a) g = C a * derivative^[n] g :=
-  sum_monomial_index _ _ (by simp)
+  Finsupp.sum_single_index (by simp)
 
 lemma coeff_symbolApply_X_pow_zero (Q : A[X]) (j : ℕ) :
     (symbolApply Q (X ^ j)).coeff 0 = Q.coeff j * j.factorial := by
-  rw [symbolApply, coeff_sum, Polynomial.sum_def, Finset.sum_eq_single j]
+  rw [symbolApply, Finsupp.sum, finsetSum_coeff, Finset.sum_eq_single j]
   · simp [iterate_derivative_X_pow_eq_C_mul, Nat.descFactorial_self]
   · intro l _ hl
     rw [iterate_derivative_X_pow_eq_C_mul, ← mul_assoc, ← C_mul, coeff_C_mul, coeff_X_pow]
@@ -177,7 +177,8 @@ lemma iterate_twistedTest {g : A[X]} (hg : ∀ l, D.polynomialMapCoeffs (derivat
     (m : ℕ) : (⇑(D.twistedTest s))^[m] g = symbolApply (D.twistedSymbol s m) g := by
   induction m with
   | zero =>
-    rw [Function.iterate_zero_apply, twistedSymbol, ← C_1, symbolApply, sum_C_index (by simp)]
+    rw [Function.iterate_zero_apply, twistedSymbol, ← C_1, symbolApply,
+      ← monomial_zero_left, coeff_monomial, Finsupp.sum_single_index (by simp)]
     simp
   | succ m ih => rw [Function.iterate_succ_apply', ih, twistedTest_symbolApply _ _ hg,
       twistedSymbol_succ]
@@ -225,8 +226,7 @@ theorem iterate_add_mul_one (p : ℕ) [hp : Fact p.Prime] [CharP A p] :
     obtain ⟨q, hq⟩ : ∃ q, p = q + 1 := ⟨p - 1, (Nat.sub_add_cancel hp.out.one_le).symm⟩
     simp only [P, hq]
     exact D.coeff_twistedSymbol_succ_zero s q
-  have hdeg : P.natDegree < p + 1 :=
-    Nat.lt_succ_of_le (natDegree_le_iff_coeff_eq_zero.mpr hlt)
+  have hdeg : P.degree < ↑(p + 1) := (degree_lt_iff_coeff_zero P (p + 1)).mpr hlt
   have := D.eval_one_twistedSymbol s p
   rw [eval_eq_sum_range' hdeg, Finset.sum_eq_add 1 p hp.out.one_lt.ne] at this
   · rw [← this]
