@@ -1,0 +1,278 @@
+"""Generate the Lean certificate `Braid.Jeong.Check.Data` for a given n.
+
+Elements are block-minimum sequences, in the order of `Braid.NCP.ncInner n`
+(lexicographic order of the sequences)."""
+import sys, itertools
+sys.set_int_max_str_digits(0)
+
+def seqs(n):
+    if n == 0:
+        yield []
+        return
+    for a in seqs(n - 1):
+        for v in range(n):
+            yield a + [v]
+
+def is_min_seq(a):
+    return all(a[i] <= i and a[a[i]] == a[i] for i in range(len(a)))
+
+def parts(n, a):
+    return [sum(1 << j for j in range(n) if a[j] == i) for i in range(n) if a[i] == i]
+
+def card(s): return bin(s).count('1')
+
+def blocks(n, a): return [s for s in parts(n, a) if card(s) >= 2]
+
+def tb(s, i): return (s >> i) & 1 == 1
+
+def blocks_cross(n, s, t):
+    if s & t: return False
+    for x in range(n):
+        for y in range(x + 1, n):
+            for z in range(y + 1, n):
+                for w in range(z + 1, n):
+                    if (tb(s, x) and tb(t, y) and tb(s, z) and tb(t, w)) or \
+                       (tb(t, x) and tb(s, y) and tb(t, z) and tb(s, w)):
+                        return True
+    return False
+
+def crosses(n, a, b):
+    return any(blocks_cross(n, s, t) for s in blocks(n, a) for t in blocks(n, b))
+
+def rank(n, a): return n - len(parts(n, a))
+
+def rel(n, a):
+    return sum(1 << (n * i + j) for i in range(n) for j in range(n) if a[i] == a[j])
+
+def lt_rel(x, y): return (x & y) == x and not ((y & x) == y)
+
+def is_consecutive(n, s):
+    c = card(s)
+    return any(tb(s, st) and all(tb(s, (st + k) % n) for k in range(c)) for st in range(n))
+
+def is_universal(n, a):
+    b = blocks(n, a)
+    return len(b) == 1 and is_consecutive(n, b[0])
+
+def part_of(n, a, i): return sum(1 << j for j in range(n) if a[j] == a[i])
+
+def log2(m): return m.bit_length() - 1
+
+def cyc_pred(m, y):
+    low = m % (1 << y)
+    return log2(m) if low == 0 else log2(low)
+
+def dual(n, a):
+    def step(x):
+        y = (x + 1) % n
+        return cyc_pred(part_of(n, a, y), y)
+    res = []
+    for i in range(n):
+        best = i; x = i
+        for k in range(n):
+            best = min(best, x); x = step(x)
+        res.append(best)
+    return res
+
+class Cert:
+    def __init__(self, n):
+        self.n = n
+        ps = [a for a in seqs(n) if is_min_seq(a)]
+        nc = [a for a in ps if not crosses(n, a, a)]
+        self.elems = [a for a in nc if 1 <= rank(n, a) <= n - 2]
+        self.idx = {tuple(a): k for k, a in enumerate(self.elems)}
+        N = len(self.elems)
+        self.rel = [rel(n, a) for a in self.elems]
+        self.rk = [rank(n, a) for a in self.elems]
+        self.univ = [is_universal(n, a) for a in self.elems]
+        self.blocks = [blocks(n, a) for a in self.elems]
+        self.down = [[j for j in range(N) if lt_rel(self.rel[j], self.rel[k])] for k in range(N)]
+        self.up = [[j for j in range(N) if lt_rel(self.rel[k], self.rel[j])] for k in range(N)]
+        self.dual = [self.idx[tuple(dual(n, a))] for a in self.elems]
+        self.crossrows = None
+
+    def cross_tab(self):
+        n = self.n; T = 0
+        for s in range(1 << n):
+            for t in range(1 << n):
+                if blocks_cross(n, s, t):
+                    T |= 1 << (s * (1 << n) + t)
+        return T
+
+    # F'_i for an index chain (ascending)
+    def fnbr(self, F, i):
+        n = self.n
+        bl = [s for k in F for s in self.blocks[k] if tb(s, i)]
+        b = (1 << n) - 1
+        for s in bl:
+            if card(s) < card(b): b = s
+        return b & ((1 << ((i + n - 1) % n)) | (1 << ((i + 1) % n)))
+
+    def max_chains(self):
+        n = self.n; N = len(self.elems)
+        byrank = {}
+        for k in range(N): byrank.setdefault(self.rk[k], []).append(k)
+        out = []
+        def rec(ch):
+            if len(ch) == n - 2:
+                out.append(list(ch)); return
+            r = len(ch) + 1
+            for q in byrank[r]:
+                if not ch or q in self.upset[ch[-1]]:
+                    ch.append(q); rec(ch); ch.pop()
+        self.upset = [set(u) for u in self.up]
+        rec([])
+        return out
+
+    def mins(self):
+        vecs = set()
+        for C in self.max_chains():
+            vecs.add(tuple(self.fnbr(C, i) for i in range(self.n)))
+        vecs = sorted(vecs, key=lambda v: sum(card(x) for x in v))
+        mins = []
+        for v in vecs:
+            if not any(all(m[i] & v[i] == m[i] for i in range(self.n)) for m in mins):
+                mins.append(v)
+        return mins
+
+def lean_list(xs): return "[" + ", ".join(str(x) for x in xs) + "]"
+
+def emit(n, path):
+    c = Cert(n)
+    mins = c.mins()
+    T = c.cross_tab()
+    N = len(c.elems)
+    with open(path, 'w') as f:
+        f.write(f"""/-
+Copyright (c) 2027 Christian Merten. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Christian Merten
+-/
+module
+
+public import MathlibStaging.GroupTheory.Braid.JeongCheck
+
+/-!
+# Certificate data for Jeong's criterion, `n = {n}`
+
+This file was generated by `scripts/braid_cat0/gen_data.py` and contains only data: the {N}
+elements of `𝒩𝒞𝒫_{n}`, their data, the crossing table of blocks and {len(mins)} minimal
+vectors `(C'_i)_i` of maximal chains. It is checked in
+`MathlibStaging.GroupTheory.Braid.Jeong{n}`.
+-/
+
+set_option linter.style.longLine false
+set_option linter.style.longFile 0
+set_option linter.longDeclaration false
+
+@[expose] public section
+
+namespace Braid.Jeong.Check.Data{n}
+
+set_option maxRecDepth 100000 in
+/-- The elements of `𝒩𝒞𝒫_{n}`, as block-minimum sequences. -/
+def elems : List (List ℕ) := [
+""")
+        f.write(",\n".join("  " + lean_list(a) for a in c.elems))
+        f.write("]\n\n")
+        f.write(f"set_option maxRecDepth 100000 in\n/-- The data of the elements: relation, rank, universality, blocks, elements below and above, dual. -/\ndef info : List Info := [\n")
+        rows = []
+        for k in range(N):
+            rows.append("  ⟨%d, %d, %s, %s, %s, %s, %d⟩" % (c.rel[k], c.rk[k], "true" if c.univ[k] else "false",
+                        lean_list(c.blocks[k]), lean_list(c.down[k]), lean_list(c.up[k]), c.dual[k]))
+        f.write(",\n".join(rows))
+        f.write("]\n\n")
+        f.write(f"/-- The crossing table of blocks. -/\ndef crossTab : ℕ := {T}\n\n")
+        f.write(f"set_option maxRecDepth 100000 in\n/-- Minimal vectors `(C'_i)_i` of maximal chains. -/\ndef mins : List (List ℕ) := [\n")
+        f.write(",\n".join("  " + lean_list(m) for m in mins))
+        f.write("]\n\n")
+        f.write(f"""/-- The certificate for `n = {n}`. -/
+def data : Data where
+  n := {n}
+  elems := elems
+  info := info
+  crossTab := crossTab
+  mins := mins
+
+end Braid.Jeong.Check.Data{n}
+""")
+    print("N", N, "mins", len(mins))
+
+if __name__ == "__main__":
+    emit(int(sys.argv[1]), sys.argv[2])
+
+def chains_per_top(c):
+    """number of chains (ascending lists) whose greatest element is x, for each x"""
+    N = len(c.elems)
+    below = [0] * N  # number of chains with max x = 1 + sum over y<x chains with max y
+    order = sorted(range(N), key=lambda k: c.rk[k])
+    for x in order:
+        below[x] = 1 + sum(below[y] for y in c.down[x])
+    return below
+
+def pair_slices(c, budget):
+    """boundaries b1 < b2 < ... of slices of `allPairs` with about `budget` chains each"""
+    b = chains_per_top(c)
+    pairs = [(x, y) for x in range(len(c.elems)) for y in c.down[x]]
+    bounds = []; acc = 0
+    for i, (x, y) in enumerate(pairs):
+        if acc + b[y] > budget and acc > 0:
+            bounds.append(i); acc = 0
+        acc += b[y]
+    return pairs, bounds
+
+HDR = """/-
+Copyright (c) 2027 Christian Merten. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Christian Merten
+-/
+module
+
+public import {imp}
+
+/-!
+# Jeong's criterion for `n = {n}`: {what}
+
+{doc}
+This file was generated by `scripts/braid_cat0/gen_data.py`.
+-/
+
+-- The kernel checks below use a lot of memory; check them one at a time.
+set_option Elab.async false
+
+@[expose] public section
+
+namespace Braid.Jeong.Check.Data{n}
+
+"""
+
+def emit_search(n, budget, per_file, outdir):
+    c = Cert(n)
+    pairs, bs = pair_slices(c, budget)
+    ends = bs + [None]
+    starts = [0] + bs
+    slices = list(zip(starts, ends))
+    files = []
+    for f0 in range(0, len(slices), per_file):
+        k = f0 // per_file
+        name = f"Jeong{n}Search{k}"
+        files.append(name)
+        lines = []
+        for i in range(f0, min(f0 + per_file, len(slices))):
+            a, b = slices[i]
+            if b is None:
+                lines.append(f"/-- The last slice of pairs, from index `{a}`. -/\n"
+                             f"theorem slice_{i} : (data.allPairs.drop {a}).all data.checkPair = true := by\n  decide +kernel\n")
+            else:
+                lines.append(f"/-- The slice `[{a}, {b})` of pairs. -/\n"
+                             f"theorem slice_{i} :\n    ((data.allPairs.drop {a}).take ({b} - {a})).all data.checkPair = true := by\n  decide +kernel\n")
+        doc = (f"Kernel checks of the slices {f0}–{min(f0 + per_file, len(slices)) - 1} of the list "
+               f"`Braid.Jeong.Check.Data.allPairs` of pairs of\nelements of `𝒩𝒞𝒫_{n}` for the certificate "
+               f"`MathlibStaging.GroupTheory.Braid.Jeong{n}Data`.")
+        with open(f"{outdir}/{name}.lean", "w") as f:
+            f.write(HDR.format(imp=f"MathlibStaging.GroupTheory.Braid.Jeong{n}Data", n=n,
+                               what=f"the chain search, part {k}", doc=doc))
+            f.write("\n".join(lines))
+            f.write(f"\nend Braid.Jeong.Check.Data{n}\n")
+    print("slices", len(slices), "files", files)
+    return bs, files, len(slices)
